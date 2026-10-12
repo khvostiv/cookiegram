@@ -1,0 +1,974 @@
+/* =========================================================
+   COOKIEGRAM - HOME PAGE
+   ========================================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #fffaf4;
+    color: #17172a;
+}
+
+a {
+    color: inherit;
+}
+
+
+/* =========================================================
+   HEADER
+   ========================================================= */
+
+.site-header {
+    width: 100%;
+    background: #ffffff;
+    border-bottom: 1px solid #eeeeee;
+    position: relative;
+    z-index: 100;
+}
+
+.header-inner {
+    max-width: 1500px;
+    min-height: 86px;
+    margin: 0 auto;
+    padding: 0 6%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.cookiegram-logo {
+    color: #c72f4d;
+    font-family: "Segoe Script", "Brush Script MT", cursive;
+    font-size: 32px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.main-navigation {
+    display: flex;
+    align-items: center;
+    gap: 38px;
+}
+
+.nav-link,
+.cart-link {
+    position: relative;
+    color: #17172a;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 1.4px;
+    text-decoration: none;
+}
+
+.nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -8px;
+    width: 0;
+    height: 3px;
+    background: #c72f4d;
+    transition: width 0.2s ease;
+}
+
+.nav-link:hover::after,
+.nav-link.active::after {
+    width: 100%;
+}
+
+.cart-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.cart-count {
+    width: 23px;
+    height: 23px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #c72f4d;
+    color: #ffffff;
+    font-size: 11px;
+}
+
+
+/* =========================================================
+   HERO
+   ========================================================= */
+
+.main-product-section {
+    width: 100%;
+    min-height: 720px;
+    margin: 0;
+    padding: 65px 7%;
+    background: #f7df4f;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+}
+
+.main-product-section::before,
+.main-product-section::after,
+.main-product-inner::before,
+.main-product-inner::after,
+.product-photo-area::before,
+.product-photo-area::after {
+    display: none !important;
+    content: none !important;
+}
+
+.main-product-inner {
+    width: 100%;
+    max-width: 1500px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    align-items: center;
+    gap: 70px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+
+/* =========================================================
+   HERO TEXT
+   ========================================================= */
+
+.product-information {
+    position: relative;
+    z-index: 2;
+    padding: 20px 0;
+}
+
+.product-label {
+    margin: 0 0 20px;
+    color: #b32843;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 4px;
+}
+
+.product-information h1 {
+    max-width: 680px;
+    margin: 0;
+    font-family: "Arial Rounded MT Bold", "Trebuchet MS", Arial, sans-serif;
+    font-size: clamp(58px, 5.2vw, 90px);
+    font-weight: 900;
+    line-height: 0.95;
+    letter-spacing: -4px;
+    color: #4a2c25;
+}
+
+.product-information h1 span {
+    display: block;
+    color: #c72f4d;
+}
+
+.product-price {
+    margin: 36px 0 10px;
+    color: #4a2c25;
+    font-family: "Arial Rounded MT Bold", Arial, sans-serif;
+    font-size: 38px;
+    font-weight: 900;
+    line-height: 1;
+}
+
+.product-message {
+    margin: 0 0 30px;
+    color: #5a4038;
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+
+/* =========================================================
+   ORDER BUTTON
+   ========================================================= */
+
+.order-button {
+    min-width: 205px;
+    padding: 18px 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 35px;
+    background: #c72f4d;
+    color: #ffffff;
+    border: 2px solid #c72f4d;
+    border-radius: 8px;
+    box-shadow: 5px 5px 0 #4a2c25;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    text-decoration: none;
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        background 0.2s ease;
+}
+
+.order-button:hover {
+    background: #a9223e;
+    transform: translate(3px, 3px);
+    box-shadow: 2px 2px 0 #4a2c25;
+}
+
+
+/* =========================================================
+   HERO COOKIE
+   ========================================================= */
+
+.product-photo-area {
+    position: relative;
+    min-height: 590px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.hero-cookie-label {
+    position: absolute;
+    top: 15px;
+    right: 25px;
+    margin: 0;
+    color: #4a2c25;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 3px;
+}
+
+.main-cookie {
+    position: relative;
+    width: 470px;
+    height: 470px;
+    border-radius: 50%;
+    background:
+        radial-gradient(
+            circle at 37% 30%,
+            #efb96e 0%,
+            #df9d51 48%,
+            #cf813b 100%
+        );
+    border: 17px solid #ad5d28;
+    box-shadow:
+        0 35px 45px rgba(73, 42, 27, 0.22),
+        inset 0 3px 0 rgba(255, 255, 255, 0.18);
+    transform: rotate(-4deg);
+}
+
+.main-cookie .chip {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #4a2418;
+}
+
+.main-cookie .chip-1 {
+    top: 18%;
+    left: 27%;
+}
+
+.main-cookie .chip-2 {
+    top: 13%;
+    right: 27%;
+}
+
+.main-cookie .chip-3 {
+    top: 37%;
+    left: 13%;
+}
+
+.main-cookie .chip-4 {
+    top: 31%;
+    right: 14%;
+}
+
+.main-cookie .chip-5 {
+    bottom: 20%;
+    left: 29%;
+}
+
+.main-cookie .chip-6 {
+    bottom: 13%;
+    right: 39%;
+}
+
+.main-cookie .chip-7 {
+    bottom: 20%;
+    right: 22%;
+}
+
+.cookie-message {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 75%;
+    transform: translate(-50%, -50%) rotate(4deg);
+    text-align: center;
+    color: #ffffff;
+    font-family: "Segoe Script", "Brush Script MT", cursive;
+    font-size: 37px;
+    line-height: 1.05;
+    text-shadow: 0 3px 1px rgba(105, 54, 25, 0.25);
+}
+
+.cookie-message strong {
+    display: block;
+}
+
+
+/* =========================================================
+   OCCASION CAROUSEL
+   ========================================================= */
+
+.occasion-section {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+.occasion-heading {
+    display: none;
+}
+
+.occasion-slider {
+    position: relative;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+.occasion-slides {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+.occasion-slide {
+    display: none;
+    width: 100%;
+    min-height: 650px;
+    margin: 0;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    overflow: hidden;
+}
+
+.occasion-slide.active {
+    display: grid;
+}
+
+.birthday-slide {
+    background: #f3cccc;
+}
+
+.wedding-slide {
+    background: #eee5d1;
+}
+
+.corporate-slide {
+    background: #dce8cf;
+}
+
+.seasonal-slide {
+    background: #eadbd4;
+}
+
+
+/* =========================================================
+   OCCASION COOKIE
+   ========================================================= */
+
+.occasion-product {
+    min-height: 650px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 45px;
+}
+
+.occasion-cookie {
+    position: relative;
+    width: 390px;
+    height: 390px;
+    border-radius: 50%;
+    background:
+        radial-gradient(
+            circle at 35% 30%,
+            #efb36c 0%,
+            #db9650 50%,
+            #c97837 100%
+        );
+    border: 14px solid #a95b2a;
+    box-shadow: 0 30px 45px rgba(73, 42, 27, 0.20);
+    transform: rotate(-5deg);
+}
+
+.occasion-chip {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #4a2418;
+}
+
+.occasion-cookie .chip-a {
+    top: 20%;
+    left: 25%;
+}
+
+.occasion-cookie .chip-b {
+    top: 22%;
+    right: 22%;
+}
+
+.occasion-cookie .chip-c {
+    bottom: 23%;
+    left: 22%;
+}
+
+.occasion-cookie .chip-d {
+    bottom: 18%;
+    right: 28%;
+}
+
+.occasion-cookie-message {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 75%;
+    transform: translate(-50%, -50%) rotate(5deg);
+    color: #ffffff;
+    text-align: center;
+    font-family: "Segoe Script", "Brush Script MT", cursive;
+    font-size: 31px;
+    line-height: 1.1;
+    text-shadow: 0 2px 1px rgba(90, 45, 20, 0.25);
+}
+
+.occasion-cookie-message strong {
+    display: block;
+}
+
+
+/* =========================================================
+   OCCASION TEXT
+   ========================================================= */
+
+.occasion-copy {
+    padding: 60px 90px 60px 30px;
+}
+
+.occasion-number {
+    margin: 0 0 18px;
+    color: #b32843;
+    font-size: 17px;
+    font-weight: 900;
+    letter-spacing: 2px;
+}
+
+.occasion-copy h3 {
+    max-width: 600px;
+    margin: 0 0 25px;
+    color: #4a2c25;
+    font-family: "Arial Rounded MT Bold", "Trebuchet MS", Arial, sans-serif;
+    font-size: clamp(48px, 4.5vw, 72px);
+    font-weight: 900;
+    line-height: 0.98;
+    letter-spacing: -3px;
+}
+
+.occasion-copy h3 span {
+    display: block;
+    color: #c72f4d;
+}
+
+.occasion-copy > p:not(.occasion-number) {
+    max-width: 500px;
+    margin: 0 0 30px;
+    color: #60483f;
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+
+/* =========================================================
+   OCCASION BUTTON
+   ========================================================= */
+
+.occasion-explore {
+    display: inline-flex;
+    align-items: center;
+    gap: 25px;
+    padding: 15px 22px;
+    background: #ffffff;
+    color: #4a2c25;
+    border: 2px solid #4a2c25;
+    border-radius: 7px;
+    box-shadow: 4px 4px 0 #4a2c25;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    text-decoration: none;
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.occasion-explore:hover {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 #4a2c25;
+}
+
+
+/* =========================================================
+   OCCASION ARROWS
+   ========================================================= */
+
+.occasion-arrow {
+    position: absolute;
+    top: 50%;
+    width: 52px;
+    height: 52px;
+    transform: translateY(-50%);
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 50%;
+    background: #ffffff;
+    color: #4a2c25;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    font-size: 35px;
+    cursor: pointer;
+    transition:
+        transform 0.2s ease,
+        background 0.2s ease;
+}
+
+.occasion-arrow:hover {
+    background: #f7df4f;
+    transform: translateY(-50%) scale(1.06);
+}
+
+.occasion-arrow-left {
+    left: 25px;
+}
+
+.occasion-arrow-right {
+    right: 25px;
+}
+
+
+/* =========================================================
+   CAROUSEL DOTS
+   ========================================================= */
+
+.occasion-dots {
+    width: 100%;
+    margin: 0;
+    padding: 14px 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    background: #d9c8eb;
+}
+
+.occasion-dot {
+    width: 11px;
+    height: 11px;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: rgba(74, 44, 37, 0.25);
+    cursor: pointer;
+}
+
+.occasion-dot.active {
+    width: 32px;
+    border-radius: 20px;
+    background: #6b4f8f;
+}
+
+
+/* =========================================================
+   PURPLE INFORMATION STRIP
+   ========================================================= */
+
+.bottom-information {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: #d9c8eb;
+}
+
+.bottom-item {
+    min-height: 125px;
+    margin: 0;
+    padding: 25px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    background: #d9c8eb;
+    color: #38284d;
+    text-decoration: none;
+    transition: background 0.2s ease;
+}
+
+.bottom-item:hover {
+    background: #cfb9e4;
+}
+
+.bottom-icon {
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: 2px solid #38284d;
+    border-radius: 50%;
+    color: #38284d;
+    font-size: 19px;
+    font-weight: 900;
+}
+
+.bottom-item strong {
+    display: block;
+    margin-bottom: 5px;
+    color: #38284d;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 1px;
+}
+
+.bottom-item small {
+    color: #57436d;
+    font-size: 12px;
+}
+
+
+/* =========================================================
+   FOOTER
+   ========================================================= */
+
+.cookiegram-footer {
+    width: 100%;
+    margin: 0;
+    padding: 70px 7% 25px;
+    background: #b8e1e8;
+    color: #173644;
+}
+
+.footer-brand {
+    max-width: 1450px;
+    margin: 0 auto 50px;
+}
+
+.footer-cookiegram-logo {
+    display: inline-block;
+    margin-bottom: 15px;
+    color: #c72f4d;
+    font-family: "Segoe Script", "Brush Script MT", cursive;
+    font-size: 42px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.footer-brand p {
+    max-width: 560px;
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+.footer-links {
+    max-width: 1450px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 60px;
+}
+
+.footer-column {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+}
+
+.footer-column h3 {
+    margin: 0 0 8px;
+    color: #173644;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.footer-column a {
+    width: fit-content;
+    color: #173644;
+    font-size: 14px;
+    text-decoration: none;
+}
+
+.footer-column a:hover {
+    text-decoration: underline;
+}
+
+.footer-column span {
+    font-size: 14px;
+}
+
+.footer-column small {
+    max-width: 330px;
+    color: #315a68;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.footer-bottom {
+    max-width: 1450px;
+    margin: 55px auto 0;
+    padding-top: 20px;
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    border-top: 1px solid #96d0da;
+    color: #315a68;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 1100px) {
+
+    .main-product-inner {
+        gap: 30px;
+    }
+
+    .main-cookie {
+        width: 400px;
+        height: 400px;
+    }
+
+    .occasion-cookie {
+        width: 330px;
+        height: 330px;
+    }
+
+    .occasion-copy {
+        padding-right: 50px;
+    }
+}
+
+
+@media (max-width: 900px) {
+
+    .header-inner {
+        padding: 0 5%;
+    }
+
+    .main-navigation {
+        gap: 20px;
+    }
+
+    .main-product-section {
+        min-height: auto;
+        padding: 60px 7%;
+    }
+
+    .main-product-inner {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .product-information {
+        text-align: center;
+    }
+
+    .product-information h1 {
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .product-photo-area {
+        min-height: 500px;
+        flex-direction: column;
+    }
+
+    .hero-cookie-label {
+        position: static;
+        margin-bottom: 25px;
+    }
+
+    .occasion-slide,
+    .occasion-slide.active {
+        grid-template-columns: 1fr;
+    }
+
+    .occasion-product {
+        min-height: 430px;
+    }
+
+    .occasion-copy {
+        padding: 20px 50px 60px;
+        text-align: center;
+    }
+
+    .occasion-copy h3,
+    .occasion-copy > p:not(.occasion-number) {
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .bottom-information {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .footer-links {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+
+@media (max-width: 600px) {
+
+    .header-inner {
+        min-height: auto;
+        padding: 18px 22px;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .cookiegram-logo {
+        font-size: 28px;
+    }
+
+    .main-navigation {
+        width: 100%;
+        justify-content: center;
+        gap: 22px;
+    }
+
+    .main-product-section {
+        min-height: auto;
+        padding: 45px 25px;
+    }
+
+    .product-information h1 {
+        font-size: 48px;
+        letter-spacing: -2px;
+    }
+
+    .product-price {
+        font-size: 32px;
+    }
+
+    .product-photo-area {
+        min-height: 390px;
+    }
+
+    .main-cookie {
+        width: 310px;
+        height: 310px;
+        border-width: 12px;
+    }
+
+    .cookie-message {
+        font-size: 27px;
+    }
+
+    .occasion-slide {
+        min-height: auto;
+    }
+
+    .occasion-product {
+        min-height: 350px;
+        padding: 30px 15px;
+    }
+
+    .occasion-cookie {
+        width: 265px;
+        height: 265px;
+        border-width: 10px;
+    }
+
+    .occasion-cookie-message {
+        font-size: 23px;
+    }
+
+    .occasion-copy {
+        padding: 15px 28px 50px;
+    }
+
+    .occasion-number {
+        font-size: 16px;
+    }
+
+    .occasion-copy h3 {
+        font-size: 40px;
+        letter-spacing: -2px;
+    }
+
+    .occasion-arrow {
+        width: 43px;
+        height: 43px;
+        font-size: 28px;
+    }
+
+    .occasion-arrow-left {
+        left: 10px;
+    }
+
+    .occasion-arrow-right {
+        right: 10px;
+    }
+
+    .bottom-information {
+        grid-template-columns: 1fr;
+    }
+
+    .bottom-item {
+        min-height: 105px;
+        justify-content: flex-start;
+        padding-left: 15%;
+    }
+
+    .cookiegram-footer {
+        padding: 55px 28px 25px;
+    }
+
+    .footer-links {
+        grid-template-columns: 1fr;
+        gap: 35px;
+    }
+
+    .footer-bottom {
+        flex-direction: column;
+    }
+}

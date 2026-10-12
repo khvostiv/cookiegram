@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Owner Order Management | CookieGram</title>
+
+<link rel="stylesheet" th:href="@{/css/owner.css}" href="/css/owner.css">
+</head>
+
+<body class="employee-page">
+
+	<!-- =========================================
+         OWNER / ADMIN HEADER
+         ========================================= -->
+	<header class="employee-header">
+
+		<div class="employee-header-inner">
+
+			<a th:href="@{/owner}" href="/owner" class="employee-logo">
+				CookieGram </a>
+
+			<div class="employee-header-center">OWNER / ADMIN</div>
+
+			<nav class="employee-navigation" aria-label="Owner navigation">
+
+				<a href="#employee-orders"> ORDERS </a>
+
+				<form th:action="@{/logout}" action="/logout" method="post"
+					class="employee-logout-form">
+
+					<button type="submit" class="employee-logout">LOGOUT</button>
+
+				</form>
+
+			</nav>
+
+		</div>
+
+	</header>
+
+
+	<main>
+
+		<!-- =========================================
+             ORDER MANAGEMENT HERO
+             ========================================= -->
+		<section class="employee-welcome">
+
+			<div class="employee-welcome-content">
+
+				<p class="employee-eyebrow">COOKIEGRAM OWNER</p>
+
+				<h1>
+					Order Management<br> <span>Dashboard</span>
+				</h1>
+
+				<p class="employee-welcome-text">Review CookieGram orders, find
+					orders that need attention and keep customer orders moving through
+					preparation and fulfillment.</p>
+
+				<a href="#employee-orders" class="employee-primary-button"> VIEW
+					ORDERS <span>→</span>
+
+				</a>
+
+			</div>
+
+		</section>
+
+
+		<!-- =========================================
+             ORDER MANAGEMENT
+             ========================================= -->
+		<section class="employee-orders-section" id="employee-orders">
+
+			<div class="employee-section-heading">
+
+				<div>
+
+					<p class="employee-section-number">01 / ORDER MANAGEMENT</p>
+
+					<h2>Find and manage orders.</h2>
+
+				</div>
+
+				<p>Search for an order or filter the order list by its current
+					production status.</p>
+
+			</div>
+
+
+			<!-- SEARCH + FILTER -->
+			<div class="employee-order-tools">
+
+				<div class="employee-search-box">
+
+					<label for="employee-order-search"> SEARCH ORDER </label>
+
+					<div class="employee-search-control">
+
+						<input id="employee-order-search" type="search"
+							placeholder="Enter order number" autocomplete="off">
+
+						<button id="employee-search-button" type="button">SEARCH
+						</button>
+
+					</div>
+
+				</div>
+
+
+				<div class="employee-filter-box">
+
+					<label for="employee-status-filter"> FILTER BY STATUS </label> <select
+						id="employee-status-filter">
+
+						<option value="all">All Orders</option>
+
+						<option value="pending">Pending</option>
+
+						<option value="preparing">Preparing</option>
+
+						<option value="ready">Ready</option>
+
+					</select>
+
+				</div>
+
+			</div>
+
+
+			<!-- SEARCH RESULT MESSAGE -->
+			<div id="owner-search-message" class="employee-preview-message"
+				role="status" aria-live="polite"></div>
+
+
+			<!-- =====================================
+                 ORDER TABLE
+                 ===================================== -->
+			<div class="employee-order-table-wrapper">
+
+				<table class="employee-order-table">
+
+					<thead>
+
+						<tr>
+							<th>ORDER #</th>
+							<th>REQUIRED DATE</th>
+							<th>METHOD</th>
+							<th>STATUS</th>
+							<th>ORDER DETAILS</th>
+						</tr>
+
+					</thead>
+
+					<tbody id="owner-order-table-body">
+
+						<tr class="owner-order-row" th:each="order : ${orders}"
+							th:attr="data-order=${order.orderNumber},
+                 data-status=${#strings.toLowerCase(order.status)}">
+
+							<td th:text="'#' + ${order.orderNumber}">#CG-1000</td>
+
+							<td th:text="${order.requiredDate}">2026-10-11</td>
+
+							<td th:text="${order.orderMethod}">Pickup</td>
+
+							<td th:switch="${order.status}"><span th:case="'Pending'"
+								class="employee-status status-new"> PENDING </span> <span
+								th:case="'Preparing'" class="employee-status status-progress">
+									PREPARING </span> <span th:case="'Ready'"
+								class="employee-status status-ready"> READY </span> <span
+								th:case="*" class="employee-status" th:text="${order.status}">
+									STATUS </span></td>
+
+							<td><a th:href="@{/owner/order(id=${order.id})}"
+								href="/owner/order" class="employee-view-order"> VIEW ORDER
+									→ </a></td>
+
+						</tr>
+
+					</tbody>
+
+				</table>
+
+			</div>
+
+
+			<p class="employee-preview-message">Order information is loaded
+				from the CookieGram backend database.</p>
+
+		</section>
+
+
+		<!-- =========================================
+             OWNER WORKFLOW
+             ========================================= -->
+		<section class="employee-management-section">
+
+			<div class="employee-section-heading">
+
+				<div>
+
+					<p class="employee-section-number">02 / OWNER WORKFLOW</p>
+
+					<h2>From order to ready.</h2>
+
+				</div>
+
+			</div>
+
+
+			<div class="employee-management-grid">
+
+				<article class="employee-management-card">
+
+					<span>01</span>
+
+					<h3>Search Orders</h3>
+
+					<p>Find a customer order using its CookieGram order number.</p>
+
+				</article>
+
+
+				<article class="employee-management-card">
+
+					<span>02</span>
+
+					<h3>Filter by Status</h3>
+
+					<p>Narrow the order list to Pending, Preparing or Ready orders.
+					</p>
+
+				</article>
+
+
+				<article class="employee-management-card">
+
+					<span>03</span>
+
+					<h3>View Order</h3>
+
+					<p>Open the selected order to review its complete order and
+						customer information.</p>
+
+				</article>
+
+
+				<article class="employee-management-card">
+
+					<span>04</span>
+
+					<h3>Update Status</h3>
+
+					<p>Update the selected order as it moves through the CookieGram
+						workflow.</p>
+
+				</article>
+
+			</div>
+
+		</section>
+
+
+		<!-- =========================================
+             OWNER INFORMATION STRIP
+             ========================================= -->
+		<section class="employee-info-strip">
+
+			<div>
+				<strong>SEARCH</strong> <span>Find Orders</span>
+			</div>
+
+			<div>
+				<strong>FILTER</strong> <span>Order Status</span>
+			</div>
+
+			<div>
+				<strong>VIEW</strong> <span>Order Details</span>
+			</div>
+
+			<div>
+				<strong>UPDATE</strong> <span>Order Status</span>
+			</div>
+
+		</section>
+
+	</main>
+
+
+	<!-- =========================================
+         FOOTER
+         ========================================= -->
+	<footer class="employee-footer">
+
+		<div>
+
+			<strong> CookieGram </strong> <span> Order Management </span>
+
+		</div>
+
+		<p>CookieGram Owner / Admin Portal</p>
+
+	</footer>
+
+
+	<!-- =========================================
+         DASHBOARD SEARCH + FILTER
+         Frontend demonstration behaviour
+         ========================================= -->
+	<script>
+
+        const searchInput =
+            document.getElementById("employee-order-search");
+
+        const searchButton =
+            document.getElementById("employee-search-button");
+
+        const statusFilter =
+            document.getElementById("employee-status-filter");
+
+        const orderRows =
+            document.querySelectorAll(".owner-order-row");
+
+        const searchMessage =
+            document.getElementById("owner-search-message");
+
+
+        function filterOrders() {
+
+            const searchValue =
+                searchInput.value
+                    .trim()
+                    .toUpperCase()
+                    .replace("#", "");
+
+            const selectedStatus =
+                statusFilter.value.toLowerCase();
+
+            let visibleOrders = 0;
+
+
+            orderRows.forEach(function (row) {
+
+                const orderNumber =
+                    row.dataset.order.toUpperCase();
+
+                const orderStatus =
+                    row.dataset.status.toLowerCase();
+
+
+                const matchesSearch =
+                    searchValue === "" ||
+                    orderNumber.includes(searchValue);
+
+
+                const matchesStatus =
+                    selectedStatus === "all" ||
+                    orderStatus === selectedStatus;
+
+
+                if (matchesSearch && matchesStatus) {
+
+                    row.style.display = "";
+                    visibleOrders++;
+
+                } else {
+
+                    row.style.display = "none";
+                }
+
+            });
+
+
+            if (visibleOrders === 0) {
+
+                searchMessage.textContent =
+                    "No matching CookieGram orders were found.";
+
+            } else {
+
+                searchMessage.textContent = "";
+            }
+        }
+
+
+        searchButton.addEventListener(
+            "click",
+            filterOrders
+        );
+
+
+        statusFilter.addEventListener(
+            "change",
+            filterOrders
+        );
+
+
+        searchInput.addEventListener(
+            "keydown",
+            function (event) {
+
+                if (event.key === "Enter") {
+
+                    event.preventDefault();
+                    filterOrders();
+                }
+            }
+        );
+
+
+        searchInput.addEventListener(
+            "input",
+            function () {
+
+                if (searchInput.value.trim() === "") {
+                    filterOrders();
+                }
+            }
+        );
+
+    </script>
+
+</body>
+
+</html>

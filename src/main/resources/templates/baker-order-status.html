@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Update Preparation Status | CookieGram</title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/baker-order-status.css}"
+          href="/css/baker-order-status.css">
+</head>
+
+<body>
+
+<header>
+
+    <a class="logo"
+       th:href="@{/baker}"
+       href="/baker">
+        CookieGram
+    </a>
+
+    <span>
+        BAKER / STATUS UPDATE
+    </span>
+
+    <form th:action="@{/logout}"
+          action="/logout"
+          method="post">
+
+        <button type="submit">
+            LOGOUT
+        </button>
+
+    </form>
+
+</header>
+
+
+<section class="hero">
+
+    <p th:text="'ORDER ' + ${order.orderNumber}">
+        ORDER CG-1000
+    </p>
+
+    <h1>
+        Update Preparation<br>
+        <span>Status.</span>
+    </h1>
+
+</section>
+
+
+<main>
+
+    <section class="status-card">
+
+        <div class="current-status">
+
+            <span>
+                CURRENT STATUS
+            </span>
+
+            <strong th:text="${#strings.toUpperCase(order.status)}">
+                PENDING
+            </strong>
+
+        </div>
+
+
+        <div class="status-form">
+
+            <p>
+                PREPARATION PROGRESS
+            </p>
+
+            <h2>
+                Select new status.
+            </h2>
+
+
+            <form th:action="@{/baker/order/status(id=${order.id})}"
+                  method="post">
+
+                <label for="newStatus">
+                    NEW STATUS
+                </label>
+
+
+                <select id="newStatus"
+                        name="orderStatus"
+                        required>
+
+                    <option value="Pending"
+                            th:selected="${order.status == 'Pending'}">
+                        Pending
+                    </option>
+
+                    <option value="Preparing"
+                            th:selected="${order.status == 'Preparing'}">
+                        Preparing
+                    </option>
+
+                    <option value="Ready"
+                            th:selected="${order.status == 'Ready'}">
+                        Ready
+                    </option>
+
+                </select>
+
+
+                <button type="submit">
+                    SAVE STATUS →
+                </button>
+
+            </form>
+
+        </div>
+
+
+        <div class="actions">
+
+            <a th:href="@{/baker/order(id=${order.id})}"
+               href="/baker/order">
+                ← BACK TO ORDER DETAILS
+            </a>
+
+            <a th:href="@{/baker}"
+               href="/baker">
+                ORDERS
+            </a>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<footer>
+
+    <strong>
+        CookieGram
+    </strong>
+
+    <span>
+        BAKER STATUS MANAGEMENT
+    </span>
+
+</footer>
+
+</body>
+
+</html>

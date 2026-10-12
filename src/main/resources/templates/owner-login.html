@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Owner Login | CookieGram</title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/owner-login.css}"
+          href="/css/owner-login.css">
+</head>
+
+<body class="owner-login-page">
+
+    <!-- =====================================================
+         HEADER
+         ===================================================== -->
+    <header class="owner-login-header">
+
+        <div class="owner-login-header-inner">
+
+            <a class="owner-login-logo"
+               th:href="@{/}"
+               href="/">
+                CookieGram
+            </a>
+
+            <span class="owner-login-role">
+                OWNER / ADMIN
+            </span>
+
+            <a class="owner-login-home"
+               th:href="@{/}"
+               href="/">
+                HOME
+            </a>
+
+        </div>
+
+    </header>
+
+
+    <!-- =====================================================
+         LOGIN AREA
+         ===================================================== -->
+    <main class="owner-login-main">
+
+        <section class="owner-login-intro">
+
+            <p class="owner-login-eyebrow">
+                COOKIEGRAM MANAGEMENT
+            </p>
+
+            <h1>
+                Owner
+                <span>Access.</span>
+            </h1>
+
+            <p class="owner-login-description">
+                Sign in to review CookieGram orders, view order
+                information and manage order progress.
+            </p>
+
+            <div class="owner-login-note">
+                <span>01</span>
+
+                <p>
+                    Authorized CookieGram Owner / Admin access only.
+                </p>
+            </div>
+
+        </section>
+
+
+        <!-- =================================================
+             LOGIN CARD
+             ================================================= -->
+        <section class="owner-login-card">
+
+            <div class="owner-login-card-heading">
+
+                <p>OWNER / ADMIN</p>
+
+                <h2>Welcome back.</h2>
+
+                <span>
+                    Enter your account information to continue.
+                </span>
+
+            </div>
+
+
+            <!-- LOGOUT MESSAGE -->
+            <div class="owner-login-message success"
+                 th:if="${param.logout}">
+
+                You have been logged out successfully.
+
+            </div>
+
+
+            <!-- LOGIN ERROR -->
+            <div class="owner-login-message error"
+                 th:if="${param.error}">
+
+                Invalid username or password. Please try again.
+
+            </div>
+
+
+            <!-- IMPORTANT:
+                 Page URL = /owner-login
+                 Spring Security processes credentials at /login
+            -->
+            <form class="owner-login-form"
+                  th:action="@{/login}"
+                  action="/login"
+                  method="post">
+
+
+                <!-- EMAIL / USERNAME -->
+                <div class="owner-login-field">
+
+                    <label for="owner-username">
+                        EMAIL / USERNAME
+                    </label>
+
+                    <input
+                        id="owner-username"
+                        name="username"
+                        type="text"
+                        placeholder="Enter owner email"
+                        autocomplete="username"
+                        required>
+
+                </div>
+
+
+                <!-- PASSWORD -->
+                <div class="owner-login-field">
+
+                    <div class="owner-password-heading">
+
+                        <label for="owner-password">
+                            PASSWORD
+                        </label>
+
+                    </div>
+
+                    <input
+                        id="owner-password"
+                        name="password"
+                        type="password"
+                        placeholder="Enter password"
+                        autocomplete="current-password"
+                        required>
+
+                </div>
+
+
+                <!-- LOGIN BUTTON -->
+                <button class="owner-login-button"
+                        type="submit">
+
+                    <span>LOGIN</span>
+                    <span aria-hidden="true">→</span>
+
+                </button>
+
+            </form>
+
+
+            <!-- BACK -->
+            <div class="owner-login-back">
+
+                <a th:href="@{/}"
+                   href="/">
+                    ← BACK HOME
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- =====================================================
+         FOOTER
+         ===================================================== -->
+    <footer class="owner-login-footer">
+
+        <div>
+            <strong>CookieGram</strong>
+            <span>OWNER / ADMIN PORTAL</span>
+        </div>
+
+        <p>
+            ORDER MANAGEMENT
+        </p>
+
+    </footer>
+
+</body>
+
+</html>

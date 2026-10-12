@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Order Preparation Details | CookieGram</title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/baker-order.css}"
+          href="/css/baker-order.css">
+</head>
+
+
+<body>
+
+<header>
+
+    <a class="logo"
+       th:href="@{/baker}"
+       href="/baker">
+        CookieGram
+    </a>
+
+    <span>
+        BAKER / ORDER DETAILS
+    </span>
+
+    <form th:action="@{/logout}"
+          action="/logout"
+          method="post">
+
+        <button type="submit">
+            LOGOUT
+        </button>
+
+    </form>
+
+</header>
+
+
+<section class="title-section">
+
+    <p>
+        BAKER ORDER VIEW
+    </p>
+
+    <h1>
+        Order Preparation<br>
+        <span>Details.</span>
+    </h1>
+
+</section>
+
+
+<main>
+
+    <section class="summary">
+
+        <div>
+
+            <span>
+                ORDER NUMBER
+            </span>
+
+            <strong th:text="${order.orderNumber}">
+                CG-1000
+            </strong>
+
+        </div>
+
+
+        <div>
+
+            <span>
+                REQUIRED DATE
+            </span>
+
+            <strong th:text="${order.requiredDate}">
+                2026-10-12
+            </strong>
+
+        </div>
+
+
+        <div>
+
+            <span>
+                CURRENT STATUS
+            </span>
+
+            <strong id="currentStatus"
+                    th:text="${#strings.toUpperCase(order.status)}">
+                PENDING
+            </strong>
+
+        </div>
+
+    </section>
+
+
+
+    <section class="details-card">
+
+        <div class="heading">
+
+            <p>
+                PREPARATION INFORMATION
+            </p>
+
+            <h2>
+                What to prepare.
+            </h2>
+
+        </div>
+
+
+        <div class="details-grid">
+
+            <div>
+
+                <span>
+                    COOKIE
+                </span>
+
+                <strong th:text="${order.productName}">
+                    Chocolate Chip CookieGram
+                </strong>
+
+            </div>
+
+
+            <div>
+
+                <span>
+                    QUANTITY
+                </span>
+
+                <strong th:text="${order.quantity}">
+                    1
+                </strong>
+
+            </div>
+
+
+            <div>
+
+                <span>
+                    ICING COLOUR
+                </span>
+
+                <strong th:text="${order.icingColor}">
+                    Blue
+                </strong>
+
+            </div>
+
+
+            <div>
+
+                <span>
+                    MESSAGE
+                </span>
+
+                <strong th:text="${order.cookieMessage}">
+                    Happy Birthday!
+                </strong>
+
+            </div>
+
+
+            <div>
+
+                <span>
+                    METHOD
+                </span>
+
+                <strong th:text="${order.orderMethod}">
+                    Pickup
+                </strong>
+
+            </div>
+
+
+            <div>
+
+                <span>
+                    REQUIRED TIME
+                </span>
+
+                <strong th:text="${order.requiredTime}">
+                    2:00 PM
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <div class="actions">
+
+            <a class="secondary"
+               th:href="@{/baker}"
+               href="/baker">
+
+                ← BACK TO ORDERS
+
+            </a>
+
+
+            <a class="primary"
+               th:href="@{/baker/order/status(id=${order.id})}"
+               href="/baker/order/status">
+
+                UPDATE STATUS →
+
+            </a>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<footer>
+
+    <strong>
+        CookieGram
+    </strong>
+
+    <span>
+        BAKER PREPARATION DETAILS
+    </span>
+
+</footer>
+
+</body>
+
+</html>

@@ -1,0 +1,1671 @@
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #fffaf4;
+    color: #17172a;
+}
+
+a {
+    color: inherit;
+}
+
+/* =========================================================
+   COOKIEGRAM - PICKUP / DELIVERY PAGE
+   USE CASE 1 - CHECKOUT STEP
+   ========================================================= */
+
+
+/* =========================================================
+   PAGE
+   ========================================================= */
+
+.pickup-delivery-page {
+    margin: 0;
+    padding: 0;
+
+    background: #fffaf4;
+    color: #17172a;
+
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+
+/* =========================================================
+   HEADER
+   ========================================================= */
+
+.pickup-delivery-header {
+    width: 100%;
+
+    position: relative;
+    z-index: 100;
+
+    background: #ffffff;
+
+    border-bottom: 1px solid #eeeeee;
+}
+
+.pickup-delivery-header-inner {
+    width: 100%;
+    max-width: 1500px;
+    min-height: 86px;
+
+    margin: 0 auto;
+    padding: 0 6%;
+
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+
+    gap: 30px;
+}
+
+.pickup-delivery-logo {
+    width: fit-content;
+
+    color: #c72f4d;
+
+    font-family:
+        "Segoe Script",
+        "Brush Script MT",
+        cursive;
+
+    font-size: 32px;
+    font-weight: 700;
+
+    text-decoration: none;
+}
+
+.pickup-delivery-header-center {
+    color: #8c6d63;
+
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 3px;
+
+    text-align: center;
+}
+
+.pickup-delivery-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+
+    gap: 30px;
+}
+
+.pickup-delivery-navigation > a {
+    position: relative;
+
+    color: #17172a;
+
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1.2px;
+
+    text-decoration: none;
+}
+
+.pickup-delivery-navigation > a:not(.pickup-delivery-cart-link)::after {
+    content: "";
+
+    position: absolute;
+
+    left: 0;
+    bottom: -8px;
+
+    width: 0;
+    height: 3px;
+
+    background: #c72f4d;
+
+    transition: width 0.2s ease;
+}
+
+.pickup-delivery-navigation > a:not(.pickup-delivery-cart-link):hover::after {
+    width: 100%;
+}
+
+.pickup-delivery-cart-link {
+    display: flex;
+    align-items: center;
+
+    gap: 8px;
+}
+
+.pickup-delivery-cart-link > span {
+    width: 23px;
+    height: 23px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #c72f4d;
+    color: #ffffff;
+
+    border-radius: 50%;
+
+    font-size: 10px;
+    font-weight: 900;
+}
+
+
+/* =========================================================
+   WELCOME / CHECKOUT HERO
+   ========================================================= */
+
+.pickup-delivery-welcome {
+    width: 100%;
+
+    padding: 55px 7%;
+
+    background: #f7df4f;
+
+    border-bottom: 1px solid rgba(74, 44, 37, 0.12);
+}
+
+.pickup-delivery-welcome-inner {
+    width: 100%;
+    max-width: 1450px;
+
+    margin: 0 auto;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 55px;
+}
+
+.pickup-delivery-eyebrow {
+    margin: 0 0 13px;
+
+    color: #b32843;
+
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 3px;
+}
+
+.pickup-delivery-welcome h1 {
+    max-width: 850px;
+
+    margin: 0 0 15px;
+
+    color: #4a2c25;
+
+    font-family:
+        "Arial Rounded MT Bold",
+        "Trebuchet MS",
+        Arial,
+        sans-serif;
+
+    font-size: clamp(44px, 4.8vw, 72px);
+    font-weight: 900;
+
+    line-height: 0.98;
+    letter-spacing: -3px;
+}
+
+.pickup-delivery-welcome h1 span {
+    display: block;
+
+    color: #c72f4d;
+}
+
+.pickup-delivery-welcome-inner > div:first-child > p:last-child {
+    max-width: 650px;
+
+    margin: 0;
+
+    color: #60483f;
+
+    font-size: 14px;
+    line-height: 1.65;
+}
+
+
+/* =========================================================
+   CUSTOMER / GUEST CARD
+   ========================================================= */
+
+.pickup-delivery-customer {
+    min-width: 250px;
+
+    padding: 22px 25px;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 7px;
+
+    background: rgba(255, 255, 255, 0.58);
+
+    border: 1px solid rgba(74, 44, 37, 0.10);
+    border-radius: 13px;
+
+    box-shadow: 5px 5px 0 rgba(74, 44, 37, 0.10);
+}
+
+.pickup-delivery-customer > span {
+    color: #b32843;
+
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 2px;
+}
+
+.pickup-delivery-customer > strong {
+    color: #4a2c25;
+
+    font-size: 18px;
+    font-weight: 900;
+}
+
+.pickup-delivery-customer > small {
+    color: #76564c;
+
+    font-size: 11px;
+}
+
+
+/* =========================================================
+   CHECKOUT PROGRESS
+   ========================================================= */
+
+.pickup-delivery-progress {
+    width: 100%;
+
+    padding: 25px 7%;
+
+    background: #ffffff;
+
+    border-bottom: 1px solid #eee3dc;
+}
+
+.pickup-delivery-progress-inner {
+    width: 100%;
+    max-width: 1450px;
+
+    margin: 0 auto;
+
+    display: flex;
+    align-items: center;
+}
+
+.pickup-progress-step {
+    display: flex;
+    align-items: center;
+
+    gap: 12px;
+
+    flex-shrink: 0;
+}
+
+.pickup-progress-step > span {
+    width: 38px;
+    height: 38px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #eee5d1;
+    color: #806b63;
+
+    border-radius: 50%;
+
+    font-size: 9px;
+    font-weight: 900;
+}
+
+.pickup-progress-step > div {
+    display: flex;
+    flex-direction: column;
+
+    gap: 3px;
+}
+
+.pickup-progress-step small {
+    color: #9a8780;
+
+    font-size: 7px;
+    font-weight: 900;
+    letter-spacing: 1.2px;
+}
+
+.pickup-progress-step strong {
+    color: #6e5a53;
+
+    font-size: 10px;
+    font-weight: 900;
+}
+
+.pickup-progress-step.completed > span {
+    background: #dce8cf;
+    color: #405b32;
+}
+
+.pickup-progress-step.completed small {
+    color: #55764b;
+}
+
+.pickup-progress-step.completed strong {
+    color: #405b32;
+}
+
+.pickup-progress-step.active > span {
+    background: #d9c8eb;
+    color: #38284d;
+}
+
+.pickup-progress-step.active small {
+    color: #c72f4d;
+}
+
+.pickup-progress-step.active strong {
+    color: #38284d;
+}
+
+.pickup-progress-line {
+    height: 2px;
+
+    margin: 0 18px;
+
+    flex: 1;
+
+    background: #e8ddd6;
+}
+
+
+/* =========================================================
+   MAIN CHECKOUT AREA
+   ========================================================= */
+
+.pickup-delivery-main {
+    width: 100%;
+
+    padding: 75px 7% 85px;
+
+    background: #eee5d1;
+}
+
+.pickup-delivery-container {
+    width: 100%;
+    max-width: 1450px;
+
+    margin: 0 auto;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(330px, 0.65fr);
+
+    gap: 32px;
+
+    align-items: start;
+}
+
+
+/* =========================================================
+   MAIN FORM CARD
+   ========================================================= */
+
+.pickup-delivery-form-card {
+    padding: 45px;
+
+    background: #ffffff;
+
+    border: 1px solid #e7d9d1;
+    border-radius: 20px;
+
+    box-shadow:
+        0 18px 45px rgba(76, 52, 41, 0.08);
+}
+
+.pickup-delivery-section-heading {
+    padding-bottom: 30px;
+
+    border-bottom: 1px solid #eee4dd;
+}
+
+.pickup-delivery-section-heading > p:first-child {
+    margin: 0 0 12px;
+
+    color: #c72f4d;
+
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 2.5px;
+}
+
+.pickup-delivery-section-heading h2 {
+    margin: 0 0 13px;
+
+    color: #4a2c25;
+
+    font-family:
+        "Arial Rounded MT Bold",
+        "Trebuchet MS",
+        Arial,
+        sans-serif;
+
+    font-size: clamp(42px, 4vw, 60px);
+    font-weight: 900;
+
+    line-height: 0.98;
+    letter-spacing: -2.5px;
+}
+
+.pickup-delivery-section-heading h2 span {
+    color: #c72f4d;
+}
+
+.pickup-delivery-section-heading > p:last-child {
+    margin: 0;
+
+    color: #806b63;
+
+    font-size: 13px;
+}
+
+
+/* =========================================================
+   FORM FIELD
+   ========================================================= */
+
+.pickup-delivery-field {
+    padding: 35px 0;
+
+    border-bottom: 1px solid #eee4dd;
+}
+
+.pickup-delivery-field-heading {
+    margin-bottom: 25px;
+
+    display: grid;
+    grid-template-columns: 44px 1fr;
+
+    gap: 16px;
+
+    align-items: start;
+}
+
+.pickup-delivery-field-heading > span {
+    width: 40px;
+    height: 40px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #d9c8eb;
+    color: #38284d;
+
+    border-radius: 50%;
+
+    font-size: 9px;
+    font-weight: 900;
+}
+
+.pickup-delivery-field-heading label {
+    display: block;
+
+    margin: 2px 0 6px;
+
+    color: #4a2c25;
+
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 1px;
+}
+
+.pickup-delivery-field-heading p {
+    margin: 0;
+
+    color: #806b63;
+
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+
+/* =========================================================
+   PICKUP / DELIVERY OPTIONS
+   ========================================================= */
+
+.pickup-delivery-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+
+    gap: 17px;
+}
+
+.pickup-delivery-option {
+    position: relative;
+
+    min-height: 180px;
+
+    padding: 24px;
+
+    display: grid;
+    grid-template-columns: 48px 1fr 24px;
+
+    gap: 16px;
+
+    align-items: start;
+
+    background: #fffaf4;
+
+    border: 2px solid #eaded6;
+    border-radius: 13px;
+
+    cursor: pointer;
+
+    transition:
+        border-color 0.2s ease,
+        background 0.2s ease,
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.pickup-delivery-option:hover {
+    transform: translateY(-3px);
+
+    background: #ffffff;
+
+    border-color: #d9c8eb;
+
+    box-shadow:
+        0 8px 0 rgba(56, 40, 77, 0.08);
+}
+
+.pickup-delivery-option > input {
+    position: absolute;
+
+    opacity: 0;
+    pointer-events: none;
+}
+
+.pickup-delivery-option:has(input:checked) {
+    background: #f5effb;
+
+    border-color: #6b4f8f;
+
+    box-shadow:
+        5px 5px 0 rgba(107, 79, 143, 0.17);
+}
+
+.pickup-delivery-option-icon {
+    width: 46px;
+    height: 46px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #f7df4f;
+    color: #4a2c25;
+
+    border-radius: 50%;
+
+    font-size: 14px;
+    font-weight: 900;
+}
+
+.pickup-delivery-option:nth-child(2) .pickup-delivery-option-icon {
+    background: #b8e1e8;
+    color: #173644;
+}
+
+.pickup-delivery-option-copy {
+    display: flex;
+    flex-direction: column;
+
+    gap: 9px;
+}
+
+.pickup-delivery-option-copy > strong {
+    color: #4a2c25;
+
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: 0.8px;
+}
+
+.pickup-delivery-option-copy > span {
+    color: #725e57;
+
+    font-size: 12px;
+    line-height: 1.55;
+}
+
+.pickup-delivery-option-copy > small {
+    margin-top: 4px;
+
+    color: #c72f4d;
+
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 0.8px;
+}
+
+.pickup-delivery-radio-mark {
+    width: 20px;
+    height: 20px;
+
+    position: relative;
+
+    border: 2px solid #c9b8af;
+    border-radius: 50%;
+
+    background: #ffffff;
+}
+
+.pickup-delivery-option input:checked ~ .pickup-delivery-radio-mark {
+    border-color: #c72f4d;
+}
+
+.pickup-delivery-option input:checked ~ .pickup-delivery-radio-mark::after {
+    content: "";
+
+    position: absolute;
+
+    top: 50%;
+    left: 50%;
+
+    width: 10px;
+    height: 10px;
+
+    transform: translate(-50%, -50%);
+
+    background: #c72f4d;
+
+    border-radius: 50%;
+}
+
+
+/* =========================================================
+   REQUIRED DATE
+   ========================================================= */
+
+.pickup-delivery-date-area {
+    padding: 24px;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 10px;
+
+    background: #f3cccc;
+
+    border-radius: 12px;
+}
+
+.pickup-delivery-date-area > label {
+    color: #4a2c25;
+
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+}
+
+.pickup-delivery-date-area > input {
+    width: 100%;
+
+    padding: 16px 17px;
+
+    box-sizing: border-box;
+
+    background: #ffffff;
+    color: #4a2c25;
+
+    border: 2px solid #e0cfc6;
+    border-radius: 8px;
+
+    outline: none;
+
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+
+    cursor: pointer;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.pickup-delivery-date-area > input:focus {
+    border-color: #c72f4d;
+
+    box-shadow:
+        0 0 0 3px rgba(199, 47, 77, 0.11);
+}
+
+.pickup-delivery-date-area > small {
+    color: #725e57;
+
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+
+/* =========================================================
+   VALIDATION ERRORS
+   ========================================================= */
+
+.pickup-delivery-error {
+    margin: 15px 0 0;
+
+    padding: 12px 14px;
+
+    background: #f8d7dc;
+    color: #92243b;
+
+    border-left: 4px solid #c72f4d;
+    border-radius: 6px;
+
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+
+/* =========================================================
+   DELIVERY FEE INFORMATION
+   ========================================================= */
+
+.pickup-delivery-delivery-note {
+    margin-top: 28px;
+
+    padding: 22px;
+
+    display: flex;
+    align-items: center;
+
+    gap: 17px;
+
+    background: #b8e1e8;
+
+    border-radius: 11px;
+}
+
+.pickup-delivery-note-number {
+    width: 42px;
+    height: 42px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    background: #173644;
+    color: #ffffff;
+
+    border-radius: 50%;
+
+    font-size: 16px;
+    font-weight: 900;
+}
+
+.pickup-delivery-delivery-note strong {
+    display: block;
+
+    margin-bottom: 5px;
+
+    color: #173644;
+
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1px;
+}
+
+.pickup-delivery-delivery-note p {
+    margin: 0;
+
+    color: #315a68;
+
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+
+/* =========================================================
+   ACTION BUTTONS
+   ========================================================= */
+
+.pickup-delivery-actions {
+    margin-top: 35px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 20px;
+}
+
+.pickup-delivery-back-button,
+.pickup-delivery-continue-button {
+    min-width: 215px;
+
+    padding: 17px 22px;
+
+    box-sizing: border-box;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 25px;
+
+    border-radius: 7px;
+
+    font-family: Arial, Helvetica, sans-serif;
+
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1px;
+
+    text-decoration: none;
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        background 0.2s ease;
+}
+
+.pickup-delivery-back-button {
+    background: transparent;
+    color: #38284d;
+
+    border: 2px solid #38284d;
+}
+
+.pickup-delivery-back-button:hover {
+    background: #38284d;
+    color: #ffffff;
+}
+
+.pickup-delivery-continue-button {
+    border: 2px solid #c72f4d;
+
+    background: #c72f4d;
+    color: #ffffff;
+
+    box-shadow: 4px 4px 0 #4a2c25;
+
+    cursor: pointer;
+}
+
+.pickup-delivery-continue-button:hover {
+    background: #a9223e;
+
+    transform: translate(2px, 2px);
+
+    box-shadow: 2px 2px 0 #4a2c25;
+}
+
+
+/* =========================================================
+   ORDER SUMMARY CARD
+   ========================================================= */
+
+.pickup-delivery-summary-card {
+    position: sticky;
+
+    top: 25px;
+
+    padding: 32px;
+
+    background: #d9c8eb;
+
+    border-radius: 20px;
+
+    box-shadow:
+        0 18px 45px rgba(56, 40, 77, 0.12);
+}
+
+.pickup-delivery-summary-heading {
+    padding-bottom: 22px;
+
+    border-bottom: 1px solid rgba(56, 40, 77, 0.14);
+}
+
+.pickup-delivery-summary-heading > p {
+    margin: 0 0 10px;
+
+    color: #c72f4d;
+
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 2px;
+}
+
+.pickup-delivery-summary-heading h2 {
+    margin: 0;
+
+    color: #38284d;
+
+    font-family:
+        "Arial Rounded MT Bold",
+        "Trebuchet MS",
+        Arial,
+        sans-serif;
+
+    font-size: 38px;
+    font-weight: 900;
+
+    line-height: 0.98;
+    letter-spacing: -2px;
+}
+
+.pickup-delivery-summary-heading h2 span {
+    color: #c72f4d;
+}
+
+
+/* =========================================================
+   SUMMARY COOKIE
+   ========================================================= */
+
+.pickup-summary-cookie-area {
+    padding: 30px 0 25px;
+
+    display: flex;
+    justify-content: center;
+}
+
+.pickup-summary-cookie {
+    position: relative;
+
+    width: 205px;
+    height: 205px;
+
+    border: 9px solid #ad5d28;
+    border-radius: 50%;
+
+    background:
+        radial-gradient(
+            circle at 37% 30%,
+            #efb96e 0%,
+            #df9d51 48%,
+            #cf813b 100%
+        );
+
+    box-shadow:
+        0 17px 25px rgba(73, 42, 27, 0.18);
+
+    transform: rotate(-4deg);
+}
+
+.pickup-summary-chip {
+    position: absolute;
+
+    width: 10px;
+    height: 10px;
+
+    background: #4a2418;
+
+    border-radius: 50%;
+}
+
+.pickup-summary-cookie .chip-one {
+    top: 20%;
+    left: 26%;
+}
+
+.pickup-summary-cookie .chip-two {
+    top: 18%;
+    right: 27%;
+}
+
+.pickup-summary-cookie .chip-three {
+    top: 48%;
+    left: 15%;
+}
+
+.pickup-summary-cookie .chip-four {
+    bottom: 19%;
+    left: 31%;
+}
+
+.pickup-summary-cookie .chip-five {
+    bottom: 23%;
+    right: 22%;
+}
+
+.pickup-summary-cookie-message {
+    position: absolute;
+
+    top: 50%;
+    left: 50%;
+
+    width: 76%;
+
+    transform:
+        translate(-50%, -50%)
+        rotate(4deg);
+
+    color: #ffffff;
+
+    text-align: center;
+
+    font-family:
+        "Segoe Script",
+        "Brush Script MT",
+        cursive;
+
+    font-size: 20px;
+    font-weight: 700;
+
+    line-height: 1.05;
+
+    text-shadow:
+        0 2px 1px rgba(105, 54, 25, 0.25);
+}
+
+
+/* =========================================================
+   SUMMARY PRODUCT
+   ========================================================= */
+
+.pickup-summary-product {
+    padding: 22px 0;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 7px;
+
+    border-top: 1px solid rgba(56, 40, 77, 0.14);
+    border-bottom: 1px solid rgba(56, 40, 77, 0.14);
+}
+
+.pickup-summary-product small {
+    color: #6b4f8f;
+
+    font-size: 8px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+}
+
+.pickup-summary-product strong {
+    color: #38284d;
+
+    font-size: 16px;
+    font-weight: 900;
+
+    line-height: 1.35;
+}
+
+.pickup-summary-product span {
+    color: #67596a;
+
+    font-size: 11px;
+}
+
+
+/* =========================================================
+   SUMMARY DETAILS
+   ========================================================= */
+
+.pickup-summary-details {
+    padding: 20px 0;
+
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+
+    gap: 12px;
+
+    border-bottom: 1px solid rgba(56, 40, 77, 0.14);
+}
+
+.pickup-summary-details > div {
+    min-height: 80px;
+
+    padding: 14px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    gap: 7px;
+
+    background: rgba(255, 255, 255, 0.55);
+
+    border-radius: 8px;
+}
+
+.pickup-summary-details span {
+    color: #6b4f8f;
+
+    font-size: 7px;
+    font-weight: 900;
+    letter-spacing: 1px;
+}
+
+.pickup-summary-details strong {
+    color: #38284d;
+
+    font-size: 11px;
+    font-weight: 900;
+
+    line-height: 1.4;
+}
+
+
+/* =========================================================
+   SUMMARY PRICE
+   ========================================================= */
+
+.pickup-summary-price-row {
+    padding: 16px 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 20px;
+
+    border-bottom: 1px solid rgba(56, 40, 77, 0.12);
+}
+
+.pickup-summary-price-row span {
+    color: #67596a;
+
+    font-size: 11px;
+}
+
+.pickup-summary-price-row strong {
+    color: #38284d;
+
+    font-size: 13px;
+    font-weight: 900;
+}
+
+.delivery-fee-row strong {
+    color: #c72f4d;
+}
+
+
+/* =========================================================
+   SUMMARY TOTAL
+   ========================================================= */
+
+.pickup-summary-total {
+    margin-top: 18px;
+
+    padding: 20px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 20px;
+
+    background: #38284d;
+
+    border-radius: 9px;
+}
+
+.pickup-summary-total span {
+    color: #d9c8eb;
+
+    font-size: 8px;
+    font-weight: 900;
+    letter-spacing: 1.2px;
+}
+
+.pickup-summary-total strong {
+    color: #ffffff;
+
+    font-size: 23px;
+    font-weight: 900;
+}
+
+.pickup-summary-note {
+    margin: 17px 0 0;
+
+    color: #67596a;
+
+    font-size: 9px;
+    line-height: 1.6;
+}
+
+
+/* =========================================================
+   INFORMATION STRIP
+   ========================================================= */
+
+.pickup-delivery-information-strip {
+    width: 100%;
+
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+
+    background: #f3cccc;
+}
+
+.pickup-delivery-information-strip > div {
+    min-height: 135px;
+
+    padding: 25px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 15px;
+
+    border-right: 1px solid rgba(74, 44, 37, 0.12);
+}
+
+.pickup-delivery-information-strip > div:last-child {
+    border-right: none;
+}
+
+.pickup-delivery-information-strip > div > span {
+    width: 38px;
+    height: 38px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    background: #ffffff;
+    color: #c72f4d;
+
+    border-radius: 50%;
+
+    font-size: 9px;
+    font-weight: 900;
+}
+
+.pickup-delivery-information-strip > div > div {
+    display: flex;
+    flex-direction: column;
+
+    gap: 5px;
+}
+
+.pickup-delivery-information-strip strong {
+    color: #4a2c25;
+
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 0.8px;
+}
+
+.pickup-delivery-information-strip small {
+    color: #76564c;
+
+    font-size: 10px;
+    line-height: 1.4;
+}
+
+
+/* =========================================================
+   BOTTOM NAVIGATION
+   ========================================================= */
+
+.pickup-delivery-bottom-navigation {
+    width: 100%;
+
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+
+    background: #d9c8eb;
+}
+
+.pickup-delivery-bottom-link {
+    min-height: 120px;
+
+    padding: 25px 35px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 17px;
+
+    color: #38284d;
+
+    border-right: 1px solid rgba(56, 40, 77, 0.12);
+
+    text-decoration: none;
+
+    transition: background 0.2s ease;
+}
+
+.pickup-delivery-bottom-link:last-child {
+    border-right: none;
+}
+
+.pickup-delivery-bottom-link:hover {
+    background: #cfb9e4;
+}
+
+.pickup-delivery-bottom-link > span {
+    width: 43px;
+    height: 43px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    border: 2px solid #38284d;
+    border-radius: 50%;
+
+    font-size: 16px;
+    font-weight: 900;
+}
+
+.pickup-delivery-bottom-link > div {
+    display: flex;
+    flex-direction: column;
+
+    gap: 4px;
+}
+
+.pickup-delivery-bottom-link small {
+    color: #6b4f8f;
+
+    font-size: 8px;
+    font-weight: 900;
+    letter-spacing: 1.4px;
+}
+
+.pickup-delivery-bottom-link strong {
+    color: #38284d;
+
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.8px;
+}
+
+
+/* =========================================================
+   FOOTER
+   ========================================================= */
+
+.pickup-delivery-footer {
+    width: 100%;
+
+    padding: 45px 7%;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 40px;
+
+    background: #b8e1e8;
+    color: #173644;
+}
+
+.pickup-delivery-footer > div {
+    display: flex;
+    flex-direction: column;
+
+    gap: 5px;
+}
+
+.pickup-delivery-footer > div > strong {
+    color: #c72f4d;
+
+    font-family:
+        "Segoe Script",
+        "Brush Script MT",
+        cursive;
+
+    font-size: 30px;
+    font-weight: 700;
+}
+
+.pickup-delivery-footer > div > span {
+    color: #315a68;
+
+    font-size: 11px;
+}
+
+.pickup-delivery-footer > p {
+    max-width: 450px;
+
+    margin: 0;
+
+    color: #315a68;
+
+    text-align: right;
+
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+
+/* =========================================================
+   RESPONSIVE - LARGE TABLET
+   ========================================================= */
+
+@media (max-width: 1100px) {
+
+    .pickup-delivery-container {
+        grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+
+        gap: 25px;
+    }
+
+    .pickup-delivery-form-card {
+        padding: 35px;
+    }
+
+    .pickup-delivery-options {
+        grid-template-columns: 1fr;
+    }
+
+    .pickup-delivery-progress-inner {
+        overflow-x: auto;
+
+        padding-bottom: 5px;
+    }
+
+    .pickup-progress-line {
+        min-width: 35px;
+    }
+
+}
+
+
+/* =========================================================
+   RESPONSIVE - TABLET
+   ========================================================= */
+
+@media (max-width: 850px) {
+
+    .pickup-delivery-header-inner {
+        grid-template-columns: 1fr auto;
+    }
+
+    .pickup-delivery-header-center {
+        display: none;
+    }
+
+    .pickup-delivery-welcome-inner {
+        align-items: flex-start;
+    }
+
+    .pickup-delivery-container {
+        grid-template-columns: 1fr;
+    }
+
+    .pickup-delivery-summary-card {
+        position: static;
+    }
+
+    .pickup-delivery-information-strip {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
+
+
+/* =========================================================
+   RESPONSIVE - MOBILE
+   ========================================================= */
+
+@media (max-width: 600px) {
+
+    .pickup-delivery-header-inner {
+        min-height: auto;
+
+        padding: 18px 22px;
+
+        display: flex;
+        flex-direction: column;
+
+        gap: 16px;
+    }
+
+    .pickup-delivery-logo {
+        font-size: 28px;
+    }
+
+    .pickup-delivery-navigation {
+        width: 100%;
+
+        justify-content: center;
+    }
+
+    .pickup-delivery-welcome {
+        padding: 42px 24px;
+    }
+
+    .pickup-delivery-welcome-inner {
+        flex-direction: column;
+
+        gap: 25px;
+    }
+
+    .pickup-delivery-welcome h1 {
+        font-size: 42px;
+
+        letter-spacing: -2px;
+    }
+
+    .pickup-delivery-customer {
+        width: 100%;
+        min-width: 0;
+
+        box-sizing: border-box;
+    }
+
+    .pickup-delivery-progress {
+        padding: 20px 22px;
+    }
+
+    .pickup-delivery-main {
+        padding: 50px 22px 60px;
+    }
+
+    .pickup-delivery-form-card {
+        padding: 28px 20px;
+    }
+
+    .pickup-delivery-section-heading h2 {
+        font-size: 40px;
+    }
+
+    .pickup-delivery-option {
+        grid-template-columns: 42px 1fr 20px;
+
+        padding: 20px 17px;
+
+        gap: 12px;
+    }
+
+    .pickup-delivery-option-icon {
+        width: 40px;
+        height: 40px;
+    }
+
+    .pickup-delivery-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .pickup-delivery-back-button,
+    .pickup-delivery-continue-button {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .pickup-delivery-summary-card {
+        padding: 27px 22px;
+    }
+
+    .pickup-summary-details {
+        grid-template-columns: 1fr;
+    }
+
+    .pickup-delivery-information-strip {
+        grid-template-columns: 1fr;
+    }
+
+    .pickup-delivery-information-strip > div {
+        justify-content: flex-start;
+
+        padding-left: 12%;
+
+        border-right: none;
+        border-bottom: 1px solid rgba(74, 44, 37, 0.12);
+    }
+
+    .pickup-delivery-information-strip > div:last-child {
+        border-bottom: none;
+    }
+
+    .pickup-delivery-bottom-navigation {
+        grid-template-columns: 1fr;
+    }
+
+    .pickup-delivery-bottom-link {
+        min-height: 100px;
+
+        justify-content: flex-start;
+
+        padding-left: 15%;
+
+        border-right: none;
+        border-bottom: 1px solid rgba(56, 40, 77, 0.12);
+    }
+
+    .pickup-delivery-bottom-link:last-child {
+        border-bottom: none;
+    }
+
+    .pickup-delivery-footer {
+        padding: 40px 25px;
+
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .pickup-delivery-footer > p {
+        text-align: left;
+    }
+
+}
+
+/* =========================================================

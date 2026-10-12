@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Update Order Status | CookieGram</title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/owner-order-status.css}"
+          href="/css/owner-order-status.css">
+</head>
+
+
+<body class="owner-status-page">
+
+    <header class="owner-status-header">
+
+        <div class="owner-status-header-inner">
+
+            <a th:href="@{/owner}"
+               href="/owner"
+               class="owner-status-logo">
+                CookieGram
+            </a>
+
+            <div class="owner-status-portal">
+                OWNER / ADMIN
+            </div>
+
+            <nav class="owner-status-navigation"
+                 aria-label="Owner navigation">
+
+                <a th:href="@{/owner}"
+                   href="/owner">
+                    ORDERS
+                </a>
+
+                <form th:action="@{/logout}"
+                      action="/logout"
+                      method="post">
+
+                    <button type="submit">
+                        LOGOUT
+                    </button>
+
+                </form>
+
+            </nav>
+
+        </div>
+
+    </header>
+
+
+    <main>
+
+        <section class="owner-status-hero">
+
+            <div class="owner-status-hero-inner">
+
+                <p class="owner-status-eyebrow">
+                    ORDER MANAGEMENT
+                </p>
+
+                <h1>
+                    Update Order<br>
+                    <span>Status</span>
+                </h1>
+
+                <p>
+                    Update the selected CookieGram order as it
+                    moves through the preparation workflow.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <section class="owner-status-content">
+
+            <div class="owner-status-layout">
+
+
+                <!-- SELECTED ORDER -->
+
+                <div class="owner-status-order-summary">
+
+                    <p class="owner-status-section-number">
+                        01 / SELECTED ORDER
+                    </p>
+
+                    <h2 th:text="'#' + ${order.orderNumber}">
+                        #CG-1000
+                    </h2>
+
+
+                    <div class="owner-status-summary-row">
+
+                        <span>
+                            CURRENT STATUS
+                        </span>
+
+                        <strong id="current-status-display"
+                                class="owner-status-pill"
+                                th:classappend="${#strings.equalsIgnoreCase(order.status, 'Pending')} ? ' pending' :
+                                                (${#strings.equalsIgnoreCase(order.status, 'Preparing')} ? ' preparing' :
+                                                (${#strings.equalsIgnoreCase(order.status, 'Ready')} ? ' ready' : ''))"
+                                th:text="${#strings.toUpperCase(order.status)}">
+                            PENDING
+                        </strong>
+
+                    </div>
+
+
+                    <div class="owner-status-summary-row">
+
+                        <span>
+                            REQUIRED DATE
+                        </span>
+
+                        <strong th:text="${order.requiredDate}">
+                            2026-10-11
+                        </strong>
+
+                    </div>
+
+
+                    <div class="owner-status-summary-row">
+
+                        <span>
+                            METHOD
+                        </span>
+
+                        <strong th:text="${order.orderMethod}">
+                            Pickup
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- UPDATE STATUS -->
+
+                <div class="owner-status-form-card">
+
+                    <p class="owner-status-section-number">
+                        02 / UPDATE STATUS
+                    </p>
+
+                    <h2>
+                        Choose the new status.
+                    </h2>
+
+                    <p class="owner-status-help">
+                        Select the appropriate status for this
+                        order and save the change.
+                    </p>
+
+
+                    <form th:action="@{/owner/order/status(id=${order.id})}"
+                          method="post"
+                          id="owner-status-form">
+
+                        <label for="new-order-status">
+                            NEW STATUS
+                        </label>
+
+
+                        <select id="new-order-status"
+                                name="orderStatus"
+                                required>
+
+                            <option value="">
+                                Select order status
+                            </option>
+
+                            <option value="Pending"
+                                    th:selected="${order.status == 'Pending'}">
+                                Pending
+                            </option>
+
+                            <option value="Preparing"
+                                    th:selected="${order.status == 'Preparing'}">
+                                Preparing
+                            </option>
+
+                            <option value="Ready"
+                                    th:selected="${order.status == 'Ready'}">
+                                Ready
+                            </option>
+
+                        </select>
+
+
+                        <button type="submit"
+                                class="owner-status-save">
+
+                            SAVE STATUS
+
+                            <span>
+                                →
+                            </span>
+
+                        </button>
+
+                    </form>
+
+
+                    <a th:href="@{/owner/order(id=${order.id})}"
+                       href="/owner/order"
+                       class="owner-status-back">
+
+                        ← BACK TO ORDER DETAILS
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <footer class="owner-status-footer">
+
+        <div>
+
+            <strong>
+                CookieGram
+            </strong>
+
+            <span>
+                Order Management
+            </span>
+
+        </div>
+
+        <p>
+            CookieGram Owner / Admin Portal
+        </p>
+
+    </footer>
+
+</body>
+
+</html>

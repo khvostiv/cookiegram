@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Order Details | CookieGram</title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/owner-order.css}"
+          href="/css/owner-order.css">
+</head>
+
+
+<body class="owner-order-page">
+
+    <header class="owner-order-header">
+
+        <div class="owner-order-header-inner">
+
+            <a th:href="@{/owner}"
+               href="/owner"
+               class="owner-order-logo">
+                CookieGram
+            </a>
+
+            <div class="owner-order-portal">
+                OWNER / ADMIN
+            </div>
+
+            <nav class="owner-order-navigation"
+                 aria-label="Owner navigation">
+
+                <a th:href="@{/owner}"
+                   href="/owner">
+                    ORDERS
+                </a>
+
+                <form th:action="@{/logout}"
+                      action="/logout"
+                      method="post">
+
+                    <button type="submit">
+                        LOGOUT
+                    </button>
+
+                </form>
+
+            </nav>
+
+        </div>
+
+    </header>
+
+
+    <main>
+
+        <section class="owner-order-hero">
+
+            <div class="owner-order-hero-inner">
+
+                <div>
+
+                    <p class="owner-order-eyebrow">
+                        ORDER MANAGEMENT
+                    </p>
+
+                    <h1>
+                        Order<br>
+                        <span>Details</span>
+                    </h1>
+
+                    <p class="owner-order-intro">
+                        Review the complete CookieGram order,
+                        customer information and fulfillment details
+                        before updating its status.
+                    </p>
+
+                </div>
+
+
+                <div class="owner-order-summary-card">
+
+                    <p>
+                        ORDER NUMBER
+                    </p>
+
+                    <strong th:text="'#' + ${order.orderNumber}">
+                        #CG-1000
+                    </strong>
+
+
+                    <div class="owner-order-summary-row">
+
+                        <span>
+                            STATUS
+                        </span>
+
+                        <b class="owner-order-status"
+                           th:text="${#strings.toUpperCase(order.status)}">
+                            PENDING
+                        </b>
+
+                    </div>
+
+
+                    <div class="owner-order-summary-row">
+
+                        <span>
+                            REQUIRED DATE
+                        </span>
+
+                        <b th:text="${order.requiredDate}">
+                            2026-10-11
+                        </b>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <section class="owner-order-content">
+
+            <div class="owner-order-section-heading">
+
+                <p>
+                    01 / ORDER INFORMATION
+                </p>
+
+                <h2>
+                    What the customer ordered.
+                </h2>
+
+            </div>
+
+
+            <div class="owner-order-information-grid">
+
+
+                <!-- PRODUCT INFORMATION -->
+
+                <article class="owner-order-card owner-order-product">
+
+                    <span class="owner-order-card-number">
+                        01
+                    </span>
+
+                    <p class="owner-order-card-label">
+                        PRODUCT
+                    </p>
+
+                    <h3 th:text="${order.productName}">
+                        Chocolate Chip Cookie Pizza
+                    </h3>
+
+
+                    <div class="owner-order-data-row">
+
+                        <span>
+                            Quantity
+                        </span>
+
+                        <strong th:text="${order.quantity}">
+                            1
+                        </strong>
+
+                    </div>
+
+
+                    <div class="owner-order-data-row">
+
+                        <span>
+                            Icing Color
+                        </span>
+
+                        <strong th:text="${order.icingColor}">
+                            Pink
+                        </strong>
+
+                    </div>
+
+
+                    <div class="owner-order-data-row">
+
+                        <span>
+                            Icing Message
+                        </span>
+
+                        <strong th:text="${order.cookieMessage}">
+                            Happy Birthday!
+                        </strong>
+
+                    </div>
+
+
+                    <div class="owner-order-data-row">
+
+                        <span>
+                            Method
+                        </span>
+
+                        <strong th:text="${order.orderMethod}">
+                            Pickup
+                        </strong>
+
+                    </div>
+
+
+                    <div class="owner-order-data-row">
+
+                        <span>
+                            Required Time
+                        </span>
+
+                        <strong th:text="${order.requiredTime}">
+                            2:00 PM
+                        </strong>
+
+                    </div>
+
+                </article>
+
+
+
+                <!-- CUSTOMER INFORMATION -->
+
+                <article class="owner-order-card">
+
+                    <span class="owner-order-card-number">
+                        02
+                    </span>
+
+                    <p class="owner-order-card-label">
+                        CUSTOMER
+                    </p>
+
+                    <h3>
+                        Customer Information
+                    </h3>
+
+
+                    <div class="owner-order-data-row">
+
+                        <span>
+                            Name
+                        </span>
+
+                        <strong th:text="${order.firstName + ' ' + order.lastName}">
+                            Sample Customer
+                        </strong>
+
+                    </div>
+
+
+                    <div class="owner-order-data-row">
+
+                        <span>
+                            Email
+                        </span>
+
+                        <strong th:text="${order.email}">
+                            customer@example.com
+                        </strong>
+
+                    </div>
+
+
+                    <div class="owner-order-data-row">
+
+                        <span>
+                            Phone
+                        </span>
+
+                        <strong th:text="${order.phone}">
+                            905-555-0100
+                        </strong>
+
+                    </div>
+
+
+                    <div class="owner-order-data-row">
+
+                        <span>
+                            Fulfillment
+                        </span>
+
+                        <strong th:text="${order.orderMethod}">
+                            Pickup
+                        </strong>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+
+            <p class="owner-order-demo-note">
+                Order information loaded from the CookieGram backend database.
+            </p>
+
+
+            <div class="owner-order-actions">
+
+                <a th:href="@{/owner}"
+                   href="/owner"
+                   class="owner-order-back">
+
+                    ← BACK TO ORDERS
+
+                </a>
+
+
+                <a th:href="@{/owner/order/status(id=${order.id})}"
+                   href="/owner/order/status"
+                   class="owner-order-update">
+
+                    UPDATE STATUS
+
+                    <span>
+                        →
+                    </span>
+
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <footer class="owner-order-footer">
+
+        <div>
+
+            <strong>
+                CookieGram
+            </strong>
+
+            <span>
+                Order Management
+            </span>
+
+        </div>
+
+        <p>
+            CookieGram Owner / Admin Portal
+        </p>
+
+    </footer>
+
+</body>
+
+</html>

@@ -1,0 +1,218 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #f3ead5;
+    color: #38284d;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+header {
+    min-height: 90px;
+    padding: 0 7%;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    background: white;
+    border-top: 10px solid #f7df4f;
+}
+
+.logo {
+    color: #38284d;
+    text-decoration: none;
+    font-family: "Brush Script MT", "Segoe Script", cursive;
+    font-size: 34px;
+    font-weight: 700;
+}
+
+header > span {
+    color: #cf2f4e;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 2.5px;
+}
+
+header form {
+    justify-self: end;
+}
+
+header button {
+    padding: 12px 20px;
+    border: 2px solid #38284d;
+    background: white;
+    font-size: 10px;
+    font-weight: 900;
+    cursor: pointer;
+}
+
+.hero {
+    padding: 75px 7%;
+    background: #f7df4f;
+}
+
+.hero p {
+    margin: 0 0 15px;
+    color: #cf2f4e;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 3px;
+}
+
+.hero h1 {
+    margin: 0;
+    font-size: clamp(55px,7vw,95px);
+    line-height: .9;
+    letter-spacing: -5px;
+}
+
+.hero h1 span {
+    color: #cf2f4e;
+}
+
+main {
+    padding: 70px 7% 100px;
+}
+
+.status-card {
+    max-width: 900px;
+    margin: auto;
+    padding: 45px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 8px 8px 0 rgba(56,40,77,.12);
+}
+
+.current-status {
+    margin-bottom: 35px;
+    padding: 25px;
+    background: #b8e1e8;
+    border-radius: 8px;
+}
+
+.current-status span {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+}
+
+.current-status strong {
+    font-size: 30px;
+}
+
+.status-form > p {
+    margin: 0 0 10px;
+    color: #cf2f4e;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 2px;
+}
+
+.status-form h2 {
+    margin: 0 0 30px;
+    font-size: 42px;
+    letter-spacing: -2px;
+}
+
+.status-form label {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+}
+
+.status-form select {
+    width: 100%;
+    min-height: 55px;
+    padding: 0 15px;
+    border: 2px solid #38284d;
+    background: white;
+    color: #38284d;
+    font-weight: 700;
+}
+
+.status-form button {
+    width: 100%;
+    min-height: 58px;
+    margin-top: 20px;
+    padding: 0 22px;
+    border: 0;
+    background: #cf2f4e;
+    color: white;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+    cursor: pointer;
+    box-shadow: 5px 5px 0 #38284d;
+}
+
+.success-message {
+    display: none;
+    margin-top: 25px;
+    padding: 16px;
+    background: #dce8cf;
+    color: #355031;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.actions {
+    margin-top: 35px;
+    padding-top: 25px;
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid #eadfce;
+}
+
+.actions a {
+    color: #38284d;
+    text-decoration: none;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 1px;
+}
+
+footer {
+    min-height: 120px;
+    padding: 30px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #b8e1e8;
+}
+
+footer strong {
+    font-family: "Brush Script MT", "Segoe Script", cursive;
+    font-size: 28px;
+}
+
+footer span {
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+}
+
+@media(max-width:600px) {
+    header > span {
+        display: none;
+    }
+
+    header {
+        grid-template-columns: 1fr auto;
+    }
+
+    .status-card {
+        padding: 28px 22px;
+    }
+
+    .actions {
+        flex-direction: column;
+        gap: 20px;
+    }
+}

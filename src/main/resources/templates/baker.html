@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Baker Orders | CookieGram</title>
+<link rel="stylesheet" th:href="@{/css/baker.css}" href="/css/baker.css">
+</head>
+
+<body>
+
+	<header class="baker-header">
+		<a class="logo" th:href="@{/baker}" href="/baker">CookieGram</a> <span>BAKER
+			PORTAL</span>
+
+		<form th:action="@{/logout}" action="/logout" method="post">
+			<button type="submit">LOGOUT</button>
+		</form>
+	</header>
+
+	<section class="hero">
+		<p>COOKIEGRAM BAKER</p>
+		<h1>
+			Orders to<br>
+			<span>Prepare.</span>
+		</h1>
+
+		<p class="hero-text">View assigned preparation orders and open an
+			order to see the information required for preparation.</p>
+	</section>
+
+	<main class="orders">
+
+		<div class="section-heading">
+			<div>
+				<p>01 / PREPARATION QUEUE</p>
+				<h2>Welcome, Baker.</h2>
+			</div>
+
+			<div class="total-box">
+				<span>TOTAL ORDERS TODAY</span> <strong id="totalOrders">3</strong>
+			</div>
+		</div>
+
+		<div class="tools">
+			<label for="orderFilter">SHOW ORDERS</label> <select id="orderFilter"
+				onchange="filterOrders()">
+				<option value="all">All Orders</option>
+				<option value="today">Today</option>
+				<option value="upcoming">Upcoming</option>
+			</select>
+		</div>
+
+		<div class="table-wrapper">
+			<table>
+				<thead>
+					<tr>
+						<th>ORDER #</th>
+						<th>REQUIRED DATE</th>
+						<th>QUANTITY</th>
+						<th>STATUS</th>
+						<th>ACTION</th>
+					</tr>
+				</thead>
+
+				<tbody id="orderTable">
+
+					<tr th:each="order : ${orders}"
+						th:attr="data-filter=${order.requiredDate.equals(today)} ? 'today' : 'upcoming'">
+
+						<td th:text="${order.orderNumber}">CG-1000</td>
+
+						<td th:text="${order.requiredDate}">2026-10-12</td>
+
+						<td th:text="${order.quantity}">1</td>
+
+						<td><span class="status"
+							th:classappend="${#strings.equalsIgnoreCase(order.status, 'Pending')} ? ' pending' :
+                                  (${#strings.equalsIgnoreCase(order.status, 'Preparing')} ? ' preparing' :
+                                  (${#strings.equalsIgnoreCase(order.status, 'Ready')} ? ' ready' : ''))"
+							th:text="${#strings.toUpperCase(order.status)}"> PENDING </span>
+						</td>
+
+						<td><a th:href="@{/baker/order(id=${order.id})}"> VIEW →
+						</a></td>
+
+					</tr>
+
+				</tbody>
+			</table>
+		</div>
+
+	</main>
+
+	<footer>
+		<strong>CookieGram</strong> <span>BAKER ORDER PREPARATION</span>
+	</footer>
+
+	<script>
+    function filterOrders() {
+        const filter = document.getElementById("orderFilter").value;
+        const rows = document.querySelectorAll("#orderTable tr");
+
+        let todayCount = 0;
+
+        rows.forEach(row => {
+            const type = row.getAttribute("data-filter");
+
+            if (filter === "all" || type === filter) {
+                row.style.display = "";
+            } else {
+                row.style.display = "none";
+            }
+
+            if (type === "today") {
+                todayCount++;
+            }
+        });
+
+        document.getElementById("totalOrders").textContent = todayCount;
+    }
+</script>
+
+</body>
+</html>

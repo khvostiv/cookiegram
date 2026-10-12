@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Order Confirmation | CookieGram</title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/order-confirmation.css}"
+          href="/css/order-confirmation.css">
+</head>
+
+<body class="order-confirmation-page">
+
+<header class="order-confirmation-header">
+
+    <div class="order-confirmation-header-inner">
+
+        <a class="order-confirmation-logo"
+           th:href="@{/}"
+           href="/">
+            CookieGram
+        </a>
+
+        <nav class="order-confirmation-navigation">
+
+            <a th:href="@{/}"
+               href="/">
+                HOME
+            </a>
+
+            <a th:href="@{/customer}"
+               href="/customer">
+                MY COOKIEGRAM
+            </a>
+
+        </nav>
+
+    </div>
+
+</header>
+
+
+<main>
+
+    <!-- HERO -->
+
+    <section class="order-confirmation-hero">
+
+        <div class="order-confirmation-hero-inner">
+
+            <div class="order-confirmation-check">
+                ✓
+            </div>
+
+            <p class="order-confirmation-eyebrow">
+                ORDER RECEIVED
+            </p>
+
+            <h1>
+                Thank you for
+                <span>your order!</span>
+            </h1>
+
+            <p class="order-confirmation-hero-description">
+                Your CookieGram order has been received.
+                Keep your order number for reference.
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- CONFIRMATION -->
+
+    <section class="order-confirmation-content">
+
+        <div class="order-confirmation-content-inner">
+
+            <!-- ORDER NUMBER -->
+
+            <div class="order-confirmation-number-card">
+
+                <div>
+
+                    <small>
+                        ORDER NUMBER
+                    </small>
+
+                    <strong id="confirmation-order-number">
+                        #CG-1003
+                    </strong>
+
+                </div>
+
+                <span class="order-confirmation-status">
+                    ORDER RECEIVED
+                </span>
+
+            </div>
+
+
+            <!-- ORDER CARD -->
+
+            <article class="order-confirmation-card">
+
+                <div class="order-confirmation-card-heading">
+
+                    <p>
+                        COOKIEGRAM ORDER
+                    </p>
+
+                    <h2>
+                        Order Summary
+                    </h2>
+
+                </div>
+
+
+                <div class="order-confirmation-details">
+
+                    <div class="order-confirmation-detail">
+
+                        <small>
+                            PRODUCT
+                        </small>
+
+                        <strong>
+                            Pizza-Sized Chocolate Chip Cookie
+                        </strong>
+
+                    </div>
+
+
+                    <div class="order-confirmation-detail">
+
+                        <small>
+                            QUANTITY
+                        </small>
+
+                        <strong id="confirmation-quantity">
+                            1
+                        </strong>
+
+                    </div>
+
+
+                    <div class="order-confirmation-detail">
+
+                        <small>
+                            ICING COLOR
+                        </small>
+
+                        <strong id="confirmation-icing">
+                            Pink
+                        </strong>
+
+                    </div>
+
+
+                    <div class="order-confirmation-detail">
+
+                        <small>
+                            OCCASION
+                        </small>
+
+                        <strong id="confirmation-occasion">
+                            General
+                        </strong>
+
+                    </div>
+
+
+                    <div class="order-confirmation-detail full-width">
+
+                        <small>
+                            ICING MESSAGE
+                        </small>
+
+                        <strong id="confirmation-message">
+                            Happy Birthday!
+                        </strong>
+
+                    </div>
+
+
+                    <div class="order-confirmation-detail">
+
+                        <small>
+                            ORDER METHOD
+                        </small>
+
+                        <strong id="confirmation-method">
+                            Pickup
+                        </strong>
+
+                    </div>
+
+
+                    <div class="order-confirmation-detail">
+
+                        <small>
+                            REQUIRED DATE
+                        </small>
+
+                        <strong id="confirmation-date">
+                            Selected Date
+                        </strong>
+
+                    </div>
+
+
+                    <div class="order-confirmation-detail full-width">
+
+                        <small>
+                            CUSTOMER EMAIL
+                        </small>
+
+                        <strong id="confirmation-email">
+                            —
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div class="order-confirmation-total">
+
+                    <div>
+
+                        <small>
+                            ORDER TOTAL
+                        </small>
+
+                        <span>
+                            CookieGram order total
+                        </span>
+
+                    </div>
+
+                    <strong id="confirmation-total">
+                        $24.99
+                    </strong>
+
+                </div>
+
+
+                <div class="order-confirmation-email">
+
+                    <span>
+                        ✓
+                    </span>
+
+                    <div>
+
+                        <strong>
+                            ORDER INFORMATION SAVED
+                        </strong>
+
+                        <p>
+                            Your order details are shown above.
+                            Email is the primary notification
+                            method for CookieGram orders.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <a th:href="@{/}"
+                   href="/"
+                   class="order-confirmation-home-button">
+
+                    <span>
+                        BACK TO HOME
+                    </span>
+
+                    <strong>
+                        →
+                    </strong>
+
+                </a>
+
+            </article>
+
+        </div>
+
+    </section>
+
+
+    <!-- NEXT -->
+
+    <section class="order-confirmation-next">
+
+        <div class="order-confirmation-next-inner">
+
+            <div class="order-confirmation-next-heading">
+
+                <p>
+                    WHAT HAPPENS NEXT?
+                </p>
+
+                <h2>
+                    Your CookieGram journey.
+                </h2>
+
+            </div>
+
+
+            <div class="order-confirmation-next-grid">
+
+                <article>
+
+                    <span>01</span>
+
+                    <h3>
+                        ORDER REVIEW
+                    </h3>
+
+                    <p>
+                        CookieGram staff can review the order
+                        information and required date.
+                    </p>
+
+                </article>
+
+
+                <article>
+
+                    <span>02</span>
+
+                    <h3>
+                        PREPARATION
+                    </h3>
+
+                    <p>
+                        Your personalized CookieGram can move
+                        through preparation according to the
+                        order schedule.
+                    </p>
+
+                </article>
+
+
+                <article>
+
+                    <span>03</span>
+
+                    <h3>
+                        PICKUP OR DELIVERY
+                    </h3>
+
+                    <p>
+                        Your selected pickup or GTA delivery
+                        method is associated with the order.
+                    </p>
+
+                </article>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- SUPPORT -->
+
+    <section class="order-confirmation-support">
+
+        <div class="order-confirmation-support-inner">
+
+            <div>
+
+                <h3>
+                    Need help with your order?
+                </h3>
+
+                <p>
+                    Order changes or cancellations may be
+                    requested up to 24 hours before production.
+                </p>
+
+            </div>
+
+
+            <a th:href="@{/}"
+               href="/">
+                COOKIEGRAM HOME
+            </a>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<footer class="order-confirmation-footer">
+
+    <div>
+
+        <strong>
+            CookieGram
+        </strong>
+
+        <span>
+            Personalized cookies for special moments.
+        </span>
+
+    </div>
+
+    <p>
+        Pizza-sized chocolate chip cookies
+        with personalized icing messages.
+    </p>
+
+</footer>
+
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    function storedValue(key, fallback) {
+
+        const value =
+            sessionStorage.getItem(key);
+
+        if (!value || value.trim() === "") {
+            return fallback;
+        }
+
+        return value;
+    }
+
+
+    const quantity =
+        storedValue(
+            "cookiegramQuantity",
+            "1"
+        );
+
+    const icing =
+        storedValue(
+            "cookiegramIcing",
+            "Pink"
+        );
+
+    const occasion =
+        storedValue(
+            "cookiegramOccasion",
+            "General"
+        );
+
+    const message =
+        storedValue(
+            "cookiegramMessage",
+            "Happy Birthday!"
+        );
+
+    const method =
+        storedValue(
+            "cookiegramOrderMethod",
+            "Pickup"
+        );
+
+    const requiredDate =
+        storedValue(
+            "cookiegramRequiredDate",
+            "Selected Date"
+        );
+
+    const email =
+        storedValue(
+            "cookiegramEmail",
+            "—"
+        );
+
+    const total =
+        storedValue(
+            "cookiegramOrderTotal",
+            "24.99"
+        );
+
+
+    document.getElementById(
+        "confirmation-quantity"
+    ).textContent =
+        quantity;
+
+
+    document.getElementById(
+        "confirmation-icing"
+    ).textContent =
+        icing;
+
+
+    document.getElementById(
+        "confirmation-occasion"
+    ).textContent =
+        occasion;
+
+
+    document.getElementById(
+        "confirmation-message"
+    ).textContent =
+        message;
+
+
+    document.getElementById(
+        "confirmation-method"
+    ).textContent =
+        method;
+
+
+    document.getElementById(
+        "confirmation-date"
+    ).textContent =
+        requiredDate;
+
+
+    document.getElementById(
+        "confirmation-email"
+    ).textContent =
+        email;
+
+
+    document.getElementById(
+        "confirmation-total"
+    ).textContent =
+        "$" + Number(total).toFixed(2);
+
+});
+
+</script>
+
+</body>
+</html>w

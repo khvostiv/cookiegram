@@ -1,0 +1,264 @@
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+}
+
+.register-page {
+    min-height: 100vh;
+    background: #fffaf4;
+    color: #38284d;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.register-header {
+    background: #ffffff;
+    border-bottom: 1px solid #eeeeee;
+}
+
+.register-header-inner {
+    width: 100%;
+    max-width: 1500px;
+    min-height: 86px;
+    margin: 0 auto;
+    padding: 0 6%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.register-logo {
+    color: #c72f4d;
+    font-family: "Segoe Script", "Brush Script MT", cursive;
+    font-size: 32px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.register-login-link {
+    color: #17172a;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1.3px;
+    text-decoration: none;
+}
+
+.register-main {
+    min-height: calc(100vh - 86px);
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+}
+
+.register-intro {
+    padding: 70px 8%;
+    display: flex;
+    align-items: center;
+    background: #f7df4f;
+}
+
+.register-intro > div {
+    max-width: 650px;
+}
+
+.register-eyebrow {
+    margin: 0 0 16px;
+    color: #b32843;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 3px;
+}
+
+.register-intro h1 {
+    margin: 0;
+    color: #4a2c25;
+    font-family: "Arial Rounded MT Bold", "Trebuchet MS", Arial, sans-serif;
+    font-size: clamp(50px, 5vw, 76px);
+    font-weight: 900;
+    line-height: 0.96;
+    letter-spacing: -3px;
+}
+
+.register-intro h1 span {
+    display: block;
+    color: #c72f4d;
+}
+
+.register-intro > div > p:last-child {
+    max-width: 520px;
+    margin: 25px 0 0;
+    color: #60483f;
+    font-size: 15px;
+    line-height: 1.75;
+}
+
+.register-form-section {
+    padding: 60px 7%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #d9c8eb;
+}
+
+.register-card {
+    width: 100%;
+    max-width: 620px;
+    padding: 45px;
+    background: #b8e1e8;
+    border-radius: 20px;
+    box-shadow: 9px 9px 0 rgba(56, 40, 77, 0.14);
+}
+
+.register-card-label {
+    margin: 0 0 9px;
+    color: #c72f4d;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 2.3px;
+}
+
+.register-card h2 {
+    margin: 0;
+    color: #38284d;
+    font-family: "Arial Rounded MT Bold", "Trebuchet MS", Arial, sans-serif;
+    font-size: 43px;
+    font-weight: 900;
+    letter-spacing: -2px;
+}
+
+.register-card-description {
+    margin: 12px 0 28px;
+    color: #315a68;
+    font-size: 13px;
+}
+
+.register-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.register-name-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.register-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.register-field label {
+    color: #38284d;
+    font-size: 8px;
+    font-weight: 900;
+    letter-spacing: 1.3px;
+}
+
+.register-field input {
+    min-height: 50px;
+    padding: 0 15px;
+    border: 2px solid rgba(56, 40, 77, 0.15);
+    border-radius: 7px;
+    outline: none;
+    background: #ffffff;
+    color: #38284d;
+    font-size: 13px;
+}
+
+.register-field input:focus {
+    border-color: #6b4f8f;
+}
+
+.register-error {
+    margin: 0;
+    padding: 12px 14px;
+    background: #f3cccc;
+    color: #8f1f38;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.register-button {
+    min-height: 53px;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: 2px solid #c72f4d;
+    border-radius: 7px;
+    background: #c72f4d;
+    color: #ffffff;
+    box-shadow: 4px 4px 0 #38284d;
+    cursor: pointer;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 1px;
+}
+
+.register-existing-account {
+    margin: 27px 0 0;
+    color: #5f4c69;
+    text-align: center;
+    font-size: 11px;
+}
+
+.register-existing-account a {
+    color: #c72f4d;
+    font-weight: 900;
+    text-decoration: none;
+}
+
+.register-guest-link {
+    display: block;
+    margin-top: 18px;
+    color: #38284d;
+    text-align: center;
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    text-decoration: none;
+}
+
+@media (max-width: 850px) {
+
+    .register-main {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+
+    .register-header-inner {
+        min-height: 75px;
+        padding: 0 24px;
+    }
+
+    .register-intro {
+        padding: 55px 25px;
+    }
+
+    .register-intro h1 {
+        font-size: 45px;
+    }
+
+    .register-form-section {
+        padding: 45px 20px;
+    }
+
+    .register-card {
+        padding: 30px 22px;
+    }
+
+    .register-name-row {
+        grid-template-columns: 1fr;
+    }
+}

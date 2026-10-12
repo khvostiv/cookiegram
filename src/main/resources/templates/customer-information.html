@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Customer Information | CookieGram</title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/customer-information.css}"
+          href="/css/customer-information.css">
+</head>
+
+<body class="customer-information-page">
+
+<header class="customer-information-header">
+
+    <div class="customer-information-header-inner">
+
+        <a class="customer-information-logo"
+           th:href="@{/}"
+           href="/">
+            CookieGram
+        </a>
+
+        <nav class="customer-information-navigation">
+
+            <a th:href="@{/}"
+               href="/">
+                HOME
+            </a>
+
+            <a th:href="@{/customer}"
+               href="/customer">
+                MY COOKIEGRAM
+            </a>
+
+            <a th:href="@{/cart}"
+               href="/cart">
+                CART
+            </a>
+
+        </nav>
+
+    </div>
+
+</header>
+
+
+<main>
+
+    <!-- HERO -->
+
+    <section class="customer-information-hero">
+
+        <div class="customer-information-hero-inner">
+
+            <div>
+
+                <p class="customer-information-eyebrow">
+                    ONLINE ORDER
+                </p>
+
+                <h1>
+                    Tell us
+                    <span>about you.</span>
+                </h1>
+
+                <p class="customer-information-hero-description">
+                    Enter the contact information we need
+                    for your CookieGram order.
+                </p>
+
+            </div>
+
+
+            <div class="customer-information-step">
+
+                <small>STEP</small>
+
+                <strong>04</strong>
+
+                <span>
+                    Customer information
+                </span>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- CUSTOMER INFORMATION -->
+
+    <section class="customer-information-content">
+
+        <div class="customer-information-content-inner">
+
+            <!-- FORM -->
+
+            <div class="customer-information-form-card">
+
+                <p class="customer-information-section-label">
+                    CUSTOMER DETAILS
+                </p>
+
+                <h2>
+                    Your information
+                </h2>
+
+                <p class="customer-information-intro">
+                    Please provide accurate contact information
+                    so CookieGram can identify and communicate
+                    information about your order.
+                </p>
+
+
+                <form id="customer-information-form"
+                      class="customer-information-form"
+                      novalidate>
+
+                    <div class="customer-information-form-grid">
+
+                        <!-- FIRST NAME -->
+
+                        <div class="customer-information-field">
+
+                            <label for="first-name">
+                                FIRST NAME
+                                <span>*</span>
+                            </label>
+
+                            <input type="text"
+                                   id="first-name"
+                                   name="firstName"
+                                   placeholder="Enter first name"
+                                   autocomplete="given-name"
+                                   required>
+
+                            <small>
+                                Minimum 2 characters.
+                            </small>
+
+                        </div>
+
+
+                        <!-- LAST NAME -->
+
+                        <div class="customer-information-field">
+
+                            <label for="last-name">
+                                LAST NAME
+                                <span>*</span>
+                            </label>
+
+                            <input type="text"
+                                   id="last-name"
+                                   name="lastName"
+                                   placeholder="Enter last name"
+                                   autocomplete="family-name"
+                                   required>
+
+                            <small>
+                                Minimum 2 characters.
+                            </small>
+
+                        </div>
+
+
+                        <!-- EMAIL -->
+
+                        <div class="customer-information-field full-width">
+
+                            <label for="customer-email">
+                                EMAIL ADDRESS
+                                <span>*</span>
+                            </label>
+
+                            <input type="email"
+                                   id="customer-email"
+                                   name="email"
+                                   placeholder="example@email.com"
+                                   autocomplete="email"
+                                   required>
+
+                            <small>
+                                Order information will use this email address.
+                            </small>
+
+                        </div>
+
+
+                        <!-- PHONE -->
+
+                        <div class="customer-information-field full-width">
+
+                            <label for="customer-phone">
+                                PHONE NUMBER
+                                <span>*</span>
+                            </label>
+
+                            <input type="tel"
+                                   id="customer-phone"
+                                   name="phone"
+                                   placeholder="1234567890"
+                                   inputmode="numeric"
+                                   autocomplete="tel"
+                                   maxlength="14"
+                                   required>
+
+                            <small>
+                                Enter a valid 10-digit phone number.
+                            </small>
+
+                        </div>
+
+                    </div>
+
+
+                    <p id="customer-information-error"
+                       class="customer-information-error"
+                       hidden>
+                    </p>
+
+
+                    <button type="submit"
+                            class="customer-information-continue">
+
+                        <span>
+                            CONTINUE TO ORDER REVIEW
+                        </span>
+
+                        <strong>
+                            →
+                        </strong>
+
+                    </button>
+
+                </form>
+
+            </div>
+
+
+            <!-- SIDE INFORMATION -->
+
+            <aside class="customer-information-side-card">
+
+                <span>
+                    04
+                </span>
+
+                <h3>
+                    Why we need this
+                </h3>
+
+                <p>
+                    Your contact information helps CookieGram
+                    connect your order with the correct customer.
+                </p>
+
+
+                <div class="customer-information-note">
+
+                    <span>01</span>
+
+                    <div>
+
+                        <strong>
+                            ORDER CONTACT
+                        </strong>
+
+                        <p>
+                            Your email is the primary contact
+                            information for your order.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="customer-information-note">
+
+                    <span>02</span>
+
+                    <div>
+
+                        <strong>
+                            ORDER QUESTIONS
+                        </strong>
+
+                        <p>
+                            Your phone number gives CookieGram
+                            another way to contact you if needed.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="customer-information-note">
+
+                    <span>03</span>
+
+                    <div>
+
+                        <strong>
+                            FINAL REVIEW
+                        </strong>
+
+                        <p>
+                            You can review this information
+                            before completing your order.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </aside>
+
+        </div>
+
+    </section>
+
+
+    <!-- BOTTOM NAVIGATION -->
+
+    <section class="customer-information-bottom">
+
+        <div class="customer-information-bottom-inner">
+
+            <a th:href="@{/pickup-delivery}"
+               href="/pickup-delivery">
+
+                <span>←</span>
+
+                <div>
+                    <small>BACK</small>
+                    <strong>PICKUP / DELIVERY</strong>
+                </div>
+
+            </a>
+
+
+            <a href="#customer-information-form">
+
+                <span>→</span>
+
+                <div>
+                    <small>NEXT</small>
+                    <strong>ORDER REVIEW</strong>
+                </div>
+
+            </a>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<footer class="customer-information-footer">
+
+    <div>
+
+        <strong>
+            CookieGram
+        </strong>
+
+        <span>
+            Personalized cookies for special moments.
+        </span>
+
+    </div>
+
+    <p>
+        Pizza-sized chocolate chip cookies
+        with personalized icing messages.
+    </p>
+
+</footer>
+
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const form =
+        document.getElementById("customer-information-form");
+
+    const firstNameInput =
+        document.getElementById("first-name");
+
+    const lastNameInput =
+        document.getElementById("last-name");
+
+    const emailInput =
+        document.getElementById("customer-email");
+
+    const phoneInput =
+        document.getElementById("customer-phone");
+
+    const errorMessage =
+        document.getElementById("customer-information-error");
+
+
+    function restoreInformation() {
+
+        firstNameInput.value =
+            sessionStorage.getItem("cookiegramFirstName") || "";
+
+        lastNameInput.value =
+            sessionStorage.getItem("cookiegramLastName") || "";
+
+        emailInput.value =
+            sessionStorage.getItem("cookiegramEmail") || "";
+
+        phoneInput.value =
+            sessionStorage.getItem("cookiegramPhone") || "";
+    }
+
+
+    phoneInput.addEventListener("input", function () {
+
+        phoneInput.value =
+            phoneInput.value.replace(/\D/g, "").slice(0, 10);
+    });
+
+
+    form.addEventListener("submit", function (event) {
+
+        event.preventDefault();
+
+        const firstName =
+            firstNameInput.value.trim();
+
+        const lastName =
+            lastNameInput.value.trim();
+
+        const email =
+            emailInput.value.trim();
+
+        const phone =
+            phoneInput.value.replace(/\D/g, "");
+
+        const emailPattern =
+            /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+
+        if (firstName.length < 2) {
+
+            showError(
+                "Please enter a valid first name."
+            );
+
+            firstNameInput.focus();
+            return;
+        }
+
+
+        if (lastName.length < 2) {
+
+            showError(
+                "Please enter a valid last name."
+            );
+
+            lastNameInput.focus();
+            return;
+        }
+
+
+        if (!emailPattern.test(email)) {
+
+            showError(
+                "Please enter a valid email address."
+            );
+
+            emailInput.focus();
+            return;
+        }
+
+
+        if (phone.length !== 10) {
+
+            showError(
+                "Please enter a valid 10-digit phone number."
+            );
+
+            phoneInput.focus();
+            return;
+        }
+
+
+        errorMessage.hidden = true;
+
+
+        sessionStorage.setItem(
+            "cookiegramFirstName",
+            firstName
+        );
+
+        sessionStorage.setItem(
+            "cookiegramLastName",
+            lastName
+        );
+
+        sessionStorage.setItem(
+            "cookiegramEmail",
+            email
+        );
+
+        sessionStorage.setItem(
+            "cookiegramPhone",
+            phone
+        );
+
+
+        window.location.href =
+            "/order-review";
+    });
+
+
+    function showError(message) {
+
+        errorMessage.textContent =
+            message;
+
+        errorMessage.hidden =
+            false;
+    }
+
+
+    restoreInformation();
+
+});
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Order Review | CookieGram</title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/order-review.css}"
+          href="/css/order-review.css">
+</head>
+
+<body class="order-review-page">
+
+<header class="order-review-header">
+
+    <div class="order-review-header-inner">
+
+        <a class="order-review-logo"
+           th:href="@{/}"
+           href="/">
+            CookieGram
+        </a>
+
+        <nav class="order-review-navigation">
+
+            <a th:href="@{/}"
+               href="/">
+                HOME
+            </a>
+
+            <a th:href="@{/customer}"
+               href="/customer">
+                MY COOKIEGRAM
+            </a>
+
+            <a th:href="@{/cart}"
+               href="/cart">
+                CART
+            </a>
+
+        </nav>
+
+    </div>
+
+</header>
+
+
+<main>
+
+    <!-- HERO -->
+
+    <section class="order-review-hero">
+
+        <div class="order-review-hero-inner">
+
+            <div>
+
+                <p class="order-review-eyebrow">
+                    FINAL CHECK
+                </p>
+
+                <h1>
+                    Review your
+                    <span>order.</span>
+                </h1>
+
+                <p class="order-review-hero-description">
+                    Check your CookieGram, order method,
+                    required date and customer information
+                    before completing the order.
+                </p>
+
+            </div>
+
+
+            <div class="order-review-step">
+
+                <small>STEP</small>
+
+                <strong>05</strong>
+
+                <span>
+                    Review order
+                </span>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- CONTENT -->
+
+    <section class="order-review-content">
+
+        <div class="order-review-content-inner">
+
+            <div class="order-review-main">
+
+                <!-- COOKIE DETAILS -->
+
+                <article class="order-review-card">
+
+                    <div class="order-review-card-heading">
+
+                        <div>
+
+                            <span>01</span>
+
+                            <h2>
+                                Cookie Details
+                            </h2>
+
+                        </div>
+
+                        <a th:href="@{/cookie-details}"
+                           href="/cookie-details">
+                            EDIT
+                        </a>
+
+                    </div>
+
+
+                    <div class="order-review-details-grid">
+
+                        <div class="order-review-detail">
+
+                            <small>
+                                PRODUCT
+                            </small>
+
+                            <strong>
+                                Pizza-Sized Chocolate Chip Cookie
+                            </strong>
+
+                        </div>
+
+
+                        <div class="order-review-detail">
+
+                            <small>
+                                QUANTITY
+                            </small>
+
+                            <strong id="review-quantity">
+                                1
+                            </strong>
+
+                        </div>
+
+
+                        <div class="order-review-detail">
+
+                            <small>
+                                OCCASION
+                            </small>
+
+                            <strong id="review-occasion">
+                                General
+                            </strong>
+
+                        </div>
+
+
+                        <div class="order-review-detail">
+
+                            <small>
+                                ICING COLOR
+                            </small>
+
+                            <strong id="review-icing">
+                                Pink
+                            </strong>
+
+                        </div>
+
+
+                        <div class="order-review-detail full-width">
+
+                            <small>
+                                ICING MESSAGE
+                            </small>
+
+                            <strong id="review-message">
+                                Happy Birthday!
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+
+                <!-- PICKUP / DELIVERY -->
+
+                <article class="order-review-card">
+
+                    <div class="order-review-card-heading">
+
+                        <div>
+
+                            <span>02</span>
+
+                            <h2>
+                                Pickup / Delivery
+                            </h2>
+
+                        </div>
+
+                        <a th:href="@{/pickup-delivery}"
+                           href="/pickup-delivery">
+                            EDIT
+                        </a>
+
+                    </div>
+
+
+                    <div class="order-review-details-grid">
+
+                        <div class="order-review-detail">
+
+                            <small>
+                                ORDER METHOD
+                            </small>
+
+                            <strong id="review-method">
+                                Pickup
+                            </strong>
+
+                        </div>
+
+
+                        <div class="order-review-detail">
+
+                            <small>
+                                REQUIRED DATE
+                            </small>
+
+                            <strong id="review-date">
+                                Selected Date
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+
+                <!-- CUSTOMER -->
+
+                <article class="order-review-card">
+
+                    <div class="order-review-card-heading">
+
+                        <div>
+
+                            <span>03</span>
+
+                            <h2>
+                                Customer Information
+                            </h2>
+
+                        </div>
+
+                        <a th:href="@{/customer-information}"
+                           href="/customer-information">
+                            EDIT
+                        </a>
+
+                    </div>
+
+
+                    <div class="order-review-details-grid">
+
+                        <div class="order-review-detail">
+
+                            <small>
+                                CUSTOMER
+                            </small>
+
+                            <strong id="review-customer-name">
+                                Customer
+                            </strong>
+
+                        </div>
+
+
+                        <div class="order-review-detail">
+
+                            <small>
+                                PHONE
+                            </small>
+
+                            <strong id="review-phone">
+                                —
+                            </strong>
+
+                        </div>
+
+
+                        <div class="order-review-detail full-width">
+
+                            <small>
+                                EMAIL
+                            </small>
+
+                            <strong id="review-email">
+                                —
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+
+            <!-- SUMMARY -->
+
+            <aside class="order-review-summary">
+
+                <p class="order-review-summary-label">
+                    ORDER SUMMARY
+                </p>
+
+                <h2>
+                    Final Total
+                </h2>
+
+
+                <div class="order-review-summary-product">
+
+                    <div>
+
+                        <strong>
+                            CookieGram
+                        </strong>
+
+                        <span id="review-summary-quantity">
+                            Qty 1
+                        </span>
+
+                    </div>
+
+                    <strong id="review-product-total">
+                        $24.99
+                    </strong>
+
+                </div>
+
+
+                <div class="order-review-summary-row">
+
+                    <span>
+                        Subtotal
+                    </span>
+
+                    <strong id="review-subtotal">
+                        $24.99
+                    </strong>
+
+                </div>
+
+
+                <div class="order-review-summary-row">
+
+                    <span>
+                        Delivery
+                    </span>
+
+                    <strong id="review-delivery-fee">
+                        $0.00
+                    </strong>
+
+                </div>
+
+
+                <div class="order-review-summary-total">
+
+                    <div>
+
+                        <small>
+                            ORDER TOTAL
+                        </small>
+
+                        <span>
+                            Cookie + delivery
+                        </span>
+
+                    </div>
+
+                    <strong id="review-total">
+                        $24.99
+                    </strong>
+
+                </div>
+
+
+                <a th:href="@{/order-confirmation}"
+                   href="/order-confirmation"
+                   id="complete-order-button"
+                   class="order-review-complete-button">
+
+                    <span>
+                        COMPLETE ORDER
+                    </span>
+
+                    <strong>
+                        →
+                    </strong>
+
+                </a>
+
+
+                <p class="order-review-summary-note">
+                    Please verify your order information
+                    before completing your CookieGram order.
+                </p>
+
+            </aside>
+
+        </div>
+
+    </section>
+
+
+    <!-- INFORMATION -->
+
+    <section class="order-review-information">
+
+        <div class="order-review-information-inner">
+
+            <article>
+
+                <span>01</span>
+
+                <h3>
+                    ORDER CHANGES
+                </h3>
+
+                <p>
+                    Changes or cancellations may be requested
+                    up to 24 hours before production.
+                </p>
+
+            </article>
+
+
+            <article>
+
+                <span>02</span>
+
+                <h3>
+                    GTA DELIVERY
+                </h3>
+
+                <p>
+                    GTA delivery adds a $10 delivery fee.
+                    Pickup does not include this fee.
+                </p>
+
+            </article>
+
+
+            <article>
+
+                <span>03</span>
+
+                <h3>
+                    PRODUCTION
+                </h3>
+
+                <p>
+                    Orders are subject to CookieGram's
+                    production capacity and availability.
+                </p>
+
+            </article>
+
+        </div>
+
+    </section>
+
+
+    <!-- BOTTOM -->
+
+    <section class="order-review-bottom">
+
+        <div class="order-review-bottom-inner">
+
+            <a th:href="@{/customer-information}"
+               href="/customer-information">
+
+                <span>←</span>
+
+                <div>
+                    <small>BACK</small>
+                    <strong>CUSTOMER INFORMATION</strong>
+                </div>
+
+            </a>
+
+
+            <a href="#complete-order-button">
+
+                <span>✓</span>
+
+                <div>
+                    <small>FINAL STEP</small>
+                    <strong>COMPLETE ORDER</strong>
+                </div>
+
+            </a>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<footer class="order-review-footer">
+
+    <div>
+
+        <strong>
+            CookieGram
+        </strong>
+
+        <span>
+            Personalized cookies for special moments.
+        </span>
+
+    </div>
+
+    <p>
+        Pizza-sized chocolate chip cookies
+        with personalized icing messages.
+    </p>
+
+</footer>
+
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const COOKIE_PRICE = 24.99;
+    const DELIVERY_FEE = 10.00;
+
+
+    function storedValue(key, fallback) {
+
+        const value =
+            sessionStorage.getItem(key);
+
+        if (!value || value.trim() === "") {
+            return fallback;
+        }
+
+        return value;
+    }
+
+
+    let quantity =
+        Number(
+            sessionStorage.getItem(
+                "cookiegramQuantity"
+            )
+        );
+
+    if (!quantity || quantity < 1) {
+        quantity = 1;
+    }
+
+
+    const icing =
+        storedValue(
+            "cookiegramIcing",
+            "Pink"
+        );
+
+    const message =
+        storedValue(
+            "cookiegramMessage",
+            "Happy Birthday!"
+        );
+
+    const occasion =
+        storedValue(
+            "cookiegramOccasion",
+            "General"
+        );
+
+    const method =
+        storedValue(
+            "cookiegramOrderMethod",
+            "Pickup"
+        );
+
+    const requiredDate =
+        storedValue(
+            "cookiegramRequiredDate",
+            "Selected Date"
+        );
+
+    const firstName =
+        storedValue(
+            "cookiegramFirstName",
+            ""
+        );
+
+    const lastName =
+        storedValue(
+            "cookiegramLastName",
+            ""
+        );
+
+    const email =
+        storedValue(
+            "cookiegramEmail",
+            "—"
+        );
+
+    const phone =
+        storedValue(
+            "cookiegramPhone",
+            "—"
+        );
+
+
+    const subtotal =
+        COOKIE_PRICE * quantity;
+
+
+    const isDelivery =
+        method.toLowerCase().includes(
+            "delivery"
+        );
+
+
+    const deliveryFee =
+        isDelivery
+            ? DELIVERY_FEE
+            : 0;
+
+
+    const total =
+        subtotal + deliveryFee;
+
+
+    document.getElementById(
+        "review-quantity"
+    ).textContent =
+        String(quantity);
+
+
+    document.getElementById(
+        "review-occasion"
+    ).textContent =
+        occasion;
+
+
+    document.getElementById(
+        "review-icing"
+    ).textContent =
+        icing;
+
+
+    document.getElementById(
+        "review-message"
+    ).textContent =
+        message;
+
+
+    document.getElementById(
+        "review-method"
+    ).textContent =
+        method;
+
+
+    document.getElementById(
+        "review-date"
+    ).textContent =
+        requiredDate;
+
+
+    const fullName =
+        (firstName + " " + lastName).trim();
+
+
+    document.getElementById(
+        "review-customer-name"
+    ).textContent =
+        fullName || "Customer";
+
+
+    document.getElementById(
+        "review-email"
+    ).textContent =
+        email;
+
+
+    document.getElementById(
+        "review-phone"
+    ).textContent =
+        phone;
+
+
+    document.getElementById(
+        "review-summary-quantity"
+    ).textContent =
+        "Qty " + quantity;
+
+
+    document.getElementById(
+        "review-product-total"
+    ).textContent =
+        "$" + subtotal.toFixed(2);
+
+
+    document.getElementById(
+        "review-subtotal"
+    ).textContent =
+        "$" + subtotal.toFixed(2);
+
+
+    document.getElementById(
+        "review-delivery-fee"
+    ).textContent =
+        "$" + deliveryFee.toFixed(2);
+
+
+    document.getElementById(
+        "review-total"
+    ).textContent =
+        "$" + total.toFixed(2);
+
+
+    sessionStorage.setItem(
+        "cookiegramProductTotal",
+        subtotal.toFixed(2)
+    );
+
+
+    sessionStorage.setItem(
+        "cookiegramDeliveryFee",
+        deliveryFee.toFixed(2)
+    );
+
+
+    sessionStorage.setItem(
+        "cookiegramOrderTotal",
+        total.toFixed(2)
+    );
+
+});
+
+</script>
+
+</body>
+</html>

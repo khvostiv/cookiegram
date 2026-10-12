@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Login | CookieGram</title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/login.css}"
+          href="/css/login.css">
+</head>
+
+<body class="login-page">
+
+<header class="login-header">
+
+    <div class="login-header-inner">
+
+        <a th:href="@{/}"
+           href="/"
+           class="login-logo">
+            CookieGram
+        </a>
+
+        <a th:href="@{/}"
+           href="/"
+           class="login-home-link">
+            HOME
+        </a>
+
+    </div>
+
+</header>
+
+
+<main class="login-main">
+
+    <section class="login-brand-panel">
+
+        <div class="login-brand-content">
+
+            <p class="login-eyebrow">
+                WELCOME TO COOKIEGRAM
+            </p>
+
+            <h1>
+                Sweet moments
+                <span>start here.</span>
+            </h1>
+
+            <p class="login-brand-description">
+                Sign in to manage your CookieGram orders,
+                or continue as a guest to create something sweet.
+            </p>
+
+
+            <div class="login-cookie">
+
+                <span class="login-chip login-chip-one"></span>
+                <span class="login-chip login-chip-two"></span>
+                <span class="login-chip login-chip-three"></span>
+                <span class="login-chip login-chip-four"></span>
+                <span class="login-chip login-chip-five"></span>
+
+                <div class="login-cookie-message">
+                    Hello!
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <section class="login-form-panel">
+
+        <div class="login-card">
+
+            <p class="login-section-label">
+                MY COOKIEGRAM
+            </p>
+
+            <h2>Welcome back.</h2>
+
+            <p class="login-introduction">
+                Enter your account information to continue.
+            </p>
+
+
+            <div class="login-message login-error"
+                 th:if="${param.error}">
+                The username or password entered is incorrect.
+            </div>
+
+            <div class="login-message login-success"
+                 th:if="${param.logout}">
+                You have been logged out successfully.
+            </div>
+
+
+            <form th:action="@{/login}"
+                  action="/login"
+                  method="post"
+                  class="login-form">
+
+                <div class="login-field">
+
+                    <label for="username">
+                        EMAIL / USERNAME
+                    </label>
+
+                    <input type="text"
+                           id="username"
+                           name="username"
+                           autocomplete="username"
+                           placeholder="Enter your email or username"
+                           required>
+
+                </div>
+
+
+                <div class="login-field">
+
+                    <div class="login-password-heading">
+
+                        <label for="password">
+                            PASSWORD
+                        </label>
+
+                        <a th:href="@{/forgot-password}"
+                           href="/forgot-password">
+                            FORGOT PASSWORD?
+                        </a>
+
+                    </div>
+
+                    <input type="password"
+                           id="password"
+                           name="password"
+                           autocomplete="current-password"
+                           placeholder="Enter your password"
+                           required>
+
+                </div>
+
+
+                <button type="submit"
+                        class="login-primary-button">
+
+                    LOGIN
+
+                    <span>→</span>
+
+                </button>
+
+            </form>
+
+
+            <div class="login-account-section">
+
+                <span class="login-divider-text">
+                    NEW TO COOKIEGRAM?
+                </span>
+
+                <a th:href="@{/register}"
+                   href="/register"
+                   class="login-create-button">
+                    CREATE ACCOUNT
+                </a>
+
+            </div>
+
+
+            <div class="login-or-divider">
+
+                <span></span>
+                <strong>OR</strong>
+                <span></span>
+
+            </div>
+
+
+            <a th:href="@{/cookie-details}"
+               href="/cookie-details"
+               class="login-guest-button">
+
+                CONTINUE AS GUEST
+
+                <span>→</span>
+
+            </a>
+
+
+            <a th:href="@{/}"
+               href="/"
+               class="login-back-home">
+                ← BACK HOME
+            </a>
+
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+</html>

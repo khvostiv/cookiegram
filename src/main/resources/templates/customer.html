@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My CookieGram | CookieGram</title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/customer.css}"
+          href="/css/customer.css">
+</head>
+
+<body class="customer-page">
+
+<header class="site-header">
+
+    <div class="header-inner">
+
+        <a class="cookiegram-logo"
+           th:href="@{/}"
+           href="/">
+            CookieGram
+        </a>
+
+        <nav class="main-navigation" aria-label="Customer navigation">
+
+            <a th:href="@{/}"
+               href="/">
+                HOME
+            </a>
+
+            <a class="active"
+               th:href="@{/customer}"
+               href="/customer">
+                MY COOKIEGRAM
+            </a>
+
+            <a th:href="@{/cart}"
+               href="/cart"
+               class="customer-cart-link">
+                CART
+                <span id="customer-cart-count">0</span>
+            </a>
+
+        </nav>
+
+    </div>
+
+</header>
+
+
+<main>
+
+    <!-- WELCOME -->
+    <section class="customer-welcome-section">
+
+        <div class="customer-welcome-inner">
+
+            <div class="customer-welcome-copy">
+
+                <p class="customer-eyebrow">
+                    MY COOKIEGRAM
+                </p>
+
+                <h1>
+                    Welcome back,
+                    <span>Cookie Lover!</span>
+                </h1>
+
+                <p class="customer-welcome-description">
+                    Ready to make someone's day a little sweeter?
+                    Create a personalized pizza-sized chocolate
+                    chip CookieGram with your own icing message.
+                </p>
+
+                <a th:href="@{/cookie-details}"
+                   href="/cookie-details"
+                   class="customer-order-button">
+                    ORDER A COOKIE
+                    <span>→</span>
+                </a>
+
+            </div>
+
+
+            <div class="customer-cookie-area">
+
+                <div class="customer-cookie">
+
+                    <span class="customer-chip chip-one"></span>
+                    <span class="customer-chip chip-two"></span>
+                    <span class="customer-chip chip-three"></span>
+                    <span class="customer-chip chip-four"></span>
+                    <span class="customer-chip chip-five"></span>
+                    <span class="customer-chip chip-six"></span>
+                    <span class="customer-chip chip-seven"></span>
+
+                    <div class="customer-cookie-message">
+                        Welcome
+                        <strong>Back!</strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- PROMOTIONS -->
+    <section class="customer-promotions-section">
+
+        <div class="customer-section-heading">
+
+            <div>
+                <p class="customer-section-label">
+                    COOKIEGRAM SPECIALS
+                </p>
+
+                <h2>Current Promotions</h2>
+            </div>
+
+            <p class="customer-heading-note">
+                Check here for current CookieGram offers.
+            </p>
+
+        </div>
+
+
+        <div class="customer-promotions-grid"
+             th:if="${promotions != null and !promotions.isEmpty()}">
+
+            <article class="customer-promotion-card"
+                     th:each="promotion : ${promotions}">
+
+                <span class="promotion-badge">
+                    SPECIAL
+                </span>
+
+                <h3 th:text="${promotion.title}">
+                    Promotion
+                </h3>
+
+                <p th:text="${promotion.description}">
+                    Current CookieGram promotion.
+                </p>
+
+                <a th:href="@{/cookie-details}"
+                   href="/cookie-details">
+                    ORDER NOW →
+                </a>
+
+            </article>
+
+        </div>
+
+
+        <div class="customer-no-promotions"
+             th:if="${promotions == null or promotions.isEmpty()}">
+
+            <div class="customer-no-promotion-icon">
+                ★
+            </div>
+
+            <div>
+
+                <strong>
+                    No promotions are available right now.
+                </strong>
+
+                <p>
+                    Check back soon for CookieGram specials
+                    and limited-time offers.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ORDER SECTION -->
+    <section class="customer-order-section">
+
+        <div class="customer-order-inner">
+
+            <div class="customer-order-visual">
+
+                <p class="customer-small-label">
+                    OUR COOKIEGRAM
+                </p>
+
+                <div class="customer-order-cookie">
+
+                    <span class="order-chip order-chip-one"></span>
+                    <span class="order-chip order-chip-two"></span>
+                    <span class="order-chip order-chip-three"></span>
+                    <span class="order-chip order-chip-four"></span>
+                    <span class="order-chip order-chip-five"></span>
+
+                    <div class="customer-order-cookie-message">
+                        Your
+                        <strong>Message!</strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="customer-order-copy">
+
+                <p class="customer-section-label">
+                    MAKE IT PERSONAL
+                </p>
+
+                <h2>
+                    One big cookie.
+                    <span>Your message.</span>
+                </h2>
+
+                <p class="customer-order-description">
+                    CookieGram's pizza-sized chocolate chip
+                    cookie can be personalized with an icing
+                    message for your celebration.
+                </p>
+
+
+                <div class="customer-price-row">
+
+                    <div>
+                        <small>COOKIE PRICE</small>
+                        <strong>$24.99</strong>
+                    </div>
+
+                    <div>
+                        <small>GTA DELIVERY</small>
+                        <strong>$10</strong>
+                    </div>
+
+                </div>
+
+
+                <div class="customer-features">
+
+                    <div class="customer-feature">
+
+                        <span>01</span>
+
+                        <div>
+                            <strong>CHOOSE YOUR MESSAGE</strong>
+                            <p>
+                                Add your personalized icing message.
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="customer-feature">
+
+                        <span>02</span>
+
+                        <div>
+                            <strong>CHOOSE YOUR ICING COLOR</strong>
+                            <p>
+                                White, red, blue, pink, yellow or green.
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="customer-feature">
+
+                        <span>03</span>
+
+                        <div>
+                            <strong>PICKUP OR DELIVERY</strong>
+                            <p>
+                                Pickup is available, with GTA delivery
+                                available for $10.
+                            </p>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <a th:href="@{/cookie-details}"
+                   href="/cookie-details"
+                   class="customer-start-order">
+                    START MY ORDER
+                    <span>→</span>
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- DASHBOARD -->
+    <section class="customer-dashboard-section">
+
+        <div class="customer-section-heading dashboard-heading">
+
+            <div>
+                <p class="customer-section-label">
+                    YOUR ACCOUNT
+                </p>
+
+                <h2>My CookieGram</h2>
+            </div>
+
+            <p class="customer-heading-note">
+                Your CookieGram account information in one place.
+            </p>
+
+        </div>
+
+
+        <div class="customer-dashboard-grid">
+
+            <article class="customer-dashboard-card">
+
+                <span class="dashboard-number">
+                    01
+                </span>
+
+                <div class="dashboard-icon">
+                    ◎
+                </div>
+
+                <h3>My Orders</h3>
+
+                <p>
+                    View your CookieGram order history
+                    and previous purchases.
+                </p>
+
+                <span class="dashboard-coming-soon">
+                    ACCOUNT FEATURE
+                </span>
+
+            </article>
+
+
+            <article class="customer-dashboard-card">
+
+                <span class="dashboard-number">
+                    02
+                </span>
+
+                <div class="dashboard-icon">
+                    ↗
+                </div>
+
+                <h3>Order Status</h3>
+
+                <p>
+                    Keep track of the current status
+                    of your CookieGram order.
+                </p>
+
+                <span class="dashboard-coming-soon">
+                    ACCOUNT FEATURE
+                </span>
+
+            </article>
+
+
+            <article class="customer-dashboard-card">
+
+                <span class="dashboard-number">
+                    03
+                </span>
+
+                <div class="dashboard-icon">
+                    C
+                </div>
+
+                <h3>My Account</h3>
+
+                <p>
+                    Keep your customer information
+                    available for future orders.
+                </p>
+
+                <span class="dashboard-coming-soon">
+                    ACCOUNT FEATURE
+                </span>
+
+            </article>
+
+
+            <article class="customer-dashboard-card">
+
+                <span class="dashboard-number">
+                    04
+                </span>
+
+                <div class="dashboard-icon">
+                    ?
+                </div>
+
+                <h3>Need Help?</h3>
+
+                <p>
+                    Find CookieGram information and
+                    customer support details.
+                </p>
+
+                <a th:href="@{/}"
+                   href="/">
+                    VISIT HOME →
+                </a>
+
+            </article>
+
+        </div>
+
+    </section>
+
+
+    <!-- INFO STRIP -->
+    <section class="customer-information-strip">
+
+        <div class="customer-information-inner">
+
+            <div class="customer-information-item">
+
+                <span>01</span>
+
+                <div>
+                    <strong>OPEN 7 DAYS</strong>
+                    <p>9:00 AM – 6:00 PM</p>
+                </div>
+
+            </div>
+
+
+            <div class="customer-information-item">
+
+                <span>02</span>
+
+                <div>
+                    <strong>PICKUP AVAILABLE</strong>
+                    <p>Select pickup during your order.</p>
+                </div>
+
+            </div>
+
+
+            <div class="customer-information-item">
+
+                <span>03</span>
+
+                <div>
+                    <strong>GTA DELIVERY</strong>
+                    <p>Delivery is available for $10.</p>
+                </div>
+
+            </div>
+
+
+            <div class="customer-information-item">
+
+                <span>04</span>
+
+                <div>
+                    <strong>ORDER CHANGES</strong>
+                    <p>
+                        Changes or cancellations may be requested
+                        up to 24 hours before production.
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- BOTTOM NAV -->
+    <section class="customer-bottom-navigation">
+
+        <div class="customer-bottom-inner">
+
+            <a th:href="@{/cookie-details}"
+               href="/cookie-details"
+               class="customer-bottom-link">
+
+                <span class="customer-bottom-icon">
+                    +
+                </span>
+
+                <div>
+                    <small>READY?</small>
+                    <strong>ORDER A COOKIE</strong>
+                </div>
+
+            </a>
+
+
+            <a th:href="@{/}"
+               href="/"
+               class="customer-bottom-link">
+
+                <span class="customer-bottom-icon">
+                    C
+                </span>
+
+                <div>
+                    <small>COOKIEGRAM</small>
+                    <strong>ABOUT US</strong>
+                </div>
+
+            </a>
+
+
+            <a th:href="@{/}"
+               href="/"
+               class="customer-bottom-link">
+
+                <span class="customer-bottom-icon">
+                    ★
+                </span>
+
+                <div>
+                    <small>CUSTOMERS</small>
+                    <strong>REVIEWS</strong>
+                </div>
+
+            </a>
+
+
+            <a th:href="@{/}"
+               href="/"
+               class="customer-bottom-link">
+
+                <span class="customer-bottom-icon">
+                    ↗
+                </span>
+
+                <div>
+                    <small>QUESTIONS?</small>
+                    <strong>CONTACT US</strong>
+                </div>
+
+            </a>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<footer class="customer-footer">
+
+    <div>
+
+        <strong>CookieGram</strong>
+
+        <span>
+            Personalized cookies for special moments.
+        </span>
+
+    </div>
+
+    <p>
+        Pizza-sized chocolate chip cookies with
+        personalized icing messages.
+    </p>
+
+</footer>
+
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const cartCount =
+        document.getElementById("customer-cart-count");
+
+    const storedQuantity =
+        Number(sessionStorage.getItem("cookiegramQuantity"));
+
+    if (storedQuantity > 0) {
+        cartCount.textContent = storedQuantity;
+    } else {
+        cartCount.textContent = "0";
+    }
+
+});
+
+</script>
+
+</body>
+</html>

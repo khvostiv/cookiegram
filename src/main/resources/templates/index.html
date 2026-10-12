@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CookieGram</title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/index.css}"
+          href="/css/index.css">
+</head>
+
+<body>
+
+<header class="site-header">
+    <div class="header-inner">
+
+        <a class="cookiegram-logo"
+           th:href="@{/}"
+           href="/">
+            CookieGram
+        </a>
+
+        <nav class="main-navigation" aria-label="Main navigation">
+
+            <a class="nav-link active"
+               th:href="@{/}"
+               href="/">
+                HOME
+            </a>
+
+            <a class="nav-link"
+               th:href="@{/login}"
+               href="/login">
+                LOGIN
+            </a>
+
+            <a class="cart-link"
+               th:href="@{/login}"
+               href="/login">
+                CART
+                <span class="cart-count">0</span>
+            </a>
+
+        </nav>
+    </div>
+</header>
+
+
+<main>
+
+    <!-- HERO -->
+    <section class="main-product-section">
+
+        <div class="main-product-inner">
+
+            <div class="product-information">
+
+                <p class="product-label">
+                    THE ORIGINAL COOKIEGRAM
+                </p>
+
+                <h1>
+                    Pizza-Sized
+                    <span>Chocolate Chip Cookie</span>
+                </h1>
+
+                <p class="product-price">
+                    $24.99
+                </p>
+
+                <p class="product-message">
+                    Personalized with your own icing message.
+                </p>
+
+                <a class="order-button"
+                   th:href="@{/login}"
+                   href="/login">
+                    ORDER NOW
+                    <span aria-hidden="true">→</span>
+                </a>
+
+            </div>
+
+
+            <div class="product-photo-area">
+
+                <p class="hero-cookie-label">
+                    MADE FOR YOUR MESSAGE
+                </p>
+
+                <div class="main-cookie">
+
+                    <span class="chip chip-1"></span>
+                    <span class="chip chip-2"></span>
+                    <span class="chip chip-3"></span>
+                    <span class="chip chip-4"></span>
+                    <span class="chip chip-5"></span>
+                    <span class="chip chip-6"></span>
+                    <span class="chip chip-7"></span>
+
+                    <div class="cookie-message">
+                        <strong>Happy</strong>
+                        <strong>Birthday!</strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- SHOP BY OCCASION -->
+    <section class="occasion-section" id="occasions">
+
+        <div class="occasion-heading">
+            <p>FIND THE RIGHT COOKIEGRAM</p>
+            <h2>SHOP BY OCCASION</h2>
+        </div>
+
+        <div class="occasion-slider">
+
+            <button class="occasion-arrow occasion-arrow-left"
+                    id="occasionPrevious"
+                    type="button"
+                    aria-label="Previous occasion">
+                ‹
+            </button>
+
+
+            <div class="occasion-slides">
+
+                <!-- BIRTHDAY -->
+                <article class="occasion-slide birthday-slide active">
+
+                    <div class="occasion-product">
+
+                        <div class="occasion-cookie">
+
+                            <span class="occasion-chip chip-a"></span>
+                            <span class="occasion-chip chip-b"></span>
+                            <span class="occasion-chip chip-c"></span>
+                            <span class="occasion-chip chip-d"></span>
+
+                            <div class="occasion-cookie-message">
+                                Happy
+                                <strong>Birthday!</strong>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="occasion-copy">
+
+                        <p class="occasion-number">
+                            01 / BIRTHDAY
+                        </p>
+
+                        <h3>
+                            Make their birthday
+                            <span>a little sweeter.</span>
+                        </h3>
+
+                        <p>
+                            A personalized CookieGram made for
+                            celebrating their special day.
+                        </p>
+
+                        <a class="occasion-explore"
+                           th:href="@{/login}"
+                           href="/login">
+                            EXPLORE BIRTHDAY
+                            <span>→</span>
+                        </a>
+
+                    </div>
+
+                </article>
+
+
+                <!-- WEDDING / ANNIVERSARY -->
+                <article class="occasion-slide wedding-slide">
+
+                    <div class="occasion-product">
+
+                        <div class="occasion-cookie">
+
+                            <span class="occasion-chip chip-a"></span>
+                            <span class="occasion-chip chip-b"></span>
+                            <span class="occasion-chip chip-c"></span>
+                            <span class="occasion-chip chip-d"></span>
+
+                            <div class="occasion-cookie-message">
+                                With
+                                <strong>Love</strong>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="occasion-copy">
+
+                        <p class="occasion-number">
+                            02 / WEDDING &amp; ANNIVERSARY
+                        </p>
+
+                        <h3>
+                            Celebrate love with
+                            <span>something sweet.</span>
+                        </h3>
+
+                        <p>
+                            Add a personalized icing message for
+                            the people and moments that matter.
+                        </p>
+
+                        <a class="occasion-explore"
+                           th:href="@{/login}"
+                           href="/login">
+                            EXPLORE CELEBRATIONS
+                            <span>→</span>
+                        </a>
+
+                    </div>
+
+                </article>
+
+
+                <!-- BUSINESS / EVENTS -->
+                <article class="occasion-slide corporate-slide">
+
+                    <div class="occasion-product">
+
+                        <div class="occasion-cookie">
+
+                            <span class="occasion-chip chip-a"></span>
+                            <span class="occasion-chip chip-b"></span>
+                            <span class="occasion-chip chip-c"></span>
+                            <span class="occasion-chip chip-d"></span>
+
+                            <div class="occasion-cookie-message">
+                                Thank
+                                <strong>You!</strong>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="occasion-copy">
+
+                        <p class="occasion-number">
+                            03 / BUSINESS &amp; EVENTS
+                        </p>
+
+                        <h3>
+                            Make your next event
+                            <span>more memorable.</span>
+                        </h3>
+
+                        <p>
+                            Add a personalized CookieGram touch
+                            to celebrations and special events.
+                        </p>
+
+                        <a class="occasion-explore"
+                           th:href="@{/login}"
+                           href="/login">
+                            EXPLORE EVENTS
+                            <span>→</span>
+                        </a>
+
+                    </div>
+
+                </article>
+
+
+                <!-- SPECIAL OCCASIONS -->
+                <article class="occasion-slide seasonal-slide">
+
+                    <div class="occasion-product">
+
+                        <div class="occasion-cookie">
+
+                            <span class="occasion-chip chip-a"></span>
+                            <span class="occasion-chip chip-b"></span>
+                            <span class="occasion-chip chip-c"></span>
+                            <span class="occasion-chip chip-d"></span>
+
+                            <div class="occasion-cookie-message">
+                                Let's
+                                <strong>Celebrate!</strong>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="occasion-copy">
+
+                        <p class="occasion-number">
+                            04 / SPECIAL OCCASIONS
+                        </p>
+
+                        <h3>
+                            Sweet messages for
+                            <span>every celebration.</span>
+                        </h3>
+
+                        <p>
+                            Choose a CookieGram and personalize
+                            it for the occasion.
+                        </p>
+
+                        <a class="occasion-explore"
+                           th:href="@{/login}"
+                           href="/login">
+                            EXPLORE OCCASIONS
+                            <span>→</span>
+                        </a>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+
+            <button class="occasion-arrow occasion-arrow-right"
+                    id="occasionNext"
+                    type="button"
+                    aria-label="Next occasion">
+                ›
+            </button>
+
+        </div>
+
+
+        <div class="occasion-dots">
+
+            <button class="occasion-dot active"
+                    type="button"
+                    data-slide="0"
+                    aria-label="Birthday">
+            </button>
+
+            <button class="occasion-dot"
+                    type="button"
+                    data-slide="1"
+                    aria-label="Wedding and Anniversary">
+            </button>
+
+            <button class="occasion-dot"
+                    type="button"
+                    data-slide="2"
+                    aria-label="Business and Events">
+            </button>
+
+            <button class="occasion-dot"
+                    type="button"
+                    data-slide="3"
+                    aria-label="Special Occasions">
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- INFORMATION STRIP -->
+    <section class="bottom-information">
+
+        <a href="#footer" class="bottom-item">
+
+            <span class="bottom-icon">✦</span>
+
+            <div>
+                <strong>AI ASSISTANT</strong>
+                <small>Need help?</small>
+            </div>
+
+        </a>
+
+
+        <a href="#about" class="bottom-item">
+
+            <span class="bottom-icon">C</span>
+
+            <div>
+                <strong>ABOUT US</strong>
+                <small>Our CookieGram story</small>
+            </div>
+
+        </a>
+
+
+        <a href="#footer" class="bottom-item">
+
+            <span class="bottom-icon">★</span>
+
+            <div>
+                <strong>REVIEWS</strong>
+                <small>Customer experiences</small>
+            </div>
+
+        </a>
+
+
+        <a href="#contact" class="bottom-item">
+
+            <span class="bottom-icon">↗</span>
+
+            <div>
+                <strong>CONTACT US</strong>
+                <small>Get in touch</small>
+            </div>
+
+        </a>
+
+    </section>
+
+
+    <!-- FOOTER -->
+    <footer class="cookiegram-footer" id="footer">
+
+        <div class="footer-brand" id="about">
+
+            <a class="footer-cookiegram-logo"
+               th:href="@{/}"
+               href="/">
+                CookieGram
+            </a>
+
+            <p>
+                A personalized message. A pizza-sized chocolate
+                chip cookie. A sweeter way to celebrate.
+            </p>
+
+        </div>
+
+
+        <div class="footer-links">
+
+            <div class="footer-column">
+
+                <h3>CookieGram</h3>
+
+                <a th:href="@{/}"
+                   href="/">
+                    Home
+                </a>
+
+                <a href="#occasions">
+                    Shop by Occasion
+                </a>
+
+                <a th:href="@{/login}"
+                   href="/login">
+                    Login
+                </a>
+
+            </div>
+
+
+            <div class="footer-column" id="contact">
+
+                <h3>Customer Info</h3>
+
+                <span>Pickup Available</span>
+                <span>GTA Delivery — $10</span>
+                <span>Open 7 Days</span>
+
+            </div>
+
+
+            <div class="footer-column">
+
+                <h3>Business Hours</h3>
+
+                <span>9:00 AM – 6:00 PM</span>
+
+                <small>
+                    Business closures and vacation dates
+                    will be displayed when applicable.
+                </small>
+
+            </div>
+
+        </div>
+
+
+        <div class="footer-bottom">
+
+            <span>© 2026 CookieGram</span>
+
+            <span>
+                Personalized cookies for special moments.
+            </span>
+
+        </div>
+
+    </footer>
+
+</main>
+
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const slides =
+        document.querySelectorAll(".occasion-slide");
+
+    const dots =
+        document.querySelectorAll(".occasion-dot");
+
+    const previousButton =
+        document.getElementById("occasionPrevious");
+
+    const nextButton =
+        document.getElementById("occasionNext");
+
+    let currentSlide = 0;
+
+
+    function showSlide(index) {
+
+        if (index < 0) {
+            index = slides.length - 1;
+        }
+
+        if (index >= slides.length) {
+            index = 0;
+        }
+
+        slides.forEach(function (slide) {
+            slide.classList.remove("active");
+        });
+
+        dots.forEach(function (dot) {
+            dot.classList.remove("active");
+        });
+
+        slides[index].classList.add("active");
+        dots[index].classList.add("active");
+
+        currentSlide = index;
+    }
+
+
+    previousButton.addEventListener("click", function () {
+        showSlide(currentSlide - 1);
+    });
+
+
+    nextButton.addEventListener("click", function () {
+        showSlide(currentSlide + 1);
+    });
+
+
+    dots.forEach(function (dot) {
+
+        dot.addEventListener("click", function () {
+
+            const slideIndex =
+                Number(dot.getAttribute("data-slide"));
+
+            showSlide(slideIndex);
+
+        });
+
+    });
+
+
+    showSlide(0);
+
+});
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Pickup or Delivery | CookieGram</title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/pickup-delivery.css}"
+          href="/css/pickup-delivery.css">
+</head>
+
+<body class="pickup-delivery-page">
+
+
+<!-- =====================================================
+     HEADER
+     ===================================================== -->
+
+<header class="pickup-delivery-header">
+
+    <div class="pickup-delivery-header-inner">
+
+        <a th:href="@{/}"
+           href="/"
+           class="pickup-delivery-logo">
+            CookieGram
+        </a>
+
+        <div class="pickup-delivery-header-center">
+            ONLINE ORDER
+        </div>
+
+        <nav class="pickup-delivery-navigation">
+
+            <a th:href="@{/}"
+               href="/">
+                HOME
+            </a>
+
+            <a th:href="@{/cart}"
+               href="/cart"
+               class="pickup-delivery-cart-link">
+
+                CART
+
+                <span id="pickup-cart-count">
+                    1
+                </span>
+
+            </a>
+
+        </nav>
+
+    </div>
+
+</header>
+
+
+<!-- =====================================================
+     CUSTOMER / GUEST BAR
+     ===================================================== -->
+
+<section class="pickup-delivery-welcome">
+
+    <div class="pickup-delivery-welcome-inner">
+
+        <div>
+
+            <p class="pickup-delivery-eyebrow">
+                CHECKOUT
+            </p>
+
+            <h1>
+                How will you receive
+                <span>your CookieGram?</span>
+            </h1>
+
+            <p>
+                Choose pickup or GTA delivery and select
+                the date you need your order.
+            </p>
+
+        </div>
+
+
+        <div class="pickup-delivery-customer">
+
+            <span>
+                YOUR ORDER
+            </span>
+
+            <strong>
+                Hi, Cookie Lover!
+            </strong>
+
+            <small>
+                or Shopping as Guest
+            </small>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     CHECKOUT PROGRESS
+     ===================================================== -->
+
+<section class="pickup-delivery-progress">
+
+    <div class="pickup-delivery-progress-inner">
+
+        <div class="pickup-progress-step completed">
+
+            <span>01</span>
+
+            <div>
+                <small>COMPLETED</small>
+                <strong>Cookie Details</strong>
+            </div>
+
+        </div>
+
+
+        <div class="pickup-progress-line"></div>
+
+
+        <div class="pickup-progress-step completed">
+
+            <span>02</span>
+
+            <div>
+                <small>COMPLETED</small>
+                <strong>Cart Review</strong>
+            </div>
+
+        </div>
+
+
+        <div class="pickup-progress-line"></div>
+
+
+        <div class="pickup-progress-step active">
+
+            <span>03</span>
+
+            <div>
+                <small>CURRENT STEP</small>
+                <strong>Pickup / Delivery</strong>
+            </div>
+
+        </div>
+
+
+        <div class="pickup-progress-line"></div>
+
+
+        <div class="pickup-progress-step">
+
+            <span>04</span>
+
+            <div>
+                <small>NEXT</small>
+                <strong>Your Information</strong>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     MAIN
+     ===================================================== -->
+
+<main class="pickup-delivery-main">
+
+    <div class="pickup-delivery-container">
+
+
+        <!-- =================================================
+             LEFT SIDE
+             ================================================= -->
+
+        <section class="pickup-delivery-form-card">
+
+            <div class="pickup-delivery-section-heading">
+
+                <p>
+                    01 / RECEIVE YOUR ORDER
+                </p>
+
+                <h2>
+                    Pickup or
+                    <span>Delivery?</span>
+                </h2>
+
+                <p>
+                    Select one option below.
+                </p>
+
+            </div>
+
+
+            <form id="pickup-delivery-form">
+
+
+                <!-- METHOD -->
+
+                <div class="pickup-delivery-field">
+
+                    <div class="pickup-delivery-field-heading">
+
+                        <span>01</span>
+
+                        <div>
+
+                            <label>
+                                ORDER METHOD
+                            </label>
+
+                            <p>
+                                Choose how you would like to receive
+                                your CookieGram.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="pickup-delivery-options">
+
+
+                        <!-- PICKUP -->
+
+                        <label class="pickup-delivery-option">
+
+                            <input type="radio"
+                                   name="orderMethod"
+                                   value="Pickup"
+                                   id="pickup-option">
+
+                            <div class="pickup-delivery-option-icon">
+                                P
+                            </div>
+
+                            <div class="pickup-delivery-option-copy">
+
+                                <strong>
+                                    PICKUP
+                                </strong>
+
+                                <span>
+                                    Pick up your CookieGram directly
+                                    from CookieGram.
+                                </span>
+
+                                <small>
+                                    NO DELIVERY FEE
+                                </small>
+
+                            </div>
+
+                            <div class="pickup-delivery-radio-mark"></div>
+
+                        </label>
+
+
+                        <!-- DELIVERY -->
+
+                        <label class="pickup-delivery-option">
+
+                            <input type="radio"
+                                   name="orderMethod"
+                                   value="GTA Delivery"
+                                   id="delivery-option">
+
+                            <div class="pickup-delivery-option-icon">
+                                D
+                            </div>
+
+                            <div class="pickup-delivery-option-copy">
+
+                                <strong>
+                                    GTA DELIVERY
+                                </strong>
+
+                                <span>
+                                    Have your CookieGram delivered
+                                    within the GTA.
+                                </span>
+
+                                <small>
+                                    DELIVERY FEE: $10.00
+                                </small>
+
+                            </div>
+
+                            <div class="pickup-delivery-radio-mark"></div>
+
+                        </label>
+
+                    </div>
+
+
+                    <p class="pickup-delivery-error"
+                       id="method-error"
+                       role="alert">
+
+                        Please select Pickup or Delivery before continuing.
+
+                    </p>
+
+                </div>
+
+
+                <!-- REQUIRED DATE -->
+
+                <div class="pickup-delivery-field">
+
+                    <div class="pickup-delivery-field-heading">
+
+                        <span>02</span>
+
+                        <div>
+
+                            <label for="required-date">
+                                REQUIRED DATE
+                            </label>
+
+                            <p>
+                                Select the date you would like to
+                                receive your order.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="pickup-delivery-date-area">
+
+                        <label for="required-date">
+                            SELECT DATE
+                        </label>
+
+                        <input type="date"
+                               id="required-date"
+                               name="requiredDate">
+
+                        <small>
+                            Available dates are subject to CookieGram
+                            capacity and availability.
+                        </small>
+
+                    </div>
+
+
+                    <p class="pickup-delivery-error"
+                       id="date-error"
+                       role="alert">
+
+                        Please select a required date before continuing.
+
+                    </p>
+
+                </div>
+
+
+                <!-- DELIVERY INFORMATION -->
+
+                <div class="pickup-delivery-delivery-note"
+                     id="delivery-information">
+
+                    <div class="pickup-delivery-note-number">
+                        $
+                    </div>
+
+                    <div>
+
+                        <strong>
+                            GTA DELIVERY
+                        </strong>
+
+                        <p>
+                            A $10.00 delivery fee applies when
+                            Delivery is selected.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ACTIONS -->
+
+                <div class="pickup-delivery-actions">
+
+                    <a th:href="@{/cart}"
+                       href="/cart"
+                       class="pickup-delivery-back-button">
+
+                        <span>←</span>
+
+                        BACK TO CART
+
+                    </a>
+
+
+                    <button type="submit"
+                            class="pickup-delivery-continue-button">
+
+                        CONTINUE
+
+                        <span>→</span>
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+
+        <!-- =================================================
+             RIGHT SIDE - ORDER SUMMARY
+             ================================================= -->
+
+        <aside class="pickup-delivery-summary-card">
+
+            <div class="pickup-delivery-summary-heading">
+
+                <p>
+                    YOUR ORDER
+                </p>
+
+                <h2>
+                    Order
+                    <span>Summary</span>
+                </h2>
+
+            </div>
+
+
+            <!-- COOKIE VISUAL -->
+
+            <div class="pickup-summary-cookie-area">
+
+                <div class="pickup-summary-cookie">
+
+                    <span class="pickup-summary-chip chip-one"></span>
+                    <span class="pickup-summary-chip chip-two"></span>
+                    <span class="pickup-summary-chip chip-three"></span>
+                    <span class="pickup-summary-chip chip-four"></span>
+                    <span class="pickup-summary-chip chip-five"></span>
+
+                    <div class="pickup-summary-cookie-message"
+                         id="pickup-summary-cookie-message">
+                        Happy Birthday!
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- PRODUCT -->
+
+            <div class="pickup-summary-product">
+
+                <small>
+                    COOKIEGRAM
+                </small>
+
+                <strong>
+                    Chocolate Chip Cookie Pizza
+                </strong>
+
+                <span id="pickup-summary-quantity">
+                    Quantity: 1
+                </span>
+
+            </div>
+
+
+            <!-- ORDER DETAILS -->
+
+            <div class="pickup-summary-details">
+
+                <div>
+
+                    <span>
+                        ICING COLOUR
+                    </span>
+
+                    <strong id="pickup-summary-icing">
+                        Pink
+                    </strong>
+
+                </div>
+
+
+                <div>
+
+                    <span>
+                        MESSAGE
+                    </span>
+
+                    <strong id="pickup-summary-message">
+                        “Happy Birthday!”
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- PRICE -->
+
+            <div class="pickup-summary-price-row">
+
+                <span>
+                    CookieGram
+                </span>
+
+                <strong id="pickup-product-total">
+                    $24.99
+                </strong>
+
+            </div>
+
+
+            <div class="pickup-summary-price-row delivery-fee-row"
+                 id="delivery-fee-row">
+
+                <span>
+                    GTA Delivery
+                </span>
+
+                <strong>
+                    $10.00
+                </strong>
+
+            </div>
+
+
+            <div class="pickup-summary-total">
+
+                <span>
+                    CURRENT TOTAL
+                </span>
+
+                <strong id="pickup-delivery-total">
+                    $24.99
+                </strong>
+
+            </div>
+
+
+            <p class="pickup-summary-note">
+                Your final order information can be reviewed
+                before checkout.
+            </p>
+
+        </aside>
+
+    </div>
+
+</main>
+
+
+<!-- =====================================================
+     INFORMATION STRIP
+     ===================================================== -->
+
+<section class="pickup-delivery-information-strip">
+
+    <div>
+
+        <span>01</span>
+
+        <div>
+            <strong>PICKUP</strong>
+            <small>Available from CookieGram</small>
+        </div>
+
+    </div>
+
+
+    <div>
+
+        <span>02</span>
+
+        <div>
+            <strong>GTA DELIVERY</strong>
+            <small>$10.00 delivery fee</small>
+        </div>
+
+    </div>
+
+
+    <div>
+
+        <span>03</span>
+
+        <div>
+            <strong>BUSINESS HOURS</strong>
+            <small>Open 7 days • 9 AM – 6 PM</small>
+        </div>
+
+    </div>
+
+
+    <div>
+
+        <span>04</span>
+
+        <div>
+            <strong>ORDER CHANGES</strong>
+            <small>Up to 24 hours before production</small>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     BOTTOM LINKS
+     ===================================================== -->
+
+<section class="pickup-delivery-bottom-navigation">
+
+    <a href="#"
+       class="pickup-delivery-bottom-link">
+
+        <span>i</span>
+
+        <div>
+            <small>COOKIEGRAM</small>
+            <strong>ABOUT US</strong>
+        </div>
+
+    </a>
+
+
+    <a href="#"
+       class="pickup-delivery-bottom-link">
+
+        <span>★</span>
+
+        <div>
+            <small>CUSTOMERS</small>
+            <strong>REVIEWS</strong>
+        </div>
+
+    </a>
+
+
+    <a href="#"
+       class="pickup-delivery-bottom-link">
+
+        <span>@</span>
+
+        <div>
+            <small>NEED HELP?</small>
+            <strong>CONTACT US</strong>
+        </div>
+
+    </a>
+
+</section>
+
+
+<!-- =====================================================
+     FOOTER
+     ===================================================== -->
+
+<footer class="pickup-delivery-footer">
+
+    <div>
+
+        <strong>
+            CookieGram
+        </strong>
+
+        <span>
+            A family-owned cookie tradition for more than 50 years.
+        </span>
+
+    </div>
+
+
+    <p>
+        Chocolate chip CookieGrams personalized
+        with your special message.
+    </p>
+
+</footer>
+
+
+<!-- =====================================================
+     PAGE FUNCTIONALITY
+     ===================================================== -->
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const COOKIE_PRICE = 24.99;
+    const DELIVERY_FEE = 10.00;
+
+    const form =
+        document.getElementById("pickup-delivery-form");
+
+    const pickupOption =
+        document.getElementById("pickup-option");
+
+    const deliveryOption =
+        document.getElementById("delivery-option");
+
+    const requiredDate =
+        document.getElementById("required-date");
+
+    const methodError =
+        document.getElementById("method-error");
+
+    const dateError =
+        document.getElementById("date-error");
+
+    const deliveryFeeRow =
+        document.getElementById("delivery-fee-row");
+
+    const deliveryInformation =
+        document.getElementById("delivery-information");
+
+    const total =
+        document.getElementById("pickup-delivery-total");
+
+    const productTotal =
+        document.getElementById("pickup-product-total");
+
+    const summaryQuantity =
+        document.getElementById("pickup-summary-quantity");
+
+    const summaryIcing =
+        document.getElementById("pickup-summary-icing");
+
+    const summaryMessage =
+        document.getElementById("pickup-summary-message");
+
+    const cookieMessage =
+        document.getElementById("pickup-summary-cookie-message");
+
+    const cartCount =
+        document.getElementById("pickup-cart-count");
+
+
+    /* =============================================
+       RESTORE COOKIE ORDER
+       ============================================= */
+
+    let quantity =
+        Number(
+            sessionStorage.getItem("cookiegramQuantity")
+        );
+
+    if (!quantity || quantity < 1) {
+        quantity = 1;
+    }
+
+
+    const icing =
+        sessionStorage.getItem("cookiegramIcing") || "Pink";
+
+    const message =
+        sessionStorage.getItem("cookiegramMessage") || "Happy Birthday!";
+
+
+    const subtotal =
+        COOKIE_PRICE * quantity;
+
+
+    summaryQuantity.textContent =
+        "Quantity: " + quantity;
+
+    summaryIcing.textContent =
+        icing;
+
+    summaryMessage.textContent =
+        "“" + message + "”";
+
+    cookieMessage.textContent =
+        message;
+
+    cartCount.textContent =
+        quantity;
+
+    productTotal.textContent =
+        "$" + subtotal.toFixed(2);
+
+
+    /* =============================================
+       STARTING STATE
+       ============================================= */
+
+    methodError.style.display =
+        "none";
+
+    dateError.style.display =
+        "none";
+
+    deliveryFeeRow.style.display =
+        "none";
+
+    deliveryInformation.style.display =
+        "none";
+
+
+    /* =============================================
+       DATE
+       ============================================= */
+
+    const today =
+        new Date();
+
+    const year =
+        today.getFullYear();
+
+    const month =
+        String(
+            today.getMonth() + 1
+        ).padStart(2, "0");
+
+    const day =
+        String(
+            today.getDate()
+        ).padStart(2, "0");
+
+    requiredDate.min =
+        year + "-" + month + "-" + day;
+
+
+    /* =============================================
+       RESTORE PREVIOUS CHECKOUT SELECTION
+       ============================================= */
+
+    const savedMethod =
+        sessionStorage.getItem(
+            "cookiegramOrderMethod"
+        );
+
+    const savedDate =
+        sessionStorage.getItem(
+            "cookiegramRequiredDate"
+        );
+
+
+    if (savedMethod === "Pickup") {
+
+        pickupOption.checked =
+            true;
+
+    } else if (savedMethod === "GTA Delivery") {
+
+        deliveryOption.checked =
+            true;
+    }
+
+
+    if (savedDate) {
+
+        requiredDate.value =
+            savedDate;
+    }
+
+
+    /* =============================================
+       UPDATE TOTAL
+       ============================================= */
+
+    function updateOrderMethod() {
+
+        methodError.style.display =
+            "none";
+
+
+        if (deliveryOption.checked) {
+
+            deliveryFeeRow.style.display =
+                "flex";
+
+            deliveryInformation.style.display =
+                "flex";
+
+            total.textContent =
+                "$" +
+                (subtotal + DELIVERY_FEE).toFixed(2);
+
+        } else {
+
+            deliveryFeeRow.style.display =
+                "none";
+
+            deliveryInformation.style.display =
+                "none";
+
+            total.textContent =
+                "$" + subtotal.toFixed(2);
+        }
+    }
+
+
+    pickupOption.addEventListener(
+        "change",
+        updateOrderMethod
+    );
+
+
+    deliveryOption.addEventListener(
+        "change",
+        updateOrderMethod
+    );
+
+
+    if (
+        pickupOption.checked ||
+        deliveryOption.checked
+    ) {
+
+        updateOrderMethod();
+
+    } else {
+
+        total.textContent =
+            "$" + subtotal.toFixed(2);
+    }
+
+
+    /* =============================================
+       DATE VALIDATION
+       ============================================= */
+
+    requiredDate.addEventListener(
+        "change",
+        function () {
+
+            if (requiredDate.value !== "") {
+
+                dateError.style.display =
+                    "none";
+            }
+        }
+    );
+
+
+    /* =============================================
+       CONTINUE
+       ============================================= */
+
+    form.addEventListener(
+        "submit",
+        function (event) {
+
+            event.preventDefault();
+
+            let valid =
+                true;
+
+
+            if (
+                !pickupOption.checked &&
+                !deliveryOption.checked
+            ) {
+
+                methodError.style.display =
+                    "block";
+
+                valid =
+                    false;
+
+            } else {
+
+                methodError.style.display =
+                    "none";
+            }
+
+
+            if (requiredDate.value === "") {
+
+                dateError.style.display =
+                    "block";
+
+                valid =
+                    false;
+
+            } else {
+
+                dateError.style.display =
+                    "none";
+            }
+
+
+            if (!valid) {
+                return;
+            }
+
+
+            const selectedMethod =
+                deliveryOption.checked
+                    ? "GTA Delivery"
+                    : "Pickup";
+
+
+            const deliveryFee =
+                deliveryOption.checked
+                    ? DELIVERY_FEE
+                    : 0;
+
+
+            const orderTotal =
+                subtotal + deliveryFee;
+
+
+            sessionStorage.setItem(
+                "cookiegramOrderMethod",
+                selectedMethod
+            );
+
+
+            sessionStorage.setItem(
+                "cookiegramRequiredDate",
+                requiredDate.value
+            );
+
+
+            sessionStorage.setItem(
+                "cookiegramProductTotal",
+                subtotal.toFixed(2)
+            );
+
+
+            sessionStorage.setItem(
+                "cookiegramDeliveryFee",
+                deliveryFee.toFixed(2)
+            );
+
+
+            sessionStorage.setItem(
+                "cookiegramOrderTotal",
+                orderTotal.toFixed(2)
+            );
+
+
+            window.location.href =
+                "/customer-information";
+        }
+    );
+
+});
+
+</script>
+
+</body>
+</html>
