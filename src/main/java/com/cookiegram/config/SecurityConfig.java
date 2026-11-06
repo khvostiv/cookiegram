@@ -27,9 +27,9 @@ import jakarta.servlet.http.HttpServletResponse;
 public class SecurityConfig {
 
 
-    // =============================================================
+    // 
     // DEMO USERS
-    // =============================================================
+    // 
 
     @Bean
     UserDetailsService userDetailsService() {
@@ -63,9 +63,9 @@ public class SecurityConfig {
     }
 
 
-    // =============================================================
+    // 
     // SECURITY
-    // =============================================================
+    // 
 
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http)
@@ -76,9 +76,9 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
 
 
-                // =================================================
+                // 
                 // PUBLIC PAGES
-                // =================================================
+                // 
 
                 .requestMatchers(
                     "/",
@@ -96,12 +96,15 @@ public class SecurityConfig {
                     "/customer-information",
                     "/order-review",
                     "/order-confirmation",
-
+                    
+					// Allow guest order submission
+					"/guest/order",
 
                     // STATIC FILES
                     "/css/**",
                     "/js/**",
                     "/images/**",
+                    "/cookie-details.js",
                     
                     // DATABASE
                     "/h2-console/**"
@@ -109,9 +112,9 @@ public class SecurityConfig {
                 .permitAll()
 
 
-                // =================================================
+                // 
                 // OWNER ONLY
-                // =================================================
+                // 
 
                 .requestMatchers(
                     "/owner",
@@ -120,9 +123,9 @@ public class SecurityConfig {
                 .hasRole("OWNER")
 
 
-                // =================================================
+                // 
                 // BAKER ONLY
-                // =================================================
+                // 
 
                 .requestMatchers(
                     "/baker",
@@ -131,9 +134,9 @@ public class SecurityConfig {
                 .hasRole("BAKER")
 
 
-                // =================================================
+                // 
                 // CUSTOMER ONLY
-                // =================================================
+                // 
 
                 .requestMatchers(
                     "/customer",
@@ -142,9 +145,9 @@ public class SecurityConfig {
                 .hasRole("CUSTOMER")
 
 
-                // =================================================
+                // 
                 // EVERYTHING ELSE
-                // =================================================
+                // 
 
                 .anyRequest()
                 .authenticated()
@@ -160,9 +163,9 @@ public class SecurityConfig {
             )
 
 
-            // =====================================================
+            // 
             // LOGIN
-            // =====================================================
+            // 
 
             .formLogin(form -> form
 
@@ -214,9 +217,9 @@ public class SecurityConfig {
             )
 
 
-            // =====================================================
+            // 
             // LOGOUT
-            // =====================================================
+            // 
 
             .logout(logout -> logout
 
@@ -277,9 +280,9 @@ public class SecurityConfig {
     }
 
 
-    // =============================================================
+    // 
     // ROLE-BASED SUCCESS REDIRECTION
-    // =============================================================
+    // 
 
     @Bean
     AuthenticationSuccessHandler roleBasedSuccessHandler() {
