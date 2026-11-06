@@ -11,51 +11,75 @@ import com.cookiegram.repository.OrderRepository;
 @Service
 public class OrderService {
 
-    private final OrderRepository orderRepository;
+	private final OrderRepository orderRepository;
 
-    public OrderService(OrderRepository orderRepository) {
-        this.orderRepository = orderRepository;
-    }
+	public OrderService(OrderRepository orderRepository) {
+		this.orderRepository = orderRepository;
+	}
 
+	// Save a new order or save changes to an existing order
+	public Order saveOrder(Order order) {
+		return orderRepository.save(order);
+	}
 
-    // Save a new order or save changes to an existing order
-    public Order saveOrder(Order order) {
-        return orderRepository.save(order);
-    }
+	// Get all customer orders
+	public List<Order> getAllOrders() {
+		return orderRepository.findAll();
+	}
 
+	// Find an order using its database ID
+	public Optional<Order> getOrderById(Long id) {
+		return orderRepository.findById(id);
+	}
 
-    // Get all customer orders
-    public List<Order> getAllOrders() {
-        return orderRepository.findAll();
-    }
+	// Find an order using the order number
+	public Optional<Order> getOrderByOrderNumber(String orderNumber) {
+		return orderRepository.findByOrderNumber(orderNumber);
+	}
 
+	// Update the status of an order
+	public Order updateOrderStatus(Long id, String newStatus) {
 
-    // Find an order using its database ID
-    public Optional<Order> getOrderById(Long id) {
-        return orderRepository.findById(id);
-    }
+		Optional<Order> existingOrder = orderRepository.findById(id);
 
+		if (existingOrder.isPresent()) {
 
-    // Find an order using the order number
-    public Optional<Order> getOrderByOrderNumber(String orderNumber) {
-        return orderRepository.findByOrderNumber(orderNumber);
-    }
+			Order order = existingOrder.get();
 
+			order.setStatus(newStatus);
 
-    // Update the status of an order
-    public Order updateOrderStatus(Long id, String newStatus) {
+			return orderRepository.save(order);
+		}
 
-        Optional<Order> existingOrder = orderRepository.findById(id);
+		return null;
+	}
 
-        if (existingOrder.isPresent()) {
+	// Create and save a guest order
+	public Order createGuestOrder(Order order) {
 
-            Order order = existingOrder.get();
+		// Set default product details
+		order.setProductName("Chocolate Chip Cookie Pizza");
+		order.setStatus("Pending");
+		order.setRequiredTime("Not specified");
 
-            order.setStatus(newStatus);
+		// Set cookie price
+		order.setUnitPrice(new java.math.BigDecimal("24.99"));
 
-            return orderRepository.save(order);
-        }
+		// Add delivery fee if delivery is selected
+		if (order.getOrderMethod() != null && order.getOrderMethod().toLowerCase().contains("delivery")) {
+			order.setDeliveryFee(new java.math.BigDecimal("10.00"));
+		} else {
+			order.setDeliveryFee(java.math.BigDecimal.ZERO);
+		}
 
-        return null;
-    }
+		// Save order first to get its ID
+		Order savedOrder = orderRepository.save(order);
+
+		// Create order number
+		savedOrder.setOrderNumber(String.format("CG-%04d", 999 + savedOrder.getId()));
+
+		// Save order number
+		return orderRepository.save(savedOrder);
+	}
+
 }

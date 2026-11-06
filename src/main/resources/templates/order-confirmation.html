@@ -426,6 +426,18 @@
 <script>
 
 document.addEventListener("DOMContentLoaded", function () {
+	
+	const params =
+	    new URLSearchParams(window.location.search);
+
+	const orderNumber =
+	    params.get("orderNumber");
+
+	if (orderNumber) {
+	    document.getElementById(
+	        "confirmation-order-number"
+	    ).textContent = "#" + orderNumber;
+	}
 
     function storedValue(key, fallback) {
 

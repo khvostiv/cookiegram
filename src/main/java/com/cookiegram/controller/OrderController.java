@@ -144,4 +144,65 @@ public class OrderController {
 
         return "redirect:/baker/order?id=" + id;
     }
+    
+ // Receive guest order from checkout
+    @PostMapping("/guest/order")
+    public String submitGuestOrder(
+
+            @RequestParam("icingColor")
+            String icingColor,
+
+            @RequestParam("cookieMessage")
+            String cookieMessage,
+
+            @RequestParam("quantity")
+            int quantity,
+
+            @RequestParam("orderMethod")
+            String orderMethod,
+
+            @RequestParam("requiredDate")
+            String requiredDate,
+
+            @RequestParam("firstName")
+            String firstName,
+
+            @RequestParam("lastName")
+            String lastName,
+
+            @RequestParam("email")
+            String email,
+
+            @RequestParam("phone")
+            String phone) {
+
+        // Create a new order
+        Order order = new Order();
+
+        // Add cookie details
+        order.setIcingColor(icingColor);
+        order.setCookieMessage(cookieMessage);
+        order.setQuantity(quantity);
+
+        // Add pickup or delivery details
+        order.setOrderMethod(orderMethod);
+        order.setRequiredDate(
+            LocalDate.parse(requiredDate)
+        );
+
+        // Add customer details
+        order.setFirstName(firstName);
+        order.setLastName(lastName);
+        order.setEmail(email);
+        order.setPhone(phone);
+
+        // Save order using service
+        Order savedOrder =
+            orderService.createGuestOrder(order);
+
+        // Go to confirmation page
+        return "redirect:/order-confirmation?orderNumber="
+            + savedOrder.getOrderNumber();
+    }
+    
 }
