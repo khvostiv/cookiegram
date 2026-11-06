@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 
@@ -15,7 +16,6 @@
 <body class="cart-page">
 
 <header class="cart-header">
-
     <div class="cart-header-inner">
 
         <a class="cart-logo"
@@ -26,13 +26,11 @@
 
         <nav class="cart-navigation">
 
-            <a th:href="@{/}"
-               href="/">
+            <a th:href="@{/}" href="/">
                 HOME
             </a>
 
-            <a th:href="@{/customer}"
-               href="/customer">
+            <a th:href="@{/customer}" href="/customer">
                 MY COOKIEGRAM
             </a>
 
@@ -44,25 +42,18 @@
             </a>
 
         </nav>
-
     </div>
-
 </header>
-
 
 <main>
 
     <!-- HERO -->
 
     <section class="cart-hero">
-
         <div class="cart-hero-inner">
 
             <div>
-
-                <p class="cart-eyebrow">
-                    YOUR ORDER
-                </p>
+                <p class="cart-eyebrow">YOUR ORDER</p>
 
                 <h1>
                     Your
@@ -73,29 +64,20 @@
                     Review your personalized CookieGram
                     before continuing to pickup or delivery.
                 </p>
-
             </div>
 
-
             <div class="cart-step-card">
-
                 <small>STEP</small>
-
                 <strong>02</strong>
-
                 <span>Review your cart</span>
-
             </div>
 
         </div>
-
     </section>
-
 
     <!-- CART -->
 
     <section class="cart-content-section">
-
         <div class="cart-content-inner">
 
             <!-- CART ITEM -->
@@ -103,37 +85,26 @@
             <div class="cart-main-column">
 
                 <div class="cart-section-heading">
-
                     <div>
-
                         <p class="cart-small-label">
                             COOKIEGRAM ORDER
                         </p>
 
-                        <h2>
-                            Cart Review
-                        </h2>
-
+                        <h2>Cart Review</h2>
                     </div>
 
-                    <span id="cart-item-label">
-                        1 ITEM
-                    </span>
-
+                    <span id="cart-item-label">1 ITEM</span>
                 </div>
 
+                <!-- EMPTY CART -->
 
                 <div class="cart-empty-state"
                      id="cart-empty-state"
                      hidden>
 
-                    <div class="cart-empty-icon">
-                        C
-                    </div>
+                    <div class="cart-empty-icon">C</div>
 
-                    <h3>
-                        Your cart is empty.
-                    </h3>
+                    <h3>Your cart is empty.</h3>
 
                     <p>
                         Personalize a CookieGram and add it
@@ -144,14 +115,12 @@
                        href="/cookie-details">
                         START AN ORDER →
                     </a>
-
                 </div>
 
+                <!-- COOKIE CARD -->
 
                 <article class="cart-item-card"
                          id="cart-item-card">
-
-                    <!-- COOKIE -->
 
                     <div class="cart-cookie-column">
 
@@ -170,9 +139,7 @@
                             </div>
 
                         </div>
-
                     </div>
-
 
                     <!-- DETAILS -->
 
@@ -181,7 +148,6 @@
                         <div class="cart-item-top">
 
                             <div>
-
                                 <p class="cart-product-label">
                                     COOKIEGRAM ORIGINAL
                                 </p>
@@ -190,79 +156,52 @@
                                     Pizza-Sized
                                     Chocolate Chip Cookie
                                 </h3>
-
                             </div>
 
-
                             <div class="cart-unit-price">
-
-                                <small>
-                                    UNIT PRICE
-                                </small>
-
-                                <strong>
-                                    $24.99
-                                </strong>
-
+                                <small>UNIT PRICE</small>
+                                <strong>$24.99</strong>
                             </div>
 
                         </div>
 
-
                         <div class="cart-customization-grid">
 
                             <div class="cart-customization">
-
-                                <small>
-                                    OCCASION
-                                </small>
-
+                                <small>OCCASION</small>
                                 <strong id="cart-occasion">
                                     General
                                 </strong>
-
                             </div>
 
-
                             <div class="cart-customization">
-
-                                <small>
-                                    ICING COLOR
-                                </small>
+                                <small>ICING COLOR</small>
 
                                 <div class="cart-color-value">
-
                                     <span id="cart-icing-dot"
                                           class="cart-icing-dot"></span>
 
                                     <strong id="cart-icing">
                                         Pink
                                     </strong>
-
                                 </div>
-
                             </div>
 
-
                             <div class="cart-customization cart-message-detail">
-
-                                <small>
-                                    ICING MESSAGE
-                                </small>
+                                <small>ICING MESSAGE</small>
 
                                 <strong id="cart-message">
                                     Happy Birthday!
                                 </strong>
-
                             </div>
 
                         </div>
 
+                        <!-- ACTIONS -->
 
                         <div class="cart-item-actions">
 
                             <div>
-
                                 <small class="cart-action-label">
                                     QUANTITY
                                 </small>
@@ -289,9 +228,7 @@
                                     </button>
 
                                 </div>
-
                             </div>
-
 
                             <div class="cart-edit-remove">
 
@@ -309,38 +246,27 @@
 
                             </div>
 
-
                             <div class="cart-item-total">
-
-                                <small>
-                                    ITEM TOTAL
-                                </small>
+                                <small>ITEM TOTAL</small>
 
                                 <strong id="cart-item-total">
                                     $24.99
                                 </strong>
-
                             </div>
 
                         </div>
-
                     </div>
 
                 </article>
 
-
                 <a th:href="@{/cookie-details}"
                    href="/cookie-details"
                    class="cart-continue-shopping">
-
                     <span>←</span>
-
                     CONTINUE SHOPPING
-
                 </a>
 
             </div>
-
 
             <!-- ORDER SUMMARY -->
 
@@ -350,23 +276,16 @@
                     ORDER SUMMARY
                 </p>
 
-                <h2>
-                    Your Total
-                </h2>
-
+                <h2>Your Total</h2>
 
                 <div class="cart-summary-product">
 
                     <div>
-
-                        <strong>
-                            CookieGram
-                        </strong>
+                        <strong>CookieGram</strong>
 
                         <span id="summary-quantity">
                             Qty 1
                         </span>
-
                     </div>
 
                     <strong id="summary-product-total">
@@ -375,53 +294,30 @@
 
                 </div>
 
-
                 <div class="cart-summary-row">
-
-                    <span>
-                        Subtotal
-                    </span>
+                    <span>Subtotal</span>
 
                     <strong id="cart-subtotal">
                         $24.99
                     </strong>
-
                 </div>
-
 
                 <div class="cart-summary-row">
-
-                    <span>
-                        Delivery
-                    </span>
-
-                    <strong>
-                        Selected next
-                    </strong>
-
+                    <span>Delivery</span>
+                    <strong>Selected next</strong>
                 </div>
-
 
                 <div class="cart-summary-total">
 
                     <div>
-
-                        <small>
-                            CURRENT TOTAL
-                        </small>
-
-                        <span>
-                            Before delivery
-                        </span>
-
+                        <small>CURRENT TOTAL</small>
+                        <span>Before delivery</span>
                     </div>
 
                     <strong id="cart-total">
                         $24.99
                     </strong>
-
                 </div>
-
 
                 <a th:href="@{/pickup-delivery}"
                    href="/pickup-delivery"
@@ -432,12 +328,8 @@
                         CONTINUE TO PICKUP / DELIVERY
                     </span>
 
-                    <strong>
-                        →
-                    </strong>
-
+                    <strong>→</strong>
                 </a>
-
 
                 <p class="cart-summary-note">
                     GTA delivery is $10 and will be added
@@ -447,89 +339,60 @@
             </aside>
 
         </div>
-
     </section>
-
 
     <!-- NEXT STEPS -->
 
     <section class="cart-next-section">
-
         <div class="cart-next-inner">
 
             <div>
-
                 <p class="cart-small-label">
                     WHAT'S NEXT?
                 </p>
 
-                <h2>
-                    Almost there.
-                </h2>
-
+                <h2>Almost there.</h2>
             </div>
-
 
             <div class="cart-next-grid">
 
                 <div>
-
                     <span>03</span>
-
-                    <strong>
-                        PICKUP OR DELIVERY
-                    </strong>
+                    <strong>PICKUP OR DELIVERY</strong>
 
                     <p>
                         Choose how you would like
                         to receive your order.
                     </p>
-
                 </div>
 
-
                 <div>
-
                     <span>04</span>
-
-                    <strong>
-                        YOUR INFORMATION
-                    </strong>
+                    <strong>YOUR INFORMATION</strong>
 
                     <p>
                         Provide the customer information
                         needed for your order.
                     </p>
-
                 </div>
 
-
                 <div>
-
                     <span>05</span>
-
-                    <strong>
-                        REVIEW ORDER
-                    </strong>
+                    <strong>REVIEW ORDER</strong>
 
                     <p>
                         Check all order information
                         before completing your order.
                     </p>
-
                 </div>
 
             </div>
-
         </div>
-
     </section>
-
 
     <!-- BOTTOM NAV -->
 
     <section class="cart-bottom-navigation">
-
         <div class="cart-bottom-inner">
 
             <a th:href="@{/cookie-details}"
@@ -541,9 +404,7 @@
                     <small>BACK</small>
                     <strong>COOKIE DETAILS</strong>
                 </div>
-
             </a>
-
 
             <a th:href="@{/pickup-delivery}"
                href="/pickup-delivery"
@@ -555,28 +416,21 @@
                     <small>NEXT</small>
                     <strong>PICKUP / DELIVERY</strong>
                 </div>
-
             </a>
 
         </div>
-
     </section>
 
 </main>
 
-
 <footer class="cart-footer">
 
     <div>
-
-        <strong>
-            CookieGram
-        </strong>
+        <strong>CookieGram</strong>
 
         <span>
             Personalized cookies for special moments.
         </span>
-
     </div>
 
     <p>
@@ -585,7 +439,6 @@
     </p>
 
 </footer>
-
 
 <script>
 
@@ -637,6 +490,9 @@ document.addEventListener("DOMContentLoaded", function () {
     const itemTotal =
         document.getElementById("cart-item-total");
 
+    const summaryProduct =
+        document.querySelector(".cart-summary-product");
+
     const summaryQuantity =
         document.getElementById("summary-quantity");
 
@@ -655,17 +511,14 @@ document.addEventListener("DOMContentLoaded", function () {
     const bottomCheckoutLink =
         document.getElementById("bottom-checkout-link");
 
-
     function getStoredQuantity() {
 
-        const storedQuantity =
-            Number(
-                sessionStorage.getItem(
-                    "cookiegramQuantity"
-                )
-            );
+        const storedQuantity = Number(
+            sessionStorage.getItem("cookiegramQuantity")
+        );
 
         if (
+            Number.isInteger(storedQuantity) &&
             storedQuantity >= MINIMUM_QUANTITY &&
             storedQuantity <= MAXIMUM_QUANTITY
         ) {
@@ -675,11 +528,9 @@ document.addEventListener("DOMContentLoaded", function () {
         return 1;
     }
 
-
     function getStoredValue(key, fallback) {
 
-        const value =
-            sessionStorage.getItem(key);
+        const value = sessionStorage.getItem(key);
 
         if (
             value === null ||
@@ -690,7 +541,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
         return value;
     }
-
 
     function setIcingColor(color) {
 
@@ -703,39 +553,34 @@ document.addEventListener("DOMContentLoaded", function () {
             Green: "#79a96b"
         };
 
-        icingDot.style.background =
-            icingColors[color] || "#ee91ad";
-    }
+        const selectedColor =
+            icingColors[color] || icingColors.White;
 
+        icingDot.style.background = selectedColor;
+
+        // Match the cookie lettering to the selected icing.
+        cookieMessage.style.color = selectedColor;
+
+        // Keep white and yellow icing readable on the cookie.
+        cookieMessage.style.textShadow =
+            color === "White" || color === "Yellow"
+                ? "1px 1px 2px rgba(74, 36, 24, 0.85)"
+                : "1px 1px 1px rgba(74, 36, 24, 0.35)";
+    }
 
     function updateTotals() {
 
-        const quantity =
-            Number(quantityInput.value);
+        const quantity = Number(quantityInput.value);
+        const total = COOKIE_PRICE * quantity;
+        const formattedTotal = "$" + total.toFixed(2);
 
-        const total =
-            COOKIE_PRICE * quantity;
+        itemTotal.textContent = formattedTotal;
+        summaryQuantity.textContent = "Qty " + quantity;
+        summaryProductTotal.textContent = formattedTotal;
+        subtotal.textContent = formattedTotal;
+        cartTotal.textContent = formattedTotal;
 
-        const formattedTotal =
-            "$" + total.toFixed(2);
-
-        itemTotal.textContent =
-            formattedTotal;
-
-        summaryQuantity.textContent =
-            "Qty " + quantity;
-
-        summaryProductTotal.textContent =
-            formattedTotal;
-
-        subtotal.textContent =
-            formattedTotal;
-
-        cartTotal.textContent =
-            formattedTotal;
-
-        cartCount.textContent =
-            String(quantity);
+        cartCount.textContent = String(quantity);
 
         itemLabel.textContent =
             quantity === 1
@@ -758,169 +603,161 @@ document.addEventListener("DOMContentLoaded", function () {
         );
     }
 
+    function preventCheckout(event) {
+        event.preventDefault();
+    }
+
+    function setCheckoutEnabled(enabled) {
+
+        [checkoutButton, bottomCheckoutLink].forEach(
+            function (link) {
+
+                link.classList.toggle("disabled", !enabled);
+
+                if (enabled) {
+                    link.removeAttribute("aria-disabled");
+                    link.removeEventListener(
+                        "click",
+                        preventCheckout
+                    );
+                } else {
+                    link.setAttribute(
+                        "aria-disabled",
+                        "true"
+                    );
+
+                    link.addEventListener(
+                        "click",
+                        preventCheckout
+                    );
+                }
+            }
+        );
+    }
+
+    function showEmptyCart() {
+
+        itemCard.hidden = true;
+        emptyState.hidden = false;
+        summaryProduct.hidden = true;
+
+        itemLabel.textContent = "0 ITEMS";
+        cartCount.textContent = "0";
+
+        summaryQuantity.textContent = "Qty 0";
+        summaryProductTotal.textContent = "$0.00";
+        subtotal.textContent = "$0.00";
+        cartTotal.textContent = "$0.00";
+
+        setCheckoutEnabled(false);
+    }
+
+    function showFilledCart() {
+
+        itemCard.hidden = false;
+        emptyState.hidden = true;
+        summaryProduct.hidden = false;
+
+        setCheckoutEnabled(true);
+    }
 
     function restoreCart() {
 
-        const quantity =
-            getStoredQuantity();
+        // An empty cart must remain empty after a refresh.
+        const storedIcing =
+            sessionStorage.getItem("cookiegramIcing");
 
-        const icing =
-            getStoredValue(
-                "cookiegramIcing",
-                "Pink"
-            );
+        const storedMessage =
+            sessionStorage.getItem("cookiegramMessage");
 
-        const message =
-            getStoredValue(
-                "cookiegramMessage",
-                "Happy Birthday!"
-            );
+        const storedQuantity =
+            sessionStorage.getItem("cookiegramQuantity");
 
-        const occasion =
-            getStoredValue(
-                "cookiegramOccasion",
-                "General"
-            );
+        if (
+            storedIcing === null &&
+            storedMessage === null &&
+            storedQuantity === null
+        ) {
+            showEmptyCart();
+            return;
+        }
 
+        const quantity = getStoredQuantity();
 
-        quantityInput.value =
-            String(quantity);
+        const icing = getStoredValue(
+            "cookiegramIcing",
+            "White"
+        );
 
-        icingElement.textContent =
-            icing;
+        const message = getStoredValue(
+            "cookiegramMessage",
+            "Happy Birthday!"
+        );
 
-        messageElement.textContent =
-            message;
+        const occasion = getStoredValue(
+            "cookiegramOccasion",
+            "General"
+        );
 
-        cookieMessage.textContent =
-            message;
-
-        occasionElement.textContent =
-            occasion;
+        quantityInput.value = String(quantity);
+        icingElement.textContent = icing;
+        messageElement.textContent = message;
+        cookieMessage.textContent = message;
+        occasionElement.textContent = occasion;
 
         setIcingColor(icing);
-
+        showFilledCart();
         updateTotals();
     }
-
 
     increaseButton.addEventListener(
         "click",
         function () {
 
-            let quantity =
-                Number(quantityInput.value);
+            let quantity = Number(quantityInput.value);
 
             if (quantity < MAXIMUM_QUANTITY) {
-
-                quantity =
-                    quantity + 1;
-
-                quantityInput.value =
-                    String(quantity);
-
+                quantity = quantity + 1;
+                quantityInput.value = String(quantity);
                 updateTotals();
             }
         }
     );
-
 
     decreaseButton.addEventListener(
         "click",
         function () {
 
-            let quantity =
-                Number(quantityInput.value);
+            let quantity = Number(quantityInput.value);
 
             if (quantity > MINIMUM_QUANTITY) {
-
-                quantity =
-                    quantity - 1;
-
-                quantityInput.value =
-                    String(quantity);
-
+                quantity = quantity - 1;
+                quantityInput.value = String(quantity);
                 updateTotals();
             }
         }
     );
 
-
     removeButton.addEventListener(
         "click",
         function () {
 
-            sessionStorage.removeItem(
-                "cookiegramIcing"
-            );
-
-            sessionStorage.removeItem(
-                "cookiegramMessage"
-            );
-
-            sessionStorage.removeItem(
-                "cookiegramQuantity"
-            );
-
-            sessionStorage.removeItem(
-                "cookiegramUnitPrice"
-            );
-
-            sessionStorage.removeItem(
-                "cookiegramProductTotal"
-            );
-
-            sessionStorage.removeItem(
+            const cartKeys = [
+                "cookiegramIcing",
+                "cookiegramMessage",
+                "cookiegramQuantity",
+                "cookiegramUnitPrice",
+                "cookiegramProductTotal",
                 "cookiegramOccasion"
-            );
+            ];
 
+            cartKeys.forEach(function (key) {
+                sessionStorage.removeItem(key);
+            });
 
-            itemCard.hidden = true;
-            emptyState.hidden = false;
-
-            itemLabel.textContent =
-                "0 ITEMS";
-
-            cartCount.textContent =
-                "0";
-
-
-            checkoutButton.classList.add(
-                "disabled"
-            );
-
-            checkoutButton.setAttribute(
-                "aria-disabled",
-                "true"
-            );
-
-            checkoutButton.addEventListener(
-                "click",
-                preventCheckout
-            );
-
-
-            bottomCheckoutLink.classList.add(
-                "disabled"
-            );
-
-            bottomCheckoutLink.setAttribute(
-                "aria-disabled",
-                "true"
-            );
-
-            bottomCheckoutLink.addEventListener(
-                "click",
-                preventCheckout
-            );
+            showEmptyCart();
         }
     );
-
-
-    function preventCheckout(event) {
-        event.preventDefault();
-    }
-
 
     restoreCart();
 
