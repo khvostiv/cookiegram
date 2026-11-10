@@ -1,0 +1,88 @@
+package com.cookiegram.controller;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.cookiegram.model.Order;
+import com.cookiegram.repository.OrderRepository;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@Transactional
+class GuestOrderTests {
+
+	@Autowired
+	private MockMvc mockMvc;
+
+	@Autowired
+	private OrderRepository orderRepository;
+
+	// Guest should be able to submit a complete pickup order
+	@Test
+	void guestShouldSubmitPickupOrder() throws Exception {
+
+		long ordersBefore = orderRepository.count();
+
+		mockMvc.perform(post("/guest/order").with(csrf()).param("icingColor", "Blue")
+				.param("cookieMessage", "Happy Birthday!").param("quantity", "2").param("orderMethod", "Pickup")
+				.param("requiredDate", "2026-12-01").param("firstName", "Test").param("lastName", "Customer")
+				.param("email", "guesttest@cookiegram.com").param("phone", "1234567890"))
+				.andExpect(status().is3xxRedirection());
+
+		assertEquals(ordersBefore + 1, orderRepository.count());
+	}
+
+	// Submitted personalization information should be saved
+	@Test
+	void guestOrderShouldSavePersonalization() throws Exception {
+
+		mockMvc.perform(post("/guest/order").with(csrf()).param("icingColor", "Blue")
+				.param("cookieMessage", "Congratulations!").param("quantity", "3").param("orderMethod", "Pickup")
+				.param("requiredDate", "2026-12-01").param("firstName", "Test").param("lastName", "Customer")
+				.param("email", "personalization@cookiegram.com").param("phone", "1234567890"))
+				.andExpect(status().is3xxRedirection());
+
+		List<Order> orders = orderRepository.findAll();
+
+		Order savedOrder = orders.stream().filter(order -> "personalization@cookiegram.com".equals(order.getEmail()))
+				.findFirst().orElseThrow();
+
+		assertEquals("Blue", savedOrder.getIcingColor());
+
+		assertEquals("Congratulations!", savedOrder.getCookieMessage());
+
+		assertEquals(3, savedOrder.getQuantity());
+
+		assertEquals("Pickup", savedOrder.getOrderMethod());
+	}
+
+	// Delivery order should be saved with the delivery method
+	@Test
+	void guestShouldSubmitDeliveryOrder() throws Exception {
+
+		mockMvc.perform(post("/guest/order").with(csrf()).param("icingColor", "Pink")
+				.param("cookieMessage", "Best Wishes!").param("quantity", "1").param("orderMethod", "GTA Delivery")
+				.param("requiredDate", "2026-12-01").param("firstName", "Test").param("lastName", "Customer")
+				.param("email", "deliverytest@cookiegram.com").param("phone", "1234567890"))
+				.andExpect(status().is3xxRedirection());
+
+		Order savedOrder = orderRepository.findAll().stream()
+				.filter(order -> "deliverytest@cookiegram.com".equals(order.getEmail())).findFirst().orElseThrow();
+
+		assertEquals("GTA Delivery", savedOrder.getOrderMethod());
+
+		assertTrue(savedOrder.getDeliveryFee().compareTo(new java.math.BigDecimal("10.00")) == 0);
+	}
+}
