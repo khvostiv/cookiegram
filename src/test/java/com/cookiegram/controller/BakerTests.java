@@ -17,84 +17,59 @@ import org.springframework.test.web.servlet.MockMvc;
 @AutoConfigureMockMvc
 class BakerTests {
 
-    @Autowired
-    private MockMvc mockMvc;
+	@Autowired
+	private MockMvc mockMvc;
 
+	// Baker login page should be public
+	@Test
+	void bakerLoginPageShouldLoad() throws Exception {
 
-    // Baker login page should be public
-    @Test
-    void bakerLoginPageShouldLoad() throws Exception {
+		mockMvc.perform(get("/baker-login")).andExpect(status().isOk());
+	}
 
-        mockMvc.perform(get("/baker-login"))
-            .andExpect(status().isOk());
-    }
+	// Baker should be able to login successfully
+	@Test
+	void bakerLoginShouldWork() throws Exception {
 
+		mockMvc.perform(formLogin().user("baker@cookiegram.com").password("Baker123!"))
+				.andExpect(authenticated().withRoles("BAKER")).andExpect(redirectedUrl("/baker"));
+	}
 
-    // Baker should be able to login successfully
-    @Test
-    void bakerLoginShouldWork() throws Exception {
+	// Baker should be able to open Baker Dashboard
+	@Test
+	void bakerDashboardShouldLoad() throws Exception {
 
-        mockMvc.perform(
-                formLogin()
-                    .user("baker@cookiegram.com")
-                    .password("Baker123!"))
-            .andExpect(authenticated().withRoles("BAKER"))
-            .andExpect(redirectedUrl("/baker"));
-    }
+		mockMvc.perform(get("/baker").with(user("baker@cookiegram.com").roles("BAKER"))).andExpect(status().isOk());
+	}
 
+	// Baker should be able to view order preparation details
+	@Test
+	void bakerOrderDetailsShouldLoad() throws Exception {
 
-    // Baker should be able to open Baker Dashboard
-    @Test
-    void bakerDashboardShouldLoad() throws Exception {
+		mockMvc.perform(get("/baker/order").param("id", "1").with(user("baker@cookiegram.com").roles("BAKER")))
+				.andExpect(status().isOk());
+	}
 
-        mockMvc.perform(
-                get("/baker")
-                .with(user("baker@cookiegram.com").roles("BAKER")))
-            .andExpect(status().isOk());
-    }
+	// Baker should be able to open update preparation status page
+	@Test
+	void bakerOrderStatusShouldLoad() throws Exception {
 
+		mockMvc.perform(get("/baker/order/status").param("id", "1").with(user("baker@cookiegram.com").roles("BAKER")))
+				.andExpect(status().isOk());
+	}
 
-    // Baker should be able to view order preparation details
-    @Test
-    void bakerOrderDetailsShouldLoad() throws Exception {
+	// Customer should not access Baker Dashboard
+	@Test
+	void customerShouldNotAccessBakerDashboard() throws Exception {
 
-        mockMvc.perform(
-        		get("/baker/order")
-        	    .param("id", "1")
-        	    .with(user("baker@cookiegram.com").roles("BAKER")))
-            .andExpect(status().isOk());
-    }
+		mockMvc.perform(get("/baker").with(user("customer@cookiegram.com").roles("CUSTOMER")))
+				.andExpect(status().isForbidden());
+	}
 
+	// User who is not logged in should be redirected to login
+	@Test
+	void unauthenticatedUserShouldBeRedirectedToLogin() throws Exception {
 
-    // Baker should be able to open update preparation status page
-    @Test
-    void bakerOrderStatusShouldLoad() throws Exception {
-
-        mockMvc.perform(
-                get("/baker/order/status")
-                .param("id", "1")
-                .with(user("baker@cookiegram.com").roles("BAKER")))
-            .andExpect(status().isOk());
-    }
-
-
-    // Customer should not access Baker Dashboard
-    @Test
-    void customerShouldNotAccessBakerDashboard() throws Exception {
-
-        mockMvc.perform(
-                get("/baker")
-                .with(user("customer@cookiegram.com").roles("CUSTOMER")))
-            .andExpect(status().isForbidden());
-    }
-
-
-    // User who is not logged in should be redirected to login
-    @Test
-    void unauthenticatedUserShouldBeRedirectedToLogin() throws Exception {
-
-        mockMvc.perform(get("/baker"))
-            .andExpect(status().is3xxRedirection())
-            .andExpect(redirectedUrl("/login"));
-    }
+		mockMvc.perform(get("/baker")).andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/login"));
+	}
 }

@@ -13,48 +13,42 @@ import org.springframework.test.web.servlet.MockMvc;
 @AutoConfigureMockMvc
 class CookieOrderingTests {
 
-    @Autowired
-    private MockMvc mockMvc;
+	@Autowired
+	private MockMvc mockMvc;
 
-    // Cookie details page should open
-    @Test
-    void cookieDetailsPageShouldLoad() throws Exception {
-        mockMvc.perform(get("/cookie-details"))
-                .andExpect(status().isOk());
-    }
+	// Cookie details page should open
+	@Test
+	void cookieDetailsPageShouldLoad() throws Exception {
+		mockMvc.perform(get("/cookie-details")).andExpect(status().isOk());
+	}
 
-    // Cart page should open
-    @Test
-    void cartPageShouldLoad() throws Exception {
-        mockMvc.perform(get("/cart"))
-                .andExpect(status().isOk());
-    }
+	// Cart page should open
+	@Test
+	void cartPageShouldLoad() throws Exception {
+		mockMvc.perform(get("/cart")).andExpect(status().isOk());
+	}
 
-    // Pickup / Delivery page should open
-    @Test
-    void pickupDeliveryPageShouldLoad() throws Exception {
-        mockMvc.perform(get("/pickup-delivery"))
-                .andExpect(status().isOk());
-    }
+	// Pickup / Delivery page should open
+	@Test
+	void pickupDeliveryPageShouldLoad() throws Exception {
+		mockMvc.perform(get("/pickup-delivery")).andExpect(status().isOk());
+	}
 
-    // Customer information page should open
-    @Test
-    void customerInfoPageShouldLoad() throws Exception {
-        mockMvc.perform(get("/customer-information"))
-                .andExpect(status().isOk());
-    }
+	// Customer information page should open
+	@Test
+	void customerInfoPageShouldLoad() throws Exception {
+		mockMvc.perform(get("/customer-information")).andExpect(status().isOk());
+	}
 
-    // Review / Checkout page should open
-    @Test
-    void reviewPageShouldLoad() throws Exception {
-        mockMvc.perform(get("/order-review"))
-                .andExpect(status().isOk());
-    }
+	// Review / Checkout page should open
+	@Test
+	void reviewPageShouldLoad() throws Exception {
+		mockMvc.perform(get("/order-review")).andExpect(status().isOk());
+	}
 
-    // Confirmation page should open
-    @Test
-    void confirmationPageShouldLoad() throws Exception {
-        mockMvc.perform(get("/order-confirmation"))
-                .andExpect(status().isOk());
-    }
+	// Confirmation page should open
+	@Test
+	void confirmationPageShouldLoad() throws Exception {
+		mockMvc.perform(get("/order-confirmation")).andExpect(status().isOk());
+	}
 }

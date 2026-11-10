@@ -15,86 +15,61 @@ import org.springframework.test.web.servlet.MockMvc;
 @AutoConfigureMockMvc
 class OrderManagementTests {
 
-    @Autowired
-    private MockMvc mockMvc;
+	@Autowired
+	private MockMvc mockMvc;
 
+	// Owner should be able to open the Order Management Dashboard
+	@Test
+	void ownerDashboardShouldLoad() throws Exception {
 
-    // Owner should be able to open the Order Management Dashboard
-    @Test
-    void ownerDashboardShouldLoad() throws Exception {
+		mockMvc.perform(get("/owner").with(user("owner@cookiegram.com").roles("OWNER"))).andExpect(status().isOk());
+	}
 
-        mockMvc.perform(
-                get("/owner")
-                    .with(user("owner@cookiegram.com").roles("OWNER")))
-            .andExpect(status().isOk());
-    }
+	// Owner should be able to open Order Details
+	@Test
+	void ownerOrderDetailsShouldLoad() throws Exception {
 
+		mockMvc.perform(get("/owner/order").param("id", "1").with(user("owner@cookiegram.com").roles("OWNER")))
+				.andExpect(status().isOk());
+	}
 
-    // Owner should be able to open Order Details
-    @Test
-    void ownerOrderDetailsShouldLoad() throws Exception {
+	// Owner should be able to open Update Order Status
+	@Test
+	void ownerOrderStatusPageShouldLoad() throws Exception {
 
-        mockMvc.perform(
-                get("/owner/order")
-                    .param("id", "1")
-                    .with(user("owner@cookiegram.com").roles("OWNER")))
-            .andExpect(status().isOk());
-    }
+		mockMvc.perform(get("/owner/order/status").param("id", "1").with(user("owner@cookiegram.com").roles("OWNER")))
+				.andExpect(status().isOk());
+	}
 
+	// Customer should not be able to access Owner Dashboard
+	@Test
+	void customerShouldNotAccessOwnerDashboard() throws Exception {
 
-    // Owner should be able to open Update Order Status
-    @Test
-    void ownerOrderStatusPageShouldLoad() throws Exception {
+		mockMvc.perform(get("/owner").with(user("customer@cookiegram.com").roles("CUSTOMER")))
+				.andExpect(status().isForbidden());
+	}
 
-        mockMvc.perform(
-                get("/owner/order/status")
-                .param("id", "1")
-                    .with(user("owner@cookiegram.com").roles("OWNER")))
-            .andExpect(status().isOk());
-    }
+	// Customer should not be able to access Owner Order Details
+	@Test
+	void customerShouldNotAccessOwnerOrderDetails() throws Exception {
 
+		mockMvc.perform(get("/owner/order").param("id", "1").with(user("customer@cookiegram.com").roles("CUSTOMER")))
+				.andExpect(status().isForbidden());
+	}
 
-    // Customer should not be able to access Owner Dashboard
-    @Test
-    void customerShouldNotAccessOwnerDashboard() throws Exception {
+	// Customer should not be able to access Order Status page
+	@Test
+	void customerShouldNotAccessOwnerOrderStatus() throws Exception {
 
-        mockMvc.perform(
-                get("/owner")
-                    .with(user("customer@cookiegram.com").roles("CUSTOMER")))
-            .andExpect(status().isForbidden());
-    }
+		mockMvc.perform(
+				get("/owner/order/status").param("id", "1").with(user("customer@cookiegram.com").roles("CUSTOMER")))
+				.andExpect(status().isForbidden());
+	}
 
+	// User who is not logged in should be redirected to login
+	@Test
+	void unauthenticatedUserShouldBeRedirectedToLogin() throws Exception {
 
-    // Customer should not be able to access Owner Order Details
-    @Test
-    void customerShouldNotAccessOwnerOrderDetails() throws Exception {
-
-        mockMvc.perform(
-                get("/owner/order")
-                    .param("id", "1")
-                    .with(user("customer@cookiegram.com").roles("CUSTOMER")))
-            .andExpect(status().isForbidden());
-    }
-
-
-    // Customer should not be able to access Order Status page
-    @Test
-    void customerShouldNotAccessOwnerOrderStatus() throws Exception {
-
-        mockMvc.perform(
-                get("/owner/order/status")
-                .param("id", "1")
-                    .with(user("customer@cookiegram.com").roles("CUSTOMER")))
-            .andExpect(status().isForbidden());
-    }
-
-
-    // User who is not logged in should be redirected to login
-    @Test
-    void unauthenticatedUserShouldBeRedirectedToLogin() throws Exception {
-
-        mockMvc.perform(get("/owner"))
-            .andExpect(status().is3xxRedirection())
-            .andExpect(redirectedUrl("/login"));
-    }
+		mockMvc.perform(get("/owner")).andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/login"));
+	}
 }

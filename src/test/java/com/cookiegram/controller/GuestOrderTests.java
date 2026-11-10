@@ -60,11 +60,8 @@ class GuestOrderTests {
 				.findFirst().orElseThrow();
 
 		assertEquals("Blue", savedOrder.getIcingColor());
-
 		assertEquals("Congratulations!", savedOrder.getCookieMessage());
-
 		assertEquals(3, savedOrder.getQuantity());
-
 		assertEquals("Pickup", savedOrder.getOrderMethod());
 	}
 
@@ -82,7 +79,6 @@ class GuestOrderTests {
 				.filter(order -> "deliverytest@cookiegram.com".equals(order.getEmail())).findFirst().orElseThrow();
 
 		assertEquals("GTA Delivery", savedOrder.getOrderMethod());
-
 		assertTrue(savedOrder.getDeliveryFee().compareTo(new java.math.BigDecimal("10.00")) == 0);
 	}
 }
