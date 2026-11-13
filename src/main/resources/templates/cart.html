@@ -47,8 +47,6 @@
 
 <main>
 
-    <!-- HERO -->
-
     <section class="cart-hero">
         <div class="cart-hero-inner">
 
@@ -75,12 +73,8 @@
         </div>
     </section>
 
-    <!-- CART -->
-
     <section class="cart-content-section">
         <div class="cart-content-inner">
-
-            <!-- CART ITEM -->
 
             <div class="cart-main-column">
 
@@ -95,8 +89,6 @@
 
                     <span id="cart-item-label">1 ITEM</span>
                 </div>
-
-                <!-- EMPTY CART -->
 
                 <div class="cart-empty-state"
                      id="cart-empty-state"
@@ -116,8 +108,6 @@
                         START AN ORDER →
                     </a>
                 </div>
-
-                <!-- COOKIE CARD -->
 
                 <article class="cart-item-card"
                          id="cart-item-card">
@@ -140,8 +130,6 @@
 
                         </div>
                     </div>
-
-                    <!-- DETAILS -->
 
                     <div class="cart-item-details">
 
@@ -169,6 +157,7 @@
 
                             <div class="cart-customization">
                                 <small>OCCASION</small>
+
                                 <strong id="cart-occasion">
                                     General
                                 </strong>
@@ -178,12 +167,14 @@
                                 <small>ICING COLOR</small>
 
                                 <div class="cart-color-value">
+
                                     <span id="cart-icing-dot"
                                           class="cart-icing-dot"></span>
 
                                     <strong id="cart-icing">
                                         Pink
                                     </strong>
+
                                 </div>
                             </div>
 
@@ -196,8 +187,6 @@
                             </div>
 
                         </div>
-
-                        <!-- ACTIONS -->
 
                         <div class="cart-item-actions">
 
@@ -259,16 +248,43 @@
 
                 </article>
 
+                <section id="cart-gift-section"
+                         style="margin-top: 22px; padding: 23px 25px; background: #ffffff; border-radius: 12px; box-shadow: 5px 5px 0 rgba(56, 40, 77, 0.08);">
+
+                    <label for="cart-send-as-gift"
+                           style="display: flex; align-items: flex-start; gap: 14px; cursor: pointer;">
+
+                        <input type="checkbox"
+                               id="cart-send-as-gift"
+                               style="width: 19px; height: 19px; margin: 2px 0 0; flex-shrink: 0; accent-color: #c72f4d; cursor: pointer;">
+
+                        <span style="display: flex; flex-direction: column; gap: 7px;">
+
+                            <strong style="color: #38284d; font-size: 15px; font-weight: 900;">
+                                Send as a Gift
+                            </strong>
+
+                            <span style="color: #927d75; font-size: 11px; line-height: 1.7;">
+                                Tick this box if you would like to send
+                                this CookieGram to someone special.
+                            </span>
+
+                        </span>
+
+                    </label>
+
+                </section>
+
                 <a th:href="@{/cookie-details}"
                    href="/cookie-details"
                    class="cart-continue-shopping">
+
                     <span>←</span>
                     CONTINUE SHOPPING
+
                 </a>
 
             </div>
-
-            <!-- ORDER SUMMARY -->
 
             <aside class="cart-summary">
 
@@ -295,11 +311,13 @@
                 </div>
 
                 <div class="cart-summary-row">
+
                     <span>Subtotal</span>
 
                     <strong id="cart-subtotal">
                         $24.99
                     </strong>
+
                 </div>
 
                 <div class="cart-summary-row">
@@ -317,6 +335,7 @@
                     <strong id="cart-total">
                         $24.99
                     </strong>
+
                 </div>
 
                 <a th:href="@{/pickup-delivery}"
@@ -324,7 +343,7 @@
                    id="checkout-button"
                    class="cart-checkout-button">
 
-                    <span>
+                    <span id="checkout-button-text">
                         CONTINUE TO PICKUP / DELIVERY
                     </span>
 
@@ -341,8 +360,6 @@
         </div>
     </section>
 
-    <!-- NEXT STEPS -->
-
     <section class="cart-next-section">
         <div class="cart-next-inner">
 
@@ -358,6 +375,7 @@
 
                 <div>
                     <span>03</span>
+
                     <strong>PICKUP OR DELIVERY</strong>
 
                     <p>
@@ -368,6 +386,7 @@
 
                 <div>
                     <span>04</span>
+
                     <strong>YOUR INFORMATION</strong>
 
                     <p>
@@ -378,6 +397,7 @@
 
                 <div>
                     <span>05</span>
+
                     <strong>REVIEW ORDER</strong>
 
                     <p>
@@ -389,8 +409,6 @@
             </div>
         </div>
     </section>
-
-    <!-- BOTTOM NAV -->
 
     <section class="cart-bottom-navigation">
         <div class="cart-bottom-inner">
@@ -404,6 +422,7 @@
                     <small>BACK</small>
                     <strong>COOKIE DETAILS</strong>
                 </div>
+
             </a>
 
             <a th:href="@{/pickup-delivery}"
@@ -414,8 +433,11 @@
 
                 <div>
                     <small>NEXT</small>
-                    <strong>PICKUP / DELIVERY</strong>
+                    <strong id="bottom-checkout-text">
+                        PICKUP / DELIVERY
+                    </strong>
                 </div>
+
             </a>
 
         </div>
@@ -441,7 +463,6 @@
 </footer>
 
 <script>
-
 document.addEventListener("DOMContentLoaded", function () {
 
     const COOKIE_PRICE = 24.99;
@@ -511,6 +532,18 @@ document.addEventListener("DOMContentLoaded", function () {
     const bottomCheckoutLink =
         document.getElementById("bottom-checkout-link");
 
+    const giftSection =
+        document.getElementById("cart-gift-section");
+
+    const giftCheckbox =
+        document.getElementById("cart-send-as-gift");
+
+    const checkoutButtonText =
+        document.getElementById("checkout-button-text");
+
+    const bottomCheckoutText =
+        document.getElementById("bottom-checkout-text");
+
     function getStoredQuantity() {
 
         const storedQuantity = Number(
@@ -558,10 +591,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
         icingDot.style.background = selectedColor;
 
-        // Match the cookie lettering to the selected icing.
         cookieMessage.style.color = selectedColor;
 
-        // Keep white and yellow icing readable on the cookie.
         cookieMessage.style.textShadow =
             color === "White" || color === "Yellow"
                 ? "1px 1px 2px rgba(74, 36, 24, 0.85)"
@@ -603,6 +634,31 @@ document.addEventListener("DOMContentLoaded", function () {
         );
     }
 
+    function updateGiftSelection() {
+
+        const isGift = giftCheckbox.checked;
+
+        sessionStorage.setItem(
+            "cookiegramIsGift",
+            String(isGift)
+        );
+
+        const destination = isGift
+            ? "/gift-recipient"
+            : "/pickup-delivery";
+
+        checkoutButton.setAttribute("href", destination);
+        bottomCheckoutLink.setAttribute("href", destination);
+
+        checkoutButtonText.textContent = isGift
+            ? "CONTINUE TO GIFT RECIPIENT"
+            : "CONTINUE TO PICKUP / DELIVERY";
+
+        bottomCheckoutText.textContent = isGift
+            ? "GIFT RECIPIENT"
+            : "PICKUP / DELIVERY";
+    }
+
     function preventCheckout(event) {
         event.preventDefault();
     }
@@ -615,12 +671,16 @@ document.addEventListener("DOMContentLoaded", function () {
                 link.classList.toggle("disabled", !enabled);
 
                 if (enabled) {
+
                     link.removeAttribute("aria-disabled");
+
                     link.removeEventListener(
                         "click",
                         preventCheckout
                     );
+
                 } else {
+
                     link.setAttribute(
                         "aria-disabled",
                         "true"
@@ -640,6 +700,7 @@ document.addEventListener("DOMContentLoaded", function () {
         itemCard.hidden = true;
         emptyState.hidden = false;
         summaryProduct.hidden = true;
+        giftSection.hidden = true;
 
         itemLabel.textContent = "0 ITEMS";
         cartCount.textContent = "0";
@@ -657,13 +718,13 @@ document.addEventListener("DOMContentLoaded", function () {
         itemCard.hidden = false;
         emptyState.hidden = true;
         summaryProduct.hidden = false;
+        giftSection.hidden = false;
 
         setCheckoutEnabled(true);
     }
 
     function restoreCart() {
 
-        // An empty cart must remain empty after a refresh.
         const storedIcing =
             sessionStorage.getItem("cookiegramIcing");
 
@@ -748,21 +809,52 @@ document.addEventListener("DOMContentLoaded", function () {
                 "cookiegramQuantity",
                 "cookiegramUnitPrice",
                 "cookiegramProductTotal",
-                "cookiegramOccasion"
+                "cookiegramOccasion",
+                "cookiegramIsGift",
+                "cookiegramRecipientName",
+                "cookiegramRecipientPhone",
+                "cookiegramGiftMessage",
+                "cookiegramGiftInstructions"
             ];
 
             cartKeys.forEach(function (key) {
                 sessionStorage.removeItem(key);
             });
 
+            giftCheckbox.checked = false;
+            updateGiftSelection();
+
             showEmptyCart();
         }
     );
 
+    giftCheckbox.addEventListener(
+        "change",
+        function () {
+
+            if (!giftCheckbox.checked) {
+
+                [
+                    "cookiegramRecipientName",
+                    "cookiegramRecipientPhone",
+                    "cookiegramGiftMessage",
+                    "cookiegramGiftInstructions"
+                ].forEach(function (key) {
+                    sessionStorage.removeItem(key);
+                });
+            }
+
+            updateGiftSelection();
+        }
+    );
+
+    giftCheckbox.checked =
+        sessionStorage.getItem("cookiegramIsGift") === "true";
+
+    updateGiftSelection();
     restoreCart();
 
 });
-
 </script>
 
 </body>

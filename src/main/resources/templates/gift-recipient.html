@@ -1,0 +1,368 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gift Recipient | CookieGram</title>
+    <link rel="stylesheet" th:href="@{/css/gift-recipient.css}" href="/css/gift-recipient.css">
+</head>
+
+<body class="gift-page">
+
+<header class="gift-header">
+    <div class="gift-header-inner">
+        <a class="gift-logo" th:href="@{/}" href="/">CookieGram</a>
+
+        <nav class="gift-navigation">
+            <a th:href="@{/}" href="/">HOME</a>
+            <a th:href="@{/customer}" href="/customer">MY COOKIEGRAM</a>
+            <a th:href="@{/cart}" href="/cart" class="gift-nav-cart">
+                CART <span id="header-cart-count">0</span>
+            </a>
+        </nav>
+    </div>
+</header>
+
+<main>
+
+    <section class="gift-hero">
+        <div class="gift-hero-inner">
+            <div>
+                <p class="gift-eyebrow">A LITTLE SOMETHING SPECIAL</p>
+                <h1>Send a <span>Gift.</span></h1>
+                <p>
+                    Tell us who will receive your CookieGram and add
+                    a thoughtful note to make their day extra special.
+                </p>
+            </div>
+
+            <div class="gift-step-card">
+                <small>GIFT ORDER</small>
+                <strong>03</strong>
+                <span>Recipient details</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="gift-content-section">
+        <div class="gift-content-inner">
+
+            <div class="gift-main-column">
+                <p class="gift-small-label">PERSONALIZE YOUR GIFT</p>
+                <h2>Recipient Information</h2>
+
+                <form id="gift-recipient-form" novalidate>
+
+                    <div class="gift-card">
+                        <div class="gift-card-heading">
+                            <span class="gift-number">01</span>
+                            <div>
+                                <h3>Who is this for?</h3>
+                                <p>Enter the name of the person receiving your gift.</p>
+                            </div>
+                        </div>
+
+                        <div class="gift-field">
+                            <label for="recipient-name">
+                                Recipient's Full Name <span>*</span>
+                            </label>
+                            <input type="text"
+                                   id="recipient-name"
+                                   maxlength="100"
+                                   autocomplete="off"
+                                   placeholder="Enter recipient's full name"
+                                   required>
+                        </div>
+
+                        <div class="gift-field">
+                            <label for="recipient-phone">
+                                Recipient's Phone Number
+                            </label>
+                            <input type="tel"
+                                   id="recipient-phone"
+                                   maxlength="25"
+                                   autocomplete="off"
+                                   placeholder="e.g. 416-555-0123">
+                            <p class="gift-field-help">
+                                Required for gift delivery. You can add it now
+                                or before completing checkout.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="gift-card">
+                        <div class="gift-card-heading">
+                            <span class="gift-number">02</span>
+                            <div>
+                                <h3>Add a Gift Note</h3>
+                                <p>Write something sweet for the recipient.</p>
+                            </div>
+                        </div>
+
+                        <div class="gift-field">
+                            <label for="gift-message">
+                                Your Gift Note <span class="gift-optional">(Optional)</span>
+                            </label>
+
+                            <textarea id="gift-message"
+                                      rows="5"
+                                      maxlength="250"
+                                      placeholder="A little note just for you..."></textarea>
+
+                            <div class="gift-field-bottom">
+                                <p>
+                                    This note is separate from the icing message
+                                    on your CookieGram.
+                                </p>
+                                <span id="gift-message-count">0 / 250</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="gift-card">
+                        <div class="gift-card-heading">
+                            <span class="gift-number">03</span>
+                            <div>
+                                <h3>Delivery Instructions</h3>
+                                <p>Anything helpful we should know?</p>
+                            </div>
+                        </div>
+
+                        <div class="gift-field">
+                            <label for="gift-instructions">
+                                Special Instructions <span class="gift-optional">(Optional)</span>
+                            </label>
+
+                            <textarea id="gift-instructions"
+                                      rows="3"
+                                      maxlength="250"
+                                      placeholder="e.g. Please call when you arrive."></textarea>
+
+                            <div class="gift-field-bottom">
+                                <p>
+                                    You'll choose pickup or delivery
+                                    and provide the address on the next page.
+                                </p>
+                                <span id="gift-instructions-count">0 / 250</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p id="gift-error"
+                       class="gift-error"
+                       role="alert"
+                       hidden></p>
+
+                    <button type="submit" class="gift-continue-button">
+                        <span>CONTINUE TO PICKUP / DELIVERY</span>
+                        <strong>→</strong>
+                    </button>
+
+                </form>
+            </div>
+
+            <aside class="gift-summary">
+                <p class="gift-small-label">YOUR COOKIEGRAM</p>
+                <h2>A Sweet Surprise</h2>
+
+                <div class="gift-summary-product">
+                    <div>
+                        <strong>CookieGram Original</strong>
+                        <span id="gift-summary-quantity">Qty 1</span>
+                    </div>
+                    <strong id="gift-summary-total">$24.99</strong>
+                </div>
+
+                <div class="gift-summary-row">
+                    <span>Occasion</span>
+                    <strong id="gift-summary-occasion">General</strong>
+                </div>
+
+                <div class="gift-summary-row">
+                    <span>Icing Colour</span>
+                    <strong id="gift-summary-icing">White</strong>
+                </div>
+
+                <div class="gift-summary-message">
+                    <small>YOUR COOKIE MESSAGE</small>
+                    <p id="gift-summary-message">Happy Birthday!</p>
+                </div>
+
+                <p class="gift-summary-note">
+                    Your gift note is separate from the message
+                    written on the cookie. Delivery fees and taxes
+                    are calculated during checkout.
+                </p>
+            </aside>
+
+        </div>
+    </section>
+
+    <section class="gift-next-section">
+        <div class="gift-next-inner">
+            <p class="gift-small-label">WHAT'S NEXT?</p>
+            <h2>Almost there.</h2>
+
+            <div class="gift-next-grid">
+                <div>
+                    <span>01</span>
+                    <strong>PICKUP OR DELIVERY</strong>
+                    <p>Choose how and when the gift will be received.</p>
+                </div>
+                <div>
+                    <span>02</span>
+                    <strong>YOUR INFORMATION</strong>
+                    <p>Provide the purchaser's contact information.</p>
+                </div>
+                <div>
+                    <span>03</span>
+                    <strong>REVIEW & CHECKOUT</strong>
+                    <p>Review your gift details and payment options.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="gift-bottom-navigation">
+        <div class="gift-bottom-inner">
+            <a th:href="@{/cart}" href="/cart">
+                <span>←</span>
+                <div>
+                    <small>BACK</small>
+                    <strong>YOUR CART</strong>
+                </div>
+            </a>
+
+            <button type="button" id="gift-bottom-next">
+                <span>→</span>
+                <div>
+                    <small>NEXT</small>
+                    <strong>PICKUP / DELIVERY</strong>
+                </div>
+            </button>
+        </div>
+    </section>
+
+</main>
+
+<footer class="gift-footer">
+    <div>
+        <strong>CookieGram</strong>
+        <span>Personalized cookies for special moments.</span>
+    </div>
+
+    <p>
+        Pizza-sized chocolate chip cookies
+        with personalized icing messages.
+    </p>
+</footer>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const form = document.getElementById("gift-recipient-form");
+    const recipientName = document.getElementById("recipient-name");
+    const recipientPhone = document.getElementById("recipient-phone");
+    const giftMessage = document.getElementById("gift-message");
+    const giftInstructions = document.getElementById("gift-instructions");
+    const giftError = document.getElementById("gift-error");
+    const bottomNext = document.getElementById("gift-bottom-next");
+
+    function stored(key, fallback) {
+        return sessionStorage.getItem(key) || fallback;
+    }
+
+    if (sessionStorage.getItem("cookiegramIsGift") !== "true") {
+        window.location.replace("/cart");
+        return;
+    }
+
+    const quantity = Number(stored("cookiegramQuantity", "0"));
+
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 12) {
+        window.location.replace("/cart");
+        return;
+    }
+
+    document.getElementById("header-cart-count").textContent = quantity;
+    document.getElementById("gift-summary-quantity").textContent = "Qty " + quantity;
+    document.getElementById("gift-summary-total").textContent =
+        "$" + (quantity * 24.99).toFixed(2);
+
+    document.getElementById("gift-summary-occasion").textContent =
+        stored("cookiegramOccasion", "General");
+
+    document.getElementById("gift-summary-icing").textContent =
+        stored("cookiegramIcing", "White");
+
+    document.getElementById("gift-summary-message").textContent =
+        stored("cookiegramMessage", "Happy Birthday!");
+
+    recipientName.value = stored("cookiegramRecipientName", "");
+    recipientPhone.value = stored("cookiegramRecipientPhone", "");
+    giftMessage.value = stored("cookiegramGiftMessage", "");
+    giftInstructions.value = stored("cookiegramGiftInstructions", "");
+
+    function updateCount(input, elementId) {
+        document.getElementById(elementId).textContent =
+            input.value.length + " / 250";
+    }
+
+    giftMessage.addEventListener("input", function () {
+        updateCount(giftMessage, "gift-message-count");
+    });
+
+    giftInstructions.addEventListener("input", function () {
+        updateCount(giftInstructions, "gift-instructions-count");
+    });
+
+    updateCount(giftMessage, "gift-message-count");
+    updateCount(giftInstructions, "gift-instructions-count");
+
+    function saveGiftDetails() {
+        giftError.hidden = true;
+
+        const name = recipientName.value.trim();
+        const phone = recipientPhone.value.trim();
+
+        if (name.length < 2) {
+            giftError.textContent = "Please enter the recipient's full name.";
+            giftError.hidden = false;
+            recipientName.focus();
+            return false;
+        }
+
+        if (phone !== "" && !/^[0-9+()\s.-]{7,25}$/.test(phone)) {
+            giftError.textContent = "Please enter a valid phone number.";
+            giftError.hidden = false;
+            recipientPhone.focus();
+            return false;
+        }
+
+        sessionStorage.setItem("cookiegramRecipientName", name);
+        sessionStorage.setItem("cookiegramRecipientPhone", phone);
+        sessionStorage.setItem("cookiegramGiftMessage", giftMessage.value.trim());
+        sessionStorage.setItem("cookiegramGiftInstructions", giftInstructions.value.trim());
+
+        return true;
+    }
+
+    function continueToNext() {
+        if (saveGiftDetails()) {
+            window.location.href = "/pickup-delivery";
+        }
+    }
+
+    form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        continueToNext();
+    });
+
+    bottomNext.addEventListener("click", continueToNext);
+
+});
+</script>
+
+</body>
+</html>

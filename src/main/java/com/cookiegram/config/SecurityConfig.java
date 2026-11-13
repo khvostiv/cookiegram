@@ -1,3 +1,4 @@
+
 package com.cookiegram.config;
 
 import java.io.IOException;
@@ -27,9 +28,9 @@ import jakarta.servlet.http.HttpServletResponse;
 public class SecurityConfig {
 
 
-    // 
+    //
     // DEMO USERS
-    // 
+    //
 
     @Bean
     UserDetailsService userDetailsService() {
@@ -40,20 +41,17 @@ public class SecurityConfig {
                 .roles("CUSTOMER")
                 .build();
 
-
         UserDetails owner = User
                 .withUsername("owner@cookiegram.com")
                 .password("{noop}Owner123!")
                 .roles("OWNER")
                 .build();
 
-
         UserDetails baker = User
                 .withUsername("baker@cookiegram.com")
                 .password("{noop}Baker123!")
                 .roles("BAKER")
                 .build();
-
 
         return new InMemoryUserDetailsManager(
                 customer,
@@ -63,9 +61,9 @@ public class SecurityConfig {
     }
 
 
-    // 
+    //
     // SECURITY
-    // 
+    //
 
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http)
@@ -75,10 +73,9 @@ public class SecurityConfig {
 
             .authorizeHttpRequests(auth -> auth
 
-
-                // 
+                //
                 // PUBLIC PAGES
-                // 
+                //
 
                 .requestMatchers(
                     "/",
@@ -88,33 +85,35 @@ public class SecurityConfig {
                     "/register",
                     "/forgot-password",
 
-
                     // CUSTOMER / GUEST ORDER FLOW
                     "/cookie-details",
                     "/cart",
                     "/pickup-delivery",
                     "/customer-information",
                     "/order-review",
+
+                    // NEW PAYMENT PAGE
+                    "/payment",
+
                     "/order-confirmation",
-                    
-					// Allow guest order submission
-					"/guest/order",
+
+                    // ALLOW GUEST ORDER SUBMISSION
+                    "/guest/order",
 
                     // STATIC FILES
                     "/css/**",
                     "/js/**",
                     "/images/**",
                     "/cookie-details.js",
-                    
+
                     // DATABASE
                     "/h2-console/**"
                 )
                 .permitAll()
 
-
-                // 
+                //
                 // OWNER ONLY
-                // 
+                //
 
                 .requestMatchers(
                     "/owner",
@@ -122,10 +121,9 @@ public class SecurityConfig {
                 )
                 .hasRole("OWNER")
 
-
-                // 
+                //
                 // BAKER ONLY
-                // 
+                //
 
                 .requestMatchers(
                     "/baker",
@@ -133,10 +131,9 @@ public class SecurityConfig {
                 )
                 .hasRole("BAKER")
 
-
-                // 
+                //
                 // CUSTOMER ONLY
-                // 
+                //
 
                 .requestMatchers(
                     "/customer",
@@ -144,15 +141,14 @@ public class SecurityConfig {
                 )
                 .hasRole("CUSTOMER")
 
-
-                // 
+                //
                 // EVERYTHING ELSE
-                // 
+                //
 
                 .anyRequest()
                 .authenticated()
             )
-            
+
             // H2 CONSOLE
             .csrf(csrf -> csrf
                 .ignoringRequestMatchers("/h2-console/**")
@@ -162,10 +158,9 @@ public class SecurityConfig {
                 .frameOptions(frame -> frame.sameOrigin())
             )
 
-
-            // 
+            //
             // LOGIN
-            // 
+            //
 
             .formLogin(form -> form
 
@@ -181,7 +176,6 @@ public class SecurityConfig {
                         String referer =
                             request.getHeader("Referer");
 
-
                         // BAKER LOGIN FAILURE
                         if (referer != null &&
                             referer.contains("/baker-login")) {
@@ -192,7 +186,6 @@ public class SecurityConfig {
 
                             return;
                         }
-
 
                         // OWNER LOGIN FAILURE
                         if (referer != null &&
@@ -205,7 +198,6 @@ public class SecurityConfig {
                             return;
                         }
 
-
                         // CUSTOMER LOGIN FAILURE
                         response.sendRedirect(
                             "/login?error"
@@ -216,10 +208,9 @@ public class SecurityConfig {
                 .permitAll()
             )
 
-
-            // 
+            //
             // LOGOUT
-            // 
+            //
 
             .logout(logout -> logout
 
@@ -227,7 +218,6 @@ public class SecurityConfig {
 
                 .logoutSuccessHandler(
                     (request, response, authentication) -> {
-
 
                         // BAKER LOGOUT
                         if (authentication != null &&
@@ -246,7 +236,6 @@ public class SecurityConfig {
                             return;
                         }
 
-
                         // OWNER LOGOUT
                         if (authentication != null &&
                             authentication
@@ -264,7 +253,6 @@ public class SecurityConfig {
                             return;
                         }
 
-
                         // CUSTOMER LOGOUT
                         response.sendRedirect(
                             "/login?logout"
@@ -275,14 +263,13 @@ public class SecurityConfig {
                 .permitAll()
             );
 
-
         return http.build();
     }
 
 
-    // 
+    //
     // ROLE-BASED SUCCESS REDIRECTION
-    // 
+    //
 
     @Bean
     AuthenticationSuccessHandler roleBasedSuccessHandler() {
@@ -296,12 +283,10 @@ public class SecurityConfig {
                     Authentication authentication)
                     throws IOException, ServletException {
 
-
                 var roles =
                     AuthorityUtils.authorityListToSet(
                         authentication.getAuthorities()
                     );
-
 
                 // OWNER
                 if (roles.contains("ROLE_OWNER")) {
@@ -311,7 +296,6 @@ public class SecurityConfig {
                     return;
                 }
 
-
                 // BAKER
                 if (roles.contains("ROLE_BAKER")) {
 
@@ -320,7 +304,6 @@ public class SecurityConfig {
                     return;
                 }
 
-
                 // CUSTOMER
                 if (roles.contains("ROLE_CUSTOMER")) {
 
@@ -328,7 +311,6 @@ public class SecurityConfig {
 
                     return;
                 }
-
 
                 // FALLBACK
                 response.sendRedirect("/");

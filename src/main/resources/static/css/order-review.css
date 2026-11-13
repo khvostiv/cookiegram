@@ -1,3 +1,8 @@
+
+/* ==========================================
+   COOKIEGRAM - ORDER REVIEW & CHECKOUT
+   ========================================== */
+
 * {
     box-sizing: border-box;
 }
@@ -254,7 +259,7 @@ button {
 }
 
 
-/* SUMMARY */
+/* ORDER SUMMARY */
 
 .order-review-summary {
     padding: 30px;
@@ -356,7 +361,7 @@ button {
 }
 
 
-/* COMPLETE ORDER */
+/* CHECKOUT BUTTON */
 
 .order-review-complete-button {
     width: 100%;
@@ -445,7 +450,7 @@ button {
 }
 
 
-/* BOTTOM */
+/* BOTTOM NAVIGATION */
 
 .order-review-bottom {
     background: #d9c8eb;
@@ -543,7 +548,139 @@ button {
 }
 
 
-/* RESPONSIVE */
+/* ==========================================
+   NEW PAYMENT SECTION
+   ========================================== */
+
+.order-review-page [hidden] {
+    display: none !important;
+}
+
+.checkout-description {
+    margin: 0 0 22px;
+    color: #776a72;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.checkout-payment-options {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.checkout-payment-option {
+    padding: 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #fffaf4;
+    border: 2px solid #eee4dd;
+    border-radius: 10px;
+    cursor: pointer;
+    transition:
+        border-color 0.2s ease,
+        background 0.2s ease;
+}
+
+.checkout-payment-option:hover {
+    border-color: #c72f4d;
+}
+
+.checkout-payment-option:has(input:checked) {
+    background: #fff0f3;
+    border-color: #c72f4d;
+}
+
+.checkout-payment-option input[type="radio"] {
+    width: 18px;
+    height: 18px;
+    margin: 2px 0 0;
+    flex-shrink: 0;
+    accent-color: #c72f4d;
+    cursor: pointer;
+}
+
+.checkout-payment-text {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.checkout-payment-text strong {
+    color: #38284d;
+    font-size: 13px;
+    font-weight: 900;
+    line-height: 1.5;
+}
+
+.checkout-payment-text small {
+    color: #927d75;
+    font-size: 10px;
+    line-height: 1.7;
+}
+
+.checkout-payment-info {
+    margin-top: 20px;
+    padding: 19px;
+    background: #f1e7f8;
+    border-left: 4px solid #b99ad6;
+    border-radius: 8px;
+}
+
+.checkout-payment-info strong {
+    color: #38284d;
+    font-size: 12px;
+    font-weight: 900;
+}
+
+.checkout-payment-info p {
+    margin: 9px 0 0;
+    color: #675777;
+    font-size: 10px;
+    line-height: 1.8;
+}
+
+.checkout-agreement {
+    margin-top: 25px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    color: #38284d;
+    font-size: 11px;
+    line-height: 1.8;
+    cursor: pointer;
+}
+
+.checkout-agreement input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    margin: 2px 0 0;
+    flex-shrink: 0;
+    accent-color: #c72f4d;
+    cursor: pointer;
+}
+
+.checkout-error {
+    margin: 20px 0 0;
+    padding: 15px 17px;
+    color: #9d233c;
+    background: #fff0f2;
+    border: 1px solid #e9a8b4;
+    border-radius: 8px;
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+.order-review-complete-button:focus-visible,
+.checkout-payment-option:focus-within,
+.checkout-agreement:focus-within {
+    outline: 3px solid #6b4f8f;
+    outline-offset: 3px;
+}
+
+
+/* RESPONSIVE DESIGN */
 
 @media (max-width: 900px) {
 
@@ -564,7 +701,6 @@ button {
         grid-template-columns: 1fr;
     }
 }
-
 
 @media (max-width: 600px) {
 
@@ -631,5 +767,21 @@ button {
 
     .order-review-footer p {
         text-align: left;
+    }
+
+    .checkout-payment-option {
+        padding: 16px;
+    }
+
+    .checkout-payment-text strong {
+        font-size: 12px;
+    }
+
+    .checkout-payment-info {
+        padding: 16px;
+    }
+
+    .checkout-agreement {
+        font-size: 10px;
     }
 }

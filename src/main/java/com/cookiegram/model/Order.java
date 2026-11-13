@@ -1,3 +1,4 @@
+
 package com.cookiegram.model;
 
 import java.math.BigDecimal;
@@ -26,37 +27,160 @@ public class Order {
     private Long id;
 
     private String orderNumber;
-
     private String productName;
-
     private String icingColor;
-
     private String cookieMessage;
-
     private int quantity;
-
     private String orderMethod;
-
     private LocalDate requiredDate;
-
     private String requiredTime;
-
     private String firstName;
-
     private String lastName;
-
     private String email;
-
     private String phone;
-
     private String status;
-
     private BigDecimal unitPrice;
-
     private BigDecimal deliveryFee;
-    
+
     @ManyToOne
     @JoinColumn(name = "customer_id")
     private Customer customer;
 
+    // Getters and Setters
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getOrderNumber() {
+        return orderNumber;
+    }
+
+    public void setOrderNumber(String orderNumber) {
+        this.orderNumber = orderNumber;
+    }
+
+    public String getProductName() {
+        return productName;
+    }
+
+    public void setProductName(String productName) {
+        this.productName = productName;
+    }
+
+    public String getIcingColor() {
+        return icingColor;
+    }
+
+    public void setIcingColor(String icingColor) {
+        this.icingColor = icingColor;
+    }
+
+    public String getCookieMessage() {
+        return cookieMessage;
+    }
+
+    public void setCookieMessage(String cookieMessage) {
+        this.cookieMessage = cookieMessage;
+    }
+
+    public int getQuantity() {
+        return quantity;
+    }
+
+    public void setQuantity(int quantity) {
+        this.quantity = quantity;
+    }
+
+    public String getOrderMethod() {
+        return orderMethod;
+    }
+
+    public void setOrderMethod(String orderMethod) {
+        this.orderMethod = orderMethod;
+    }
+
+    public LocalDate getRequiredDate() {
+        return requiredDate;
+    }
+
+    public void setRequiredDate(LocalDate requiredDate) {
+        this.requiredDate = requiredDate;
+    }
+
+    public String getRequiredTime() {
+        return requiredTime;
+    }
+
+    public void setRequiredTime(String requiredTime) {
+        this.requiredTime = requiredTime;
+    }
+
+    public String getFirstName() {
+        return firstName;
+    }
+
+    public void setFirstName(String firstName) {
+        this.firstName = firstName;
+    }
+
+    public String getLastName() {
+        return lastName;
+    }
+
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    public BigDecimal getUnitPrice() {
+        return unitPrice;
+    }
+
+    public void setUnitPrice(BigDecimal unitPrice) {
+        this.unitPrice = unitPrice;
+    }
+
+    public BigDecimal getDeliveryFee() {
+        return deliveryFee;
+    }
+
+    public void setDeliveryFee(BigDecimal deliveryFee) {
+        this.deliveryFee = deliveryFee;
+    }
+
+    public Customer getCustomer() {
+        return customer;
+    }
+
+    public void setCustomer(Customer customer) {
+        this.customer = customer;
+    }
 }

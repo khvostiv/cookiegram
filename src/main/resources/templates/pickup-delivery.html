@@ -1,7 +1,6 @@
 
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -106,7 +105,7 @@
                 <p>Select one option below.</p>
             </div>
 
-            <form id="pickup-delivery-form">
+            <form id="pickup-delivery-form" novalidate>
 
                 <div class="pickup-delivery-field">
                     <div class="pickup-delivery-field-heading">
@@ -203,6 +202,28 @@
                        id="date-error"
                        role="alert">
                         Please select a required date before continuing.
+                    </p>
+
+                    <div class="pickup-delivery-date-area"
+                         style="margin-top:18px;">
+                        <label for="required-time">SELECT TIME</label>
+                        <select id="required-time"
+                                name="requiredTime"
+                                aria-describedby="time-help time-error"
+                                style="width:100%;padding:16px 17px;box-sizing:border-box;background:#ffffff;color:#4a2c25;border:2px solid #e0cfc6;border-radius:8px;outline:none;font-family:Arial,Helvetica,sans-serif;font-size:14px;cursor:pointer;">
+                            <option value="">Select a date first</option>
+                        </select>
+                        <small id="time-help">
+                            Available every 30 minutes, 9 AM – 6 PM.
+                            Same-day orders require 2 hours of preparation.
+                        </small>
+                    </div>
+
+                    <p class="pickup-delivery-error"
+                       id="time-error"
+                       role="alert"
+                       style="display:none;">
+                        Please select a valid time before continuing.
                     </p>
                 </div>
 
@@ -395,6 +416,8 @@ document.addEventListener("DOMContentLoaded", function () {
     const pickupOption = document.getElementById("pickup-option");
     const deliveryOption = document.getElementById("delivery-option");
     const requiredDate = document.getElementById("required-date");
+    const requiredTime = document.getElementById("required-time");
+    const timeError = document.getElementById("time-error");
     const methodError = document.getElementById("method-error");
     const dateError = document.getElementById("date-error");
     const deliveryFeeRow = document.getElementById("delivery-fee-row");
@@ -454,13 +477,120 @@ document.addEventListener("DOMContentLoaded", function () {
     deliveryFeeRow.style.display = "none";
     deliveryInformation.style.display = "none";
 
-    const today = new Date();
-    const year = today.getFullYear();
-    const month = String(today.getMonth() + 1).padStart(2, "0");
-    const day = String(today.getDate()).padStart(2, "0");
+    // Current scheduling defaults.
+    const OPEN_MINUTES = 9 * 60;
+    const CLOSE_MINUTES = 18 * 60;
+    const SLOT_MINUTES = 30;
+    const PREPARATION_MS = 2 * 60 * 60 * 1000;
 
-    requiredDate.min = year + "-" + month + "-" + day;
+    function localDateString(date) {
+        return date.getFullYear() + "-" +
+            String(date.getMonth() + 1).padStart(2, "0") + "-" +
+            String(date.getDate()).padStart(2, "0");
+    }
 
+    function selectedDateObject(value) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+            return null;
+        }
+
+        const [year, month, day] = value.split("-").map(Number);
+        const date = new Date(year, month - 1, day);
+
+        return localDateString(date) === value ? date : null;
+    }
+
+    function validDate(value) {
+        return selectedDateObject(value) !== null &&
+            value >= localDateString(new Date());
+    }
+
+    function validTime(dateValue, timeValue) {
+        if (!validDate(dateValue) ||
+            !/^\d{2}:\d{2}$/.test(timeValue)) {
+            return false;
+        }
+
+        const [hour, minute] = timeValue.split(":").map(Number);
+        const minutes = hour * 60 + minute;
+
+        if (minutes < OPEN_MINUTES ||
+            minutes > CLOSE_MINUTES ||
+            minutes % SLOT_MINUTES !== 0) {
+            return false;
+        }
+
+        const date = selectedDateObject(dateValue);
+        date.setHours(hour, minute, 0, 0);
+
+        return date.getTime() >= Date.now() + PREPARATION_MS;
+    }
+
+    function displayTime(hour, minute) {
+        return (hour % 12 || 12) + ":" +
+            String(minute).padStart(2, "0") +
+            (hour >= 12 ? " PM" : " AM");
+    }
+
+    function updateTimeSlots(preferredTime = requiredTime.value) {
+        requiredDate.min = localDateString(new Date());
+        requiredTime.replaceChildren();
+
+        const placeholder = document.createElement("option");
+        placeholder.value = "";
+        placeholder.textContent = "Select a time";
+        requiredTime.appendChild(placeholder);
+
+        if (!validDate(requiredDate.value)) {
+            placeholder.textContent = "Select a valid date first";
+            requiredTime.disabled = true;
+            requiredTime.value = "";
+            sessionStorage.removeItem("cookiegramRequiredTime");
+            return;
+        }
+
+        let count = 0;
+
+        for (let minutes = OPEN_MINUTES;
+             minutes <= CLOSE_MINUTES;
+             minutes += SLOT_MINUTES) {
+
+            const hour = Math.floor(minutes / 60);
+            const minute = minutes % 60;
+
+            const value =
+                String(hour).padStart(2, "0") + ":" +
+                String(minute).padStart(2, "0");
+
+            if (!validTime(requiredDate.value, value)) {
+                continue;
+            }
+
+            const option = document.createElement("option");
+            option.value = value;
+            option.textContent = displayTime(hour, minute);
+
+            requiredTime.appendChild(option);
+            count++;
+        }
+
+        requiredTime.disabled = count === 0;
+
+        if (count === 0) {
+            placeholder.textContent =
+                "No times available – choose another date";
+        }
+
+        if (preferredTime &&
+            validTime(requiredDate.value, preferredTime)) {
+            requiredTime.value = preferredTime;
+        } else {
+            requiredTime.value = "";
+            sessionStorage.removeItem("cookiegramRequiredTime");
+        }
+    }
+
+    // Restore saved order method, date and time.
     const savedMethod =
         sessionStorage.getItem("cookiegramOrderMethod");
 
@@ -476,6 +606,11 @@ document.addEventListener("DOMContentLoaded", function () {
     if (savedDate) {
         requiredDate.value = savedDate;
     }
+
+    const savedTime =
+        sessionStorage.getItem("cookiegramRequiredTime");
+
+    updateTimeSlots(savedTime);
 
     function updateOrderMethod() {
         methodError.style.display = "none";
@@ -504,9 +639,46 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     requiredDate.addEventListener("change", function () {
-        if (requiredDate.value !== "") {
-            dateError.style.display = "none";
+        updateTimeSlots();
+
+        const dateIsValid = validDate(requiredDate.value);
+        dateError.style.display = dateIsValid ? "none" : "block";
+
+        if (dateIsValid) {
+            sessionStorage.setItem(
+                "cookiegramRequiredDate",
+                requiredDate.value
+            );
+        } else {
+            sessionStorage.removeItem("cookiegramRequiredDate");
         }
+    });
+
+    requiredTime.addEventListener("change", function () {
+        const valid = validTime(
+            requiredDate.value,
+            requiredTime.value
+        );
+
+        timeError.style.display = valid ? "none" : "block";
+
+        if (valid) {
+            sessionStorage.setItem(
+                "cookiegramRequiredTime",
+                requiredTime.value
+            );
+        } else {
+            sessionStorage.removeItem("cookiegramRequiredTime");
+        }
+    });
+
+    // Refresh expired time slots when returning to the page.
+    window.addEventListener("focus", function () {
+        updateTimeSlots();
+    });
+
+    window.addEventListener("pageshow", function () {
+        updateTimeSlots();
     });
 
     form.addEventListener("submit", function (event) {
@@ -521,11 +693,33 @@ document.addEventListener("DOMContentLoaded", function () {
             methodError.style.display = "none";
         }
 
-        if (requiredDate.value === "") {
+        // Revalidate the date and time before continuing.
+        const selectedTime = requiredTime.value;
+        const dateValid = validDate(requiredDate.value);
+        const timeValid = validTime(
+            requiredDate.value,
+            selectedTime
+        );
+
+        updateTimeSlots(selectedTime);
+
+        if (!dateValid) {
+            dateError.textContent =
+                "Please select a valid date. Past dates are not allowed.";
             dateError.style.display = "block";
             valid = false;
         } else {
             dateError.style.display = "none";
+        }
+
+        if (!timeValid) {
+            timeError.textContent =
+                "Please select an available time between 9 AM and 6 PM. " +
+                "Same-day orders require 2 hours of preparation.";
+            timeError.style.display = "block";
+            valid = false;
+        } else {
+            timeError.style.display = "none";
         }
 
         if (!valid) {
@@ -550,6 +744,11 @@ document.addEventListener("DOMContentLoaded", function () {
         sessionStorage.setItem(
             "cookiegramRequiredDate",
             requiredDate.value
+        );
+
+        sessionStorage.setItem(
+            "cookiegramRequiredTime",
+            requiredTime.value
         );
 
         sessionStorage.setItem(

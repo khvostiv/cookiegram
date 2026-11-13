@@ -1,688 +1,773 @@
+
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Order Review | CookieGram</title>
-
-<link rel="stylesheet" th:href="@{/css/order-review.css}"
-	href="/css/order-review.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Review & Checkout | CookieGram</title>
+    <link rel="stylesheet" th:href="@{/css/order-review.css}" href="/css/order-review.css">
 </head>
 
 <body class="order-review-page">
 
-	<header class="order-review-header">
-
-		<div class="order-review-header-inner">
-
-			<a class="order-review-logo" th:href="@{/}" href="/"> CookieGram
-			</a>
-
-			<nav class="order-review-navigation">
-
-				<a th:href="@{/}" href="/"> HOME </a> <a th:href="@{/customer}"
-					href="/customer"> MY COOKIEGRAM </a> <a th:href="@{/cart}"
-					href="/cart"> CART </a>
-
-			</nav>
-
-		</div>
-
-	</header>
-
-
-	<main>
-
-		<!-- HERO -->
-
-		<section class="order-review-hero">
-
-			<div class="order-review-hero-inner">
-
-				<div>
-
-					<p class="order-review-eyebrow">FINAL CHECK</p>
-
-					<h1>
-						Review your <span>order.</span>
-					</h1>
-
-					<p class="order-review-hero-description">Check your CookieGram,
-						order method, required date and customer information before
-						completing the order.</p>
-
-				</div>
-
-
-				<div class="order-review-step">
-
-					<small>STEP</small> <strong>05</strong> <span> Review order
-					</span>
-
-				</div>
-
-			</div>
-
-		</section>
-
-
-		<!-- CONTENT -->
-
-		<section class="order-review-content">
-
-			<div class="order-review-content-inner">
-
-				<div class="order-review-main">
-
-					<!-- COOKIE DETAILS -->
-
-					<article class="order-review-card">
-
-						<div class="order-review-card-heading">
-
-							<div>
-
-								<span>01</span>
-
-								<h2>Cookie Details</h2>
-
-							</div>
-
-							<a th:href="@{/cookie-details}" href="/cookie-details"> EDIT
-							</a>
-
-						</div>
-
-
-						<div class="order-review-details-grid">
-
-							<div class="order-review-detail">
-
-								<small> PRODUCT </small> <strong> Pizza-Sized Chocolate
-									Chip Cookie </strong>
-
-							</div>
-
-
-							<div class="order-review-detail">
-
-								<small> QUANTITY </small> <strong id="review-quantity">
-									1 </strong>
-
-							</div>
-
-
-							<div class="order-review-detail">
-
-								<small> OCCASION </small> <strong id="review-occasion">
-									General </strong>
-
-							</div>
-
-
-							<div class="order-review-detail">
-
-								<small> ICING COLOR </small> <strong id="review-icing">
-									Pink </strong>
-
-							</div>
-
-
-							<div class="order-review-detail full-width">
-
-								<small> ICING MESSAGE </small> <strong id="review-message">
-									Happy Birthday! </strong>
-
-							</div>
-
-						</div>
-
-					</article>
-
-
-					<!-- PICKUP / DELIVERY -->
-
-					<article class="order-review-card">
-
-						<div class="order-review-card-heading">
-
-							<div>
-
-								<span>02</span>
-
-								<h2>Pickup / Delivery</h2>
-
-							</div>
-
-							<a th:href="@{/pickup-delivery}" href="/pickup-delivery">
-								EDIT </a>
-
-						</div>
-
-
-						<div class="order-review-details-grid">
-
-							<div class="order-review-detail">
-
-								<small> ORDER METHOD </small> <strong id="review-method">
-									Pickup </strong>
-
-							</div>
-
-
-							<div class="order-review-detail">
-
-								<small> REQUIRED DATE </small> <strong id="review-date">
-									Selected Date </strong>
-
-							</div>
-
-						</div>
-
-					</article>
-
-
-					<!-- CUSTOMER -->
-
-					<article class="order-review-card">
-
-						<div class="order-review-card-heading">
-
-							<div>
-
-								<span>03</span>
-
-								<h2>Customer Information</h2>
-
-							</div>
-
-							<a th:href="@{/customer-information}"
-								href="/customer-information"> EDIT </a>
-
-						</div>
-
-
-						<div class="order-review-details-grid">
-
-							<div class="order-review-detail">
-
-								<small> CUSTOMER </small> <strong id="review-customer-name">
-									Customer </strong>
-
-							</div>
-
-
-							<div class="order-review-detail">
-
-								<small> PHONE </small> <strong id="review-phone"> — </strong>
-
-							</div>
-
-
-							<div class="order-review-detail full-width">
-
-								<small> EMAIL </small> <strong id="review-email"> — </strong>
-
-							</div>
-
-						</div>
-
-					</article>
-
-				</div>
-
-
-				<!-- SUMMARY -->
-
-				<aside class="order-review-summary">
-
-					<p class="order-review-summary-label">ORDER SUMMARY</p>
-
-					<h2>Final Total</h2>
-
-
-					<div class="order-review-summary-product">
-
-						<div>
-
-							<strong> CookieGram </strong> <span id="review-summary-quantity">
-								Qty 1 </span>
-
-						</div>
-
-						<strong id="review-product-total"> $24.99 </strong>
-
-					</div>
-
-
-					<div class="order-review-summary-row">
-
-						<span> Subtotal </span> <strong id="review-subtotal">
-							$24.99 </strong>
-
-					</div>
-
-
-					<div class="order-review-summary-row">
-
-						<span> Delivery </span> <strong id="review-delivery-fee">
-							$0.00 </strong>
-
-					</div>
-
-
-					<div class="order-review-summary-total">
-
-						<div>
-
-							<small> ORDER TOTAL </small> <span> Cookie + delivery </span>
-
-						</div>
-
-						<strong id="review-total"> $24.99 </strong>
-
-					</div>
-
-
-					<form id="complete-order-form" th:action="@{/guest/order}"
-						method="post">
-
-						<input type="hidden" name="icingColor" id="submit-icing">
-
-						<input type="hidden" name="cookieMessage" id="submit-message">
-
-						<input type="hidden" name="quantity" id="submit-quantity">
-
-						<input type="hidden" name="orderMethod" id="submit-method">
-
-						<input type="hidden" name="requiredDate" id="submit-date">
-
-						<input type="hidden" name="firstName" id="submit-first-name">
-
-						<input type="hidden" name="lastName" id="submit-last-name">
-
-						<input type="hidden" name="email" id="submit-email"> <input
-							type="hidden" name="phone" id="submit-phone">
-
-						<button type="submit" id="complete-order-button"
-							class="order-review-complete-button">
-
-							<span> COMPLETE ORDER </span> <strong> → </strong>
-
-						</button>
-
-					</form>
-
-
-					<p class="order-review-summary-note">Please verify your order
-						information before completing your CookieGram order.</p>
-
-				</aside>
-
-			</div>
-
-		</section>
-
-
-		<!-- INFORMATION -->
-
-		<section class="order-review-information">
-
-			<div class="order-review-information-inner">
-
-				<article>
-
-					<span>01</span>
-
-					<h3>ORDER CHANGES</h3>
-
-					<p>Changes or cancellations may be requested up to 24 hours
-						before production.</p>
-
-				</article>
-
-
-				<article>
-
-					<span>02</span>
-
-					<h3>GTA DELIVERY</h3>
-
-					<p>GTA delivery adds a $10 delivery fee. Pickup does not
-						include this fee.</p>
-
-				</article>
-
-
-				<article>
-
-					<span>03</span>
-
-					<h3>PRODUCTION</h3>
-
-					<p>Orders are subject to CookieGram's production capacity and
-						availability.</p>
-
-				</article>
-
-			</div>
-
-		</section>
-
-
-		<!-- BOTTOM -->
-
-		<section class="order-review-bottom">
-
-			<div class="order-review-bottom-inner">
-
-				<a th:href="@{/customer-information}" href="/customer-information">
-
-					<span>←</span>
-
-					<div>
-						<small>BACK</small> <strong>CUSTOMER INFORMATION</strong>
-					</div>
-
-				</a> <a href="#complete-order-button"> <span>✓</span>
-
-					<div>
-						<small>FINAL STEP</small> <strong>COMPLETE ORDER</strong>
-					</div>
-
-				</a>
-
-			</div>
-
-		</section>
-
-	</main>
-
-
-	<footer class="order-review-footer">
-
-		<div>
-
-			<strong> CookieGram </strong> <span> Personalized cookies for
-				special moments. </span>
-
-		</div>
-
-		<p>Pizza-sized chocolate chip cookies with personalized icing
-			messages.</p>
-
-	</footer>
-
-
-	<script>
-
+<header class="order-review-header">
+    <div class="order-review-header-inner">
+        <a class="order-review-logo" th:href="@{/}" href="/">CookieGram</a>
+
+        <nav class="order-review-navigation">
+            <a th:href="@{/}" href="/">HOME</a>
+            <a th:href="@{/customer}" href="/customer">MY COOKIEGRAM</a>
+            <a th:href="@{/cart}" href="/cart">CART</a>
+        </nav>
+    </div>
+</header>
+
+<main>
+
+    <section class="order-review-hero">
+        <div class="order-review-hero-inner">
+            <div>
+                <p class="order-review-eyebrow">FINAL CHECKOUT</p>
+                <h1>Review your <span>order &amp; pay.</span></h1>
+                <p class="order-review-hero-description">
+                    Check your CookieGram details, select a payment
+                    method, and confirm your order in one place.
+                </p>
+            </div>
+
+            <div class="order-review-step">
+                <small>STEP</small>
+                <strong>05</strong>
+                <span>Review &amp; Checkout</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="order-review-content">
+        <div class="order-review-content-inner">
+
+            <div class="order-review-main">
+
+                <article class="order-review-card">
+                    <div class="order-review-card-heading">
+                        <div>
+                            <span>01</span>
+                            <h2>Cookie Details</h2>
+                        </div>
+                        <a th:href="@{/cookie-details}" href="/cookie-details">EDIT</a>
+                    </div>
+
+                    <div class="order-review-details-grid">
+                        <div class="order-review-detail">
+                            <small>PRODUCT</small>
+                            <strong>Pizza-Sized Chocolate Chip Cookie</strong>
+                        </div>
+
+                        <div class="order-review-detail">
+                            <small>QUANTITY</small>
+                            <strong id="review-quantity">—</strong>
+                        </div>
+
+                        <div class="order-review-detail">
+                            <small>OCCASION</small>
+                            <strong id="review-occasion">—</strong>
+                        </div>
+
+                        <div class="order-review-detail">
+                            <small>ICING COLOR</small>
+                            <strong id="review-icing">—</strong>
+                        </div>
+
+                        <div class="order-review-detail full-width">
+                            <small>ICING MESSAGE</small>
+                            <strong id="review-message">—</strong>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="order-review-card">
+                    <div class="order-review-card-heading">
+                        <div>
+                            <span>02</span>
+                            <h2>Pickup / Delivery</h2>
+                        </div>
+                        <a th:href="@{/pickup-delivery}" href="/pickup-delivery">EDIT</a>
+                    </div>
+
+                    <div class="order-review-details-grid">
+                        <div class="order-review-detail">
+                            <small>ORDER METHOD</small>
+                            <strong id="review-method">—</strong>
+                        </div>
+
+                        <div class="order-review-detail">
+                            <small>REQUIRED DATE</small>
+                            <strong id="review-date">—</strong>
+                        </div>
+
+                        <div class="order-review-detail">
+                            <small>REQUIRED TIME</small>
+                            <strong id="review-time">—</strong>
+                        </div>
+
+                        <div class="order-review-detail full-width"
+                             id="review-address-container" hidden>
+                            <small>DELIVERY ADDRESS</small>
+                            <strong id="review-address">—</strong>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="order-review-card">
+                    <div class="order-review-card-heading">
+                        <div>
+                            <span>03</span>
+                            <h2>Customer Information</h2>
+                        </div>
+                        <a th:href="@{/customer-information}"
+                           href="/customer-information">EDIT</a>
+                    </div>
+
+                    <div class="order-review-details-grid">
+                        <div class="order-review-detail">
+                            <small>CUSTOMER</small>
+                            <strong id="review-customer-name">—</strong>
+                        </div>
+
+                        <div class="order-review-detail">
+                            <small>PHONE</small>
+                            <strong id="review-phone">—</strong>
+                        </div>
+
+                        <div class="order-review-detail full-width">
+                            <small>EMAIL</small>
+                            <strong id="review-email">—</strong>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="order-review-card" id="payment-section">
+                    <div class="order-review-card-heading">
+                        <div>
+                            <span>04</span>
+                            <h2>Payment Method</h2>
+                        </div>
+                    </div>
+
+                    <p class="checkout-description">
+                        Choose how you would like to pay for your CookieGram.
+                    </p>
+
+                    <form id="checkout-form"
+                          th:action="@{/guest/order}"
+                          action="/guest/order"
+                          method="post"
+                          novalidate>
+
+                        <input type="hidden"
+                               th:if="${_csrf != null}"
+                               th:name="${_csrf.parameterName}"
+                               th:value="${_csrf.token}">
+
+                        <input type="hidden" name="icingColor" id="form-icing">
+                        <input type="hidden" name="cookieMessage" id="form-message">
+                        <input type="hidden" name="quantity" id="form-quantity">
+                        <input type="hidden" name="orderMethod" id="form-method">
+                        <input type="hidden" name="requiredDate" id="form-date">
+                        <input type="hidden" name="firstName" id="form-first-name">
+                        <input type="hidden" name="lastName" id="form-last-name">
+                        <input type="hidden" name="email" id="form-email">
+                        <input type="hidden" name="phone" id="form-phone">
+
+                        <div class="checkout-payment-options">
+
+                            <label class="checkout-payment-option"
+                                   for="payment-online">
+                                <input type="radio"
+                                       id="payment-online"
+                                       name="paymentMethod"
+                                       value="ONLINE_CARD">
+
+                                <span class="checkout-payment-text">
+                                    <strong>Online Credit / Debit Card</strong>
+                                    <small>
+                                        Secure card payment through
+                                        Stripe Test Mode.
+                                    </small>
+                                </span>
+                            </label>
+
+                            <label class="checkout-payment-option"
+                                   id="pay-at-pickup-option"
+                                   for="payment-pickup">
+                                <input type="radio"
+                                       id="payment-pickup"
+                                       name="paymentMethod"
+                                       value="PAY_AT_PICKUP">
+
+                                <span class="checkout-payment-text">
+                                    <strong>Pay at Pickup</strong>
+                                    <small>
+                                        Pay when collecting your order.
+                                        Available for pickup only.
+                                    </small>
+                                </span>
+                            </label>
+
+                        </div>
+
+                        <div id="online-payment-info"
+                             class="checkout-payment-info"
+                             hidden>
+                            <strong>Online Card Payment</strong>
+                            <p>
+                                Stripe Test Mode integration is not yet
+                                connected. Online card payments cannot
+                                be completed until that integration is ready.
+                                CookieGram does not collect card details here.
+                            </p>
+                        </div>
+
+                        <div id="pickup-payment-info"
+                             class="checkout-payment-info"
+                             hidden>
+                            <strong>Pay at Pickup</strong>
+                            <p>
+                                Your order will be saved when you confirm.
+                                No online payment will be collected.
+                                Payment will be due when you collect
+                                your CookieGram.
+                            </p>
+                        </div>
+
+                        <label class="checkout-agreement">
+                            <input type="checkbox" id="checkout-confirm">
+                            <span>
+                                I confirm that my cookie details,
+                                customer information, pickup or delivery
+                                details, and order total are correct.
+                            </span>
+                        </label>
+
+                        <p id="checkout-error"
+                           class="checkout-error"
+                           role="alert"
+                           aria-live="polite"
+                           hidden></p>
+
+                    </form>
+                </article>
+
+            </div>
+
+            <aside class="order-review-summary">
+                <p class="order-review-summary-label">ORDER SUMMARY</p>
+                <h2>Final Total</h2>
+
+                <div class="order-review-summary-product">
+                    <div>
+                        <strong>CookieGram</strong>
+                        <span id="review-summary-quantity">Qty —</span>
+                    </div>
+                    <strong id="review-product-total">$0.00</strong>
+                </div>
+
+                <div class="order-review-summary-row">
+                    <span>Subtotal</span>
+                    <strong id="review-subtotal">$0.00</strong>
+                </div>
+
+                <div class="order-review-summary-row">
+                    <span>Delivery</span>
+                    <strong id="review-delivery-fee">$0.00</strong>
+                </div>
+
+                <div class="order-review-summary-row">
+                    <span>Estimated HST (13%)</span>
+                    <strong id="review-hst">$0.00</strong>
+                </div>
+
+                <div class="order-review-summary-total">
+                    <div>
+                        <small>ORDER TOTAL</small>
+                        <span>Including estimated HST</span>
+                    </div>
+                    <strong id="review-total">$0.00</strong>
+                </div>
+
+                <button type="submit"
+                        form="checkout-form"
+                        id="complete-order-button"
+                        class="order-review-complete-button">
+                    <span id="checkout-button-label">
+                        SELECT PAYMENT METHOD
+                    </span>
+                    <strong>→</strong>
+                </button>
+
+                <p class="order-review-summary-note">
+                    Pickup customers may choose online payment
+                    or Pay at Pickup. GTA delivery orders
+                    require online card payment.
+                </p>
+
+                <p class="order-review-summary-note">
+                    All amounts are in CAD. Final pricing and
+                    payment status must be verified by the server.
+                </p>
+            </aside>
+
+        </div>
+    </section>
+
+    <section class="order-review-information">
+        <div class="order-review-information-inner">
+
+            <article>
+                <span>01</span>
+                <h3>ORDER CHANGES</h3>
+                <p>
+                    Changes or cancellations may be requested
+                    up to 24 hours before production.
+                </p>
+            </article>
+
+            <article>
+                <span>02</span>
+                <h3>GTA DELIVERY</h3>
+                <p>
+                    GTA delivery adds a $10 delivery fee.
+                    Pickup does not include this fee.
+                </p>
+            </article>
+
+            <article>
+                <span>03</span>
+                <h3>SECURE CHECKOUT</h3>
+                <p>
+                    Online card payments will use Stripe Test Mode.
+                    Pay at Pickup is available for pickup orders.
+                </p>
+            </article>
+
+        </div>
+    </section>
+
+    <section class="order-review-bottom">
+        <div class="order-review-bottom-inner">
+
+            <a th:href="@{/customer-information}"
+               href="/customer-information">
+                <span>←</span>
+                <div>
+                    <small>BACK</small>
+                    <strong>CUSTOMER INFORMATION</strong>
+                </div>
+            </a>
+
+            <a href="#payment-section" id="review-bottom-next">
+                <span>→</span>
+                <div>
+                    <small>FINAL STEP</small>
+                    <strong>PAYMENT &amp; CHECKOUT</strong>
+                </div>
+            </a>
+
+        </div>
+    </section>
+
+</main>
+
+<footer class="order-review-footer">
+    <div>
+        <strong>CookieGram</strong>
+        <span>Personalized cookies for special moments.</span>
+    </div>
+
+    <p>
+        Pizza-sized chocolate chip cookies
+        with personalized icing messages.
+    </p>
+</footer>
+
+<script>
 document.addEventListener("DOMContentLoaded", function () {
+    "use strict";
 
-    const COOKIE_PRICE = 24.99;
-    const DELIVERY_FEE = 10.00;
+    const COOKIE_PRICE_CENTS = 2499;
+    const DELIVERY_FEE_CENTS = 1000;
+    const HST_RATE = 0.13;
 
-
-    function storedValue(key, fallback) {
-
-        const value = sessionStorage.getItem(key);
-
-        if (!value || value.trim() === "") {
-            return fallback;
-        }
-
-        return value;
+    function read(key) {
+        return (sessionStorage.getItem(key) || "").trim();
     }
 
-
-    let quantity =
-        Number(
-            sessionStorage.getItem(
-                "cookiegramQuantity"
-            )
-        );
-
-    if (!quantity || quantity < 1) {
-        quantity = 1;
+    function display(id, value) {
+        document.getElementById(id).textContent = value;
     }
 
+    function money(cents) {
+        return "$" + (cents / 100).toFixed(2);
+    }
 
-    const icing =
-        storedValue(
-            "cookiegramIcing",
-            "Pink"
+    const quantity = Number(read("cookiegramQuantity"));
+    const icing = read("cookiegramIcing");
+    const message = read("cookiegramMessage");
+    const occasion = read("cookiegramOccasion");
+
+    const method = read("cookiegramOrderMethod");
+    const requiredDate = read("cookiegramRequiredDate");
+
+    const requiredTime =
+        read("cookiegramRequiredTime") ||
+        read("cookiegramRequiredTimeSlot") ||
+        read("cookiegramTime");
+
+    const firstName = read("cookiegramFirstName");
+    const lastName = read("cookiegramLastName");
+    const email = read("cookiegramEmail");
+    const phone = read("cookiegramPhone");
+
+    const street = read("cookiegramStreetAddress");
+    const unit = read("cookiegramUnitNumber");
+    const city = read("cookiegramCity");
+    const province = read("cookiegramProvince");
+    const postal = read("cookiegramPostalCode");
+    const savedAddress = read("cookiegramDeliveryAddress");
+
+    const isPickup = method === "Pickup";
+    const isDelivery = method === "GTA Delivery";
+
+    const validQuantity =
+        Number.isInteger(quantity) &&
+        quantity >= 1 &&
+        quantity <= 12;
+
+    const subtotalCents =
+        validQuantity ? quantity * COOKIE_PRICE_CENTS : 0;
+
+    const deliveryCents =
+        isDelivery ? DELIVERY_FEE_CENTS : 0;
+
+    const hstCents =
+        Math.round((subtotalCents + deliveryCents) * HST_RATE);
+
+    const totalCents =
+        subtotalCents + deliveryCents + hstCents;
+
+    display("review-quantity", validQuantity ? quantity : "—");
+    display("review-occasion", occasion || "—");
+    display("review-icing", icing || "—");
+    display("review-message", message || "—");
+
+    display("review-method", method || "—");
+    display("review-date", requiredDate || "—");
+    display("review-time", requiredTime || "—");
+
+    display(
+        "review-customer-name",
+        (firstName + " " + lastName).trim() || "—"
+    );
+
+    display("review-email", email || "—");
+    display("review-phone", phone || "—");
+
+    if (isDelivery) {
+        const constructedAddress = [
+            street,
+            unit,
+            city,
+            province,
+            postal
+        ].filter(Boolean).join(", ");
+
+        display(
+            "review-address",
+            savedAddress || constructedAddress || "—"
         );
 
+        document.getElementById(
+            "review-address-container"
+        ).hidden = false;
+    }
 
-    const message =
-        storedValue(
-            "cookiegramMessage",
-            "Happy Birthday!"
-        );
+    display(
+        "review-summary-quantity",
+        "Qty " + (validQuantity ? quantity : 0)
+    );
 
-
-    const occasion =
-        storedValue(
-            "cookiegramOccasion",
-            "General"
-        );
-
-
-    const method =
-        storedValue(
-            "cookiegramOrderMethod",
-            "Pickup"
-        );
-
-
-    const requiredDate =
-        storedValue(
-            "cookiegramRequiredDate",
-            ""
-        );
-
-
-    const firstName =
-        storedValue(
-            "cookiegramFirstName",
-            ""
-        );
-
-
-    const lastName =
-        storedValue(
-            "cookiegramLastName",
-            ""
-        );
-
-
-    const email =
-        storedValue(
-            "cookiegramEmail",
-            ""
-        );
-
-
-    const phone =
-        storedValue(
-            "cookiegramPhone",
-            ""
-        );
-
-
-    const subtotal =
-        COOKIE_PRICE * quantity;
-
-
-    const isDelivery =
-        method.toLowerCase().includes(
-            "delivery"
-        );
-
-
-    const deliveryFee =
-        isDelivery
-            ? DELIVERY_FEE
-            : 0;
-
-
-    const total =
-        subtotal + deliveryFee;
-
-
-    document.getElementById(
-        "review-quantity"
-    ).textContent =
-        String(quantity);
-
-
-    document.getElementById(
-        "review-occasion"
-    ).textContent =
-        occasion;
-
-
-    document.getElementById(
-        "review-icing"
-    ).textContent =
-        icing;
-
-
-    document.getElementById(
-        "review-message"
-    ).textContent =
-        message;
-
-
-    document.getElementById(
-        "review-method"
-    ).textContent =
-        method;
-
-
-    document.getElementById(
-        "review-date"
-    ).textContent =
-        requiredDate;
-
-
-    const fullName =
-        (firstName + " " + lastName).trim();
-
-
-    document.getElementById(
-        "review-customer-name"
-    ).textContent =
-        fullName || "Customer";
-
-
-    document.getElementById(
-        "review-email"
-    ).textContent =
-        email;
-
-
-    document.getElementById(
-        "review-phone"
-    ).textContent =
-        phone;
-
-
-    document.getElementById(
-        "review-summary-quantity"
-    ).textContent =
-        "Qty " + quantity;
-
-
-    document.getElementById(
-        "review-product-total"
-    ).textContent =
-        "$" + subtotal.toFixed(2);
-
-
-    document.getElementById(
-        "review-subtotal"
-    ).textContent =
-        "$" + subtotal.toFixed(2);
-
-
-    document.getElementById(
-        "review-delivery-fee"
-    ).textContent =
-        "$" + deliveryFee.toFixed(2);
-
-
-    document.getElementById(
-        "review-total"
-    ).textContent =
-        "$" + total.toFixed(2);
-
+    display("review-product-total", money(subtotalCents));
+    display("review-subtotal", money(subtotalCents));
+    display("review-delivery-fee", money(deliveryCents));
+    display("review-hst", money(hstCents));
+    display("review-total", money(totalCents));
 
     sessionStorage.setItem(
         "cookiegramProductTotal",
-        subtotal.toFixed(2)
+        (subtotalCents / 100).toFixed(2)
     );
-
 
     sessionStorage.setItem(
         "cookiegramDeliveryFee",
-        deliveryFee.toFixed(2)
+        (deliveryCents / 100).toFixed(2)
     );
 
+    sessionStorage.setItem(
+        "cookiegramHST",
+        (hstCents / 100).toFixed(2)
+    );
 
     sessionStorage.setItem(
         "cookiegramOrderTotal",
-        total.toFixed(2)
+        (totalCents / 100).toFixed(2)
     );
 
+    const form = document.getElementById("checkout-form");
+    const onlineRadio = document.getElementById("payment-online");
+    const pickupRadio = document.getElementById("payment-pickup");
 
-    document.getElementById(
-        "submit-icing"
-    ).value = icing;
+    const pickupOption = document.getElementById(
+        "pay-at-pickup-option"
+    );
 
+    const onlineInfo = document.getElementById(
+        "online-payment-info"
+    );
 
-    document.getElementById(
-        "submit-message"
-    ).value = message;
+    const pickupInfo = document.getElementById(
+        "pickup-payment-info"
+    );
 
+    const confirmation = document.getElementById(
+        "checkout-confirm"
+    );
 
-    document.getElementById(
-        "submit-quantity"
-    ).value = quantity;
+    const errorBox = document.getElementById(
+        "checkout-error"
+    );
 
+    const buttonLabel = document.getElementById(
+        "checkout-button-label"
+    );
 
-    document.getElementById(
-        "submit-method"
-    ).value = method;
+    const completeButton = document.getElementById(
+        "complete-order-button"
+    );
 
+    pickupOption.hidden = !isPickup;
+    pickupRadio.disabled = !isPickup;
 
-    document.getElementById(
-        "submit-date"
-    ).value = requiredDate;
+    function showError(message) {
+        errorBox.textContent = message;
+        errorBox.hidden = false;
 
+        errorBox.scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
+    }
 
-    document.getElementById(
-        "submit-first-name"
-    ).value = firstName;
+    function clearError() {
+        errorBox.textContent = "";
+        errorBox.hidden = true;
+    }
 
+    function selectedMethod() {
+        const selected = document.querySelector(
+            'input[name="paymentMethod"]:checked'
+        );
 
-    document.getElementById(
-        "submit-last-name"
-    ).value = lastName;
+        return selected ? selected.value : "";
+    }
 
+    function updatePaymentOptions() {
+        const paymentMethod = selectedMethod();
 
-    document.getElementById(
-        "submit-email"
-    ).value = email;
+        onlineInfo.hidden =
+            paymentMethod !== "ONLINE_CARD";
 
+        pickupInfo.hidden =
+            paymentMethod !== "PAY_AT_PICKUP";
 
-    document.getElementById(
-        "submit-phone"
-    ).value = phone;
+        if (paymentMethod === "ONLINE_CARD") {
+            buttonLabel.textContent = "PAY NOW";
+        } else if (paymentMethod === "PAY_AT_PICKUP") {
+            buttonLabel.textContent = "CONFIRM PAY AT PICKUP";
+        } else {
+            buttonLabel.textContent = "SELECT PAYMENT METHOD";
+        }
 
+        clearError();
+    }
+
+    onlineRadio.addEventListener(
+        "change",
+        updatePaymentOptions
+    );
+
+    pickupRadio.addEventListener(
+        "change",
+        updatePaymentOptions
+    );
+
+    const savedPayment = read("cookiegramPaymentMethod");
+
+    if (savedPayment === "ONLINE_CARD") {
+        onlineRadio.checked = true;
+    }
+
+    if (savedPayment === "PAY_AT_PICKUP" && isPickup) {
+        pickupRadio.checked = true;
+    }
+
+    updatePaymentOptions();
+
+    function validateOrder() {
+        if (!validQuantity) {
+            showError(
+                "Please select a valid cookie quantity between 1 and 12."
+            );
+            return false;
+        }
+
+        if (!icing || !message) {
+            showError(
+                "Please complete your cookie customization details."
+            );
+            return false;
+        }
+
+        if (!isPickup && !isDelivery) {
+            showError(
+                "Please select Pickup or GTA Delivery."
+            );
+            return false;
+        }
+
+        if (!requiredDate ||
+            !/^\d{4}-\d{2}-\d{2}$/.test(requiredDate) ||
+            Number.isNaN(Date.parse(requiredDate))) {
+            showError(
+                "Please select a valid required order date."
+            );
+            return false;
+        }
+
+        if (!firstName || !lastName || !email || !phone) {
+            showError(
+                "Please complete your customer information."
+            );
+            return false;
+        }
+
+        if (isDelivery) {
+            const allowedCities = [
+                "Brampton",
+                "Mississauga",
+                "Toronto",
+                "Oakville"
+            ];
+
+            if (
+                !street ||
+                !postal ||
+                !allowedCities.includes(city)
+            ) {
+                showError(
+                    "Please enter a complete delivery address " +
+                    "in Brampton, Mississauga, Toronto, or Oakville."
+                );
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    function setFormValue(id, value) {
+        document.getElementById(id).value = value;
+    }
+
+    form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        clearError();
+
+        if (!validateOrder()) {
+            return;
+        }
+
+        const paymentMethod = selectedMethod();
+
+        if (!paymentMethod) {
+            showError("Please select a payment method.");
+            return;
+        }
+
+        if (isDelivery && paymentMethod !== "ONLINE_CARD") {
+            showError(
+                "GTA Delivery requires online card payment."
+            );
+            return;
+        }
+
+        if (!confirmation.checked) {
+            showError(
+                "Please confirm that your order details are correct."
+            );
+            confirmation.focus();
+            return;
+        }
+
+        sessionStorage.setItem(
+            "cookiegramPaymentMethod",
+            paymentMethod
+        );
+
+        if (paymentMethod === "ONLINE_CARD") {
+            showError(
+                "Stripe Test Mode is not connected yet. " +
+                "Online payment cannot be completed at this time. " +
+                "No order has been submitted."
+            );
+            return;
+        }
+
+        if (paymentMethod !== "PAY_AT_PICKUP" || !isPickup) {
+            showError(
+                "This payment method is not available for your order."
+            );
+            return;
+        }
+
+        setFormValue("form-icing", icing);
+        setFormValue("form-message", message);
+        setFormValue("form-quantity", String(quantity));
+        setFormValue("form-method", method);
+        setFormValue("form-date", requiredDate);
+        setFormValue("form-first-name", firstName);
+        setFormValue("form-last-name", lastName);
+        setFormValue("form-email", email);
+        setFormValue("form-phone", phone);
+
+        completeButton.disabled = true;
+        buttonLabel.textContent = "PLACING YOUR ORDER...";
+
+        HTMLFormElement.prototype.submit.call(form);
+    });
+
+    document.getElementById("review-bottom-next")
+        .addEventListener("click", function (event) {
+            event.preventDefault();
+
+            document.getElementById(
+                "payment-section"
+            ).scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        });
 });
-
 </script>
 
 </body>

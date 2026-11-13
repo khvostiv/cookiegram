@@ -1,10 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Customer Information | CookieGram</title>
 
     <link rel="stylesheet"
@@ -15,7 +15,6 @@
 <body class="customer-information-page">
 
 <header class="customer-information-header">
-
     <div class="customer-information-header-inner">
 
         <a class="customer-information-logo"
@@ -25,80 +24,45 @@
         </a>
 
         <nav class="customer-information-navigation">
-
-            <a th:href="@{/}"
-               href="/">
-                HOME
-            </a>
-
-            <a th:href="@{/customer}"
-               href="/customer">
-                MY COOKIEGRAM
-            </a>
-
-            <a th:href="@{/cart}"
-               href="/cart">
-                CART
-            </a>
-
+            <a th:href="@{/}" href="/">HOME</a>
+            <a th:href="@{/customer}" href="/customer">MY COOKIEGRAM</a>
+            <a th:href="@{/cart}" href="/cart">CART</a>
         </nav>
 
     </div>
-
 </header>
-
 
 <main>
 
-    <!-- HERO -->
-
     <section class="customer-information-hero">
-
         <div class="customer-information-hero-inner">
 
             <div>
-
                 <p class="customer-information-eyebrow">
                     ONLINE ORDER
                 </p>
 
                 <h1>
-                    Tell us
-                    <span>about you.</span>
+                    Tell us <span>about you.</span>
                 </h1>
 
                 <p class="customer-information-hero-description">
                     Enter the contact information we need
                     for your CookieGram order.
                 </p>
-
             </div>
 
-
             <div class="customer-information-step">
-
                 <small>STEP</small>
-
                 <strong>04</strong>
-
-                <span>
-                    Customer information
-                </span>
-
+                <span>Customer information</span>
             </div>
 
         </div>
-
     </section>
 
-
-    <!-- CUSTOMER INFORMATION -->
-
     <section class="customer-information-content">
-
         <div class="customer-information-content-inner">
-
-            <!-- FORM -->
 
             <div class="customer-information-form-card">
 
@@ -106,9 +70,7 @@
                     CUSTOMER DETAILS
                 </p>
 
-                <h2>
-                    Your information
-                </h2>
+                <h2>Your information</h2>
 
                 <p class="customer-information-intro">
                     Please provide accurate contact information
@@ -116,20 +78,15 @@
                     information about your order.
                 </p>
 
-
                 <form id="customer-information-form"
                       class="customer-information-form"
                       novalidate>
 
                     <div class="customer-information-form-grid">
 
-                        <!-- FIRST NAME -->
-
                         <div class="customer-information-field">
-
                             <label for="first-name">
-                                FIRST NAME
-                                <span>*</span>
+                                FIRST NAME <span>*</span>
                             </label>
 
                             <input type="text"
@@ -137,22 +94,15 @@
                                    name="firstName"
                                    placeholder="Enter first name"
                                    autocomplete="given-name"
+                                   maxlength="60"
                                    required>
 
-                            <small>
-                                Minimum 2 characters.
-                            </small>
-
+                            <small>Minimum 2 characters.</small>
                         </div>
 
-
-                        <!-- LAST NAME -->
-
                         <div class="customer-information-field">
-
                             <label for="last-name">
-                                LAST NAME
-                                <span>*</span>
+                                LAST NAME <span>*</span>
                             </label>
 
                             <input type="text"
@@ -160,22 +110,15 @@
                                    name="lastName"
                                    placeholder="Enter last name"
                                    autocomplete="family-name"
+                                   maxlength="60"
                                    required>
 
-                            <small>
-                                Minimum 2 characters.
-                            </small>
-
+                            <small>Minimum 2 characters.</small>
                         </div>
 
-
-                        <!-- EMAIL -->
-
                         <div class="customer-information-field full-width">
-
                             <label for="customer-email">
-                                EMAIL ADDRESS
-                                <span>*</span>
+                                EMAIL ADDRESS <span>*</span>
                             </label>
 
                             <input type="email"
@@ -183,22 +126,17 @@
                                    name="email"
                                    placeholder="example@email.com"
                                    autocomplete="email"
+                                   maxlength="254"
                                    required>
 
                             <small>
                                 Order information will use this email address.
                             </small>
-
                         </div>
 
-
-                        <!-- PHONE -->
-
                         <div class="customer-information-field full-width">
-
                             <label for="customer-phone">
-                                PHONE NUMBER
-                                <span>*</span>
+                                PHONE NUMBER <span>*</span>
                             </label>
 
                             <input type="tel"
@@ -213,28 +151,140 @@
                             <small>
                                 Enter a valid 10-digit phone number.
                             </small>
-
                         </div>
 
                     </div>
 
+                    <div id="customer-delivery-address" hidden>
+
+                        <p class="customer-information-section-label"
+                           style="margin-top:32px;">
+                            GTA DELIVERY
+                        </p>
+
+                        <h2>Delivery address</h2>
+
+                        <p class="customer-information-intro">
+                            Delivery is currently available in Brampton,
+                            Mississauga, Toronto, and Oakville only.
+                        </p>
+
+                        <div class="customer-information-form-grid">
+
+                            <div class="customer-information-field full-width">
+                                <label for="street-address">
+                                    STREET ADDRESS <span>*</span>
+                                </label>
+
+                                <input type="text"
+                                       id="street-address"
+                                       name="streetAddress"
+                                       placeholder="Street number and street name"
+                                       autocomplete="address-line1"
+                                       maxlength="120">
+                            </div>
+
+                            <div class="customer-information-field full-width">
+                                <label for="unit-number">
+                                    APARTMENT / UNIT NUMBER
+                                </label>
+
+                                <input type="text"
+                                       id="unit-number"
+                                       name="unitNumber"
+                                       placeholder="Apartment, suite or unit (optional)"
+                                       autocomplete="address-line2"
+                                       maxlength="30">
+                            </div>
+
+                            <div class="customer-information-field">
+                                <label for="delivery-city">
+                                    CITY <span>*</span>
+                                </label>
+
+                                <select id="delivery-city"
+                                        name="city"
+                                        autocomplete="address-level2">
+
+                                    <option value="">
+                                        Select delivery city
+                                    </option>
+
+                                    <option value="Brampton">
+                                        Brampton
+                                    </option>
+
+                                    <option value="Mississauga">
+                                        Mississauga
+                                    </option>
+
+                                    <option value="Toronto">
+                                        Toronto
+                                    </option>
+
+                                    <option value="Oakville">
+                                        Oakville
+                                    </option>
+
+                                </select>
+
+                                <small>
+                                    Delivery is available in these four cities only.
+                                </small>
+                            </div>
+
+                            <div class="customer-information-field">
+                                <label for="delivery-province">
+                                    PROVINCE <span>*</span>
+                                </label>
+
+                                <select id="delivery-province"
+                                        name="province"
+                                        autocomplete="address-level1">
+
+                                    <option value="">
+                                        Select province
+                                    </option>
+
+                                    <option value="Ontario">
+                                        Ontario
+                                    </option>
+
+                                </select>
+                            </div>
+
+                            <div class="customer-information-field full-width">
+                                <label for="postal-code">
+                                    POSTAL CODE <span>*</span>
+                                </label>
+
+                                <input type="text"
+                                       id="postal-code"
+                                       name="postalCode"
+                                       placeholder="A1A 1A1"
+                                       autocomplete="postal-code"
+                                       maxlength="7">
+
+                                <small>
+                                    Enter a valid Canadian postal code
+                                    for your selected delivery city.
+                                </small>
+                            </div>
+
+                        </div>
+                    </div>
 
                     <p id="customer-information-error"
                        class="customer-information-error"
-                       hidden>
-                    </p>
-
+                       role="alert"
+                       aria-live="polite"
+                       hidden></p>
 
                     <button type="submit"
                             class="customer-information-continue">
 
-                        <span>
-                            CONTINUE TO ORDER REVIEW
-                        </span>
-
-                        <strong>
-                            →
-                        </strong>
+                        <span>CONTINUE TO ORDER REVIEW</span>
+                        <strong>→</strong>
 
                     </button>
 
@@ -242,95 +292,59 @@
 
             </div>
 
-
-            <!-- SIDE INFORMATION -->
-
             <aside class="customer-information-side-card">
 
-                <span>
-                    04
-                </span>
+                <span>04</span>
 
-                <h3>
-                    Why we need this
-                </h3>
+                <h3>Why we need this</h3>
 
                 <p>
                     Your contact information helps CookieGram
                     connect your order with the correct customer.
                 </p>
 
-
                 <div class="customer-information-note">
-
                     <span>01</span>
 
                     <div>
-
-                        <strong>
-                            ORDER CONTACT
-                        </strong>
-
+                        <strong>ORDER CONTACT</strong>
                         <p>
                             Your email is the primary contact
                             information for your order.
                         </p>
-
                     </div>
-
                 </div>
 
-
                 <div class="customer-information-note">
-
                     <span>02</span>
 
                     <div>
-
-                        <strong>
-                            ORDER QUESTIONS
-                        </strong>
-
+                        <strong>ORDER QUESTIONS</strong>
                         <p>
                             Your phone number gives CookieGram
                             another way to contact you if needed.
                         </p>
-
                     </div>
-
                 </div>
 
-
                 <div class="customer-information-note">
-
                     <span>03</span>
 
                     <div>
-
-                        <strong>
-                            FINAL REVIEW
-                        </strong>
-
+                        <strong>FINAL REVIEW</strong>
                         <p>
                             You can review this information
                             before completing your order.
                         </p>
-
                     </div>
-
                 </div>
 
             </aside>
 
         </div>
-
     </section>
 
-
-    <!-- BOTTOM NAVIGATION -->
-
     <section class="customer-information-bottom">
-
         <div class="customer-information-bottom-inner">
 
             <a th:href="@{/pickup-delivery}"
@@ -345,8 +359,8 @@
 
             </a>
 
-
-            <a href="#customer-information-form">
+            <a href="#customer-information-form"
+               id="customer-next-link">
 
                 <span>→</span>
 
@@ -358,24 +372,15 @@
             </a>
 
         </div>
-
     </section>
 
 </main>
 
-
 <footer class="customer-information-footer">
 
     <div>
-
-        <strong>
-            CookieGram
-        </strong>
-
-        <span>
-            Personalized cookies for special moments.
-        </span>
-
+        <strong>CookieGram</strong>
+        <span>Personalized cookies for special moments.</span>
     </div>
 
     <p>
@@ -385,32 +390,98 @@
 
 </footer>
 
+<style>
+    #customer-delivery-address[hidden] {
+        display: none !important;
+    }
+
+    #customer-delivery-address {
+        margin-top: 28px;
+        padding-top: 20px;
+        border-top: 1px solid #eadbd3;
+    }
+
+    #customer-delivery-address .customer-information-form-grid {
+        margin-bottom: 20px;
+    }
+
+    #customer-delivery-address select {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 14px;
+        min-height: 46px;
+        border: 2px solid #e6d4ca;
+        border-radius: 6px;
+        background: #fffaf6;
+        color: #342345;
+        font: inherit;
+    }
+
+    #customer-delivery-address select:focus {
+        outline: 2px solid #cf2c50;
+        outline-offset: 1px;
+    }
+</style>
 
 <script>
-
 document.addEventListener("DOMContentLoaded", function () {
+    "use strict";
 
-    const form =
-        document.getElementById("customer-information-form");
+    const form = document.getElementById("customer-information-form");
 
-    const firstNameInput =
-        document.getElementById("first-name");
+    const firstNameInput = document.getElementById("first-name");
+    const lastNameInput = document.getElementById("last-name");
+    const emailInput = document.getElementById("customer-email");
+    const phoneInput = document.getElementById("customer-phone");
 
-    const lastNameInput =
-        document.getElementById("last-name");
+    const errorMessage = document.getElementById("customer-information-error");
 
-    const emailInput =
-        document.getElementById("customer-email");
+    const deliverySection = document.getElementById("customer-delivery-address");
 
-    const phoneInput =
-        document.getElementById("customer-phone");
+    const streetInput = document.getElementById("street-address");
+    const unitInput = document.getElementById("unit-number");
+    const cityInput = document.getElementById("delivery-city");
+    const provinceInput = document.getElementById("delivery-province");
+    const postalInput = document.getElementById("postal-code");
 
-    const errorMessage =
-        document.getElementById("customer-information-error");
+    const deliveryFields = [
+        streetInput,
+        unitInput,
+        cityInput,
+        provinceInput,
+        postalInput
+    ];
 
+    const allowedCities = [
+        "Brampton",
+        "Mississauga",
+        "Toronto",
+        "Oakville"
+    ];
+
+    function getOrderMethod() {
+        return sessionStorage.getItem("cookiegramOrderMethod") || "";
+    }
+
+    function isDelivery() {
+        return getOrderMethod().toLowerCase().includes("delivery");
+    }
+
+    function showError(message, input) {
+        errorMessage.textContent = message;
+        errorMessage.hidden = false;
+
+        if (input) {
+            input.focus();
+        }
+    }
+
+    function clearError() {
+        errorMessage.textContent = "";
+        errorMessage.hidden = true;
+    }
 
     function restoreInformation() {
-
         firstNameInput.value =
             sessionStorage.getItem("cookiegramFirstName") || "";
 
@@ -422,123 +493,348 @@ document.addEventListener("DOMContentLoaded", function () {
 
         phoneInput.value =
             sessionStorage.getItem("cookiegramPhone") || "";
+
+        streetInput.value =
+            sessionStorage.getItem("cookiegramStreetAddress") || "";
+
+        unitInput.value =
+            sessionStorage.getItem("cookiegramUnitNumber") || "";
+
+        const savedCity =
+            sessionStorage.getItem("cookiegramCity") || "";
+
+        cityInput.value = allowedCities.includes(savedCity)
+            ? savedCity
+            : "";
+
+        provinceInput.value =
+            sessionStorage.getItem("cookiegramProvince") || "";
+
+        postalInput.value =
+            sessionStorage.getItem("cookiegramPostalCode") || "";
     }
 
+    function updateDeliveryFields() {
+        const delivery = isDelivery();
+
+        deliverySection.hidden = !delivery;
+
+        deliveryFields.forEach(function (field) {
+            field.disabled = !delivery;
+            field.required = delivery && field !== unitInput;
+        });
+
+        clearError();
+    }
 
     phoneInput.addEventListener("input", function () {
-
-        phoneInput.value =
-            phoneInput.value.replace(/\D/g, "").slice(0, 10);
+        phoneInput.value = phoneInput.value
+            .replace(/\D/g, "")
+            .slice(0, 10);
     });
 
+    postalInput.addEventListener("blur", function () {
+        const postal = postalInput.value
+            .toUpperCase()
+            .replace(/\s/g, "");
 
-    form.addEventListener("submit", function (event) {
+        if (postal.length === 6) {
+            postalInput.value =
+                postal.slice(0, 3) + " " + postal.slice(3);
+        }
+    });
 
-        event.preventDefault();
+    function validateContact() {
+        const firstName = firstNameInput.value.trim();
+        const lastName = lastNameInput.value.trim();
+        const email = emailInput.value.trim();
+        const phone = phoneInput.value.replace(/\D/g, "");
 
-        const firstName =
-            firstNameInput.value.trim();
-
-        const lastName =
-            lastNameInput.value.trim();
-
-        const email =
-            emailInput.value.trim();
-
-        const phone =
-            phoneInput.value.replace(/\D/g, "");
+        const namePattern =
+            /^[\p{L}\p{M}][\p{L}\p{M}\s.'-]*$/u;
 
         const emailPattern =
             /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-
-        if (firstName.length < 2) {
-
+        if (
+            firstName.length < 2 ||
+            firstName.length > 60 ||
+            !namePattern.test(firstName)
+        ) {
             showError(
-                "Please enter a valid first name."
+                "Please enter a valid first name.",
+                firstNameInput
             );
-
-            firstNameInput.focus();
-            return;
+            return false;
         }
 
-
-        if (lastName.length < 2) {
-
+        if (
+            lastName.length < 2 ||
+            lastName.length > 60 ||
+            !namePattern.test(lastName)
+        ) {
             showError(
-                "Please enter a valid last name."
+                "Please enter a valid last name.",
+                lastNameInput
             );
-
-            lastNameInput.focus();
-            return;
+            return false;
         }
 
-
-        if (!emailPattern.test(email)) {
-
+        if (
+            !emailPattern.test(email) ||
+            email.length > 254
+        ) {
             showError(
-                "Please enter a valid email address."
+                "Please enter a valid email address.",
+                emailInput
             );
-
-            emailInput.focus();
-            return;
+            return false;
         }
-
 
         if (phone.length !== 10) {
-
             showError(
-                "Please enter a valid 10-digit phone number."
+                "Please enter a valid 10-digit phone number.",
+                phoneInput
             );
-
-            phoneInput.focus();
-            return;
+            return false;
         }
 
+        return true;
+    }
 
-        errorMessage.hidden = true;
+    function validateDeliveryAddress() {
+        if (!isDelivery()) {
+            return true;
+        }
 
+        const street = streetInput.value.trim();
+        const unit = unitInput.value.trim();
+        const city = cityInput.value.trim();
+        const province = provinceInput.value;
+        const postal = postalInput.value
+            .trim()
+            .toUpperCase()
+            .replace(/\s/g, "");
 
+        const postalPattern =
+            /^[ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTV-Z]\d[ABCEGHJ-NPRSTV-Z]\d$/;
+
+        if (
+            street.length < 5 ||
+            street.length > 120 ||
+            !/^\d+[A-Za-z]?\s+/.test(street) ||
+            !/[\p{L}]/u.test(street)
+        ) {
+            showError(
+                "Please enter a complete street number and street name.",
+                streetInput
+            );
+            return false;
+        }
+
+        if (unit.length > 30) {
+            showError(
+                "Please enter a shorter apartment or unit number.",
+                unitInput
+            );
+            return false;
+        }
+
+        if (!allowedCities.includes(city)) {
+            showError(
+                "Delivery is available only in Brampton, Mississauga, Toronto, or Oakville.",
+                cityInput
+            );
+            return false;
+        }
+
+        if (province !== "Ontario") {
+            showError(
+                "Please select Ontario for delivery.",
+                provinceInput
+            );
+            return false;
+        }
+
+        if (!postalPattern.test(postal)) {
+            showError(
+                "Please enter a valid Canadian postal code.",
+                postalInput
+            );
+            return false;
+        }
+
+        if (!postal.startsWith("L") && !postal.startsWith("M")) {
+            showError(
+                "This postal code is outside our supported delivery region.",
+                postalInput
+            );
+            return false;
+        }
+
+        if (city === "Brampton") {
+            const bramptonPrefixes = [
+                "L6P", "L6R", "L6S", "L6T",
+                "L6V", "L6W", "L6X", "L6Y",
+                "L6Z", "L7A", "L7C"
+            ];
+
+            if (!bramptonPrefixes.includes(postal.slice(0, 3))) {
+                showError(
+                    "Please enter a postal code for Brampton.",
+                    postalInput
+                );
+                return false;
+            }
+        }
+
+        if (city === "Mississauga") {
+            if (
+                !postal.startsWith("L4") &&
+                !postal.startsWith("L5")
+            ) {
+                showError(
+                    "Please enter a postal code for Mississauga.",
+                    postalInput
+                );
+                return false;
+            }
+        }
+
+        if (city === "Toronto") {
+            if (!postal.startsWith("M")) {
+                showError(
+                    "Please enter a postal code for Toronto.",
+                    postalInput
+                );
+                return false;
+            }
+        }
+
+        if (city === "Oakville") {
+            const oakvillePrefixes = [
+                "L6H", "L6J", "L6K", "L6L", "L6M"
+            ];
+
+            if (!oakvillePrefixes.includes(postal.slice(0, 3))) {
+                showError(
+                    "Please enter a postal code for Oakville.",
+                    postalInput
+                );
+                return false;
+            }
+        }
+
+        postalInput.value =
+            postal.slice(0, 3) + " " + postal.slice(3);
+
+        return true;
+    }
+
+    function saveInformation() {
         sessionStorage.setItem(
             "cookiegramFirstName",
-            firstName
+            firstNameInput.value.trim()
         );
 
         sessionStorage.setItem(
             "cookiegramLastName",
-            lastName
+            lastNameInput.value.trim()
         );
 
         sessionStorage.setItem(
             "cookiegramEmail",
-            email
+            emailInput.value.trim()
         );
 
         sessionStorage.setItem(
             "cookiegramPhone",
-            phone
+            phoneInput.value.replace(/\D/g, "")
         );
 
+        sessionStorage.setItem(
+            "cookiegramStreetAddress",
+            streetInput.value.trim()
+        );
 
-        window.location.href =
-            "/order-review";
-    });
+        sessionStorage.setItem(
+            "cookiegramUnitNumber",
+            unitInput.value.trim()
+        );
 
+        sessionStorage.setItem(
+            "cookiegramCity",
+            cityInput.value.trim()
+        );
 
-    function showError(message) {
+        sessionStorage.setItem(
+            "cookiegramProvince",
+            provinceInput.value
+        );
 
-        errorMessage.textContent =
-            message;
+        sessionStorage.setItem(
+            "cookiegramPostalCode",
+            postalInput.value.trim().toUpperCase()
+        );
 
-        errorMessage.hidden =
-            false;
+        if (isDelivery()) {
+            sessionStorage.setItem(
+                "cookiegramDeliveryAddress",
+                [
+                    streetInput.value.trim(),
+                    unitInput.value.trim(),
+                    cityInput.value.trim(),
+                    provinceInput.value,
+                    postalInput.value.trim().toUpperCase()
+                ].filter(Boolean).join(", ")
+            );
+        } else {
+            sessionStorage.removeItem(
+                "cookiegramDeliveryAddress"
+            );
+        }
     }
 
+    form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        clearError();
+
+        const method = getOrderMethod();
+
+        if (
+            method !== "Pickup" &&
+            method !== "GTA Delivery"
+        ) {
+            window.location.href = "/pickup-delivery";
+            return;
+        }
+
+        if (!validateContact()) {
+            return;
+        }
+
+        if (!validateDeliveryAddress()) {
+            return;
+        }
+
+        saveInformation();
+
+        window.location.href = "/order-review";
+    });
+
+    document.getElementById("customer-next-link")
+        .addEventListener("click", function (event) {
+            event.preventDefault();
+            form.requestSubmit();
+        });
 
     restoreInformation();
+    updateDeliveryFields();
 
+    window.addEventListener("pageshow", function () {
+        updateDeliveryFields();
+    });
 });
-
 </script>
 
 </body>

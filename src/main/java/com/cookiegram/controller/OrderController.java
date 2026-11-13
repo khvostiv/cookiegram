@@ -1,3 +1,4 @@
+
 package com.cookiegram.controller;
 
 import java.time.LocalDate;
@@ -21,8 +22,29 @@ public class OrderController {
         this.orderService = orderService;
     }
 
+    @GetMapping("/payment")
+    public String paymentPage() {
+        return "payment";
+    }
 
-    // OWNER DASHBOARD
+    @GetMapping("/gift-recipient")
+    public String giftRecipientPage() {
+        return "gift-recipient";
+    }
+
+    @GetMapping("/order-confirmation")
+    public String orderConfirmationPage(
+            @RequestParam("orderNumber") String orderNumber,
+            Model model) {
+
+        return orderService.getOrderByOrderNumber(orderNumber)
+            .map(order -> {
+                model.addAttribute("order", order);
+                return "order-confirmation";
+            })
+            .orElse("redirect:/");
+    }
+
     @GetMapping("/owner")
     public String ownerDashboard(Model model) {
 
@@ -31,8 +53,6 @@ public class OrderController {
         return "owner";
     }
 
-
-    // OWNER ORDER DETAILS
     @GetMapping("/owner/order")
     public String ownerOrder(
             @RequestParam("id") Long id,
@@ -40,16 +60,12 @@ public class OrderController {
 
         return orderService.getOrderById(id)
             .map(order -> {
-
                 model.addAttribute("order", order);
-
                 return "owner-order";
             })
             .orElse("redirect:/owner");
     }
 
-
-    // OWNER UPDATE STATUS PAGE
     @GetMapping("/owner/order/status")
     public String ownerOrderStatus(
             @RequestParam("id") Long id,
@@ -57,16 +73,12 @@ public class OrderController {
 
         return orderService.getOrderById(id)
             .map(order -> {
-
                 model.addAttribute("order", order);
-
                 return "owner-order-status";
             })
             .orElse("redirect:/owner");
     }
 
-
-    // OWNER SAVE STATUS
     @PostMapping("/owner/order/status")
     public String updateOwnerOrderStatus(
             @RequestParam("id") Long id,
@@ -82,8 +94,6 @@ public class OrderController {
         return "redirect:/owner/order?id=" + id;
     }
 
-
-    // BAKER DASHBOARD
     @GetMapping("/baker")
     public String bakerDashboard(Model model) {
 
@@ -95,8 +105,6 @@ public class OrderController {
         return "baker";
     }
 
-
-    // BAKER ORDER DETAILS
     @GetMapping("/baker/order")
     public String bakerOrder(
             @RequestParam("id") Long id,
@@ -104,15 +112,12 @@ public class OrderController {
 
         return orderService.getOrderById(id)
             .map(order -> {
-
                 model.addAttribute("order", order);
-
                 return "baker-order";
             })
             .orElse("redirect:/baker");
     }
-    
- // BAKER UPDATE STATUS PAGE
+
     @GetMapping("/baker/order/status")
     public String bakerOrderStatus(
             @RequestParam("id") Long id,
@@ -120,16 +125,12 @@ public class OrderController {
 
         return orderService.getOrderById(id)
             .map(order -> {
-
                 model.addAttribute("order", order);
-
                 return "baker-order-status";
             })
             .orElse("redirect:/baker");
     }
 
-
-    // BAKER SAVE STATUS
     @PostMapping("/baker/order/status")
     public String updateBakerOrderStatus(
             @RequestParam("id") Long id,
@@ -144,65 +145,37 @@ public class OrderController {
 
         return "redirect:/baker/order?id=" + id;
     }
-    
- // Receive guest order from checkout
+
     @PostMapping("/guest/order")
     public String submitGuestOrder(
+            @RequestParam("icingColor") String icingColor,
+            @RequestParam("cookieMessage") String cookieMessage,
+            @RequestParam("quantity") int quantity,
+            @RequestParam("orderMethod") String orderMethod,
+            @RequestParam("requiredDate") String requiredDate,
+            @RequestParam("firstName") String firstName,
+            @RequestParam("lastName") String lastName,
+            @RequestParam("email") String email,
+            @RequestParam("phone") String phone) {
 
-            @RequestParam("icingColor")
-            String icingColor,
-
-            @RequestParam("cookieMessage")
-            String cookieMessage,
-
-            @RequestParam("quantity")
-            int quantity,
-
-            @RequestParam("orderMethod")
-            String orderMethod,
-
-            @RequestParam("requiredDate")
-            String requiredDate,
-
-            @RequestParam("firstName")
-            String firstName,
-
-            @RequestParam("lastName")
-            String lastName,
-
-            @RequestParam("email")
-            String email,
-
-            @RequestParam("phone")
-            String phone) {
-
-        // Create a new order
         Order order = new Order();
 
-        // Add cookie details
         order.setIcingColor(icingColor);
         order.setCookieMessage(cookieMessage);
         order.setQuantity(quantity);
 
-        // Add pickup or delivery details
         order.setOrderMethod(orderMethod);
-        order.setRequiredDate(
-            LocalDate.parse(requiredDate)
-        );
+        order.setRequiredDate(LocalDate.parse(requiredDate));
 
-        // Add customer details
         order.setFirstName(firstName);
         order.setLastName(lastName);
         order.setEmail(email);
         order.setPhone(phone);
 
-        // Save order using service
         Order savedOrder =
             orderService.createGuestOrder(order);
 
-        // Go to confirmation page
         return "redirect:/order-confirmation?orderNumber="
             + savedOrder.getOrderNumber();
     }
-    
 }

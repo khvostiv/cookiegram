@@ -1,3 +1,4 @@
+
 package com.cookiegram.controller;
 
 import java.util.List;
@@ -9,10 +10,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 
 @Controller
 public class PageController {
-
-    // =====================================================
-    // PUBLIC PAGES
-    // =====================================================
 
     @GetMapping("/")
     public String home() {
@@ -33,11 +30,6 @@ public class PageController {
     public String forgotPassword() {
         return "forgot-password";
     }
-
-
-    // =====================================================
-    // CUSTOMER
-    // =====================================================
 
     @GetMapping("/customer")
     public String customer(Model model) {
@@ -66,11 +58,6 @@ public class PageController {
         return "customer";
     }
 
-
-    // =====================================================
-    // CUSTOMER / GUEST ORDER FLOW
-    // =====================================================
-
     @GetMapping("/cookie-details")
     public String cookieDetails() {
         return "cookie-details";
@@ -96,28 +83,13 @@ public class PageController {
         return "order-review";
     }
 
-    @GetMapping("/order-confirmation")
-    public String orderConfirmation() {
-        return "order-confirmation";
-    }
-
-
-    // =====================================================
-    // OWNER / ADMIN
-    // =====================================================
-
     @GetMapping("/owner-login")
     public String ownerLogin() {
         return "owner-login";
     }
-        
-    // =====================================================
-    // BAKER
-    // =====================================================
 
     @GetMapping("/baker-login")
     public String bakerLogin() {
         return "baker-login";
     }
-    
-    }
+}
