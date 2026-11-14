@@ -9,10 +9,16 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.cookiegram.model.Order;
+import com.cookiegram.service.OrderService;
+
 @SpringBootTest
 @AutoConfigureMockMvc
 class CookieOrderingTests {
 
+	@Autowired 
+	private OrderService orderService;
+	
 	@Autowired
 	private MockMvc mockMvc;
 
@@ -49,6 +55,14 @@ class CookieOrderingTests {
 	// Confirmation page should open
 	@Test
 	void confirmationPageShouldLoad() throws Exception {
-		mockMvc.perform(get("/order-confirmation")).andExpect(status().isOk());
+		Order order = new Order();
+		order.setQuantity(1);
+		order.setOrderMethod("Pickup");
+		
+		Order savedOrder = orderService.createGuestOrder(order);
+		
+		mockMvc.perform(get("/order-confirmation")
+				.param("orderNumber", savedOrder.getOrderNumber()))
+				.andExpect(status().isOk());
 	}
 }

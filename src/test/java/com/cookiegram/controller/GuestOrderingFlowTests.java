@@ -16,6 +16,7 @@ import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.Select;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -117,6 +118,14 @@ class GuestOrderingFlowTests {
 		assertEquals("$0.00", driver.findElement(By.id("cart-total")).getText());
 		assertEquals("true", driver.findElement(By.id("checkout-button")).getAttribute("aria-disabled"));
 	}
+	
+	private void setTime() {
+		
+		WebElement timeDropdown = wait.until(ExpectedConditions.elementToBeClickable(By.id("required-time")));
+		Select timeSelect = new Select(timeDropdown);
+		wait.until(driver -> timeSelect.getOptions().size() > 1);
+		timeSelect.selectByIndex(1);
+	}
 
 	@Test
 	@DisplayName("Order Date - date should be required and saved")
@@ -136,7 +145,10 @@ class GuestOrderingFlowTests {
 		String futureDate = LocalDate.now().plusDays(7).toString();
 
 		setDate(futureDate);
+		setTime();
 		jsClick(By.cssSelector("button.pickup-delivery-continue-button"));
+		
+		
 		wait.until(ExpectedConditions.urlContains("/customer-information"));
 		assertEquals(futureDate, getSessionValue("cookiegramRequiredDate"));
 	}
@@ -167,6 +179,7 @@ class GuestOrderingFlowTests {
 		String futureDate = LocalDate.now().plusDays(7).toString();
 
 		setDate(futureDate);
+		setTime();
 		jsClick(By.cssSelector("button.pickup-delivery-continue-button"));
 		wait.until(ExpectedConditions.urlContains("/customer-information"));
 		assertEquals("GTA Delivery", getSessionValue("cookiegramOrderMethod"));

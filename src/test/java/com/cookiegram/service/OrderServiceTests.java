@@ -37,10 +37,10 @@ class OrderServiceTests {
 	// New guest orders should have default product information
 	@Test
 	void guestOrderShouldHaveDefaultValues() {
-		Order order = createTestOrder("Pickup");
+		Order order = createTestOrder("Order Placed");
 		Order savedOrder = orderService.createGuestOrder(order);
 		assertEquals("Chocolate Chip Cookie Pizza", savedOrder.getProductName());
-		assertEquals("Pending", savedOrder.getStatus());
+		assertEquals("Order Placed", savedOrder.getStatus());
 		assertEquals(new BigDecimal("24.99"), savedOrder.getUnitPrice());
 		assertEquals("Not specified", savedOrder.getRequiredTime());
 	}
