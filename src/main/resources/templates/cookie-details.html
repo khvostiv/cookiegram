@@ -741,6 +741,24 @@
 
 </footer>
 
+<script th:if="${reorder != null}" th:inline="javascript">
+
+    sessionStorage.setItem(
+        "cookiegramIcing",
+        /*[[${reorder.icingColor}]]*/ ""
+    );
+
+    sessionStorage.setItem(
+        "cookiegramMessage",
+        /*[[${reorder.cookieMessage}]]*/ ""
+    );
+
+    sessionStorage.setItem(
+        "cookiegramQuantity",
+        /*[[${reorder.quantity}]]*/ "1"
+    );
+
+</script>
 
 <script th:src="@{/cookie-details.js}"
         src="/cookie-details.js"></script>

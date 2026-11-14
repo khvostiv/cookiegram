@@ -1,4 +1,3 @@
-
 package com.cookiegram.config;
 
 import java.io.IOException;
@@ -15,8 +14,6 @@ import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 
-import org.springframework.security.provisioning.InMemoryUserDetailsManager;
-
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 
@@ -24,297 +21,232 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+import org.springframework.security.crypto.factory.PasswordEncoderFactories;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+
+import com.cookiegram.model.Customer;
+import com.cookiegram.repository.CustomerRepository;
+
 @Configuration
 public class SecurityConfig {
 
+	@Bean
+	PasswordEncoder passwordEncoder() {
+		return PasswordEncoderFactories.createDelegatingPasswordEncoder();
+	}
 
-    //
-    // DEMO USERS
-    //
-
-    @Bean
-    UserDetailsService userDetailsService() {
-
-        UserDetails customer = User
-                .withUsername("customer@cookiegram.com")
-                .password("{noop}Customer123!")
-                .roles("CUSTOMER")
-                .build();
-
-        UserDetails owner = User
-                .withUsername("owner@cookiegram.com")
-                .password("{noop}Owner123!")
-                .roles("OWNER")
-                .build();
-
-        UserDetails baker = User
-                .withUsername("baker@cookiegram.com")
-                .password("{noop}Baker123!")
-                .roles("BAKER")
-                .build();
-
-        return new InMemoryUserDetailsManager(
-                customer,
-                owner,
-                baker
-        );
-    }
-
-
-    //
-    // SECURITY
-    //
-
-    @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http)
-            throws Exception {
-
-        http
-
-            .authorizeHttpRequests(auth -> auth
-
-                //
-                // PUBLIC PAGES
-                //
-
-                .requestMatchers(
-                    "/",
-                    "/login",
-                    "/owner-login",
-                    "/baker-login",
-                    "/register",
-                    "/forgot-password",
-
-                    // CUSTOMER / GUEST ORDER FLOW
-                    "/cookie-details",
-                    "/cart",
-                    "/pickup-delivery",
-                    "/customer-information",
-                    "/order-review",
-
-                    // NEW PAYMENT PAGE
-                    "/payment",
-
-                    "/order-confirmation",
-
-                    // ALLOW GUEST ORDER SUBMISSION
-                    "/guest/order",
-
-                    // STATIC FILES
-                    "/css/**",
-                    "/js/**",
-                    "/images/**",
-                    "/cookie-details.js",
-
-                    // DATABASE
-                    "/h2-console/**"
-                )
-                .permitAll()
-
-                //
-                // OWNER ONLY
-                //
-
-                .requestMatchers(
-                    "/owner",
-                    "/owner/**"
-                )
-                .hasRole("OWNER")
-
-                //
-                // BAKER ONLY
-                //
-
-                .requestMatchers(
-                    "/baker",
-                    "/baker/**"
-                )
-                .hasRole("BAKER")
+	//
+	// DEMO USERS
+	//
 
-                //
-                // CUSTOMER ONLY
-                //
+	@Bean
+	UserDetailsService userDetailsService(CustomerRepository customerRepository) {
 
-                .requestMatchers(
-                    "/customer",
-                    "/customer/**"
-                )
-                .hasRole("CUSTOMER")
-
-                //
-                // EVERYTHING ELSE
-                //
-
-                .anyRequest()
-                .authenticated()
-            )
-
-            // H2 CONSOLE
-            .csrf(csrf -> csrf
-                .ignoringRequestMatchers("/h2-console/**")
-            )
-
-            .headers(headers -> headers
-                .frameOptions(frame -> frame.sameOrigin())
-            )
-
-            //
-            // LOGIN
-            //
-
-            .formLogin(form -> form
-
-                .loginPage("/login")
-
-                .successHandler(
-                    roleBasedSuccessHandler()
-                )
-
-                .failureHandler(
-                    (request, response, exception) -> {
-
-                        String referer =
-                            request.getHeader("Referer");
+		return username -> {
 
-                        // BAKER LOGIN FAILURE
-                        if (referer != null &&
-                            referer.contains("/baker-login")) {
+			Customer customer = customerRepository.findByEmailIgnoreCase(username).orElse(null);
 
-                            response.sendRedirect(
-                                "/baker-login?error"
-                            );
+			if (customer != null) {
 
-                            return;
-                        }
-
-                        // OWNER LOGIN FAILURE
-                        if (referer != null &&
-                            referer.contains("/owner-login")) {
-
-                            response.sendRedirect(
-                                "/owner-login?error"
-                            );
+				return User.withUsername(customer.getEmail()).password(customer.getPassword()).roles("CUSTOMER")
+						.build();
+			}
 
-                            return;
-                        }
+			if (username.equalsIgnoreCase("owner@cookiegram.com")) {
 
-                        // CUSTOMER LOGIN FAILURE
-                        response.sendRedirect(
-                            "/login?error"
-                        );
-                    }
-                )
+				return User.withUsername("owner@cookiegram.com").password("{noop}Owner123!").roles("OWNER").build();
+			}
 
-                .permitAll()
-            )
+			if (username.equalsIgnoreCase("baker@cookiegram.com")) {
 
-            //
-            // LOGOUT
-            //
+				return User.withUsername("baker@cookiegram.com").password("{noop}Baker123!").roles("BAKER").build();
+			}
 
-            .logout(logout -> logout
+			throw new UsernameNotFoundException("User not found");
+		};
+	}
 
-                .logoutUrl("/logout")
+	//
+	// SECURITY
+	//
 
-                .logoutSuccessHandler(
-                    (request, response, authentication) -> {
+	@Bean
+	SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
-                        // BAKER LOGOUT
-                        if (authentication != null &&
-                            authentication
-                                .getAuthorities()
-                                .stream()
-                                .anyMatch(authority ->
-                                    authority
-                                        .getAuthority()
-                                        .equals("ROLE_BAKER"))) {
+		http
 
-                            response.sendRedirect(
-                                "/baker-login?logout"
-                            );
+				.authorizeHttpRequests(auth -> auth
 
-                            return;
-                        }
+						//
+						// PUBLIC PAGES
+						//
 
-                        // OWNER LOGOUT
-                        if (authentication != null &&
-                            authentication
-                                .getAuthorities()
-                                .stream()
-                                .anyMatch(authority ->
-                                    authority
-                                        .getAuthority()
-                                        .equals("ROLE_OWNER"))) {
+						.requestMatchers("/", "/login", "/owner-login", "/baker-login", "/register", "/forgot-password",
 
-                            response.sendRedirect(
-                                "/owner-login?logout"
-                            );
+								// CUSTOMER / GUEST ORDER FLOW
+								"/cookie-details", "/cart", "/pickup-delivery", "/customer-information",
+								"/order-review",
 
-                            return;
-                        }
+								// NEW PAYMENT PAGE
+								"/payment",
 
-                        // CUSTOMER LOGOUT
-                        response.sendRedirect(
-                            "/login?logout"
-                        );
-                    }
-                )
+								"/order-confirmation",
 
-                .permitAll()
-            );
+								// ALLOW GUEST ORDER SUBMISSION
+								"/guest/order",
 
-        return http.build();
-    }
+								// STATIC FILES
+								"/css/**", "/js/**", "/images/**", "/cookie-details.js",
 
+								// DATABASE
+								"/h2-console/**")
+						.permitAll()
 
-    //
-    // ROLE-BASED SUCCESS REDIRECTION
-    //
+						//
+						// OWNER ONLY
+						//
 
-    @Bean
-    AuthenticationSuccessHandler roleBasedSuccessHandler() {
+						.requestMatchers("/owner", "/owner/**").hasRole("OWNER")
 
-        return new AuthenticationSuccessHandler() {
+						//
+						// BAKER ONLY
+						//
 
-            @Override
-            public void onAuthenticationSuccess(
-                    HttpServletRequest request,
-                    HttpServletResponse response,
-                    Authentication authentication)
-                    throws IOException, ServletException {
+						.requestMatchers("/baker", "/baker/**").hasRole("BAKER")
 
-                var roles =
-                    AuthorityUtils.authorityListToSet(
-                        authentication.getAuthorities()
-                    );
+						//
+						// CUSTOMER ONLY
+						//
 
-                // OWNER
-                if (roles.contains("ROLE_OWNER")) {
+						.requestMatchers("/customer", "/customer/**").hasRole("CUSTOMER")
 
-                    response.sendRedirect("/owner");
+						//
+						// EVERYTHING ELSE
+						//
 
-                    return;
-                }
+						.anyRequest().authenticated())
 
-                // BAKER
-                if (roles.contains("ROLE_BAKER")) {
+				// H2 CONSOLE
+				.csrf(csrf -> csrf.ignoringRequestMatchers("/h2-console/**"))
 
-                    response.sendRedirect("/baker");
+				.headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
 
-                    return;
-                }
+				//
+				// LOGIN
+				//
 
-                // CUSTOMER
-                if (roles.contains("ROLE_CUSTOMER")) {
+				.formLogin(form -> form
 
-                    response.sendRedirect("/customer");
+						.loginPage("/login")
 
-                    return;
-                }
+						.successHandler(roleBasedSuccessHandler())
 
-                // FALLBACK
-                response.sendRedirect("/");
-            }
-        };
-    }
+						.failureHandler((request, response, exception) -> {
+
+							String referer = request.getHeader("Referer");
+
+							// BAKER LOGIN FAILURE
+							if (referer != null && referer.contains("/baker-login")) {
+
+								response.sendRedirect("/baker-login?error");
+
+								return;
+							}
+
+							// OWNER LOGIN FAILURE
+							if (referer != null && referer.contains("/owner-login")) {
+
+								response.sendRedirect("/owner-login?error");
+
+								return;
+							}
+
+							// CUSTOMER LOGIN FAILURE
+							response.sendRedirect("/login?error");
+						})
+
+						.permitAll())
+
+				//
+				// LOGOUT
+				//
+
+				.logout(logout -> logout
+
+						.logoutUrl("/logout")
+
+						.logoutSuccessHandler((request, response, authentication) -> {
+
+							// BAKER LOGOUT
+							if (authentication != null && authentication.getAuthorities().stream()
+									.anyMatch(authority -> authority.getAuthority().equals("ROLE_BAKER"))) {
+
+								response.sendRedirect("/baker-login?logout");
+
+								return;
+							}
+
+							// OWNER LOGOUT
+							if (authentication != null && authentication.getAuthorities().stream()
+									.anyMatch(authority -> authority.getAuthority().equals("ROLE_OWNER"))) {
+
+								response.sendRedirect("/owner-login?logout");
+
+								return;
+							}
+
+							// CUSTOMER LOGOUT
+							response.sendRedirect("/login?logout");
+						})
+
+						.permitAll());
+
+		return http.build();
+	}
+
+	//
+	// ROLE-BASED SUCCESS REDIRECTION
+	//
+
+	@Bean
+	AuthenticationSuccessHandler roleBasedSuccessHandler() {
+
+		return new AuthenticationSuccessHandler() {
+
+			@Override
+			public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response,
+					Authentication authentication) throws IOException, ServletException {
+
+				var roles = AuthorityUtils.authorityListToSet(authentication.getAuthorities());
+
+				// OWNER
+				if (roles.contains("ROLE_OWNER")) {
+
+					response.sendRedirect("/owner");
+
+					return;
+				}
+
+				// BAKER
+				if (roles.contains("ROLE_BAKER")) {
+
+					response.sendRedirect("/baker");
+
+					return;
+				}
+
+				// CUSTOMER
+				if (roles.contains("ROLE_CUSTOMER")) {
+
+					response.sendRedirect("/customer");
+
+					return;
+				}
+
+				// FALLBACK
+				response.sendRedirect("/");
+			}
+		};
+	}
 }

@@ -2,6 +2,9 @@
 package com.cookiegram.controller;
 
 import java.time.LocalDate;
+import java.security.Principal;
+
+import com.cookiegram.service.CustomerService;
 import java.util.List;
 
 import org.springframework.stereotype.Controller;
@@ -16,122 +19,102 @@ import com.cookiegram.service.OrderService;
 @Controller
 public class OrderController {
 
-    private final OrderService orderService;
+	private final OrderService orderService;
+	private final CustomerService customerService;
 
-    public OrderController(OrderService orderService) {
-        this.orderService = orderService;
-    }
+	public OrderController(OrderService orderService, CustomerService customerService) {
 
-    @GetMapping("/payment")
-    public String paymentPage() {
-        return "payment";
-    }
+		this.orderService = orderService;
+		this.customerService = customerService;
+	}
 
-    @GetMapping("/gift-recipient")
-    public String giftRecipientPage() {
-        return "gift-recipient";
-    }
+	@GetMapping("/payment")
+	public String paymentPage() {
+		return "payment";
+	}
 
-    @GetMapping("/order-confirmation")
-    public String orderConfirmationPage(
-            @RequestParam("orderNumber") String orderNumber,
-            Model model) {
+	@GetMapping("/gift-recipient")
+	public String giftRecipientPage() {
+		return "gift-recipient";
+	}
 
-        return orderService.getOrderByOrderNumber(orderNumber)
-            .map(order -> {
-                model.addAttribute("order", order);
-                return "order-confirmation";
-            })
-            .orElse("redirect:/");
-    }
+	@GetMapping("/order-confirmation")
+	public String orderConfirmationPage(@RequestParam("orderNumber") String orderNumber, Model model) {
 
-    @GetMapping("/owner")
-    public String ownerDashboard(Model model) {
+		return orderService.getOrderByOrderNumber(orderNumber).map(order -> {
+			model.addAttribute("order", order);
+			return "order-confirmation";
+		}).orElse("redirect:/");
+	}
 
-        model.addAttribute("orders", orderService.getAllOrders());
+	@GetMapping("/owner")
+	public String ownerDashboard(Model model) {
 
-        return "owner";
-    }
+		model.addAttribute("orders", orderService.getAllOrders());
 
-    @GetMapping("/owner/order")
-    public String ownerOrder(
-            @RequestParam("id") Long id,
-            Model model) {
+		return "owner";
+	}
 
-        return orderService.getOrderById(id)
-            .map(order -> {
-                model.addAttribute("order", order);
-                return "owner-order";
-            })
-            .orElse("redirect:/owner");
-    }
+	@GetMapping("/owner/order")
+	public String ownerOrder(@RequestParam("id") Long id, Model model) {
 
-    @GetMapping("/owner/order/status")
-    public String ownerOrderStatus(
-            @RequestParam("id") Long id,
-            Model model) {
+		return orderService.getOrderById(id).map(order -> {
+			model.addAttribute("order", order);
+			return "owner-order";
+		}).orElse("redirect:/owner");
+	}
 
-        return orderService.getOrderById(id)
-            .map(order -> {
-                model.addAttribute("order", order);
-                return "owner-order-status";
-            })
-            .orElse("redirect:/owner");
-    }
+	@GetMapping("/owner/order/status")
+	public String ownerOrderStatus(@RequestParam("id") Long id, Model model) {
 
-    @PostMapping("/owner/order/status")
-    public String updateOwnerOrderStatus(
-            @RequestParam("id") Long id,
-            @RequestParam("orderStatus") String orderStatus) {
+		return orderService.getOrderById(id).map(order -> {
+			model.addAttribute("order", order);
+			return "owner-order-status";
+		}).orElse("redirect:/owner");
+	}
 
-        Order updatedOrder =
-            orderService.updateOrderStatus(id, orderStatus);
+	@PostMapping("/owner/order/status")
+	public String updateOwnerOrderStatus(@RequestParam("id") Long id, @RequestParam("orderStatus") String orderStatus) {
 
-        if (updatedOrder == null) {
-            return "redirect:/owner";
-        }
+		Order updatedOrder = orderService.updateOrderStatus(id, orderStatus);
 
-        return "redirect:/owner/order?id=" + id;
-    }
+		if (updatedOrder == null) {
+			return "redirect:/owner";
+		}
 
-    @GetMapping("/baker")
-    public String bakerDashboard(Model model) {
+		return "redirect:/owner/order?id=" + id;
+	}
 
-        List<Order> orders = orderService.getAllOrders();
+	@GetMapping("/baker")
+	public String bakerDashboard(Model model) {
 
-        model.addAttribute("orders", orders);
-        model.addAttribute("today", LocalDate.now());
+		List<Order> orders = orderService.getAllOrders();
 
-        return "baker";
-    }
+		model.addAttribute("orders", orders);
+		model.addAttribute("today", LocalDate.now());
 
-    @GetMapping("/baker/order")
-    public String bakerOrder(
-            @RequestParam("id") Long id,
-            Model model) {
+		return "baker";
+	}
 
-        return orderService.getOrderById(id)
-            .map(order -> {
-                model.addAttribute("order", order);
-                return "baker-order";
-            })
-            .orElse("redirect:/baker");
-    }
+	@GetMapping("/baker/order")
+	public String bakerOrder(@RequestParam("id") Long id, Model model) {
 
-    @GetMapping("/baker/order/status")
-    public String bakerOrderStatus(
-            @RequestParam("id") Long id,
-            Model model) {
+		return orderService.getOrderById(id).map(order -> {
+			model.addAttribute("order", order);
+			return "baker-order";
+		}).orElse("redirect:/baker");
+	}
 
-        return orderService.getOrderById(id)
-            .map(order -> {
-                model.addAttribute("order", order);
-                return "baker-order-status";
-            })
-            .orElse("redirect:/baker");
-    }
+	@GetMapping("/baker/order/status")
+	public String bakerOrderStatus(@RequestParam("id") Long id, Model model) {
 
-    @PostMapping("/baker/order/status")
+		return orderService.getOrderById(id).map(order -> {
+			model.addAttribute("order", order);
+			return "baker-order-status";
+		}).orElse("redirect:/baker");
+	}
+
+	@PostMapping("/baker/order/status")
     public String updateBakerOrderStatus(
             @RequestParam("id") Long id,
             @RequestParam("orderStatus") String orderStatus) {
@@ -144,9 +127,9 @@ public class OrderController {
         }
 
         return "redirect:/baker/order?id=" + id;
-    }
+	}
 
-    @PostMapping("/guest/order")
+	@PostMapping("/guest/order")
     public String submitGuestOrder(
             @RequestParam("icingColor") String icingColor,
             @RequestParam("cookieMessage") String cookieMessage,
@@ -156,7 +139,8 @@ public class OrderController {
             @RequestParam("firstName") String firstName,
             @RequestParam("lastName") String lastName,
             @RequestParam("email") String email,
-            @RequestParam("phone") String phone) {
+            @RequestParam("phone") String phone,
+    		Principal principal) {
 
         Order order = new Order();
 
@@ -171,6 +155,13 @@ public class OrderController {
         order.setLastName(lastName);
         order.setEmail(email);
         order.setPhone(phone);
+        
+        if (principal != null) {
+
+            customerService
+                .findByEmail(principal.getName())
+                .ifPresent(order::setCustomer);
+        }
 
         Order savedOrder =
             orderService.createGuestOrder(order);

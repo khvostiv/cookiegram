@@ -33,6 +33,61 @@ public class OrderService {
     public Optional<Order> getOrderByOrderNumber(String orderNumber) {
         return orderRepository.findByOrderNumber(orderNumber);
     }
+    
+    public List<Order> getOrdersForCustomer(String email) {
+        return orderRepository
+            .findByCustomer_EmailIgnoreCaseOrderByRequiredDateDesc(email);
+    }
+
+    public Optional<Order> getCustomerOrderById(
+            Long id,
+            String email) {
+
+        return orderRepository
+            .findByIdAndCustomer_EmailIgnoreCase(id, email);
+    }
+    
+    public Optional<Order> prepareReorder(
+            Long id,
+            String email) {
+
+        Optional<Order> originalOrder =
+            orderRepository
+                .findByIdAndCustomer_EmailIgnoreCase(
+                    id,
+                    email
+                );
+
+        if (originalOrder.isEmpty()) {
+            return Optional.empty();
+        }
+
+        Order original = originalOrder.get();
+
+        Order reorder = new Order();
+
+        reorder.setProductName(
+            original.getProductName()
+        );
+
+        reorder.setIcingColor(
+            original.getIcingColor()
+        );
+
+        reorder.setCookieMessage(
+            original.getCookieMessage()
+        );
+
+        reorder.setQuantity(
+            original.getQuantity()
+        );
+
+        reorder.setCustomer(
+            original.getCustomer()
+        );
+
+        return Optional.of(reorder);
+    }
 
     public Order updateOrderStatus(Long id, String newStatus) {
 
