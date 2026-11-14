@@ -2,255 +2,173 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Create Account | CookieGram</title>
+<title>Create Account | CookieGram</title>
 
-    <link rel="stylesheet"
-          th:href="@{/css/register.css}"
-          href="/css/register.css">
+<link rel="stylesheet" th:href="@{/css/register.css}"
+	href="/css/register.css">
 </head>
 
 <body class="register-page">
 
-<header class="register-header">
+	<header class="register-header">
 
-    <div class="register-header-inner">
+		<div class="register-header-inner">
 
-        <a th:href="@{/}"
-           href="/"
-           class="register-logo">
-            CookieGram
-        </a>
+			<a th:href="@{/}" href="/" class="register-logo"> CookieGram </a> <a
+				th:href="@{/login}" href="/login" class="register-login-link">
+				LOGIN </a>
 
-        <a th:href="@{/login}"
-           href="/login"
-           class="register-login-link">
-            LOGIN
-        </a>
+		</div>
 
-    </div>
+	</header>
 
-</header>
 
+	<main class="register-main">
 
-<main class="register-main">
+		<section class="register-intro">
 
-    <section class="register-intro">
+			<div>
 
-        <div>
+				<p class="register-eyebrow">MY COOKIEGRAM</p>
 
-            <p class="register-eyebrow">
-                MY COOKIEGRAM
-            </p>
+				<h1>
+					Create your <span>CookieGram account.</span>
+				</h1>
 
-            <h1>
-                Create your
-                <span>CookieGram account.</span>
-            </h1>
+				<p>Keep your information together and make future CookieGram
+					orders easier to manage.</p>
 
-            <p>
-                Keep your information together and make
-                future CookieGram orders easier to manage.
-            </p>
+			</div>
 
-        </div>
+		</section>
 
-    </section>
 
+		<section class="register-form-section">
 
-    <section class="register-form-section">
+			<div class="register-card">
 
-        <div class="register-card">
+				<p class="register-card-label">CREATE ACCOUNT</p>
 
-            <p class="register-card-label">
-                CREATE ACCOUNT
-            </p>
+				<h2>Let's get started.</h2>
 
-            <h2>Let's get started.</h2>
+				<p class="register-card-description">Enter your information
+					below.</p>
 
-            <p class="register-card-description">
-                Enter your information below.
-            </p>
 
+				<form class="register-form" id="register-form"
+					th:action="@{/register}" action="/register" method="post">
 
-            <form class="register-form"
-                  id="register-form">
+					<div class="register-name-row">
 
-                <div class="register-name-row">
+						<div class="register-field">
 
-                    <div class="register-field">
+							<label for="first-name"> FIRST NAME </label> <input type="text"
+								id="first-name" name="firstName" placeholder="First name"
+								required>
 
-                        <label for="first-name">
-                            FIRST NAME
-                        </label>
+						</div>
 
-                        <input type="text"
-                               id="first-name"
-                               name="firstName"
-                               placeholder="First name"
-                               required>
 
-                    </div>
+						<div class="register-field">
 
+							<label for="last-name"> LAST NAME </label> <input type="text"
+								id="last-name" name="lastName" placeholder="Last name" required>
 
-                    <div class="register-field">
+						</div>
 
-                        <label for="last-name">
-                            LAST NAME
-                        </label>
+					</div>
 
-                        <input type="text"
-                               id="last-name"
-                               name="lastName"
-                               placeholder="Last name"
-                               required>
 
-                    </div>
+					<div class="register-field">
 
-                </div>
+						<label for="register-email"> EMAIL </label> <input type="email"
+							id="register-email" name="email" placeholder="you@example.com"
+							required>
 
+					</div>
 
-                <div class="register-field">
 
-                    <label for="register-email">
-                        EMAIL
-                    </label>
+					<div class="register-field">
 
-                    <input type="email"
-                           id="register-email"
-                           name="email"
-                           placeholder="you@example.com"
-                           required>
+						<label for="register-password"> PASSWORD </label> <input
+							type="password" id="register-password" name="password"
+							placeholder="Create a password" minlength="6" required>
 
-                </div>
+					</div>
 
 
-                <div class="register-field">
+					<div class="register-field">
 
-                    <label for="register-password">
-                        PASSWORD
-                    </label>
+						<label for="confirm-password"> CONFIRM PASSWORD </label> <input
+							type="password" id="confirm-password" name="confirmPassword"
+							placeholder="Confirm your password" minlength="6" required>
 
-                    <input type="password"
-                           id="register-password"
-                           name="password"
-                           placeholder="Create a password"
-                           minlength="6"
-                           required>
+					</div>
 
-                </div>
 
+					<p class="register-error" id="register-error"
+						th:text="${registrationError}"
+						th:hidden="${registrationError == null}"></p>
 
-                <div class="register-field">
 
-                    <label for="confirm-password">
-                        CONFIRM PASSWORD
-                    </label>
+					<button type="submit" class="register-button">
 
-                    <input type="password"
-                           id="confirm-password"
-                           name="confirmPassword"
-                           placeholder="Confirm your password"
-                           minlength="6"
-                           required>
+						CREATE ACCOUNT <span>→</span>
 
-                </div>
+					</button>
 
+				</form>
 
-                <p class="register-error"
-                   id="register-error"
-                   hidden>
-                </p>
 
+				<p class="register-existing-account">
 
-                <button type="submit"
-                        class="register-button">
+					Already have an account? <a th:href="@{/login}" href="/login">
+						LOGIN </a>
 
-                    CREATE ACCOUNT
+				</p>
 
-                    <span>→</span>
 
-                </button>
+				<a th:href="@{/cookie-details}" href="/cookie-details"
+					class="register-guest-link"> CONTINUE AS GUEST → </a>
 
-            </form>
+			</div>
 
+		</section>
 
-            <p class="register-existing-account">
+	</main>
 
-                Already have an account?
 
-                <a th:href="@{/login}"
-                   href="/login">
-                    LOGIN
-                </a>
+	<script>
+		document.addEventListener("DOMContentLoaded",
+				function() {
 
-            </p>
+					const form = document.getElementById("register-form");
+					const password = document
+							.getElementById("register-password");
+					const confirmPassword = document
+							.getElementById("confirm-password");
+					const error = document.getElementById("register-error");
 
+					form.addEventListener("submit", function(event) {
 
-            <a th:href="@{/cookie-details}"
-               href="/cookie-details"
-               class="register-guest-link">
-                CONTINUE AS GUEST →
-            </a>
+						if (password.value !== confirmPassword.value) {
 
-        </div>
+							event.preventDefault();
 
-    </section>
+							error.textContent = "Passwords must match.";
+							error.hidden = false;
 
-</main>
+							return;
+						}
 
+						error.hidden = true;
+					});
 
-<script>
-
-document.addEventListener("DOMContentLoaded", function () {
-
-    const form =
-        document.getElementById("register-form");
-
-    const password =
-        document.getElementById("register-password");
-
-    const confirmPassword =
-        document.getElementById("confirm-password");
-
-    const error =
-        document.getElementById("register-error");
-
-
-    form.addEventListener("submit", function (event) {
-
-        event.preventDefault();
-
-        if (password.value !== confirmPassword.value) {
-
-            error.textContent =
-                "Passwords must match.";
-
-            error.hidden = false;
-
-            return;
-        }
-
-        error.hidden = true;
-
-        /*
-         * Registration backend will be connected
-         * by the backend/security implementation.
-         *
-         * For the current frontend flow, continue
-         * to the login page.
-         */
-
-        window.location.href = "/login";
-
-    });
-
-});
-
-</script>
+				});
+	</script>
 
 </body>
 </html>

@@ -1,6 +1,7 @@
 package com.cookiegram.config;
 
 import java.math.BigDecimal;
+
 import java.time.LocalDate;
 
 import org.springframework.boot.CommandLineRunner;
@@ -8,19 +9,46 @@ import org.springframework.stereotype.Component;
 
 import com.cookiegram.model.Order;
 import com.cookiegram.repository.OrderRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
+import com.cookiegram.model.Customer;
+import com.cookiegram.repository.CustomerRepository;
 
 @Component
 public class DataInitializer implements CommandLineRunner {
 
     private final OrderRepository orderRepository;
+    private final CustomerRepository customerRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public DataInitializer(OrderRepository orderRepository) {
+    public DataInitializer(
+            OrderRepository orderRepository,
+            CustomerRepository customerRepository,
+            PasswordEncoder passwordEncoder) {
+
         this.orderRepository = orderRepository;
+        this.customerRepository = customerRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
 
     @Override
     public void run(String... args) throws Exception {
+    	
+    	if (!customerRepository.existsByEmailIgnoreCase(
+    	        "customer@cookiegram.com")) {
+
+    	    Customer customer = new Customer();
+
+    	    customer.setFirstName("Demo");
+    	    customer.setLastName("Customer");
+    	    customer.setEmail("customer@cookiegram.com");
+    	    customer.setPassword(
+    	        passwordEncoder.encode("Customer123!")
+    	    );
+
+    	    customerRepository.save(customer);
+    	}
 
         // Only add demo orders if the database is empty
         if (orderRepository.count() == 0) {
