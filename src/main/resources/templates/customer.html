@@ -1,12 +1,11 @@
+
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>My CookieGram | CookieGram</title>
-
     <link rel="stylesheet"
           th:href="@{/css/customer.css}"
           href="/css/customer.css">
@@ -15,7 +14,6 @@
 <body class="customer-page">
 
 <header class="site-header">
-
     <div class="header-inner">
 
         <a class="cookiegram-logo"
@@ -26,8 +24,7 @@
 
         <nav class="main-navigation" aria-label="Customer navigation">
 
-            <a th:href="@{/}"
-               href="/">
+            <a th:href="@{/}" href="/">
                 HOME
             </a>
 
@@ -35,6 +32,12 @@
                th:href="@{/customer}"
                href="/customer">
                 MY COOKIEGRAM
+            </a>
+
+            <a th:if="${#authentication != null and #authentication.authenticated and #authentication.principal != 'anonymousUser'}"
+               th:href="@{/customer/account}"
+               href="/customer/account">
+                MY ACCOUNT
             </a>
 
             <a th:href="@{/cart}"
@@ -47,13 +50,10 @@
         </nav>
 
     </div>
-
 </header>
-
 
 <main>
 
-    <!-- WELCOME -->
     <section class="customer-welcome-section">
 
         <div class="customer-welcome-inner">
@@ -84,7 +84,6 @@
 
             </div>
 
-
             <div class="customer-cookie-area">
 
                 <div class="customer-cookie">
@@ -110,8 +109,6 @@
 
     </section>
 
-
-    <!-- PROMOTIONS -->
     <section class="customer-promotions-section">
 
         <div class="customer-section-heading">
@@ -120,7 +117,6 @@
                 <p class="customer-section-label">
                     COOKIEGRAM SPECIALS
                 </p>
-
                 <h2>Current Promotions</h2>
             </div>
 
@@ -129,7 +125,6 @@
             </p>
 
         </div>
-
 
         <div class="customer-promotions-grid"
              th:if="${promotions != null and !promotions.isEmpty()}">
@@ -158,7 +153,6 @@
 
         </div>
 
-
         <div class="customer-no-promotions"
              th:if="${promotions == null or promotions.isEmpty()}">
 
@@ -183,8 +177,6 @@
 
     </section>
 
-
-    <!-- ORDER SECTION -->
     <section class="customer-order-section">
 
         <div class="customer-order-inner">
@@ -212,7 +204,6 @@
 
             </div>
 
-
             <div class="customer-order-copy">
 
                 <p class="customer-section-label">
@@ -230,7 +221,6 @@
                     message for your celebration.
                 </p>
 
-
                 <div class="customer-price-row">
 
                     <div>
@@ -244,7 +234,6 @@
                     </div>
 
                 </div>
-
 
                 <div class="customer-features">
 
@@ -261,7 +250,6 @@
 
                     </div>
 
-
                     <div class="customer-feature">
 
                         <span>02</span>
@@ -274,7 +262,6 @@
                         </div>
 
                     </div>
-
 
                     <div class="customer-feature">
 
@@ -292,7 +279,6 @@
 
                 </div>
 
-
                 <a th:href="@{/cookie-details}"
                    href="/cookie-details"
                    class="customer-start-order">
@@ -306,8 +292,6 @@
 
     </section>
 
-
-    <!-- DASHBOARD -->
     <section class="customer-dashboard-section">
 
         <div class="customer-section-heading dashboard-heading">
@@ -316,7 +300,6 @@
                 <p class="customer-section-label">
                     YOUR ACCOUNT
                 </p>
-
                 <h2>My CookieGram</h2>
             </div>
 
@@ -325,7 +308,6 @@
             </p>
 
         </div>
-
 
         <div class="customer-dashboard-grid">
 
@@ -346,12 +328,12 @@
                     and previous purchases.
                 </p>
 
-                <span class="dashboard-coming-soon">
-                    ACCOUNT FEATURE
-                </span>
+                <a th:href="@{/customer/orders}"
+                   href="/customer/orders">
+                    VIEW MY ORDERS →
+                </a>
 
             </article>
-
 
             <article class="customer-dashboard-card">
 
@@ -366,45 +348,21 @@
                 <h3>Order Status</h3>
 
                 <p>
-                    Keep track of the current status
-                    of your CookieGram order.
+                    Review your previous orders
+                    and their current status.
                 </p>
 
-                <span class="dashboard-coming-soon">
-                    ACCOUNT FEATURE
-                </span>
+                <a th:href="@{/customer/orders}"
+                   href="/customer/orders">
+                    CHECK ORDER STATUS →
+                </a>
 
             </article>
-
 
             <article class="customer-dashboard-card">
 
                 <span class="dashboard-number">
                     03
-                </span>
-
-                <div class="dashboard-icon">
-                    C
-                </div>
-
-                <h3>My Account</h3>
-
-                <p>
-                    Keep your customer information
-                    available for future orders.
-                </p>
-
-                <span class="dashboard-coming-soon">
-                    ACCOUNT FEATURE
-                </span>
-
-            </article>
-
-
-            <article class="customer-dashboard-card">
-
-                <span class="dashboard-number">
-                    04
                 </span>
 
                 <div class="dashboard-icon">
@@ -429,8 +387,6 @@
 
     </section>
 
-
-    <!-- INFO STRIP -->
     <section class="customer-information-strip">
 
         <div class="customer-information-inner">
@@ -446,7 +402,6 @@
 
             </div>
 
-
             <div class="customer-information-item">
 
                 <span>02</span>
@@ -458,7 +413,6 @@
 
             </div>
 
-
             <div class="customer-information-item">
 
                 <span>03</span>
@@ -469,7 +423,6 @@
                 </div>
 
             </div>
-
 
             <div class="customer-information-item">
 
@@ -489,8 +442,6 @@
 
     </section>
 
-
-    <!-- BOTTOM NAV -->
     <section class="customer-bottom-navigation">
 
         <div class="customer-bottom-inner">
@@ -510,7 +461,6 @@
 
             </a>
 
-
             <a th:href="@{/}"
                href="/"
                class="customer-bottom-link">
@@ -526,7 +476,6 @@
 
             </a>
 
-
             <a th:href="@{/}"
                href="/"
                class="customer-bottom-link">
@@ -541,7 +490,6 @@
                 </div>
 
             </a>
-
 
             <a th:href="@{/}"
                href="/"
@@ -564,7 +512,6 @@
 
 </main>
 
-
 <footer class="customer-footer">
 
     <div>
@@ -584,9 +531,7 @@
 
 </footer>
 
-
 <script>
-
 document.addEventListener("DOMContentLoaded", function () {
 
     const cartCount =
@@ -602,7 +547,6 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
 });
-
 </script>
 
 </body>

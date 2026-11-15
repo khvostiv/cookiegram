@@ -1,0 +1,264 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order History | CookieGram</title>
+    <link rel="stylesheet" th:href="@{/css/customer.css}" href="/css/customer.css">
+    <link rel="stylesheet" th:href="@{/css/customer-account.css}" href="/css/customer-account.css">
+</head>
+<body class="customer-page account-page">
+
+<header class="site-header">
+    <div class="header-inner">
+        <a class="cookiegram-logo" th:href="@{/}" href="/">CookieGram</a>
+
+        <nav class="main-navigation" aria-label="Customer navigation">
+            <a th:href="@{/}" href="/">HOME</a>
+            <a class="active" th:href="@{/customer}" href="/customer">MY COOKIEGRAM</a>
+            <a th:href="@{/cart}" href="/cart" class="customer-cart-link">
+                CART
+                <span id="customer-cart-count">0</span>
+            </a>
+        </nav>
+    </div>
+</header>
+
+<main>
+    <section class="account-hero">
+        <div class="account-hero-inner">
+            <p class="customer-section-label">MY COOKIEGRAM</p>
+            <h1>Order History</h1>
+            <p>View your previous CookieGram orders and reorder your favourites.</p>
+        </div>
+    </section>
+
+    <section class="account-section">
+        <div class="account-layout">
+
+            <aside class="account-sidebar">
+                <div class="account-sidebar-heading">
+                    <span class="account-avatar">C</span>
+                    <div>
+                        <strong>My CookieGram</strong>
+                        <small>Customer Account</small>
+                    </div>
+                </div>
+
+                <nav class="account-menu" aria-label="Account menu">
+                    <a th:href="@{/customer/account}" href="/customer/account">My Profile</a>
+                    <a class="active" th:href="@{/customer/orders}" href="/customer/orders">Recent Orders</a>
+                    <a th:href="@{/customer/account#payment-methods}" href="/customer/account#payment-methods">Payment Methods</a>
+                    <a th:href="@{/customer/account#support}" href="/customer/account#support">Support</a>
+                    <a th:href="@{/customer/account#manage-account}" href="/customer/account#manage-account">Manage Account</a>
+                    <a th:href="@{/customer/account#terms-privacy}" href="/customer/account#terms-privacy">Terms &amp; Privacy</a>
+                </nav>
+
+                <form th:action="@{/logout}" action="/logout" method="post" class="account-logout-form">
+                    <button type="submit" class="account-logout-button">Log Out</button>
+                </form>
+            </aside>
+
+            <div class="account-content">
+                <section class="account-panel">
+                    <a class="account-back-link" th:href="@{/customer/account}" href="/customer/account">
+                        ← BACK TO MY ACCOUNT
+                    </a>
+
+                    <div class="account-panel-heading">
+                        <div>
+                            <p class="customer-section-label">YOUR COOKIEGRAMS</p>
+                            <h2>My Previous Orders</h2>
+                        </div>
+                    </div>
+
+                    <p class="account-panel-description">
+                        Select an order to view its details or reorder the same CookieGram.
+                        You can edit your personalization before completing a new checkout.
+                    </p>
+
+                    <div class="account-error-message"
+                         th:if="${orderError != null}"
+                         th:text="${orderError}">
+                    </div>
+
+                    <div class="account-empty-state"
+                         th:if="${orders == null or orders.isEmpty()}">
+                        <h3>You haven't placed any orders yet.</h3>
+                        <p>
+                            Your CookieGram order history will appear here
+                            after you place an order with your account.
+                        </p>
+                        <a class="account-primary-button"
+                           th:href="@{/cookie-details}"
+                           href="/cookie-details">
+                            ORDER A COOKIE →
+                        </a>
+                    </div>
+
+                    <div class="account-table-wrapper"
+                         th:if="${orders != null and !orders.isEmpty()}">
+                        <table class="account-orders-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Order Number</th>
+                                    <th scope="col">Required Date</th>
+                                    <th scope="col">Total</th>
+                                    <th scope="col">Status</th>
+                                    <th scope="col">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="order : ${orders}">
+                                    <td>
+                                        <strong th:text="${order.orderNumber}">CG-1001</strong>
+                                    </td>
+                                    <td th:text="${order.requiredDate != null ? #temporals.format(order.requiredDate, 'MMM dd, yyyy') : 'Not specified'}">
+                                        Nov 15, 2026
+                                    </td>
+                                    <td th:text="${'$' + #numbers.formatDecimal((order.unitPrice != null ? order.unitPrice.doubleValue() : 0) * order.quantity * 1.13 + (order.deliveryFee != null ? order.deliveryFee.doubleValue() * 1.13 : 0), 1, 2)}">
+                                        $28.24
+                                    </td>
+                                    <td>
+                                        <span class="account-status"
+                                              th:text="${order.status != null ? order.status : 'Order Placed'}">
+                                            Order Placed
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="account-order-actions">
+                                            <a th:href="@{/customer/order(id=${order.id})}"
+                                               href="/customer/order">
+                                                VIEW DETAILS
+                                            </a>
+                                            <a th:href="@{/customer/order/reorder(id=${order.id})}"
+                                               href="/customer/order/reorder">
+                                                REORDER
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="account-order-cta">
+                    <p class="customer-section-label">MAKE IT PERSONAL</p>
+                    <h2>Make someone's day sweeter.</h2>
+                    <p>
+                        Create another personalized CookieGram with your own
+                        icing colour and special message.
+                    </p>
+                    <a class="account-primary-button"
+                       th:href="@{/cookie-details}"
+                       href="/cookie-details">
+                        START A NEW ORDER →
+                    </a>
+                </section>
+            </div>
+        </div>
+    </section>
+
+    <section class="customer-information-strip">
+        <div class="customer-information-inner">
+            <div class="customer-information-item">
+                <span>01</span>
+                <div>
+                    <strong>OPEN 7 DAYS</strong>
+                    <p>9:00 AM – 6:00 PM</p>
+                </div>
+            </div>
+
+            <div class="customer-information-item">
+                <span>02</span>
+                <div>
+                    <strong>PICKUP AVAILABLE</strong>
+                    <p>Select pickup during your order.</p>
+                </div>
+            </div>
+
+            <div class="customer-information-item">
+                <span>03</span>
+                <div>
+                    <strong>GTA DELIVERY</strong>
+                    <p>Delivery is available for $10.</p>
+                </div>
+            </div>
+
+            <div class="customer-information-item">
+                <span>04</span>
+                <div>
+                    <strong>ORDER CHANGES</strong>
+                    <p>
+                        Changes or cancellations may be requested
+                        up to 24 hours before production.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="customer-bottom-navigation">
+        <div class="customer-bottom-inner">
+            <a th:href="@{/cookie-details}" href="/cookie-details" class="customer-bottom-link">
+                <span class="customer-bottom-icon">+</span>
+                <div>
+                    <small>READY?</small>
+                    <strong>ORDER A COOKIE</strong>
+                </div>
+            </a>
+
+            <a th:href="@{/}" href="/" class="customer-bottom-link">
+                <span class="customer-bottom-icon">C</span>
+                <div>
+                    <small>COOKIEGRAM</small>
+                    <strong>ABOUT US</strong>
+                </div>
+            </a>
+
+            <a th:href="@{/}" href="/" class="customer-bottom-link">
+                <span class="customer-bottom-icon">★</span>
+                <div>
+                    <small>CUSTOMERS</small>
+                    <strong>REVIEWS</strong>
+                </div>
+            </a>
+
+            <a th:href="@{/}" href="/" class="customer-bottom-link">
+                <span class="customer-bottom-icon">↗</span>
+                <div>
+                    <small>QUESTIONS?</small>
+                    <strong>CONTACT US</strong>
+                </div>
+            </a>
+        </div>
+    </section>
+</main>
+
+<footer class="customer-footer">
+    <div>
+        <strong>CookieGram</strong>
+        <span>Personalized cookies for special moments.</span>
+    </div>
+
+    <p>
+        Pizza-sized chocolate chip cookies with
+        personalized icing messages.
+    </p>
+</footer>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const cartCount = document.getElementById("customer-cart-count");
+    const storedQuantity = Number(sessionStorage.getItem("cookiegramQuantity"));
+
+    if (cartCount) {
+        cartCount.textContent = storedQuantity > 0 ? storedQuantity : "0";
+    }
+});
+</script>
+
+</body>
+</html>

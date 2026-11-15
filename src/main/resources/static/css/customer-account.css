@@ -1,0 +1,1270 @@
+
+:root {
+    --account-cream: #fff9f3;
+    --account-white: #ffffff;
+    --account-pink: #d51f4b;
+    --account-dark: #302044;
+    --account-brown: #5a3a32;
+    --account-muted: #776b74;
+    --account-border: #eeded7;
+    --account-soft-pink: #fff0f3;
+    --account-shadow: 0 12px 32px rgba(66, 35, 47, 0.07);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body.customer-account-page,
+body.customer-order-history-page,
+body.customer-order-details-page {
+    margin: 0;
+    background: var(--account-cream);
+    color: var(--account-dark);
+    font-family: Arial, Helvetica, sans-serif;
+    line-height: 1.6;
+}
+
+.customer-account-page a,
+.customer-order-history-page a,
+.customer-order-details-page a {
+    text-decoration: none;
+}
+
+.customer-account-page button,
+.customer-order-history-page button,
+.customer-order-details-page button {
+    font-family: inherit;
+}
+
+.site-header {
+    background: var(--account-white);
+    border-bottom: 1px solid #f0e7e3;
+    width: 100%;
+}
+
+.header-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    min-height: 84px;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.cookiegram-logo {
+    color: var(--account-pink);
+    font-family: "Brush Script MT", "Segoe Script", cursive;
+    font-size: 36px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.main-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 32px;
+    flex-wrap: wrap;
+}
+
+.main-navigation a {
+    color: #161020;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+    text-transform: uppercase;
+    padding: 10px 0;
+    border-bottom: 2px solid transparent;
+}
+
+.main-navigation a:hover,
+.main-navigation a.active {
+    color: var(--account-pink);
+    border-bottom-color: var(--account-pink);
+}
+
+.main-navigation .customer-cart-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.main-navigation .customer-cart-link span {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    padding: 0 5px;
+    background: var(--account-pink);
+    color: white;
+    font-size: 10px;
+}
+
+.customer-account-welcome,
+.account-welcome,
+.account-hero,
+.customer-account-hero,
+.order-history-hero,
+.order-details-hero {
+    background: #fff8f1;
+    padding: 48px 24px 38px;
+}
+
+.customer-account-welcome-inner,
+.account-welcome-inner,
+.account-hero-inner,
+.customer-account-hero-inner,
+.order-history-hero-inner,
+.order-details-hero-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.account-eyebrow,
+.account-section-label,
+.account-panel-label,
+.account-small-label {
+    color: var(--account-pink);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2.4px;
+    text-transform: uppercase;
+}
+
+.customer-account-welcome h1,
+.account-welcome h1,
+.account-hero h1,
+.customer-account-hero h1,
+.order-history-hero h1,
+.order-details-hero h1 {
+    font-size: clamp(30px, 4vw, 46px);
+    line-height: 1.2;
+    margin: 12px 0;
+    color: var(--account-dark);
+}
+
+.customer-account-welcome h1 span,
+.account-welcome h1 span,
+.account-hero h1 span,
+.customer-account-hero h1 span {
+    color: var(--account-pink);
+}
+
+.customer-account-welcome p,
+.account-welcome p,
+.account-hero p,
+.customer-account-hero p {
+    max-width: 700px;
+}
+
+.customer-account-main,
+.account-main,
+.order-history-main,
+.order-details-main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 38px 24px 75px;
+}
+
+.customer-account-container,
+.account-container,
+.account-layout,
+.order-history-container,
+.order-details-container {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    align-items: start;
+    gap: 30px;
+}
+
+.customer-account-sidebar,
+.account-sidebar {
+    background: var(--account-white);
+    border: 1px solid var(--account-border);
+    border-radius: 18px;
+    box-shadow: var(--account-shadow);
+    padding: 26px 20px;
+    min-width: 0;
+}
+
+.account-sidebar-profile,
+.account-customer-info,
+.account-user-info {
+    text-align: center;
+    padding: 10px 8px 24px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--account-border);
+}
+
+.account-avatar,
+.account-profile-avatar {
+    width: 68px;
+    height: 68px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    background: var(--account-soft-pink);
+    color: var(--account-pink);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 26px;
+    font-weight: 800;
+}
+
+.account-sidebar-profile strong,
+.account-customer-info strong,
+.account-user-info strong {
+    display: block;
+    color: var(--account-dark);
+    font-size: 16px;
+    overflow-wrap: anywhere;
+}
+
+.account-sidebar-profile small,
+.account-customer-info small,
+.account-user-info small {
+    display: block;
+    color: var(--account-muted);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.account-sidebar-nav,
+.account-navigation,
+.account-menu,
+.account-sidebar-links {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.account-sidebar-nav a,
+.account-navigation a,
+.account-menu a,
+.account-sidebar-links a {
+    display: block;
+    color: var(--account-brown);
+    padding: 12px 14px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    transition: background 0.2s, color 0.2s;
+}
+
+.account-sidebar-nav a:hover,
+.account-sidebar-nav a.active,
+.account-navigation a:hover,
+.account-navigation a.active,
+.account-menu a:hover,
+.account-menu a.active,
+.account-sidebar-links a:hover,
+.account-sidebar-links a.active {
+    color: var(--account-pink);
+    background: var(--account-soft-pink);
+}
+
+.account-logout-form {
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid var(--account-border);
+}
+
+.account-logout-form button,
+.account-logout-button {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1px solid #efc9d2;
+    border-radius: 9px;
+    background: #fff5f7;
+    color: var(--account-pink);
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.account-logout-form button:hover,
+.account-logout-button:hover {
+    background: var(--account-pink);
+    color: white;
+}
+
+.customer-account-content,
+.account-content,
+.account-content-area,
+.account-panels,
+.order-history-content,
+.order-details-content {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.account-section,
+.account-panel,
+.account-card,
+.account-content-card,
+.order-history-card,
+.order-details-card {
+    background: var(--account-white);
+    border: 1px solid var(--account-border);
+    border-radius: 18px;
+    padding: 28px 30px;
+    box-shadow: var(--account-shadow);
+    min-width: 0;
+}
+
+.account-section h2,
+.account-panel h2,
+.account-card h2,
+.account-content-card h2,
+.order-history-card h2,
+.order-details-card h2 {
+    margin: 6px 0 10px;
+    color: var(--account-dark);
+    font-size: 25px;
+    line-height: 1.3;
+}
+
+.account-section h3,
+.account-panel h3,
+.account-card h3,
+.account-content-card h3 {
+    color: var(--account-dark);
+    font-size: 17px;
+    margin: 12px 0;
+}
+
+.account-section p,
+.account-panel p,
+.account-card p,
+.account-content-card p {
+    color: var(--account-muted);
+    font-size: 14px;
+    margin: 8px 0 18px;
+}
+
+.account-profile-grid,
+.account-info-grid,
+.account-details-grid,
+.order-details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 24px;
+}
+
+.account-profile-field,
+.account-info-item,
+.account-detail-item,
+.order-detail-item {
+    padding: 16px 18px;
+    background: #fffbf8;
+    border: 1px solid var(--account-border);
+    border-radius: 11px;
+    min-width: 0;
+}
+
+.account-profile-field span,
+.account-info-item span,
+.account-detail-item span,
+.order-detail-item span,
+.account-profile-field small,
+.account-info-item small {
+    display: block;
+    color: var(--account-muted);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 7px;
+}
+
+.account-profile-field strong,
+.account-info-item strong,
+.account-detail-item strong,
+.order-detail-item strong {
+    color: var(--account-dark);
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.account-order-summary,
+.account-order-preview,
+.account-feature-card {
+    background: #fffbf8;
+    border: 1px solid var(--account-border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 18px;
+}
+
+.account-order-summary h3,
+.account-order-preview h3,
+.account-feature-card h3 {
+    margin-top: 0;
+}
+
+.account-primary-button,
+.account-action-button,
+.account-button-primary,
+.account-order-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 20px;
+    background: var(--account-pink);
+    color: white !important;
+    border: 1px solid var(--account-pink);
+    border-radius: 9px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.account-primary-button:hover,
+.account-action-button:hover,
+.account-button-primary:hover,
+.account-order-link:hover {
+    background: #ad183d;
+}
+
+.account-secondary-button,
+.account-back-button,
+.account-button-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 18px;
+    background: white;
+    border: 1px solid var(--account-border);
+    border-radius: 9px;
+    color: var(--account-dark);
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.account-secondary-button:hover,
+.account-back-button:hover,
+.account-button-secondary:hover {
+    border-color: var(--account-pink);
+    color: var(--account-pink);
+}
+
+.account-actions,
+.order-actions,
+.account-button-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+}
+
+.account-table-wrapper,
+.order-table-wrapper,
+.order-history-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    margin-top: 20px;
+    border: 1px solid var(--account-border);
+    border-radius: 12px;
+}
+
+.account-orders-table,
+.order-history-table,
+.account-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 620px;
+}
+
+.account-orders-table thead,
+.order-history-table thead,
+.account-table thead {
+    background: #fff1f3;
+}
+
+.account-orders-table th,
+.order-history-table th,
+.account-table th {
+    padding: 15px 16px;
+    text-align: left;
+    color: var(--account-brown);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.account-orders-table td,
+.order-history-table td,
+.account-table td {
+    padding: 16px;
+    color: var(--account-dark);
+    font-size: 13px;
+    border-top: 1px solid var(--account-border);
+    vertical-align: middle;
+}
+
+.account-orders-table tbody tr:hover,
+.order-history-table tbody tr:hover,
+.account-table tbody tr:hover {
+    background: #fffbf9;
+}
+
+.account-orders-table td a,
+.order-history-table td a,
+.account-table td a {
+    color: var(--account-pink);
+    font-weight: 800;
+}
+
+.account-orders-table td a:hover,
+.order-history-table td a:hover,
+.account-table td a:hover {
+    text-decoration: underline;
+}
+
+.account-status,
+.order-status,
+.status-badge {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    background: #fff1dc;
+    color: #8b5c13;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.account-empty-state,
+.order-empty-state,
+.empty-orders {
+    text-align: center;
+    padding: 48px 20px;
+    border: 1px dashed #e8cfd2;
+    border-radius: 14px;
+    background: #fffbf9;
+    margin-top: 20px;
+}
+
+.account-empty-state h3,
+.order-empty-state h3,
+.empty-orders h3 {
+    color: var(--account-dark);
+    margin: 0 0 10px;
+}
+
+.account-empty-state p,
+.order-empty-state p,
+.empty-orders p {
+    color: var(--account-muted);
+    margin-bottom: 22px;
+}
+
+.account-order-header,
+.order-detail-header,
+.account-order-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.account-order-number,
+.order-number {
+    color: var(--account-pink);
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.account-price-summary,
+.order-price-summary,
+.account-totals {
+    border-top: 1px solid var(--account-border);
+    padding-top: 18px;
+    margin-top: 22px;
+}
+
+.account-price-row,
+.order-price-row,
+.account-total-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 9px 0;
+    color: var(--account-brown);
+    font-size: 14px;
+}
+
+.account-price-row strong,
+.order-price-row strong,
+.account-total-row strong {
+    color: var(--account-dark);
+}
+
+.account-grand-total,
+.order-grand-total {
+    border-top: 1px solid var(--account-border);
+    margin-top: 10px;
+    padding-top: 18px;
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--account-dark);
+}
+
+.account-notice,
+.account-message,
+.account-alert {
+    padding: 15px 18px;
+    border: 1px solid #f1d5b7;
+    border-radius: 10px;
+    background: #fff8eb;
+    color: #80521f;
+    font-size: 13px;
+    margin: 15px 0;
+}
+
+.account-footer,
+.customer-footer {
+    background: white;
+    border-top: 1px solid var(--account-border);
+    padding: 30px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+}
+
+.account-footer div,
+.customer-footer div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.account-footer strong,
+.customer-footer strong {
+    font-family: "Brush Script MT", "Segoe Script", cursive;
+    color: var(--account-pink);
+    font-size: 28px;
+}
+
+.account-footer span,
+.customer-footer span,
+.account-footer p,
+.customer-footer p {
+    color: var(--account-muted);
+    font-size: 12px;
+    margin: 0;
+}
+
+@media (max-width: 900px) {
+    .customer-account-container,
+    .account-container,
+    .account-layout,
+    .order-history-container,
+    .order-details-container {
+        grid-template-columns: 1fr;
+    }
+
+    .customer-account-sidebar,
+    .account-sidebar {
+        width: 100%;
+    }
+
+    .account-sidebar-nav,
+    .account-navigation,
+    .account-menu,
+    .account-sidebar-links {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .account-sidebar-nav a,
+    .account-navigation a,
+    .account-menu a,
+    .account-sidebar-links a {
+        padding: 10px 12px;
+    }
+}
+
+@media (max-width: 600px) {
+    .header-inner {
+        flex-direction: column;
+        justify-content: center;
+        gap: 10px;
+        padding: 16px;
+    }
+
+    .cookiegram-logo {
+        font-size: 32px;
+    }
+
+    .main-navigation {
+        gap: 14px;
+        justify-content: center;
+    }
+
+    .main-navigation a {
+        font-size: 9px;
+        letter-spacing: 0.6px;
+    }
+
+    .customer-account-welcome,
+    .account-welcome,
+    .account-hero,
+    .customer-account-hero,
+    .order-history-hero,
+    .order-details-hero {
+        padding: 30px 18px;
+    }
+
+    .customer-account-main,
+    .account-main,
+    .order-history-main,
+    .order-details-main {
+        padding: 22px 14px 45px;
+    }
+
+    .account-section,
+    .account-panel,
+    .account-card,
+    .account-content-card,
+    .order-history-card,
+    .order-details-card {
+        padding: 22px 18px;
+    }
+
+    .account-profile-grid,
+    .account-info-grid,
+    .account-details-grid,
+    .order-details-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .account-footer,
+    .customer-footer {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .account-footer div,
+    .customer-footer div {
+        align-items: center;
+    }
+}
+
+
+:root {
+    --account-cream: #fffaf3;
+    --account-pink: #d51f4b;
+    --account-dark: #302044;
+    --account-brown: #543129;
+    --account-yellow: #ffe65b;
+    --account-blush: #f5d1d1;
+    --account-green: #dfead3;
+    --account-lavender: #e0cff0;
+    --account-peach: #ffe6ce;
+    --account-blue: #d5eff3;
+    --account-shadow: 0 14px 32px rgba(65, 35, 45, 0.09);
+}
+
+body.customer-account-page {
+    background: #fffaf3;
+    color: var(--account-dark);
+}
+
+.customer-account-welcome,
+.account-welcome,
+.account-hero,
+.customer-account-hero {
+    background: var(--account-yellow);
+    padding-top: 65px;
+    padding-bottom: 65px;
+    position: relative;
+    overflow: hidden;
+}
+
+.customer-account-welcome::after,
+.account-welcome::after,
+.account-hero::after,
+.customer-account-hero::after {
+    content: "";
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    right: 7%;
+    top: -95px;
+    pointer-events: none;
+}
+
+.customer-account-welcome h1,
+.account-welcome h1,
+.account-hero h1,
+.customer-account-hero h1 {
+    color: var(--account-brown);
+    font-size: clamp(38px, 5vw, 62px);
+    font-weight: 900;
+    letter-spacing: -1.8px;
+    line-height: 1.1;
+}
+
+.customer-account-welcome p,
+.account-welcome p,
+.account-hero p,
+.customer-account-hero p {
+    color: #543129;
+    font-size: 15px;
+}
+
+.account-eyebrow,
+.account-section-label,
+.account-panel-label,
+.account-small-label {
+    color: var(--account-pink);
+    font-weight: 900;
+    letter-spacing: 2px;
+}
+
+.customer-account-main,
+.account-main {
+    background: #fffaf3;
+}
+
+.customer-account-container,
+.account-container,
+.account-layout {
+    gap: 28px;
+}
+
+.customer-account-sidebar,
+.account-sidebar {
+    background: #fff7ed;
+    border: 2px solid #f1d8c6;
+    border-radius: 22px;
+    box-shadow: 7px 8px 0 rgba(84, 49, 41, 0.08);
+    padding: 25px 20px;
+}
+
+.account-avatar,
+.account-profile-avatar {
+    background: var(--account-yellow);
+    color: var(--account-brown);
+    width: 78px;
+    height: 78px;
+    font-size: 32px;
+    border: 4px solid white;
+    box-shadow: 0 6px 16px rgba(84, 49, 41, 0.12);
+}
+
+.account-sidebar-profile strong,
+.account-customer-info strong,
+.account-user-info strong {
+    color: var(--account-dark);
+    font-size: 17px;
+}
+
+.account-sidebar-nav a,
+.account-navigation a,
+.account-menu a,
+.account-sidebar-links a {
+    border-radius: 11px;
+    padding: 12px 14px;
+    color: var(--account-brown);
+    font-size: 13px;
+    font-weight: 800;
+    text-decoration: none;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.account-sidebar-nav a:hover,
+.account-navigation a:hover,
+.account-menu a:hover,
+.account-sidebar-links a:hover {
+    background: #ffe7ed;
+    color: var(--account-pink);
+    transform: translateX(3px);
+}
+
+.account-sidebar-nav a.active,
+.account-navigation a.active,
+.account-menu a.active,
+.account-sidebar-links a.active {
+    background: var(--account-pink);
+    color: white;
+}
+
+.account-logout-form button,
+.account-logout-button {
+    background: #ffe6ec;
+    border: 1px solid #f4bccb;
+    color: var(--account-pink);
+    border-radius: 11px;
+    font-weight: 900;
+}
+
+.account-logout-form button:hover,
+.account-logout-button:hover {
+    background: var(--account-pink);
+    color: white;
+}
+
+.account-section,
+.account-panel,
+.account-card,
+.account-content-card {
+    border: none;
+    border-radius: 22px;
+    padding: 32px;
+    box-shadow: var(--account-shadow);
+    transition: box-shadow 0.2s ease;
+}
+
+.account-section:hover,
+.account-panel:hover,
+.account-card:hover,
+.account-content-card:hover {
+    box-shadow: 0 18px 38px rgba(65, 35, 45, 0.13);
+}
+
+.account-content > :first-child,
+.customer-account-content > :first-child,
+.account-content-area > :first-child,
+.account-panels > :first-child {
+    background: var(--account-blush);
+}
+
+.account-content > :nth-child(2),
+.customer-account-content > :nth-child(2),
+.account-content-area > :nth-child(2),
+.account-panels > :nth-child(2) {
+    background: var(--account-green);
+}
+
+.account-content > :nth-child(3),
+.customer-account-content > :nth-child(3),
+.account-content-area > :nth-child(3),
+.account-panels > :nth-child(3) {
+    background: var(--account-lavender);
+}
+
+.account-content > :nth-child(4),
+.customer-account-content > :nth-child(4),
+.account-content-area > :nth-child(4),
+.account-panels > :nth-child(4) {
+    background: var(--account-peach);
+}
+
+.account-content > :nth-child(5),
+.customer-account-content > :nth-child(5),
+.account-content-area > :nth-child(5),
+.account-panels > :nth-child(5) {
+    background: var(--account-blue);
+}
+
+.account-content > :nth-child(6),
+.customer-account-content > :nth-child(6),
+.account-content-area > :nth-child(6),
+.account-panels > :nth-child(6) {
+    background: #fff0c4;
+}
+
+.account-section h2,
+.account-panel h2,
+.account-card h2,
+.account-content-card h2 {
+    color: var(--account-dark);
+    font-size: 29px;
+    font-weight: 900;
+    letter-spacing: -0.6px;
+    margin-bottom: 12px;
+}
+
+.account-section h3,
+.account-panel h3,
+.account-card h3,
+.account-content-card h3 {
+    color: var(--account-brown);
+    font-weight: 800;
+}
+
+.account-section p,
+.account-panel p,
+.account-card p,
+.account-content-card p {
+    color: #604c59;
+    font-size: 14px;
+    line-height: 1.75;
+}
+
+.account-profile-field,
+.account-info-item,
+.account-detail-item {
+    background: rgba(255, 255, 255, 0.75);
+    border: 1px solid rgba(84, 49, 41, 0.12);
+    border-radius: 13px;
+    padding: 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.account-profile-field:hover,
+.account-info-item:hover,
+.account-detail-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 18px rgba(84, 49, 41, 0.08);
+}
+
+.account-profile-field span,
+.account-info-item span,
+.account-detail-item span,
+.account-profile-field small,
+.account-info-item small {
+    color: #735b68;
+    font-size: 10px;
+    letter-spacing: 1.3px;
+}
+
+.account-profile-field strong,
+.account-info-item strong,
+.account-detail-item strong {
+    color: var(--account-dark);
+    font-size: 15px;
+    font-weight: 900;
+}
+
+.account-order-summary,
+.account-order-preview,
+.account-feature-card {
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid rgba(84, 49, 41, 0.12);
+    border-radius: 14px;
+}
+
+.account-primary-button,
+.account-action-button,
+.account-button-primary,
+.account-order-link {
+    background: var(--account-pink);
+    color: white !important;
+    border: 1px solid var(--account-pink);
+    border-radius: 10px;
+    padding: 13px 22px;
+    font-weight: 900;
+    letter-spacing: 0.8px;
+    text-decoration: none;
+    box-shadow: 4px 5px 0 rgba(84, 49, 41, 0.2);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.account-primary-button:hover,
+.account-action-button:hover,
+.account-button-primary:hover,
+.account-order-link:hover {
+    background: #b71942;
+    transform: translateY(-2px);
+    box-shadow: 5px 7px 0 rgba(84, 49, 41, 0.17);
+}
+
+.account-secondary-button,
+.account-back-button,
+.account-button-secondary {
+    background: rgba(255, 255, 255, 0.85);
+    color: var(--account-dark);
+    border: 1px solid rgba(84, 49, 41, 0.18);
+    border-radius: 10px;
+    font-weight: 900;
+    text-decoration: none;
+}
+
+.account-secondary-button:hover,
+.account-back-button:hover,
+.account-button-secondary:hover {
+    background: white;
+    color: var(--account-pink);
+}
+
+.account-empty-state,
+.order-empty-state,
+.empty-orders {
+    background: rgba(255, 255, 255, 0.75);
+    border: 2px dashed rgba(84, 49, 41, 0.2);
+    border-radius: 16px;
+}
+
+.account-orders-table thead,
+.order-history-table thead,
+.account-table thead {
+    background: #ffe6ec;
+}
+
+.account-orders-table tbody tr:hover,
+.order-history-table tbody tr:hover,
+.account-table tbody tr:hover {
+    background: #fff8e8;
+}
+
+.account-status,
+.order-status,
+.status-badge {
+    background: #fff0b5;
+    color: #62420d;
+    border-radius: 20px;
+}
+
+.account-footer,
+.customer-footer {
+    background: var(--account-blue);
+    border-top: none;
+}
+
+@media (max-width: 900px) {
+    .customer-account-sidebar,
+    .account-sidebar {
+        box-shadow: 0 8px 24px rgba(84, 49, 41, 0.08);
+    }
+}
+
+@media (max-width: 600px) {
+    .customer-account-welcome,
+    .account-welcome,
+    .account-hero,
+    .customer-account-hero {
+        padding-top: 40px;
+        padding-bottom: 40px;
+    }
+
+    .customer-account-welcome h1,
+    .account-welcome h1,
+    .account-hero h1,
+    .customer-account-hero h1 {
+        font-size: 38px;
+    }
+
+    .account-section,
+    .account-panel,
+    .account-card,
+    .account-content-card {
+        padding: 24px 20px;
+    }
+
+    .account-section h2,
+    .account-panel h2,
+    .account-card h2,
+    .account-content-card h2 {
+        font-size: 24px;
+    }
+}
+
+
+.customer-order-history-page .account-content > a,
+.customer-order-history-page .account-content-area > a,
+.customer-order-history-page .order-history-content > a,
+.customer-order-details-page .account-content > a,
+.customer-order-details-page .account-content-area > a,
+.customer-order-details-page .order-details-content > a {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    padding: 11px 18px;
+    background: #ffffff;
+    color: #302044;
+    border: 1px solid #e6d9d4;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 800;
+    text-decoration: none;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.customer-order-history-page .account-content > a:hover,
+.customer-order-history-page .account-content-area > a:hover,
+.customer-order-history-page .order-history-content > a:hover,
+.customer-order-details-page .account-content > a:hover,
+.customer-order-details-page .account-content-area > a:hover,
+.customer-order-details-page .order-details-content > a:hover {
+    background: #fff0f3;
+    color: #d51f4b;
+}
+
+.customer-order-history-page .account-content > :last-child,
+.customer-order-history-page .account-content-area > :last-child,
+.customer-order-history-page .order-history-content > :last-child,
+.customer-order-details-page .account-content > :last-child,
+.customer-order-details-page .account-content-area > :last-child,
+.customer-order-details-page .order-details-content > :last-child {
+    border-radius: 22px;
+    overflow: hidden;
+    padding: 30px;
+}
+
+.customer-order-history-page .account-section,
+.customer-order-history-page .account-panel,
+.customer-order-history-page .account-card,
+.customer-order-history-page .account-content-card,
+.customer-order-details-page .account-section,
+.customer-order-details-page .account-panel,
+.customer-order-details-page .account-card,
+.customer-order-details-page .account-content-card {
+    border-radius: 22px;
+    overflow: hidden;
+}
+
+
+.account-page .account-panel .account-back-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: fit-content;
+    padding: 12px 18px;
+    margin-bottom: 18px;
+    background-color: #ffffff;
+    color: #21172b;
+    border: 1px solid #e6d8d2;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.4;
+    text-decoration: none;
+    box-shadow: 0 4px 10px rgba(48, 32, 68, 0.06);
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.account-page .account-panel .account-back-link:hover {
+    background-color: #fff0f3;
+    color: #21172b;
+    transform: translateY(-2px);
+}
+
+.account-page .account-content > .account-order-cta {
+    border-radius: 22px;
+    overflow: hidden;
+    padding: 30px;
+    box-sizing: border-box;
+}
+
+@media (max-width: 600px) {
+    .account-page .account-content > .account-order-cta {
+        padding: 22px;
+        border-radius: 18px;
+    }
+}

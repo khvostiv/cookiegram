@@ -1,0 +1,350 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Details | CookieGram</title>
+    <link rel="stylesheet" th:href="@{/css/customer.css}" href="/css/customer.css">
+    <link rel="stylesheet" th:href="@{/css/customer-account.css}" href="/css/customer-account.css">
+</head>
+<body class="customer-page account-page">
+
+<header class="site-header">
+    <div class="header-inner">
+        <a class="cookiegram-logo" th:href="@{/}" href="/">CookieGram</a>
+
+        <nav class="main-navigation" aria-label="Customer navigation">
+            <a th:href="@{/}" href="/">HOME</a>
+            <a class="active" th:href="@{/customer}" href="/customer">MY COOKIEGRAM</a>
+            <a th:href="@{/cart}" href="/cart" class="customer-cart-link">
+                CART
+                <span id="customer-cart-count">0</span>
+            </a>
+        </nav>
+    </div>
+</header>
+
+<main>
+    <section class="account-hero">
+        <div class="account-hero-inner">
+            <p class="customer-section-label">MY COOKIEGRAM</p>
+            <h1>Order Details</h1>
+            <p>Review your CookieGram order and reorder your favourites.</p>
+        </div>
+    </section>
+
+    <section class="account-section">
+        <div class="account-layout">
+
+            <aside class="account-sidebar">
+                <div class="account-sidebar-heading">
+                    <span class="account-avatar">C</span>
+                    <div>
+                        <strong>My CookieGram</strong>
+                        <small>Customer Account</small>
+                    </div>
+                </div>
+
+                <nav class="account-menu" aria-label="Account menu">
+                    <a th:href="@{/customer/account}" href="/customer/account">My Profile</a>
+                    <a class="active" th:href="@{/customer/orders}" href="/customer/orders">Recent Orders</a>
+                    <a th:href="@{/customer/account#payment-methods}" href="/customer/account#payment-methods">Payment Methods</a>
+                    <a th:href="@{/customer/account#support}" href="/customer/account#support">Support</a>
+                    <a th:href="@{/customer/account#manage-account}" href="/customer/account#manage-account">Manage Account</a>
+                    <a th:href="@{/customer/account#terms-privacy}" href="/customer/account#terms-privacy">Terms &amp; Privacy</a>
+                </nav>
+
+                <form th:action="@{/logout}" action="/logout" method="post" class="account-logout-form">
+                    <button type="submit" class="account-logout-button">Log Out</button>
+                </form>
+            </aside>
+
+            <div class="account-content">
+
+                <section class="account-panel">
+                    <a class="account-back-link"
+                       th:href="@{/customer/orders}"
+                       href="/customer/orders">
+                        ← BACK TO ORDER HISTORY
+                    </a>
+
+                    <div class="account-panel-heading">
+                        <div>
+                            <p class="customer-section-label">YOUR PREVIOUS ORDER</p>
+                            <h2 th:text="${'Order #' + order.orderNumber}">Order #CG-1001</h2>
+                        </div>
+                        <span class="account-status"
+                              th:text="${order.status != null ? order.status : 'Order Placed'}">
+                            Order Placed
+                        </span>
+                    </div>
+
+                    <p class="account-panel-description">
+                        Here are the details of your previous CookieGram order.
+                        You can reorder this CookieGram with the same personalization.
+                    </p>
+
+                    <div class="account-detail-grid">
+                        <div class="account-detail-item">
+                            <span>Order Number</span>
+                            <strong th:text="${order.orderNumber}">CG-1001</strong>
+                        </div>
+
+                        <div class="account-detail-item">
+                            <span>Order Status</span>
+                            <strong th:text="${order.status != null ? order.status : 'Order Placed'}">
+                                Order Placed
+                            </strong>
+                        </div>
+
+                        <div class="account-detail-item">
+                            <span>CookieGram Product</span>
+                            <strong th:text="${order.productName != null ? order.productName : 'Personalized CookieGram'}">
+                                Personalized CookieGram
+                            </strong>
+                        </div>
+
+                        <div class="account-detail-item">
+                            <span>Quantity</span>
+                            <strong th:text="${order.quantity}">1</strong>
+                        </div>
+
+                        <div class="account-detail-item">
+                            <span>Icing Colour</span>
+                            <strong th:text="${order.icingColor != null ? order.icingColor : 'Not specified'}">
+                                Pink
+                            </strong>
+                        </div>
+
+                        <div class="account-detail-item">
+                            <span>Personalized Message</span>
+                            <strong th:text="${order.cookieMessage != null ? order.cookieMessage : 'No message'}">
+                                Happy Birthday!
+                            </strong>
+                        </div>
+
+                        <div class="account-detail-item">
+                            <span>Pickup or Delivery</span>
+                            <strong th:text="${order.orderMethod != null ? order.orderMethod : 'Not specified'}">
+                                Pickup
+                            </strong>
+                        </div>
+
+                        <div class="account-detail-item">
+                            <span>Required Date</span>
+                            <strong th:text="${order.requiredDate != null ? #temporals.format(order.requiredDate, 'MMM dd, yyyy') : 'Not specified'}">
+                                Nov 15, 2026
+                            </strong>
+                        </div>
+
+                        <div class="account-detail-item">
+                            <span>Required Time</span>
+                            <strong th:text="${order.requiredTime != null ? order.requiredTime : 'Not specified'}">
+                                12:00 PM
+                            </strong>
+                        </div>
+
+                        <div class="account-detail-item">
+                            <span>Customer Name</span>
+                            <strong th:text="${order.firstName + ' ' + order.lastName}">
+                                Customer Name
+                            </strong>
+                        </div>
+
+                        <div class="account-detail-item">
+                            <span>Email Address</span>
+                            <strong th:text="${order.email != null ? order.email : 'Not specified'}">
+                                customer@example.com
+                            </strong>
+                        </div>
+
+                        <div class="account-detail-item">
+                            <span>Phone Number</span>
+                            <strong th:text="${order.phone != null ? order.phone : 'Not specified'}">
+                                Phone Number
+                            </strong>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="account-panel">
+                    <div class="account-panel-heading">
+                        <div>
+                            <p class="customer-section-label">ORDER SUMMARY</p>
+                            <h2>Price Details</h2>
+                        </div>
+                    </div>
+
+                    <div class="account-detail-grid">
+                        <div class="account-detail-item">
+                            <span>Unit Price</span>
+                            <strong th:text="${'$' + #numbers.formatDecimal(order.unitPrice != null ? order.unitPrice.doubleValue() : 0, 1, 2)}">
+                                $24.99
+                            </strong>
+                        </div>
+
+                        <div class="account-detail-item">
+                            <span>Cookie Subtotal</span>
+                            <strong th:text="${'$' + #numbers.formatDecimal((order.unitPrice != null ? order.unitPrice.doubleValue() : 0) * order.quantity, 1, 2)}">
+                                $24.99
+                            </strong>
+                        </div>
+
+                        <div class="account-detail-item">
+                            <span>Delivery Fee</span>
+                            <strong th:text="${'$' + #numbers.formatDecimal(order.deliveryFee != null ? order.deliveryFee.doubleValue() : 0, 1, 2)}">
+                                $0.00
+                            </strong>
+                        </div>
+
+                        <div class="account-detail-item">
+                            <span>HST (13%)</span>
+                            <strong th:text="${'$' + #numbers.formatDecimal(((order.unitPrice != null ? order.unitPrice.doubleValue() : 0) * order.quantity + (order.deliveryFee != null ? order.deliveryFee.doubleValue() : 0)) * 0.13, 1, 2)}">
+                                $3.25
+                            </strong>
+                        </div>
+
+                        <div class="account-detail-item">
+                            <span>Order Total</span>
+                            <strong th:text="${'$' + #numbers.formatDecimal(((order.unitPrice != null ? order.unitPrice.doubleValue() : 0) * order.quantity + (order.deliveryFee != null ? order.deliveryFee.doubleValue() : 0)) * 1.13, 1, 2)}">
+                                $28.24
+                            </strong>
+                        </div>
+                    </div>
+
+                    <div class="account-detail-actions">
+                        <a class="account-primary-button"
+                           th:href="@{/customer/order/reorder(id=${order.id})}"
+                           href="/customer/order/reorder">
+                            REORDER THIS COOKIEGRAM →
+                        </a>
+
+                        <a class="account-secondary-button"
+                           th:href="@{/customer/orders}"
+                           href="/customer/orders">
+                            BACK TO MY ORDERS
+                        </a>
+                    </div>
+                </section>
+
+                <section class="account-order-cta">
+                    <p class="customer-section-label">MAKE IT PERSONAL</p>
+                    <h2>Want to create something new?</h2>
+                    <p>
+                        Personalize another pizza-sized chocolate chip CookieGram
+                        with a special message and icing colour.
+                    </p>
+
+                    <a class="account-primary-button"
+                       th:href="@{/cookie-details}"
+                       href="/cookie-details">
+                        CREATE A NEW COOKIEGRAM →
+                    </a>
+                </section>
+
+            </div>
+        </div>
+    </section>
+
+    <section class="customer-information-strip">
+        <div class="customer-information-inner">
+            <div class="customer-information-item">
+                <span>01</span>
+                <div>
+                    <strong>OPEN 7 DAYS</strong>
+                    <p>9:00 AM – 6:00 PM</p>
+                </div>
+            </div>
+
+            <div class="customer-information-item">
+                <span>02</span>
+                <div>
+                    <strong>PICKUP AVAILABLE</strong>
+                    <p>Select pickup during your order.</p>
+                </div>
+            </div>
+
+            <div class="customer-information-item">
+                <span>03</span>
+                <div>
+                    <strong>GTA DELIVERY</strong>
+                    <p>Delivery is available for $10.</p>
+                </div>
+            </div>
+
+            <div class="customer-information-item">
+                <span>04</span>
+                <div>
+                    <strong>ORDER CHANGES</strong>
+                    <p>
+                        Changes or cancellations may be requested
+                        up to 24 hours before production.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="customer-bottom-navigation">
+        <div class="customer-bottom-inner">
+            <a th:href="@{/cookie-details}" href="/cookie-details" class="customer-bottom-link">
+                <span class="customer-bottom-icon">+</span>
+                <div>
+                    <small>READY?</small>
+                    <strong>ORDER A COOKIE</strong>
+                </div>
+            </a>
+
+            <a th:href="@{/}" href="/" class="customer-bottom-link">
+                <span class="customer-bottom-icon">C</span>
+                <div>
+                    <small>COOKIEGRAM</small>
+                    <strong>ABOUT US</strong>
+                </div>
+            </a>
+
+            <a th:href="@{/}" href="/" class="customer-bottom-link">
+                <span class="customer-bottom-icon">★</span>
+                <div>
+                    <small>CUSTOMERS</small>
+                    <strong>REVIEWS</strong>
+                </div>
+            </a>
+
+            <a th:href="@{/}" href="/" class="customer-bottom-link">
+                <span class="customer-bottom-icon">↗</span>
+                <div>
+                    <small>QUESTIONS?</small>
+                    <strong>CONTACT US</strong>
+                </div>
+            </a>
+        </div>
+    </section>
+</main>
+
+<footer class="customer-footer">
+    <div>
+        <strong>CookieGram</strong>
+        <span>Personalized cookies for special moments.</span>
+    </div>
+
+    <p>
+        Pizza-sized chocolate chip cookies with
+        personalized icing messages.
+    </p>
+</footer>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const cartCount = document.getElementById("customer-cart-count");
+    const storedQuantity = Number(sessionStorage.getItem("cookiegramQuantity"));
+
+    if (cartCount) {
+        cartCount.textContent = storedQuantity > 0 ? storedQuantity : "0";
+    }
+});
+</script>
+
+</body>
+</html>
