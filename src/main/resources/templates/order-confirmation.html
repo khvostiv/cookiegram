@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 
@@ -392,6 +391,8 @@
 document.addEventListener("DOMContentLoaded", function () {
     "use strict";
 
+    sessionStorage.removeItem("cookiegramCheckoutToken");
+    
     const trackingSection =
         document.getElementById("order-tracking-section");
 

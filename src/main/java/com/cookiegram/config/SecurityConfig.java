@@ -89,12 +89,14 @@ public class SecurityConfig {
 								"/order-review",
 
 								// NEW PAYMENT PAGE
-								"/payment",
+								"/payment/**",
+								"/error",
 
 								"/order-confirmation",
 
 								// ALLOW GUEST ORDER SUBMISSION
 								"/guest/order",
+								"/gift-recipient",
 
 								// STATIC FILES
 								"/css/**", "/js/**", "/images/**", "/cookie-details.js",
