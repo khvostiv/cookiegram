@@ -2,6 +2,7 @@
 package com.cookiegram.model;
 
 import java.math.BigDecimal;
+import jakarta.persistence.Column;
 import java.time.LocalDate;
 
 import jakarta.persistence.Entity;
@@ -41,6 +42,36 @@ public class Order {
     private String status;
     private BigDecimal unitPrice;
     private BigDecimal deliveryFee;
+    
+    // Payment information
+    private String paymentMethod;
+    private String paymentStatus;
+    private BigDecimal subtotal;
+    private BigDecimal hstAmount;
+    private BigDecimal totalAmount;
+
+    private String stripeSessionId;
+
+    @Column(unique = true)
+    private String checkoutToken;
+
+    // Delivery information
+    private String deliveryStreet;
+    private String deliveryUnit;
+    private String deliveryCity;
+    private String deliveryProvince;
+    private String deliveryPostalCode;
+
+    // Gift information
+    private boolean giftOrder;
+    private String recipientName;
+    private String recipientPhone;
+
+    @Column(length = 500)
+    private String giftMessage;
+
+    @Column(length = 500)
+    private String giftInstructions;
 
     @ManyToOne
     @JoinColumn(name = "customer_id")

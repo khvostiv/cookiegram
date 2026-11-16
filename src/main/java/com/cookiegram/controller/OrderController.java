@@ -1,13 +1,18 @@
-
 package com.cookiegram.controller;
 
 import java.time.LocalDate;
+import java.util.UUID;
+
+import com.cookiegram.service.PaymentService;
+import com.stripe.exception.StripeException;
+import com.stripe.model.checkout.Session;
 import java.security.Principal;
 
 import com.cookiegram.service.CustomerService;
 import java.util.List;
 
 import org.springframework.stereotype.Controller;
+import java.time.format.DateTimeParseException;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -21,11 +26,16 @@ public class OrderController {
 
 	private final OrderService orderService;
 	private final CustomerService customerService;
+	private final PaymentService paymentService;
 
-	public OrderController(OrderService orderService, CustomerService customerService) {
+	public OrderController(
+	        OrderService orderService,
+	        CustomerService customerService,
+	        PaymentService paymentService) {
 
-		this.orderService = orderService;
-		this.customerService = customerService;
+	    this.orderService = orderService;
+	    this.customerService = customerService;
+	    this.paymentService = paymentService;
 	}
 
 	@GetMapping("/payment")
@@ -130,43 +140,225 @@ public class OrderController {
 	}
 
 	@PostMapping("/guest/order")
-    public String submitGuestOrder(
-            @RequestParam("icingColor") String icingColor,
-            @RequestParam("cookieMessage") String cookieMessage,
-            @RequestParam("quantity") int quantity,
-            @RequestParam("orderMethod") String orderMethod,
-            @RequestParam("requiredDate") String requiredDate,
-            @RequestParam("firstName") String firstName,
-            @RequestParam("lastName") String lastName,
-            @RequestParam("email") String email,
-            @RequestParam("phone") String phone,
-    		Principal principal) {
+	public String submitGuestOrder(
+	        @RequestParam("icingColor") String icingColor,
+	        @RequestParam("cookieMessage") String cookieMessage,
+	        @RequestParam("quantity") int quantity,
+	        @RequestParam("orderMethod") String orderMethod,
+	        @RequestParam("requiredDate") String requiredDate,
 
-        Order order = new Order();
+	        @RequestParam(
+	            value = "requiredTime",
+	            defaultValue = "Not specified"
+	        ) String requiredTime,
 
-        order.setIcingColor(icingColor);
-        order.setCookieMessage(cookieMessage);
-        order.setQuantity(quantity);
+	        @RequestParam("firstName") String firstName,
+	        @RequestParam("lastName") String lastName,
+	        @RequestParam("email") String email,
+	        @RequestParam("phone") String phone,
 
-        order.setOrderMethod(orderMethod);
-        order.setRequiredDate(LocalDate.parse(requiredDate));
+	        @RequestParam(
+	            value = "paymentMethod",
+	            defaultValue = "PAY_AT_PICKUP"
+	        ) String paymentMethod,
 
-        order.setFirstName(firstName);
-        order.setLastName(lastName);
-        order.setEmail(email);
-        order.setPhone(phone);
-        
-        if (principal != null) {
+	        @RequestParam(
+	            value = "checkoutToken",
+	            defaultValue = ""
+	        ) String checkoutToken,
 
-            customerService
-                .findByEmail(principal.getName())
-                .ifPresent(order::setCustomer);
-        }
+	        @RequestParam(
+	            value = "deliveryStreet",
+	            defaultValue = ""
+	        ) String deliveryStreet,
 
-        Order savedOrder =
-            orderService.createGuestOrder(order);
+	        @RequestParam(
+	            value = "deliveryUnit",
+	            defaultValue = ""
+	        ) String deliveryUnit,
 
-        return "redirect:/order-confirmation?orderNumber="
-            + savedOrder.getOrderNumber();
-    }
+	        @RequestParam(
+	            value = "deliveryCity",
+	            defaultValue = ""
+	        ) String deliveryCity,
+
+	        @RequestParam(
+	            value = "deliveryProvince",
+	            defaultValue = ""
+	        ) String deliveryProvince,
+
+	        @RequestParam(
+	            value = "deliveryPostalCode",
+	            defaultValue = ""
+	        ) String deliveryPostalCode,
+
+	        @RequestParam(
+	            value = "giftOrder",
+	            defaultValue = "false"
+	        ) boolean giftOrder,
+
+	        @RequestParam(
+	            value = "recipientName",
+	            defaultValue = ""
+	        ) String recipientName,
+
+	        @RequestParam(
+	            value = "recipientPhone",
+	            defaultValue = ""
+	        ) String recipientPhone,
+
+	        @RequestParam(
+	            value = "giftMessage",
+	            defaultValue = ""
+	        ) String giftMessage,
+
+	        @RequestParam(
+	            value = "giftInstructions",
+	            defaultValue = ""
+	        ) String giftInstructions,
+
+	        Principal principal) {
+
+	    Order order = new Order();
+
+	    order.setIcingColor(icingColor);
+	    order.setCookieMessage(cookieMessage);
+	    order.setQuantity(quantity);
+
+	    order.setOrderMethod(orderMethod);
+	    try {
+
+	        order.setRequiredDate(
+	            LocalDate.parse(requiredDate)
+	        );
+
+	    } catch (DateTimeParseException exception) {
+
+	        return "redirect:/order-review?validationError=true";
+	    }
+	    
+	    order.setRequiredTime(requiredTime);
+
+	    order.setFirstName(firstName);
+	    order.setLastName(lastName);
+	    order.setEmail(email);
+	    order.setPhone(phone);
+
+	    // Delivery information
+	    order.setDeliveryStreet(deliveryStreet);
+	    order.setDeliveryUnit(deliveryUnit);
+	    order.setDeliveryCity(deliveryCity);
+	    order.setDeliveryProvince(deliveryProvince);
+	    order.setDeliveryPostalCode(deliveryPostalCode);
+
+	    // Gift information
+	    order.setGiftOrder(giftOrder);
+	    order.setRecipientName(recipientName);
+	    order.setRecipientPhone(recipientPhone);
+	    order.setGiftMessage(giftMessage);
+	    order.setGiftInstructions(giftInstructions);
+
+	    // Link order to registered customer when logged in
+	    if (principal != null) {
+	        customerService
+	            .findByEmail(principal.getName())
+	            .ifPresent(order::setCustomer);
+	    }
+
+	    if (checkoutToken == null ||
+	            checkoutToken.isBlank()) {
+
+	        checkoutToken = UUID.randomUUID().toString();
+	    }
+
+	    Order savedOrder;
+
+	    try {
+
+	        savedOrder =
+	            orderService.createCheckoutOrder(
+	                order,
+	                paymentMethod,
+	                checkoutToken
+	            );
+
+	    } catch (IllegalArgumentException exception) {
+	        return "redirect:/order-review?validationError=true";
+	    }
+
+	    // Pay at Pickup finishes immediately
+	    if ("PAY_AT_PICKUP".equalsIgnoreCase(
+	            paymentMethod)) {
+
+	        return "redirect:/order-confirmation?orderNumber="
+	            + savedOrder.getOrderNumber();
+	    }
+
+	    // Online Card goes to Stripe Checkout
+	    try {
+
+	        Session session =
+	            paymentService.createCheckoutSession(
+	                savedOrder
+	            );
+
+	        orderService.saveStripeSession(
+	            savedOrder.getId(),
+	            session.getId()
+	        );
+
+	        return "redirect:" + session.getUrl();
+
+	    } catch (StripeException |
+	             IllegalStateException exception) {
+
+	        orderService.cancelPayment(
+	            savedOrder.getOrderNumber()
+	        );
+
+	        return "redirect:/order-review?paymentError=true";
+	    }
+	}
+	
+	@GetMapping("/payment/success")
+	public String paymentSuccess(
+	        @RequestParam("session_id") String sessionId) {
+
+	    try {
+
+	        Session session =
+	            paymentService.retrieveSession(sessionId);
+
+	        if (!paymentService
+	                .isPaymentSuccessful(session)) {
+
+	            return "redirect:/order-review?paymentError=true";
+	        }
+
+	        return orderService
+	            .markPaymentPaid(sessionId)
+	            .map(order ->
+	                "redirect:/order-confirmation?orderNumber="
+	                + order.getOrderNumber()
+	            )
+	            .orElse(
+	                "redirect:/order-review?paymentError=true"
+	            );
+
+	    } catch (StripeException |
+	             IllegalStateException exception) {
+
+	        return "redirect:/order-review?paymentError=true";
+	    }
+	}
+
+
+	@GetMapping("/payment/cancel")
+	public String paymentCancel(
+	        @RequestParam("orderNumber") String orderNumber) {
+
+	    orderService.cancelPayment(orderNumber);
+
+	    return "redirect:/order-review?paymentCancelled=true";
+	}
 }

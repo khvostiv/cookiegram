@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 
@@ -179,6 +178,20 @@
                         <input type="hidden" name="lastName" id="form-last-name">
                         <input type="hidden" name="email" id="form-email">
                         <input type="hidden" name="phone" id="form-phone">
+                        <input type="hidden" name="requiredTime" id="form-time">
+						<input type="hidden" name="checkoutToken" id="form-checkout-token">
+
+						<input type="hidden" name="deliveryStreet" id="form-delivery-street">
+						<input type="hidden" name="deliveryUnit" id="form-delivery-unit">
+						<input type="hidden" name="deliveryCity" id="form-delivery-city">
+						<input type="hidden" name="deliveryProvince" id="form-delivery-province">
+						<input type="hidden" name="deliveryPostalCode" id="form-delivery-postal">
+
+						<input type="hidden" name="giftOrder" id="form-gift-order">
+						<input type="hidden" name="recipientName" id="form-recipient-name">
+						<input type="hidden" name="recipientPhone" id="form-recipient-phone">
+						<input type="hidden" name="giftMessage" id="form-gift-message">
+						<input type="hidden" name="giftInstructions" id="form-gift-instructions">
 
                         <div class="checkout-payment-options">
 
@@ -222,11 +235,10 @@
                              hidden>
                             <strong>Online Card Payment</strong>
                             <p>
-                                Stripe Test Mode integration is not yet
-                                connected. Online card payments cannot
-                                be completed until that integration is ready.
-                                CookieGram does not collect card details here.
-                            </p>
+   								You will be redirected to Stripe Test Mode
+   								to securely enter your card information.
+   								CookieGram does not store your card details.
+							</p>
                         </div>
 
                         <div id="pickup-payment-info"
@@ -435,6 +447,12 @@ document.addEventListener("DOMContentLoaded", function () {
     const province = read("cookiegramProvince");
     const postal = read("cookiegramPostalCode");
     const savedAddress = read("cookiegramDeliveryAddress");
+    
+    const isGift = read("cookiegramIsGift") === "true";
+    const recipientName = read("cookiegramRecipientName");
+    const recipientPhone = read("cookiegramRecipientPhone");
+    const giftMessage = read("cookiegramGiftMessage");
+    const giftInstructions = read("cookiegramGiftInstructions");
 
     const isPickup = method === "Pickup";
     const isDelivery = method === "GTA Delivery";
@@ -622,6 +640,37 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     updatePaymentOptions();
+    
+    const queryParams =
+        new URLSearchParams(window.location.search);
+
+    if (queryParams.get("validationError") === "true") {
+        showError(
+            "Some order information is invalid. Please review your order details and try again."
+        );
+    }
+
+    if (queryParams.get("paymentError") === "true") {
+
+        sessionStorage.removeItem(
+            "cookiegramCheckoutToken"
+        );
+
+        showError(
+            "Online payment could not be completed. Please try again."
+        );
+    }
+
+    if (queryParams.get("paymentCancelled") === "true") {
+
+        sessionStorage.removeItem(
+            "cookiegramCheckoutToken"
+        );
+
+        showError(
+            "Payment was cancelled. Your card was not charged. You can try again."
+        );
+    }
 
     function validateOrder() {
         if (!validQuantity) {
@@ -681,6 +730,20 @@ document.addEventListener("DOMContentLoaded", function () {
                 return false;
             }
         }
+        
+        if (isGift && !recipientName) {
+            showError(
+                "Please enter the gift recipient's name."
+            );
+            return false;
+        }
+
+        if (isGift && isDelivery && !recipientPhone) {
+            showError(
+                "Recipient phone number is required for gift delivery."
+            );
+            return false;
+        }
 
         return true;
     }
@@ -724,22 +787,6 @@ document.addEventListener("DOMContentLoaded", function () {
             paymentMethod
         );
 
-        if (paymentMethod === "ONLINE_CARD") {
-            showError(
-                "Stripe Test Mode is not connected yet. " +
-                "Online payment cannot be completed at this time. " +
-                "No order has been submitted."
-            );
-            return;
-        }
-
-        if (paymentMethod !== "PAY_AT_PICKUP" || !isPickup) {
-            showError(
-                "This payment method is not available for your order."
-            );
-            return;
-        }
-
         setFormValue("form-icing", icing);
         setFormValue("form-message", message);
         setFormValue("form-quantity", String(quantity));
@@ -749,6 +796,88 @@ document.addEventListener("DOMContentLoaded", function () {
         setFormValue("form-last-name", lastName);
         setFormValue("form-email", email);
         setFormValue("form-phone", phone);
+        setFormValue("form-time", requiredTime);
+
+        let checkoutToken =
+            read("cookiegramCheckoutToken");
+
+        if (!checkoutToken) {
+
+            if (window.crypto &&
+                typeof window.crypto.randomUUID === "function") {
+
+                checkoutToken =
+                    window.crypto.randomUUID();
+
+            } else {
+
+                checkoutToken =
+                    Date.now() + "-" +
+                    Math.random().toString(36).substring(2);
+            }
+
+            sessionStorage.setItem(
+                "cookiegramCheckoutToken",
+                checkoutToken
+            );
+        }
+
+        setFormValue(
+            "form-checkout-token",
+            checkoutToken
+        );
+
+        // Delivery information
+        setFormValue(
+            "form-delivery-street",
+            street
+        );
+
+        setFormValue(
+            "form-delivery-unit",
+            unit
+        );
+
+        setFormValue(
+            "form-delivery-city",
+            city
+        );
+
+        setFormValue(
+            "form-delivery-province",
+            province
+        );
+
+        setFormValue(
+            "form-delivery-postal",
+            postal
+        );
+
+        // Gift information
+        setFormValue(
+            "form-gift-order",
+            String(isGift)
+        );
+
+        setFormValue(
+            "form-recipient-name",
+            recipientName
+        );
+
+        setFormValue(
+            "form-recipient-phone",
+            recipientPhone
+        );
+
+        setFormValue(
+            "form-gift-message",
+            giftMessage
+        );
+
+        setFormValue(
+            "form-gift-instructions",
+            giftInstructions
+        );
 
         completeButton.disabled = true;
         buttonLabel.textContent = "PLACING YOUR ORDER...";

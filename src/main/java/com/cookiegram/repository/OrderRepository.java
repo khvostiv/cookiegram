@@ -19,4 +19,7 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
             Long id,
             String email);
 
+    Optional<Order> findByCheckoutToken(String checkoutToken);
+
+    Optional<Order> findByStripeSessionId(String stripeSessionId);
 }
