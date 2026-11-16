@@ -283,7 +283,6 @@ public class OrderController {
 	            );
 
 	    } catch (IllegalArgumentException exception) {
-
 	        return "redirect:/order-review?validationError=true";
 	    }
 

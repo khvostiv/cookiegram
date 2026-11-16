@@ -1,6 +1,7 @@
 package com.cookiegram.controller;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -38,6 +39,8 @@ class GuestOrderTests {
 		mockMvc.perform(post("/guest/order").with(csrf()).param("icingColor", "Blue")
 				.param("cookieMessage", "Happy Birthday!").param("quantity", "2").param("orderMethod", "Pickup")
 				.param("requiredDate", "2026-12-01").param("firstName", "Test").param("lastName", "Customer")
+				.param("requiredTime", "12:00")
+				.param("paymentMethod", "PAY_AT_PICKUP")
 				.param("email", "guesttest@cookiegram.com").param("phone", "1234567890"))
 				.andExpect(status().is3xxRedirection());
 
@@ -51,6 +54,8 @@ class GuestOrderTests {
 		mockMvc.perform(post("/guest/order").with(csrf()).param("icingColor", "Blue")
 				.param("cookieMessage", "Congratulations!").param("quantity", "3").param("orderMethod", "Pickup")
 				.param("requiredDate", "2026-12-01").param("firstName", "Test").param("lastName", "Customer")
+				.param("requiredTime", "12:00")
+				.param("paymentMethod", "PAY_AT_PICKUP")
 				.param("email", "personalization@cookiegram.com").param("phone", "1234567890"))
 				.andExpect(status().is3xxRedirection());
 
@@ -72,6 +77,13 @@ class GuestOrderTests {
 		mockMvc.perform(post("/guest/order").with(csrf()).param("icingColor", "Pink")
 				.param("cookieMessage", "Best Wishes!").param("quantity", "1").param("orderMethod", "GTA Delivery")
 				.param("requiredDate", "2026-12-01").param("firstName", "Test").param("lastName", "Customer")
+				.param("requiredTime", "12:00")
+				.param("paymentMethod", "ONLINE_CARD")
+				.param("deliveryStreet", "123 King Street West")
+				.param("deliveryUnit", "")
+				.param("deliveryCity", "Toronto")
+				.param("deliveryProvince", "Ontario")
+				.param("deliveryPostalCode", "M5V 3A8")
 				.param("email", "deliverytest@cookiegram.com").param("phone", "1234567890"))
 				.andExpect(status().is3xxRedirection());
 

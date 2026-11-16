@@ -154,18 +154,12 @@ public class OrderService {
         }
 
         // Delivery orders must be paid online
-        if (delivery) {
+        if (delivery &&
+                "PAY_AT_PICKUP".equalsIgnoreCase(paymentMethod)) {
 
-            String recipientPhone =
-                order.getRecipientPhone() == null
-                    ? ""
-                    : order.getRecipientPhone().replaceAll("\\D", "");
-
-            if (recipientPhone.length() != 10) {
-                throw new IllegalArgumentException(
-                    "Please enter a valid 10-digit recipient phone number."
-                );
-            }
+            throw new IllegalArgumentException(
+                "GTA delivery requires online payment."
+            );
         }
 
         order.setProductName(
@@ -473,13 +467,19 @@ public class OrderService {
                 );
             }
 
-            if (delivery &&
-                    (order.getRecipientPhone() == null ||
-                     order.getRecipientPhone().isBlank())) {
+            if (delivery) {
 
-                throw new IllegalArgumentException(
-                    "Recipient phone is required for gift delivery."
-                );
+                String recipientPhone =
+                    order.getRecipientPhone() == null
+                        ? ""
+                        : order.getRecipientPhone()
+                            .replaceAll("\\D", "");
+
+                if (recipientPhone.length() != 10) {
+                    throw new IllegalArgumentException(
+                        "Please enter a valid 10-digit recipient phone number."
+                    );
+                }
             }
 
             if (order.getGiftMessage() != null &&
