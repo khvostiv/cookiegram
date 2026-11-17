@@ -12,6 +12,7 @@ import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.support.ui.Select;
 
 // Runs locally in Eclipse, but is skipped in GitHub Actions.
 @DisabledIfEnvironmentVariable(named = "CI", matches = "true")
@@ -46,6 +47,7 @@ public class OrderDateTest {
 		// Select Pickup
 		js.executeScript("arguments[0].click();", pickupOption);
 
+		
 		// Verify date is required
 		js.executeScript("arguments[0].click();", continueButton);
 		WebElement dateError = browser.findElement(By.id("date-error"));
@@ -57,6 +59,10 @@ public class OrderDateTest {
 		js.executeScript("arguments[0].value = arguments[1];"
 				+ "arguments[0].dispatchEvent(new Event('change', {bubbles:true}));", dateInput, futureDate);
 
+		WebElement timeDropdown = browser.findElement(By.id("required-time"));
+		Select timeSelect = new Select(timeDropdown);
+		timeSelect.selectByIndex(1);
+		
 		// Continue with selected date
 		js.executeScript("arguments[0].click();", continueButton);
 		String savedDate = (String) js.executeScript("return sessionStorage.getItem('cookiegramRequiredDate');");
