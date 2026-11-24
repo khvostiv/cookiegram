@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Management | CookieGram</title>
+    <link rel="stylesheet" href="/css/owner-products.css">
+</head>
+<body>
+
+<header>
+    <a class="logo" href="/owner">CookieGram</a>
+    <strong>OWNER / ADMIN</strong>
+    <a href="/owner">DASHBOARD</a>
+</header>
+
+<section class="hero">
+    <p>COOKIEGRAM BUSINESS MANAGEMENT</p>
+    <h1>Product Details <span>and Photos</span></h1>
+    <p>Manage your product catalogue, prices, descriptions and images.</p>
+    <a class="button" href="/owner">← BACK TO DASHBOARD</a>
+</section>
+
+<main>
+
+    <section class="panel">
+        <div class="heading">
+            <h2>Product Catalogue</h2>
+            <button onclick="productDialog.showModal()">+ ADD PRODUCT</button>
+        </div>
+
+        <form class="grid" onsubmit="event.preventDefault()">
+            <label>Search Product
+                <input type="search" placeholder="Product name">
+            </label>
+            <label>Category
+                <select>
+                    <option>All Categories</option>
+                    <option>Cookie Pizza</option>
+                    <option>Cookies</option>
+                    <option>Gift Products</option>
+                </select>
+            </label>
+            <label>Availability
+                <select>
+                    <option>All Products</option>
+                    <option>Available</option>
+                    <option>Unavailable</option>
+                </select>
+            </label>
+            <label>Sort By
+                <select>
+                    <option>Name: A–Z</option>
+                    <option>Name: Z–A</option>
+                    <option>Price: Low to High</option>
+                    <option>Price: High to Low</option>
+                </select>
+            </label>
+            <button type="submit">SEARCH</button>
+            <button type="reset" class="secondary">CLEAR FILTERS</button>
+        </form>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Photo</th>
+                        <th>Product Name</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td colspan="6">Product records are not connected yet.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Manage Existing Product</h2>
+        <label>Select Product
+            <select><option>Select Product</option></select>
+        </label>
+        <div class="actions">
+            <button disabled>VIEW PRODUCT</button>
+            <button disabled>EDIT PRODUCT</button>
+            <button disabled>REMOVE PRODUCT</button>
+            <a class="button" href="/owner/product-availability">
+                MANAGE AVAILABILITY
+            </a>
+        </div>
+    </section>
+
+</main>
+
+<dialog id="productDialog">
+
+    <h2>Add Product</h2>
+
+    <form onsubmit="previewProduct(event)">
+        <div class="grid">
+            <label>Product Name
+                <input id="name" required maxlength="100">
+            </label>
+            <label>Category
+                <input id="category" required>
+            </label>
+            <label>Price ($)
+                <input id="price" type="number" min="0.01"
+                       step="0.01" required>
+            </label>
+            <label>Availability
+                <select id="availability">
+                    <option>Available</option>
+                    <option>Unavailable</option>
+                </select>
+            </label>
+            <label class="full">Product Description
+                <textarea id="description" required></textarea>
+            </label>
+            <label class="full">Product Photo
+                <input id="photo" type="file" accept="image/*">
+            </label>
+            <label class="full">Photo Alternative Text
+                <input id="altText">
+            </label>
+        </div>
+
+        <img id="photoPreview" hidden alt="Product photo preview">
+
+        <div class="actions">
+            <button type="button" class="secondary"
+                    onclick="removePhoto()">REMOVE PHOTO</button>
+            <button type="submit">PREVIEW PRODUCT</button>
+            <button type="button" class="secondary"
+                    onclick="productDialog.close()">CANCEL</button>
+        </div>
+    </form>
+
+    <section id="preview" class="preview" hidden>
+        <h2 id="previewName"></h2>
+        <p id="previewCategory"></p>
+        <p id="previewDescription"></p>
+        <strong id="previewPrice"></strong>
+        <p id="previewAvailability"></p>
+        <p>Preview only. Saving requires catalogue integration.</p>
+        <button disabled>SAVE PRODUCT</button>
+        <button class="secondary"
+                onclick="preview.hidden=true">BACK TO EDIT</button>
+    </section>
+
+</dialog>
+
+<footer>CookieGram — Product Management</footer>
+
+<script>
+    let imageUrl;
+
+    document.getElementById("photo").addEventListener("change", function () {
+        if (imageUrl) URL.revokeObjectURL(imageUrl);
+        const file = this.files[0];
+
+        if (file) {
+            imageUrl = URL.createObjectURL(file);
+            photoPreview.src = imageUrl;
+            photoPreview.hidden = false;
+        }
+    });
+
+    function removePhoto() {
+        if (imageUrl) URL.revokeObjectURL(imageUrl);
+        photo.value = "";
+        photoPreview.removeAttribute("src");
+        photoPreview.hidden = true;
+    }
+
+    function previewProduct(event) {
+        event.preventDefault();
+
+        previewName.textContent = document.getElementById("name").value;
+        previewCategory.textContent = category.value;
+        previewDescription.textContent = description.value;
+        previewPrice.textContent = "$" + Number(price.value).toFixed(2);
+        previewAvailability.textContent = availability.value;
+        photoPreview.alt = altText.value || "Product photo preview";
+        preview.hidden = false;
+    }
+</script>
+
+</body>
+</html>

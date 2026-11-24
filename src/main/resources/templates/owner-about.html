@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About CookieGram Management</title>
+    <link rel="stylesheet" href="/css/owner-about.css">
+</head>
+<body>
+
+<header>
+    <a href="/owner" class="logo">CookieGram</a>
+    <strong>OWNER / ADMIN</strong>
+    <a href="/owner">DASHBOARD</a>
+</header>
+
+<section class="hero">
+    <p>COOKIEGRAM BUSINESS MANAGEMENT</p>
+    <h1>About <span>CookieGram</span></h1>
+    <p>Manage the business story, owner introduction, mission and values.</p>
+    <a href="/owner" class="button">← BACK TO DASHBOARD</a>
+</section>
+
+<main>
+
+    <form id="aboutForm">
+
+        <section class="panel">
+
+            <h2>Owner Introduction</h2>
+
+            <div class="grid">
+
+                <label>Owner Display Name
+                    <input id="ownerName" maxlength="100" required>
+                </label>
+
+                <label>Owner Title
+                    <input id="ownerTitle" value="Founder and Owner"
+                           maxlength="100" required>
+                </label>
+
+                <label class="full">Owner Introduction
+                    <textarea id="ownerIntroduction"
+                              maxlength="2000" required
+                              placeholder="Introduce yourself to CookieGram customers"></textarea>
+                </label>
+
+            </div>
+
+            <div class="image-section">
+
+                <div class="image-box">
+                    <img id="ownerImagePreview" alt="" hidden>
+                    <span id="ownerPlaceholder">Owner photo preview</span>
+                </div>
+
+                <div class="image-controls">
+
+                    <label>Upload or Replace Owner Photo
+                        <input type="file" id="ownerImage"
+                               accept="image/jpeg,image/png,image/webp">
+                    </label>
+
+                    <label>Image Description (Alternative Text)
+                        <input id="ownerAlt"
+                               maxlength="200"
+                               placeholder="Describe the owner photo">
+                    </label>
+
+                    <button type="button" class="secondary"
+                            onclick="removeImage('owner')">
+                        REMOVE PHOTO
+                    </button>
+
+                    <p id="ownerImageError" class="error" role="alert"></p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="panel">
+
+            <h2>Business Story</h2>
+
+            <div class="grid">
+
+                <label class="full">About Page Heading
+                    <input id="aboutHeading" value="Our CookieGram Story"
+                           maxlength="150" required>
+                </label>
+
+                <label class="full">Business Description
+                    <textarea id="businessDescription"
+                              maxlength="3000" required></textarea>
+                </label>
+
+                <label class="full">Business History
+                    <textarea id="businessHistory"
+                              maxlength="3000" required></textarea>
+                </label>
+
+                <label>Established Year
+                    <input type="number" id="establishedYear"
+                           min="1900" placeholder="YYYY">
+                </label>
+
+                <label>Business Tagline
+                    <input id="tagline" maxlength="150">
+                </label>
+
+            </div>
+
+            <div class="image-section">
+
+                <div class="image-box">
+                    <img id="businessImagePreview" alt="" hidden>
+                    <span id="businessPlaceholder">Business photo preview</span>
+                </div>
+
+                <div class="image-controls">
+
+                    <label>Upload or Replace Business Photo
+                        <input type="file" id="businessImage"
+                               accept="image/jpeg,image/png,image/webp">
+                    </label>
+
+                    <label>Image Description (Alternative Text)
+                        <input id="businessAlt"
+                               maxlength="200"
+                               placeholder="Describe the business photo">
+                    </label>
+
+                    <button type="button" class="secondary"
+                            onclick="removeImage('business')">
+                        REMOVE PHOTO
+                    </button>
+
+                    <p id="businessImageError" class="error" role="alert"></p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="panel">
+
+            <h2>Mission, Vision and Values</h2>
+
+            <div class="grid">
+
+                <label class="full">Our Mission
+                    <textarea id="mission" maxlength="2000" required></textarea>
+                </label>
+
+                <label class="full">Our Vision
+                    <textarea id="vision" maxlength="2000"></textarea>
+                </label>
+
+                <label class="full">Our Values
+                    <textarea id="values" maxlength="2000" required></textarea>
+                </label>
+
+                <label class="full">Message to Customers
+                    <textarea id="customerMessage"
+                              maxlength="1000"></textarea>
+                </label>
+
+            </div>
+
+        </section>
+
+        <section class="panel">
+
+            <h2>Publication Settings</h2>
+
+            <div class="grid">
+
+                <label>Requested Publication Status
+                    <select id="publicationStatus">
+                        <option>Draft</option>
+                        <option>Published</option>
+                    </select>
+                </label>
+
+                <label>Current Publication Status
+                    <input value="Not loaded" readonly>
+                </label>
+
+            </div>
+
+            <div class="notice">
+                Review all content and photos before publishing.
+                Only public business information should appear
+                on the customer About CookieGram page.
+            </div>
+
+            <div class="actions">
+
+                <button type="submit">PREVIEW ABOUT PAGE</button>
+
+                <button type="reset" class="secondary">RESET CHANGES</button>
+
+                <a href="/owner" class="button secondary">CANCEL</a>
+
+            </div>
+
+        </section>
+
+    </form>
+
+</main>
+
+<dialog id="aboutDialog">
+
+    <h2>Customer About Page Preview</h2>
+
+    <div class="customer-preview">
+
+        <section class="preview-hero">
+
+            <p>WELCOME TO COOKIEGRAM</p>
+
+            <h2 id="previewHeading"></h2>
+
+            <p id="previewTagline"></p>
+
+        </section>
+
+        <section class="preview-section">
+
+            <h2>Meet Our Owner</h2>
+
+            <img id="previewOwnerPhoto" alt="" hidden>
+
+            <h3 id="previewOwnerName"></h3>
+
+            <p id="previewOwnerTitle"></p>
+
+            <p id="previewIntroduction"></p>
+
+        </section>
+
+        <section class="preview-section lavender">
+
+            <h2>Our Story</h2>
+
+            <img id="previewBusinessPhoto" alt="" hidden>
+
+            <p id="previewDescription"></p>
+
+            <p id="previewHistory"></p>
+
+            <p id="previewYear"></p>
+
+        </section>
+
+        <section class="preview-section green">
+
+            <h2>Our Mission</h2>
+            <p id="previewMission"></p>
+
+            <h2>Our Vision</h2>
+            <p id="previewVision"></p>
+
+            <h2>Our Values</h2>
+            <p id="previewValues"></p>
+
+            <p id="previewCustomerMessage"></p>
+
+        </section>
+
+    </div>
+
+    <p id="previewPublication"></p>
+
+    <div class="notice">
+        Preview only. About CookieGram content has not been saved
+        or published.
+    </div>
+
+    <div class="actions">
+
+        <button disabled>SAVE AND PUBLISH</button>
+
+        <button disabled>SAVE AS DRAFT</button>
+
+        <button class="secondary"
+                onclick="document.getElementById('aboutDialog').close()">
+            BACK TO EDIT
+        </button>
+
+    </div>
+
+</dialog>
+
+<footer>CookieGram — About CookieGram Management</footer>
+
+<script>
+    const form = document.getElementById("aboutForm");
+
+    const images = {
+        owner: null,
+        business: null
+    };
+
+    document.getElementById("establishedYear").max =
+        new Date().getFullYear();
+
+    function value(id) {
+        return document.getElementById(id).value.trim();
+    }
+
+    function display(id, text) {
+        document.getElementById(id).textContent = text;
+    }
+
+    function loadImage(type) {
+
+        const input = document.getElementById(type + "Image");
+        const file = input.files[0];
+        const error = document.getElementById(type + "ImageError");
+
+        error.textContent = "";
+
+        if (!file) {
+            return;
+        }
+
+        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+
+            error.textContent = "Select a JPG, PNG or WebP image.";
+            input.value = "";
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+
+            error.textContent = "Image size must not exceed 5 MB.";
+            input.value = "";
+            return;
+        }
+
+        const reader = new FileReader();
+
+        reader.onload = function () {
+
+            images[type] = reader.result;
+
+            const preview =
+                document.getElementById(type + "ImagePreview");
+
+            preview.src = reader.result;
+            preview.alt = value(type + "Alt") || "Selected photo preview";
+            preview.hidden = false;
+
+            document.getElementById(type + "Placeholder").hidden = true;
+            document.getElementById(type + "Alt").required = true;
+
+        };
+
+        reader.readAsDataURL(file);
+    }
+
+    function removeImage(type) {
+
+        images[type] = null;
+
+        document.getElementById(type + "Image").value = "";
+        document.getElementById(type + "Alt").value = "";
+        document.getElementById(type + "Alt").required = false;
+
+        const preview =
+            document.getElementById(type + "ImagePreview");
+
+        preview.hidden = true;
+        preview.removeAttribute("src");
+
+        document.getElementById(type + "Placeholder").hidden = false;
+        document.getElementById(type + "ImageError").textContent = "";
+    }
+
+    document.getElementById("ownerImage")
+        .addEventListener("change", function () {
+            loadImage("owner");
+        });
+
+    document.getElementById("businessImage")
+        .addEventListener("change", function () {
+            loadImage("business");
+        });
+
+    function displayImage(type, id) {
+
+        const image = document.getElementById(id);
+
+        if (images[type]) {
+
+            image.src = images[type];
+            image.alt = value(type + "Alt");
+            image.hidden = false;
+
+        } else {
+
+            image.hidden = true;
+            image.removeAttribute("src");
+        }
+    }
+
+    form.addEventListener("submit", function (event) {
+
+        event.preventDefault();
+
+        display("previewHeading", value("aboutHeading"));
+        display("previewTagline", value("tagline"));
+
+        display("previewOwnerName", value("ownerName"));
+        display("previewOwnerTitle", value("ownerTitle"));
+        display("previewIntroduction", value("ownerIntroduction"));
+
+        display("previewDescription", value("businessDescription"));
+        display("previewHistory", value("businessHistory"));
+
+        display("previewYear",
+            value("establishedYear")
+                ? "Established in " + value("establishedYear")
+                : "");
+
+        display("previewMission", value("mission"));
+        display("previewVision", value("vision"));
+        display("previewValues", value("values"));
+        display("previewCustomerMessage", value("customerMessage"));
+
+        display("previewPublication",
+            "Requested publication status: " + value("publicationStatus"));
+
+        displayImage("owner", "previewOwnerPhoto");
+        displayImage("business", "previewBusinessPhoto");
+
+        document.getElementById("aboutDialog").showModal();
+
+    });
+
+    form.addEventListener("reset", function () {
+
+        setTimeout(function () {
+
+            removeImage("owner");
+            removeImage("business");
+
+        }, 0);
+
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Management | CookieGram</title>
+    <link rel="stylesheet" href="/css/owner-inventory.css">
+</head>
+<body>
+
+<header>
+    <a href="/owner" class="logo">CookieGram</a>
+    <strong>OWNER / ADMIN</strong>
+    <a href="/owner">DASHBOARD</a>
+</header>
+
+<section class="hero">
+    <p>COOKIEGRAM BUSINESS MANAGEMENT</p>
+    <h1>Inventory <span>Management</span></h1>
+    <p>Manage ingredients, packaging, supplies and product stock requirements.</p>
+    <a href="/owner" class="button">← BACK TO DASHBOARD</a>
+</section>
+
+<main>
+
+    <div class="summary">
+
+        <article>
+            Total Inventory Items
+            <strong>—</strong>
+        </article>
+
+        <article>
+            In Stock
+            <strong>—</strong>
+        </article>
+
+        <article>
+            Low Stock
+            <strong>—</strong>
+        </article>
+
+        <article>
+            Out of Stock
+            <strong>—</strong>
+        </article>
+
+    </div>
+
+    <section class="panel" id="inventoryList">
+
+        <div class="heading">
+            <h2>Inventory Items</h2>
+
+            <div class="actions">
+                <button onclick="openItemForm('Add Inventory Item')">
+                    + ADD ITEM
+                </button>
+
+                <button class="secondary" onclick="location.reload()">
+                    REFRESH
+                </button>
+            </div>
+        </div>
+
+        <form class="grid" onsubmit="searchInventory(event)">
+
+            <label>Search Inventory
+                <input type="search" id="search"
+                       placeholder="Item name or ID">
+            </label>
+
+            <label>Category
+                <select>
+                    <option>All Categories</option>
+                    <option>Ingredients</option>
+                    <option>Packaging</option>
+                    <option>Supplies</option>
+                </select>
+            </label>
+
+            <label>Stock Status
+                <select id="stockFilter">
+                    <option value="all">All Statuses</option>
+                    <option value="in-stock">In Stock</option>
+                    <option value="low-stock">Low Stock</option>
+                    <option value="out-of-stock">Out of Stock</option>
+                </select>
+            </label>
+
+            <label>Sort By
+                <select>
+                    <option>Name: A–Z</option>
+                    <option>Name: Z–A</option>
+                    <option>Quantity: Lowest</option>
+                    <option>Quantity: Highest</option>
+                    <option>Recently Updated</option>
+                </select>
+            </label>
+
+            <button type="submit">SEARCH</button>
+
+            <button type="reset" class="secondary"
+                    onclick="clearFilters()">CLEAR FILTERS</button>
+
+        </form>
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Item ID</th>
+                        <th>Item Name</th>
+                        <th>Category</th>
+                        <th>Quantity</th>
+                        <th>Unit</th>
+                        <th>Low-Stock Threshold</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td colspan="8" id="inventoryMessage">
+                            Inventory records are not connected yet.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Manage Existing Inventory</h2>
+
+        <label>Select Inventory Item
+            <select id="selectedItem">
+                <option value="">Select Item</option>
+            </select>
+        </label>
+
+        <div class="actions">
+            <button disabled>VIEW DETAILS</button>
+            <button disabled>EDIT ITEM</button>
+            <button onclick="restockDialog.showModal()">RESTOCK ITEM</button>
+            <button disabled>REMOVE ITEM</button>
+        </div>
+
+        <div class="notice">
+            Existing order commitments and product dependencies must
+            be reviewed before removing inventory items.
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Stock Alerts</h2>
+
+        <div class="alert-grid">
+
+            <article class="alert low-stock">
+                <h3>Low-Stock Items</h3>
+
+                <p>Items approaching their configured minimum quantity.</p>
+
+                <strong>Stock information unavailable.</strong>
+
+                <button onclick="filterStock('low-stock')">
+                    VIEW LOW STOCK
+                </button>
+            </article>
+
+            <article class="alert out-of-stock">
+                <h3>Out-of-Stock Items</h3>
+
+                <p>Items that may prevent products from being available.</p>
+
+                <strong>Stock information unavailable.</strong>
+
+                <button onclick="filterStock('out-of-stock')">
+                    VIEW OUT OF STOCK
+                </button>
+            </article>
+
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <div class="heading">
+            <h2>Product Ingredient Requirements</h2>
+
+            <button onclick="requirementDialog.showModal()">
+                + ADD REQUIREMENT
+            </button>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Required Inventory Item</th>
+                        <th>Quantity Per Product</th>
+                        <th>Unit</th>
+                        <th>Availability</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td colspan="6">
+                            Product ingredient requirements are not connected yet.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="notice">
+            Product availability depends on required inventory quantities.
+            Restocking must not override manually disabled products.
+            Stock deductions must not be duplicated.
+        </div>
+
+        <div class="actions">
+            <a href="/owner/product-availability" class="button">
+                MANAGE PRODUCT AVAILABILITY
+            </a>
+        </div>
+
+    </section>
+
+</main>
+
+<dialog id="itemDialog">
+
+    <h2 id="itemFormTitle">Add Inventory Item</h2>
+
+    <form onsubmit="reviewItem(event)">
+
+        <div class="grid">
+
+            <label>Item Name
+                <input id="itemName" required maxlength="100">
+            </label>
+
+            <label>Category
+                <select id="itemCategory" required>
+                    <option value="">Select Category</option>
+                    <option>Ingredients</option>
+                    <option>Packaging</option>
+                    <option>Supplies</option>
+                </select>
+            </label>
+
+            <label>Current Quantity
+                <input type="number" id="quantity"
+                       min="0" step="0.01" required>
+            </label>
+
+            <label>Unit
+                <select id="unit" required>
+                    <option value="">Select Unit</option>
+                    <option>Grams</option>
+                    <option>Kilograms</option>
+                    <option>Millilitres</option>
+                    <option>Litres</option>
+                    <option>Pieces</option>
+                    <option>Boxes</option>
+                    <option>Packages</option>
+                </select>
+            </label>
+
+            <label>Low-Stock Threshold
+                <input type="number" id="threshold"
+                       min="0" step="0.01" required>
+            </label>
+
+            <label>Availability
+                <select id="itemAvailability">
+                    <option>Active</option>
+                    <option>Inactive</option>
+                </select>
+            </label>
+
+            <label class="full">Description
+                <textarea id="description"></textarea>
+            </label>
+
+        </div>
+
+        <div class="actions">
+            <button type="submit">REVIEW ITEM</button>
+
+            <button type="button" class="secondary"
+                    onclick="itemDialog.close()">CANCEL</button>
+        </div>
+
+        <section id="itemPreview" class="preview" hidden>
+
+            <h3>Inventory Item Preview</h3>
+
+            <p id="previewName"></p>
+            <p id="previewCategory"></p>
+            <p id="previewQuantity"></p>
+            <p id="previewThreshold"></p>
+            <p id="previewStatus"></p>
+            <p id="previewAvailability"></p>
+            <p id="previewDescription"></p>
+
+            <p>Inventory information requires backend verification before saving.</p>
+
+            <button type="button" disabled>SAVE ITEM</button>
+
+            <button type="button" class="secondary"
+                    onclick="itemPreview.hidden=true">BACK TO EDIT</button>
+
+        </section>
+
+    </form>
+
+</dialog>
+
+<dialog id="restockDialog">
+
+    <h2>Restock Inventory Item</h2>
+
+    <form onsubmit="reviewRestock(event)">
+
+        <div class="grid">
+
+            <label>Select Item
+                <select required>
+                    <option value="">Select Inventory Item</option>
+                </select>
+            </label>
+
+            <label>Current Quantity
+                <input id="currentQuantity" type="number"
+                       value="0" readonly>
+            </label>
+
+            <label>Restock Quantity
+                <input id="restockQuantity" type="number"
+                       min="0.01" step="0.01" required>
+            </label>
+
+            <label>Updated Quantity
+                <input id="updatedQuantity" value="0" readonly>
+            </label>
+
+            <label>Restock Date
+                <input type="date" required>
+            </label>
+
+            <label>Supplier
+                <input placeholder="Optional supplier name">
+            </label>
+
+            <label class="full">Restock Notes
+                <textarea></textarea>
+            </label>
+
+        </div>
+
+        <div class="actions">
+            <button type="submit">REVIEW RESTOCK</button>
+
+            <button type="button" class="secondary"
+                    onclick="restockDialog.close()">CANCEL</button>
+        </div>
+
+        <p id="restockMessage" role="status"></p>
+
+    </form>
+
+</dialog>
+
+<dialog id="requirementDialog">
+
+    <h2>Add Product Ingredient Requirement</h2>
+
+    <form onsubmit="reviewRequirement(event)">
+
+        <div class="grid">
+
+            <label>Select Product
+                <select required>
+                    <option value="">Select Product</option>
+                </select>
+            </label>
+
+            <label>Select Inventory Item
+                <select required>
+                    <option value="">Select Inventory Item</option>
+                </select>
+            </label>
+
+            <label>Required Quantity Per Product
+                <input type="number" min="0.01"
+                       step="0.01" required>
+            </label>
+
+            <label>Unit
+                <select required>
+                    <option value="">Select Unit</option>
+                    <option>Grams</option>
+                    <option>Kilograms</option>
+                    <option>Millilitres</option>
+                    <option>Litres</option>
+                    <option>Pieces</option>
+                </select>
+            </label>
+
+        </div>
+
+        <div class="actions">
+            <button type="submit">REVIEW REQUIREMENT</button>
+
+            <button type="button" class="secondary"
+                    onclick="requirementDialog.close()">CANCEL</button>
+        </div>
+
+        <p id="requirementMessage" role="status"></p>
+
+    </form>
+
+</dialog>
+
+<footer>CookieGram — Inventory Management</footer>
+
+<script>
+    function searchInventory(event) {
+        event.preventDefault();
+
+        document.getElementById("inventoryMessage").textContent =
+            "Inventory records must be loaded before searching.";
+    }
+
+    function clearFilters() {
+        document.getElementById("inventoryMessage").textContent =
+            "Inventory records are not connected yet.";
+    }
+
+    function filterStock(status) {
+        document.getElementById("stockFilter").value = status;
+
+        document.getElementById("inventoryList").scrollIntoView({
+            behavior: "smooth"
+        });
+    }
+
+    function openItemForm(title) {
+        document.getElementById("itemFormTitle").textContent = title;
+        document.getElementById("itemPreview").hidden = true;
+        document.getElementById("itemDialog").showModal();
+    }
+
+    function reviewItem(event) {
+        event.preventDefault();
+
+        const quantity = Number(document.getElementById("quantity").value);
+        const threshold = Number(document.getElementById("threshold").value);
+
+        let status = "In Stock";
+
+        if (quantity === 0) {
+            status = "Out of Stock";
+        } else if (quantity <= threshold) {
+            status = "Low Stock";
+        }
+
+        document.getElementById("previewName").textContent =
+            "Item: " + document.getElementById("itemName").value;
+
+        document.getElementById("previewCategory").textContent =
+            "Category: " + document.getElementById("itemCategory").value;
+
+        document.getElementById("previewQuantity").textContent =
+            "Quantity: " + quantity + " " +
+            document.getElementById("unit").value;
+
+        document.getElementById("previewThreshold").textContent =
+            "Low-stock threshold: " + threshold;
+
+        document.getElementById("previewStatus").textContent =
+            "Stock status: " + status;
+
+        document.getElementById("previewAvailability").textContent =
+            "Availability: " +
+            document.getElementById("itemAvailability").value;
+
+        document.getElementById("previewDescription").textContent =
+            document.getElementById("description").value;
+
+        document.getElementById("itemPreview").hidden = false;
+    }
+
+    document.getElementById("restockQuantity")
+        .addEventListener("input", function () {
+
+            const current = Number(
+                document.getElementById("currentQuantity").value
+            );
+
+            const restock = Number(this.value);
+
+            document.getElementById("updatedQuantity").value =
+                Number((current + restock).toFixed(2));
+        });
+
+    function reviewRestock(event) {
+        event.preventDefault();
+
+        document.getElementById("restockMessage").textContent =
+            "Restock details require inventory verification before saving.";
+    }
+
+    function reviewRequirement(event) {
+        event.preventDefault();
+
+        document.getElementById("requirementMessage").textContent =
+            "Product and inventory requirements must be verified before saving.";
+    }
+
+    const requestedStatus =
+        new URLSearchParams(window.location.search).get("status");
+
+    if (["in-stock", "low-stock", "out-of-stock"].includes(requestedStatus)) {
+        document.getElementById("stockFilter").value = requestedStatus;
+    }
+</script>
+
+</body>
+</html>

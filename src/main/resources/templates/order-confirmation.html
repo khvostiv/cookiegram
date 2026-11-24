@@ -27,6 +27,7 @@
 
     <section class="order-confirmation-hero">
         <div class="order-confirmation-hero-inner">
+
             <div class="order-confirmation-check">✓</div>
 
             <p class="order-confirmation-eyebrow">
@@ -42,6 +43,7 @@
                 Your CookieGram order has been received.
                 Keep your order number for reference.
             </p>
+
         </div>
     </section>
 
@@ -127,6 +129,14 @@
                         </strong>
                     </div>
 
+                    <div class="order-confirmation-detail">
+                        <small>SCHEDULED TIME</small>
+                        <strong id="confirmation-time"
+                                th:text="${order.requiredTime != null ? order.requiredTime : 'Not specified'}">
+                            Not specified
+                        </strong>
+                    </div>
+
                     <div class="order-confirmation-detail full-width">
                         <small>CUSTOMER EMAIL</small>
                         <strong id="confirmation-email"
@@ -143,15 +153,21 @@
                         <span>CookieGram order total</span>
                     </div>
 
-                    <strong id="confirmation-total">
+                    <strong id="confirmation-total"
+                            th:attr="data-total=${order.totalAmount},
+                                     data-quantity=${order.quantity},
+                                     data-unit-price=${order.unitPrice},
+                                     data-delivery-fee=${order.deliveryFee}">
                         $0.00
                     </strong>
                 </div>
 
                 <div class="order-confirmation-email">
                     <span>✓</span>
+
                     <div>
                         <strong>ORDER INFORMATION SAVED</strong>
+
                         <p>
                             Your order details are shown above.
                             Email is the primary notification
@@ -164,9 +180,11 @@
 
             <section class="order-tracking-section"
                      id="order-tracking-section"
-                     th:attr="data-order-status=${order.status},data-order-method=${order.orderMethod}">
+                     th:attr="data-order-status=${order.status},
+                              data-order-method=${order.orderMethod}">
 
                 <div class="order-tracking-heading">
+
                     <p class="order-tracking-eyebrow">
                         YOUR COOKIEGRAM JOURNEY
                     </p>
@@ -177,13 +195,16 @@
                         Follow your CookieGram from order placement
                         to pickup or delivery.
                     </p>
+
                 </div>
 
                 <div class="order-tracking-card">
 
                     <div class="order-tracking-top">
+
                         <div>
                             <small>CURRENT ORDER STATUS</small>
+
                             <h3 id="tracking-current-status"
                                 th:text="${order.status}">
                                 Order Placed
@@ -193,102 +214,136 @@
                         <span class="order-tracking-live-label">
                             ORDER TRACKING
                         </span>
+
                     </div>
 
                     <div class="order-tracking-scroll">
+
                         <div class="order-tracking-progress">
 
                             <div class="order-tracking-line"></div>
+
                             <div class="order-tracking-line-fill"
-                                 id="order-tracking-line-fill"></div>
+                                 id="order-tracking-line-fill">
+                            </div>
 
                             <div class="order-tracking-step" data-step="0">
+
                                 <div class="order-tracking-circle">
                                     <span class="order-tracking-number">1</span>
                                     <span class="order-tracking-check">✓</span>
                                 </div>
+
                                 <strong>Order Placed</strong>
                                 <p>Order received</p>
+
                             </div>
 
                             <div class="order-tracking-step" data-step="1">
+
                                 <div class="order-tracking-circle">
                                     <span class="order-tracking-number">2</span>
                                     <span class="order-tracking-check">✓</span>
                                 </div>
+
                                 <strong>Order Confirmed</strong>
                                 <p>Order accepted</p>
+
                             </div>
 
                             <div class="order-tracking-step" data-step="2">
+
                                 <div class="order-tracking-circle">
                                     <span class="order-tracking-number">3</span>
                                     <span class="order-tracking-check">✓</span>
                                 </div>
+
                                 <strong>Preparing</strong>
                                 <p>Baking your cookie</p>
+
                             </div>
 
                             <div class="order-tracking-step" data-step="3">
+
                                 <div class="order-tracking-circle">
                                     <span class="order-tracking-number">4</span>
                                     <span class="order-tracking-check">✓</span>
                                 </div>
+
                                 <strong id="tracking-fulfillment-title">
                                     Ready for Pickup
                                 </strong>
+
                                 <p id="tracking-fulfillment-description">
                                     Ready to collect
                                 </p>
+
                             </div>
 
                             <div class="order-tracking-step" data-step="4">
+
                                 <div class="order-tracking-circle">
                                     <span class="order-tracking-number">5</span>
                                     <span class="order-tracking-check">✓</span>
                                 </div>
+
                                 <strong>Completed</strong>
                                 <p>Enjoy your CookieGram!</p>
+
                             </div>
 
                         </div>
+
                     </div>
 
                     <div class="order-tracking-message"
                          id="order-tracking-message"
                          aria-live="polite">
+
                         <span class="order-tracking-message-icon">♥</span>
+
                         <div>
+
                             <strong id="tracking-message-title">
                                 Your sweet journey has begun!
                             </strong>
+
                             <p id="tracking-message-description">
                                 We've received your order.
                                 Our team will review it soon.
                             </p>
+
                         </div>
+
                     </div>
 
                     <div class="order-tracking-cancelled"
                          id="order-tracking-cancelled"
                          hidden>
+
                         <strong>Order Cancelled</strong>
+
                         <p>
                             This order has been cancelled.
                             Please contact CookieGram if you need assistance.
                         </p>
+
                     </div>
 
                     <div class="order-tracking-unavailable"
                          id="order-tracking-unavailable"
                          hidden>
+
                         <strong>Status Unavailable</strong>
+
                         <p>
                             Your order status cannot be displayed right now.
                         </p>
+
                     </div>
 
                     <div class="order-tracking-footer">
+
                         <p>
                             Order statuses are updated by the CookieGram team.
                         </p>
@@ -298,72 +353,222 @@
                                 class="order-tracking-refresh-button">
                             REFRESH STATUS ↻
                         </button>
+
                     </div>
 
                 </div>
+
             </section>
 
-            <a th:href="@{/}"
-               href="/"
-               class="order-confirmation-home-button">
-                <span>BACK TO HOME</span>
-                <strong>→</strong>
-            </a>
+            <section class="order-manage-section"
+                     id="order-manage-section"
+                     hidden>
+
+                <div class="order-tracking-heading">
+
+                    <p class="order-tracking-eyebrow">
+                        YOUR COOKIEGRAM ORDER
+                    </p>
+
+                    <h2>Manage Your Order</h2>
+
+                    <p class="order-tracking-description">
+                        Need to make a change to your existing order?
+                        Manage your CookieGram order below.
+                    </p>
+
+                </div>
+
+                <div class="order-manage-card">
+
+                    <div class="order-manage-policy">
+
+                        <span class="order-manage-policy-icon"
+                              aria-hidden="true">
+                            ◷
+                        </span>
+
+                        <div>
+
+                            <strong>24-Hour Order Policy</strong>
+
+                            <p>
+                                Order changes and cancellations require
+                                at least 24 hours' notice before your
+                                scheduled pickup or delivery.
+                                Preparation must not have started.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="order-manage-grid">
+
+                        <article class="order-manage-option">
+
+                            <span class="order-manage-option-icon"
+                                  aria-hidden="true">
+                                ✎
+                            </span>
+
+                            <h3>Change Your Order</h3>
+
+                            <p>
+                                Update your icing colour, personalized
+                                message, quantity, pickup or delivery
+                                method, and scheduled date and time.
+                            </p>
+
+                            <a class="order-manage-change-button"
+                               id="change-order-button"
+                               th:href="@{/change-order(orderNumber=${order.orderNumber})}">
+
+                                <span>CHANGE ORDER</span>
+                                <strong>→</strong>
+
+                            </a>
+
+                        </article>
+
+                        <article class="order-manage-option">
+
+                            <span class="order-manage-option-icon"
+                                  aria-hidden="true">
+                                ×
+                            </span>
+
+                            <h3>Cancel Your Order</h3>
+
+                            <p>
+                                Cancel your eligible order and receive
+                                a full refund of the amount paid,
+                                including HST and applicable delivery fees.
+                            </p>
+
+                            <a class="order-manage-cancel-button"
+                               id="cancel-order-button"
+                               th:href="@{/cancellation-reason(orderNumber=${order.orderNumber})}">
+
+                                <span>CANCEL ORDER</span>
+                                <strong>→</strong>
+
+                            </a>
+
+                        </article>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <div class="order-confirmation-actions">
+
+                <a th:href="@{/cookie-details}"
+                   href="/cookie-details"
+                   class="order-confirmation-home-button">
+
+                    <span>MAKE A NEW ORDER</span>
+                    <strong>→</strong>
+
+                </a>
+
+                <button type="button"
+                        id="order-go-back-button"
+                        class="order-manage-back-button">
+
+                    <span>←</span>
+                    GO BACK
+
+                </button>
+
+                <a th:href="@{/}"
+                   href="/"
+                   class="order-manage-home-link">
+                    BACK TO HOME
+                </a>
+
+            </div>
 
         </div>
+
     </section>
 
     <section class="order-confirmation-next">
+
         <div class="order-confirmation-next-inner">
 
             <div class="order-confirmation-next-heading">
+
                 <p>WHAT HAPPENS NEXT?</p>
+
                 <h2>Your CookieGram journey.</h2>
+
             </div>
 
             <div class="order-confirmation-next-grid">
 
                 <article>
+
                     <span>01</span>
+
                     <h3>ORDER REVIEW</h3>
+
                     <p>
                         CookieGram staff can review the order
                         information and required date.
                     </p>
+
                 </article>
 
                 <article>
+
                     <span>02</span>
+
                     <h3>PREPARATION</h3>
+
                     <p>
                         Your personalized CookieGram can move
                         through preparation according to the
                         order schedule.
                     </p>
+
                 </article>
 
                 <article>
+
                     <span>03</span>
+
                     <h3>PICKUP OR DELIVERY</h3>
+
                     <p>
                         Your selected pickup or GTA delivery
                         method is associated with the order.
                     </p>
+
                 </article>
 
             </div>
+
         </div>
+
     </section>
 
     <section class="order-confirmation-support">
+
         <div class="order-confirmation-support-inner">
 
             <div>
+
                 <h3>Need help with your order?</h3>
+
                 <p>
-                    Order changes or cancellations may be
-                    requested up to 24 hours before production.
+                    Order changes and cancellations require at least
+                    24 hours' notice before scheduled pickup or delivery
+                    and are not permitted once preparation has started.
                 </p>
+
             </div>
 
             <a th:href="@{/}" href="/">
@@ -371,11 +576,13 @@
             </a>
 
         </div>
+
     </section>
 
 </main>
 
 <footer class="order-confirmation-footer">
+
     <div>
         <strong>CookieGram</strong>
         <span>Personalized cookies for special moments.</span>
@@ -385,14 +592,17 @@
         Pizza-sized chocolate chip cookies
         with personalized icing messages.
     </p>
+
 </footer>
 
-<script th:inline="javascript">
+<script>
+
 document.addEventListener("DOMContentLoaded", function () {
+
     "use strict";
 
     sessionStorage.removeItem("cookiegramCheckoutToken");
-    
+
     const trackingSection =
         document.getElementById("order-tracking-section");
 
@@ -412,17 +622,17 @@ document.addEventListener("DOMContentLoaded", function () {
         "confirmation-occasion"
     ).textContent = occasion || "Not specified";
 
-    const quantity = Number(
-        /*[[${order.quantity}]]*/ 1
-    );
+    const totalElement =
+        document.getElementById("confirmation-total");
 
-    const unitPrice = Number(
-        /*[[${order.unitPrice}]]*/ 24.99
-    );
+    const quantity =
+        Number(totalElement.dataset.quantity || 0);
 
-    const deliveryFee = Number(
-        /*[[${order.deliveryFee}]]*/ 0
-    );
+    const unitPrice =
+        Number(totalElement.dataset.unitPrice || 0);
+
+    const deliveryFee =
+        Number(totalElement.dataset.deliveryFee || 0);
 
     const subtotalCents =
         Math.round(unitPrice * 100) * quantity;
@@ -436,11 +646,21 @@ document.addEventListener("DOMContentLoaded", function () {
     const totalCents =
         subtotalCents + deliveryCents + hstCents;
 
-    document.getElementById(
-        "confirmation-total"
-    ).textContent = "$" + (totalCents / 100).toFixed(2);
+    const savedTotal =
+        totalElement.dataset.total;
+
+    const totalAmount =
+        savedTotal !== undefined &&
+        savedTotal !== "" &&
+        Number.isFinite(Number(savedTotal))
+            ? Number(savedTotal)
+            : totalCents / 100;
+
+    totalElement.textContent =
+        "$" + totalAmount.toFixed(2);
 
     if (isDelivery) {
+
         document.getElementById(
             "tracking-fulfillment-title"
         ).textContent = "Out for Delivery";
@@ -448,11 +668,14 @@ document.addEventListener("DOMContentLoaded", function () {
         document.getElementById(
             "tracking-fulfillment-description"
         ).textContent = "On the way to you";
+
     }
 
-    const statusKey = status.toLowerCase();
+    const statusKey =
+        status.toLowerCase();
 
     const statusIndexes = {
+
         "pending": 0,
         "order placed": 0,
         "order confirmed": 1,
@@ -460,37 +683,46 @@ document.addEventListener("DOMContentLoaded", function () {
         "ready for pickup": 3,
         "out for delivery": 3,
         "completed": 4
+
     };
 
     const messages = {
+
         "pending": [
             "Your order is awaiting review!",
             "We've received your order and it is waiting for confirmation."
         ],
+
         "order placed": [
             "Your sweet journey has begun!",
             "We've received your order. Our team will review it soon."
         ],
+
         "order confirmed": [
             "Your order is confirmed!",
             "Your CookieGram order has been accepted."
         ],
+
         "preparing": [
             "Something sweet is being made!",
             "Our team is preparing your personalized CookieGram."
         ],
+
         "ready for pickup": [
             "Your CookieGram is ready!",
             "Your order is ready for pickup."
         ],
+
         "out for delivery": [
             "Sweetness is on its way!",
             "Your CookieGram is out for delivery."
         ],
+
         "completed": [
             "Your CookieGram journey is complete!",
             "Thank you for choosing CookieGram!"
         ]
+
     };
 
     const steps = Array.from(
@@ -512,13 +744,75 @@ document.addEventListener("DOMContentLoaded", function () {
     const currentStatus =
         document.getElementById("tracking-current-status");
 
+    const manageSection =
+        document.getElementById("order-manage-section");
+
+    const eligibleStatuses = [
+
+        "pending",
+        "order placed",
+        "order confirmed"
+
+    ];
+
+    const localPreview = [
+
+        "localhost",
+        "127.0.0.1"
+
+    ].includes(window.location.hostname);
+
+    manageSection.hidden =
+        !localPreview ||
+        !eligibleStatuses.includes(statusKey);
+
     if (statusKey === "cancelled") {
+
         messageBox.hidden = true;
         cancelledBox.hidden = false;
         unavailableBox.hidden = true;
+        manageSection.hidden = true;
+
         progressFill.style.width = "0%";
+
         currentStatus.textContent = "Cancelled";
+
+        document.getElementById(
+            "confirmation-status-badge"
+        ).classList.add("cancelled");
+
+        document.querySelector(
+            ".order-tracking-scroll"
+        ).hidden = true;
+
+        document.querySelector(
+            ".order-confirmation-check"
+        ).textContent = "×";
+
+        document.querySelector(
+            ".order-confirmation-check"
+        ).classList.add("cancelled");
+
+        document.querySelector(
+            ".order-confirmation-eyebrow"
+        ).textContent = "ORDER CANCELLED";
+
+        document.querySelector(
+            ".order-confirmation-hero h1"
+        ).innerHTML =
+            "Your order has been <span>cancelled.</span>";
+
+        document.querySelector(
+            ".order-confirmation-hero-description"
+        ).textContent =
+            "Your CookieGram order is no longer active.";
+
+        document.querySelector(
+            ".order-confirmation-next"
+        ).hidden = true;
+
     } else {
+
         const knownStatus =
             Object.prototype.hasOwnProperty.call(
                 statusIndexes,
@@ -530,26 +824,45 @@ document.addEventListener("DOMContentLoaded", function () {
             (!isDelivery && statusKey === "out for delivery");
 
         if (!knownStatus || wrongFulfillment) {
+
             messageBox.hidden = true;
             cancelledBox.hidden = true;
             unavailableBox.hidden = false;
+            manageSection.hidden = true;
+
             progressFill.style.width = "0%";
-            currentStatus.textContent = "Status Unavailable";
+
+            currentStatus.textContent =
+                "Status Unavailable";
+
         } else {
-            const activeIndex = statusIndexes[statusKey];
+
+            const activeIndex =
+                statusIndexes[statusKey];
 
             steps.forEach(function (step, index) {
-                step.classList.remove("active", "completed");
+
+                step.classList.remove(
+                    "active",
+                    "completed"
+                );
 
                 if (index < activeIndex) {
+
                     step.classList.add("completed");
+
                 } else if (index === activeIndex) {
+
                     step.classList.add("active");
+
                 }
 
                 if (activeIndex === 4 && index === 4) {
+
                     step.classList.add("completed");
+
                 }
+
             });
 
             progressFill.style.width =
@@ -557,27 +870,65 @@ document.addEventListener("DOMContentLoaded", function () {
 
             document.getElementById(
                 "tracking-message-title"
-            ).textContent = messages[statusKey][0];
+            ).textContent =
+                messages[statusKey][0];
 
             document.getElementById(
                 "tracking-message-description"
-            ).textContent = messages[statusKey][1];
+            ).textContent =
+                messages[statusKey][1];
 
             currentStatus.textContent =
-                statusKey === "pending" ? "Pending" : status;
+                statusKey === "pending"
+                    ? "Pending"
+                    : status;
 
             messageBox.hidden = false;
             cancelledBox.hidden = true;
             unavailableBox.hidden = true;
+
         }
+
     }
 
     document.getElementById(
         "tracking-refresh-button"
     ).addEventListener("click", function () {
+
         window.location.reload();
+
     });
+
+    document.getElementById(
+        "order-go-back-button"
+    ).addEventListener("click", function () {
+
+        if (document.referrer) {
+
+            const previousPage =
+                new URL(document.referrer);
+
+            if (
+                previousPage.origin === window.location.origin &&
+                !previousPage.pathname.startsWith("/payment") &&
+                previousPage.pathname !== "/order-review" &&
+                previousPage.pathname !== "/order-confirmation"
+            ) {
+
+                window.history.back();
+
+                return;
+
+            }
+
+        }
+
+        window.location.href = "/";
+
+    });
+
 });
+
 </script>
 
 </body>

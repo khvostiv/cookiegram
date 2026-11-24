@@ -1,0 +1,213 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Refund Details | CookieGram</title>
+    <link rel="stylesheet" th:href="@{/css/review-order-changes.css}">
+    <link rel="stylesheet" th:href="@{/css/refund-details.css}">
+</head>
+<body>
+
+<header class="manage-header">
+    <a class="manage-logo" th:href="@{/}">CookieGram</a>
+    <nav>
+        <a th:href="@{/}">HOME</a>
+        <a th:href="@{/customer}">MY COOKIEGRAM</a>
+    </nav>
+</header>
+
+<main>
+    <section class="manage-hero">
+        <p>MANAGE YOUR COOKIEGRAM</p>
+        <h1>Your<br><span>Refund Details.</span></h1>
+        <div>Review your refund amount and original payment method.</div>
+    </section>
+
+    <section class="manage-content">
+        <div class="manage-container">
+
+            <div class="manage-order-number">
+                <div>
+                    <small>ORDER NUMBER</small>
+                    <h2 th:text="${'#' + order.orderNumber}"></h2>
+                </div>
+                <span>Refund Review</span>
+            </div>
+
+            <div class="manage-progress">
+                <div class="progress-step completed">
+                    <span>✓</span>
+                    <strong>Cancellation Reason</strong>
+                </div>
+                <div class="progress-line"></div>
+                <div class="progress-step active">
+                    <span>2</span>
+                    <strong>Refund Details</strong>
+                </div>
+                <div class="progress-line"></div>
+                <div class="progress-step">
+                    <span>3</span>
+                    <strong>Confirm Cancellation</strong>
+                </div>
+            </div>
+
+            <article class="manage-card">
+                <p class="manage-eyebrow">YOUR COOKIEGRAM PAYMENT</p>
+                <h2>Refund Breakdown</h2>
+
+                <div class="manage-price-row">
+                    <span>Original Order Amount</span>
+                    <strong th:text="${'$' + #numbers.formatDecimal(order.subtotal,1,2)}"></strong>
+                </div>
+
+                <div class="manage-price-row">
+                    <span>HST</span>
+                    <strong th:text="${'$' + #numbers.formatDecimal(order.hstAmount,1,2)}"></strong>
+                </div>
+
+                <div class="manage-price-row">
+                    <span>Delivery Fees</span>
+                    <strong th:text="${'$' + #numbers.formatDecimal(order.deliveryFee,1,2)}"></strong>
+                </div>
+
+                <div class="manage-total refund-total">
+                    <div>
+                        <small>TOTAL REFUND AMOUNT</small>
+                        <p>Full amount eligible for refund</p>
+                    </div>
+                    <strong th:text="${refundAmount != null ? '$' + #numbers.formatDecimal(refundAmount,1,2) : 'Unavailable'}"></strong>
+                </div>
+            </article>
+
+            <form id="refund-form"
+                  method="post"
+                  th:action="@{/review-cancellation}"
+                  novalidate>
+
+                <input type="hidden"
+                       name="orderNumber"
+                       th:value="${order.orderNumber}">
+
+                <article class="manage-card">
+                    <p class="manage-eyebrow">SECURE PAYMENT INFORMATION</p>
+                    <h2>Refund Payment Method</h2>
+
+                    <p class="refund-description">
+                        Your refund will be returned through the supported original payment method.
+                    </p>
+
+                    <div class="refund-original-payment">
+                        <div>
+                            <small>ORIGINAL PAYMENT METHOD</small>
+                            <strong th:text="${order.paymentMethod != null ? order.paymentMethod : 'Unavailable'}"></strong>
+                        </div>
+                        <div>
+                            <small>PAYMENT STATUS</small>
+                            <strong th:text="${order.paymentStatus}"></strong>
+                        </div>
+                    </div>
+
+                    <fieldset class="refund-method-options">
+                        <legend>Confirm Refund Method</legend>
+
+                        <label class="refund-method-option"
+                               th:if="${refundMethod != null}">
+
+                            <input type="radio"
+                                   name="refundMethod"
+                                   th:value="${refundMethod}"
+                                   required>
+
+                            <div>
+                                <strong th:text="${refundMethod}"></strong>
+                                <p>Refund to your supported original payment method.</p>
+                            </div>
+
+                        </label>
+                    </fieldset>
+
+                    <div class="manage-error"
+                         th:if="${refundMethod == null}">
+                        We’re unable to retrieve your payment information.
+                    </div>
+
+                    <div class="manage-notice green">
+                        <strong>Your Payment Information Is Secure</strong>
+                        <p>You do not need to provide your full card number or banking information to request this refund.</p>
+                    </div>
+                </article>
+
+                <div class="manage-notice yellow">
+                    <strong>Your Order Has Not Been Cancelled Yet</strong>
+                    <p>Review your refund information before proceeding to the final cancellation confirmation.</p>
+                </div>
+
+                <div id="refund-error"
+                     class="manage-error"
+                     role="alert"
+                     hidden>
+                </div>
+
+                <div class="manage-error"
+                     role="alert"
+                     th:if="${errorMessage != null}"
+                     th:text="${errorMessage}">
+                </div>
+
+                <button class="manage-primary"
+                        type="submit"
+                        th:disabled="${refundMethod == null or refundAmount == null}">
+                    CONTINUE <span>→</span>
+                </button>
+
+            </form>
+
+            <a class="manage-secondary"
+               th:href="@{/cancellation-reason(orderNumber=${order.orderNumber})}">
+                ← BACK
+            </a>
+
+            <a class="manage-text-link"
+               th:href="@{/order-confirmation(orderNumber=${order.orderNumber})}">
+                KEEP MY ORDER
+            </a>
+
+        </div>
+    </section>
+</main>
+
+<footer class="manage-footer">
+    <div>
+        <strong>CookieGram</strong>
+        <p>Personalized cookies for special moments.</p>
+    </div>
+    <p>Pizza-sized chocolate chip cookies with personalized icing messages.</p>
+</footer>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const form = document.getElementById("refund-form");
+    const error = document.getElementById("refund-error");
+
+    form.addEventListener("submit", function (event) {
+        const method = form.querySelector(
+            'input[name="refundMethod"]:checked'
+        );
+
+        if (!method) {
+            event.preventDefault();
+            error.textContent = "Please select a valid refund method.";
+            error.hidden = false;
+        }
+    });
+
+    form.addEventListener("change", function () {
+        error.hidden = true;
+    });
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,122 @@
+
+.refund-total {
+    background: #dce8cf;
+}
+
+.refund-total > strong {
+    color: #435a3a;
+}
+
+.refund-description {
+    margin: 0 0 25px;
+    color: #806f68;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.refund-original-payment {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.refund-original-payment > div {
+    padding: 22px;
+    background: #fff8f2;
+    border-radius: 10px;
+}
+
+.refund-original-payment small {
+    display: block;
+    margin-bottom: 10px;
+    color: #806f68;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 1px;
+}
+
+.refund-original-payment strong {
+    color: #38284d;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+
+.refund-method-options {
+    min-width: 0;
+    padding: 0;
+    margin: 0;
+    border: none;
+}
+
+.refund-method-options legend {
+    margin-bottom: 16px;
+    color: #38284d;
+    font-size: 14px;
+    font-weight: 900;
+}
+
+.refund-method-option {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 22px;
+    background: #fffaf4;
+    border: 2px solid #d9c8eb;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+.refund-method-option input {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    accent-color: #c72f4d;
+}
+
+.refund-method-option strong {
+    color: #38284d;
+    font-size: 14px;
+}
+
+.refund-method-option p {
+    margin: 8px 0 0;
+    color: #806f68;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.refund-method-option:hover,
+.refund-method-option:has(input:checked) {
+    background: #f3cccc;
+    border-color: #c72f4d;
+}
+
+.refund-method-option:focus-within {
+    outline: 2px solid #c72f4d;
+    outline-offset: 3px;
+}
+
+.manage-primary:disabled {
+    background: #a99ba5;
+    border-color: #a99ba5;
+    box-shadow: none;
+    cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+    .refund-original-payment {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .refund-method-option {
+        padding: 16px;
+        gap: 12px;
+    }
+
+    .refund-method-option strong {
+        font-size: 13px;
+    }
+}

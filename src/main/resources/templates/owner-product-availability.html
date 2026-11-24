@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Availability | CookieGram</title>
+    <link rel="stylesheet" href="/css/owner-product-availability.css">
+</head>
+<body>
+
+<header>
+    <a href="/owner" class="logo">CookieGram</a>
+    <strong>OWNER / ADMIN</strong>
+    <a href="/owner">DASHBOARD</a>
+</header>
+
+<section class="hero">
+    <p>COOKIEGRAM BUSINESS MANAGEMENT</p>
+    <h1>Product <span>Availability</span></h1>
+    <p>Manage individual product availability and inventory restrictions.</p>
+    <a href="/owner" class="button">← BACK TO DASHBOARD</a>
+</section>
+
+<main>
+
+    <div class="summary">
+        <article>
+            Total Products
+            <strong>—</strong>
+        </article>
+
+        <article>
+            Available Products
+            <strong>—</strong>
+        </article>
+
+        <article>
+            Unavailable Products
+            <strong>—</strong>
+        </article>
+
+        <article>
+            Inventory Restrictions
+            <strong>—</strong>
+        </article>
+    </div>
+
+    <section class="panel">
+
+        <div class="heading">
+            <h2>Manage Product Availability</h2>
+            <button onclick="location.reload()">REFRESH</button>
+        </div>
+
+        <form class="grid" onsubmit="searchProducts(event)">
+
+            <label>Search Product
+                <input type="search" id="search"
+                       placeholder="Enter product name">
+            </label>
+
+            <label>Category
+                <select id="category">
+                    <option>All Categories</option>
+                    <option>Cookie Pizza</option>
+                    <option>Cookies</option>
+                    <option>Gift Products</option>
+                </select>
+            </label>
+
+            <label>Availability
+                <select id="availability">
+                    <option>All Products</option>
+                    <option>Available</option>
+                    <option>Unavailable</option>
+                    <option>Manually Disabled</option>
+                    <option>Inventory Restricted</option>
+                </select>
+            </label>
+
+            <label>Sort By
+                <select id="sort">
+                    <option>Name: A–Z</option>
+                    <option>Name: Z–A</option>
+                    <option>Price: Low to High</option>
+                    <option>Price: High to Low</option>
+                </select>
+            </label>
+
+            <button type="submit">SEARCH</button>
+
+            <button type="reset" class="secondary"
+                    onclick="clearMessage()">CLEAR FILTERS</button>
+
+        </form>
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Photo</th>
+                        <th>Product Name</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Inventory Status</th>
+                        <th>Availability</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td colspan="7" id="tableMessage">
+                            Product availability records are not connected yet.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Product Availability Control</h2>
+
+        <form onsubmit="reviewAvailability(event)">
+
+            <div class="grid">
+
+                <label>Select Product
+                    <select id="product" required>
+                        <option value="">Select Product</option>
+                    </select>
+                </label>
+
+                <label>Current Availability
+                    <input value="Unavailable" readonly>
+                </label>
+
+                <label>Inventory Verification
+                    <input value="Awaiting verification" readonly>
+                </label>
+
+                <label>Requested Availability
+                    <select id="requestedStatus">
+                        <option value="ON">ON — Available</option>
+                        <option value="OFF">OFF — Unavailable</option>
+                    </select>
+                </label>
+
+                <label class="full">Reason for Availability Change
+                    <textarea id="reason"
+                              placeholder="Enter an optional reason"></textarea>
+                </label>
+
+            </div>
+
+            <div class="notice" id="availabilityNotice">
+                Products can only be activated when sufficient inventory
+                and required ingredients are available.
+            </div>
+
+            <div class="actions">
+                <button type="submit">REVIEW CHANGES</button>
+                <button type="reset" class="secondary">CANCEL</button>
+            </div>
+
+        </form>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Availability Rules</h2>
+
+        <div class="rules">
+
+            <article>
+                <h3>Manual Product OFF</h3>
+                <p>
+                    Products manually switched OFF remain unavailable
+                    until the Owner/Admin enables them again.
+                </p>
+            </article>
+
+            <article>
+                <h3>Inventory Restrictions</h3>
+                <p>
+                    Products with insufficient required ingredients
+                    cannot be activated.
+                </p>
+            </article>
+
+            <article>
+                <h3>Restocking</h3>
+                <p>
+                    Restocking does not override a manually disabled
+                    product.
+                </p>
+            </article>
+
+            <article>
+                <h3>Existing Orders</h3>
+                <p>
+                    Existing confirmed orders remain available for
+                    preparation and fulfillment.
+                </p>
+            </article>
+
+        </div>
+
+        <div class="actions">
+            <a href="/owner/inventory" class="button">
+                MANAGE INVENTORY
+            </a>
+
+            <a href="/owner/products" class="button secondary">
+                MANAGE PRODUCT DETAILS
+            </a>
+        </div>
+
+    </section>
+
+</main>
+
+<dialog id="confirmationDialog">
+
+    <h2>Confirm Availability Change</h2>
+
+    <p id="confirmationMessage"></p>
+
+    <p>
+        Product availability and inventory must be verified before
+        applying this change.
+    </p>
+
+    <div class="actions">
+        <button disabled>CONFIRM CHANGE</button>
+
+        <button class="secondary"
+                onclick="confirmationDialog.close()">CANCEL</button>
+    </div>
+
+</dialog>
+
+<footer>CookieGram — Product Availability</footer>
+
+<script>
+    const requestedStatus = document.getElementById("requestedStatus");
+    const availabilityNotice = document.getElementById("availabilityNotice");
+
+    requestedStatus.addEventListener("change", function () {
+        if (this.value === "OFF") {
+            availabilityNotice.textContent =
+                "Switching this product OFF prevents new customer orders. Restocking will not override this manual setting.";
+        } else {
+            availabilityNotice.textContent =
+                "Products can only be activated when sufficient inventory and required ingredients are available.";
+        }
+    });
+
+    function searchProducts(event) {
+        event.preventDefault();
+
+        document.getElementById("tableMessage").textContent =
+            "Product records must be loaded before searching.";
+    }
+
+    function clearMessage() {
+        document.getElementById("tableMessage").textContent =
+            "Product availability records are not connected yet.";
+    }
+
+    function reviewAvailability(event) {
+        event.preventDefault();
+
+        document.getElementById("confirmationMessage").textContent =
+            "Requested product availability: " + requestedStatus.value;
+
+        document.getElementById("confirmationDialog").showModal();
+    }
+</script>
+
+</body>
+</html>

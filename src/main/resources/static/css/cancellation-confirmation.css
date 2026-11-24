@@ -1,0 +1,165 @@
+
+.confirmation-hero {
+    padding-top: 65px;
+    padding-bottom: 70px;
+}
+
+.cancellation-success-icon,
+.cancellation-unavailable-icon {
+    width: 80px;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 28px;
+    background: #ffffff;
+    border-radius: 50%;
+    font-size: 36px;
+    font-weight: 700;
+}
+
+.cancellation-success-icon {
+    color: #63804e;
+    border: 4px solid #63804e;
+    box-shadow: 5px 5px 0 rgba(99, 128, 78, 0.18);
+}
+
+.cancellation-unavailable-icon {
+    color: #c72f4d;
+    border: 4px solid #c72f4d;
+    box-shadow: 5px 5px 0 rgba(199, 47, 77, 0.18);
+}
+
+.manage-order-number .cancelled-status-badge {
+    background: #f3cccc;
+    color: #b32843;
+}
+
+.confirmation-details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.confirmation-detail {
+    padding: 22px;
+    background: #fff8f2;
+    border-radius: 10px;
+}
+
+.confirmation-detail.full-width {
+    grid-column: 1 / -1;
+}
+
+.confirmation-detail small {
+    display: block;
+    margin-bottom: 10px;
+    color: #806f68;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 1px;
+}
+
+.confirmation-detail strong {
+    display: block;
+    color: #38284d;
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.confirmation-detail .cancelled-text {
+    color: #c72f4d;
+}
+
+.cancellation-next-section {
+    padding: 70px 25px;
+    background: #dce8cf;
+}
+
+.cancellation-next-container {
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+.cancellation-next-container > p {
+    margin: 0 0 12px;
+    color: #63804e;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 2px;
+}
+
+.cancellation-next-container > h2 {
+    margin: 0 0 35px;
+    color: #38284d;
+    font-size: 36px;
+    letter-spacing: -1px;
+}
+
+.cancellation-next-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.cancellation-next-grid article {
+    padding: 28px;
+    background: #ffffff;
+    border-radius: 14px;
+}
+
+.cancellation-next-grid article > span {
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f7df4f;
+    color: #4a2c25;
+    border-radius: 50%;
+    font-size: 11px;
+    font-weight: 900;
+}
+
+.cancellation-next-grid h3 {
+    margin: 22px 0 12px;
+    color: #38284d;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 1px;
+}
+
+.cancellation-next-grid p {
+    margin: 0;
+    color: #61705b;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+@media (max-width: 600px) {
+    .confirmation-details-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .confirmation-detail {
+        padding: 17px;
+    }
+
+    .cancellation-next-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .cancellation-next-container > h2 {
+        font-size: 28px;
+    }
+
+    .cancellation-success-icon,
+    .cancellation-unavailable-icon {
+        width: 65px;
+        height: 65px;
+        font-size: 28px;
+    }
+}

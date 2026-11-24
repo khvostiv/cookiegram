@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Management | CookieGram</title>
+    <link rel="stylesheet" href="/css/owner-staff.css">
+</head>
+<body>
+
+<header>
+    <a class="logo" href="/owner">CookieGram</a>
+    <strong>OWNER / ADMIN</strong>
+    <a href="/owner">DASHBOARD</a>
+</header>
+
+<section class="hero">
+    <p>COOKIEGRAM BUSINESS MANAGEMENT</p>
+    <h1>Staff <span>Management</span></h1>
+    <p>Manage employee accounts, responsibilities and permissions.</p>
+    <a class="button" href="/owner">← BACK TO DASHBOARD</a>
+</section>
+
+<main>
+
+    <div class="summary">
+        <article>Total Staff<strong>—</strong></article>
+        <article>Active Staff<strong>—</strong></article>
+        <article>Inactive Staff<strong>—</strong></article>
+        <article>Pending Assignments<strong>—</strong></article>
+    </div>
+
+    <section class="panel">
+        <div class="heading">
+            <h2>Staff Directory</h2>
+            <button onclick="staffDialog.showModal()">+ ADD STAFF</button>
+        </div>
+
+        <form class="grid" onsubmit="event.preventDefault()">
+            <label>Search Staff
+                <input type="search" placeholder="Name or email">
+            </label>
+            <label>Role
+                <select>
+                    <option>All Roles</option>
+                    <option>Admin</option>
+                    <option>Baker</option>
+                    <option>Order-Taking Staff</option>
+                    <option>Delivery Staff</option>
+                </select>
+            </label>
+            <label>Status
+                <select>
+                    <option>All Statuses</option>
+                    <option>Active</option>
+                    <option>Inactive</option>
+                </select>
+            </label>
+            <label>Sort By
+                <select>
+                    <option>Name: A–Z</option>
+                    <option>Name: Z–A</option>
+                    <option>Newest First</option>
+                    <option>Oldest First</option>
+                </select>
+            </label>
+            <button type="submit">SEARCH</button>
+            <button type="reset" class="secondary">CLEAR FILTERS</button>
+        </form>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Staff ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Assignments</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td colspan="7">Staff records are not connected yet.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Staff Account Management</h2>
+
+        <div class="grid">
+            <label>Select Staff Member
+                <select>
+                    <option>Select Staff</option>
+                </select>
+            </label>
+            <label>Current Account Status
+                <input readonly value="Unavailable">
+            </label>
+        </div>
+
+        <div class="actions">
+            <button disabled>VIEW DETAILS</button>
+            <button disabled>EDIT STAFF</button>
+            <button disabled>ACTIVATE</button>
+            <button disabled>DEACTIVATE</button>
+            <button disabled>REMOVE STAFF</button>
+        </div>
+
+        <div class="notice">
+            Existing assignments must be reviewed before deactivating
+            or removing staff. Historical order records must be preserved.
+        </div>
+    </section>
+
+</main>
+
+<dialog id="staffDialog">
+    <h2>Add Staff Member</h2>
+
+    <form onsubmit="reviewStaff(event)">
+        <div class="grid">
+            <label>First Name
+                <input required>
+            </label>
+            <label>Last Name
+                <input required>
+            </label>
+            <label>Email
+                <input type="email" required>
+            </label>
+            <label>Phone Number
+                <input type="tel" pattern="[0-9]{10}" required>
+            </label>
+            <label>Staff Role
+                <select required>
+                    <option value="">Select Role</option>
+                    <option>Admin</option>
+                    <option>Baker</option>
+                    <option>Order-Taking Staff</option>
+                    <option>Delivery Staff</option>
+                </select>
+            </label>
+            <label>Account Status
+                <select>
+                    <option>Active</option>
+                    <option>Inactive</option>
+                </select>
+            </label>
+        </div>
+
+        <h3>Role Permissions</h3>
+
+        <div class="permissions">
+            <label><input type="checkbox"> Manage Orders</label>
+            <label><input type="checkbox"> Manage Preparation</label>
+            <label><input type="checkbox"> Manage Delivery</label>
+            <label><input type="checkbox"> Respond to Customer Inquiries</label>
+            <label><input type="checkbox"> Manage Authorized Business Settings</label>
+        </div>
+
+        <div class="actions">
+            <button type="submit">REVIEW STAFF ACCOUNT</button>
+            <button type="button" class="secondary"
+                    onclick="staffDialog.close()">CANCEL</button>
+        </div>
+
+        <p id="staffMessage" role="status"></p>
+    </form>
+</dialog>
+
+<footer>CookieGram — Staff Management</footer>
+
+<script>
+    function reviewStaff(event) {
+        event.preventDefault();
+        document.getElementById("staffMessage").textContent =
+            "Account details are ready for review. Account creation and permissions require server verification.";
+    }
+</script>
+
+</body>
+</html>

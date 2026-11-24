@@ -1,0 +1,134 @@
+
+.cancel-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.cancel-summary-field {
+    padding: 22px;
+    background: #fff8f2;
+    border-radius: 10px;
+}
+
+.cancel-summary-field.full-width {
+    grid-column: 1 / -1;
+}
+
+.cancel-summary-field small {
+    display: block;
+    margin-bottom: 10px;
+    color: #806f68;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 1px;
+}
+
+.cancel-summary-field strong {
+    display: block;
+    color: #38284d;
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.cancellation-refund-total {
+    background: #dce8cf;
+}
+
+.cancellation-refund-total > strong {
+    color: #435a3a;
+}
+
+.cancellation-warning {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    gap: 20px;
+    align-items: start;
+    margin: 30px 0;
+    padding: 28px;
+    background: #f3cccc;
+    border: 1px solid #c72f4d;
+    border-radius: 12px;
+}
+
+.cancellation-warning-icon {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffffff;
+    color: #c72f4d;
+    border-radius: 50%;
+    font-size: 26px;
+    font-weight: 900;
+}
+
+.cancellation-warning h3 {
+    margin: 0 0 12px;
+    color: #b32843;
+    font-size: 20px;
+    line-height: 1.4;
+}
+
+.cancellation-warning strong {
+    color: #b32843;
+    font-size: 14px;
+}
+
+.cancellation-warning p {
+    margin: 12px 0 0;
+    color: #8d4a59;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.keep-order-button {
+    background: #dce8cf;
+    color: #435a3a;
+    border-color: #63804e;
+}
+
+.keep-order-button:hover {
+    background: #63804e;
+    color: #ffffff;
+}
+
+.manage-primary:disabled {
+    background: #a99ba5;
+    border-color: #a99ba5;
+    box-shadow: none;
+    cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+    .cancel-summary-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .cancel-summary-field {
+        padding: 17px;
+    }
+
+    .cancellation-warning {
+        padding: 20px;
+        grid-template-columns: 35px 1fr;
+        gap: 12px;
+    }
+
+    .cancellation-warning-icon {
+        width: 35px;
+        height: 35px;
+        font-size: 20px;
+    }
+
+    .cancellation-warning h3 {
+        font-size: 17px;
+    }
+
+    .cancellation-warning p {
+        font-size: 12px;
+    }
+}

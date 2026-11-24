@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Status Management | CookieGram</title>
+    <link rel="stylesheet" href="/css/owner-payment-status.css">
+</head>
+<body>
+
+<header>
+    <a href="/owner" class="logo">CookieGram</a>
+    <strong>OWNER / ADMIN</strong>
+    <a href="/owner">DASHBOARD</a>
+</header>
+
+<section class="hero">
+    <p>COOKIEGRAM BUSINESS MANAGEMENT</p>
+    <h1>Payment Status <span>Management</span></h1>
+    <p>Monitor customer payments, transaction records and eligible refunds.</p>
+    <a href="/owner" class="button">← BACK TO DASHBOARD</a>
+</section>
+
+<main>
+
+    <div class="summary">
+
+        <article>Total Transactions<strong>—</strong></article>
+
+        <article>Paid<strong>—</strong></article>
+
+        <article>Unpaid<strong>—</strong></article>
+
+        <article>Pending<strong>—</strong></article>
+
+        <article>Failed<strong>—</strong></article>
+
+        <article>Refunded<strong>—</strong></article>
+
+    </div>
+
+    <section class="panel">
+
+        <div class="heading">
+
+            <h2>Customer Payment Records</h2>
+
+            <button class="secondary" onclick="location.reload()">
+                REFRESH PAYMENT STATUS
+            </button>
+
+        </div>
+
+        <form class="grid" onsubmit="searchPayments(event)">
+
+            <label>Search Payment
+                <input type="search"
+                       placeholder="Order number, customer or transaction ID">
+            </label>
+
+            <label>Payment Status
+                <select id="statusFilter">
+                    <option value="all">All Statuses</option>
+                    <option value="paid">Paid</option>
+                    <option value="unpaid">Unpaid</option>
+                    <option value="pending">Pending</option>
+                    <option value="failed">Failed</option>
+                    <option value="refunded">Refunded</option>
+                    <option value="partial">Partially Refunded</option>
+                </select>
+            </label>
+
+            <label>Payment Method
+                <select>
+                    <option>All Methods</option>
+                    <option>Online Card</option>
+                    <option>Pay at Pickup</option>
+                    <option>Apple Pay</option>
+                    <option>Google Pay</option>
+                </select>
+            </label>
+
+            <label>Order Type
+                <select>
+                    <option>All Orders</option>
+                    <option>Regular Order</option>
+                    <option>Bulk Order</option>
+                </select>
+            </label>
+
+            <label>From Date
+                <input type="date" id="fromDate">
+            </label>
+
+            <label>To Date
+                <input type="date" id="toDate">
+            </label>
+
+            <label>Sort By
+                <select>
+                    <option>Newest First</option>
+                    <option>Oldest First</option>
+                    <option>Amount: Highest</option>
+                    <option>Amount: Lowest</option>
+                    <option>Customer: A–Z</option>
+                </select>
+            </label>
+
+            <div class="actions">
+
+                <button type="submit">SEARCH</button>
+
+                <button type="reset" class="secondary"
+                        onclick="clearFilters()">CLEAR FILTERS</button>
+
+            </div>
+
+        </form>
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Order Number</th>
+                        <th>Customer</th>
+                        <th>Transaction ID</th>
+                        <th>Order Total</th>
+                        <th>Amount Paid</th>
+                        <th>Payment Method</th>
+                        <th>Payment Date</th>
+                        <th>Payment Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td colspan="9" id="paymentMessage">
+                            Payment transaction records are not connected yet.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Payment Transaction Details</h2>
+
+        <label>Select Order or Transaction
+            <select>
+                <option value="">Select Transaction</option>
+            </select>
+        </label>
+
+        <div class="details-grid">
+
+            <article class="detail-card">
+
+                <h3>Order Information</h3>
+
+                <div class="detail-row">
+                    <span>Order Number</span>
+                    <strong>—</strong>
+                </div>
+
+                <div class="detail-row">
+                    <span>Customer Name</span>
+                    <strong>—</strong>
+                </div>
+
+                <div class="detail-row">
+                    <span>Order Type</span>
+                    <strong>—</strong>
+                </div>
+
+                <div class="detail-row">
+                    <span>Order Status</span>
+                    <strong>—</strong>
+                </div>
+
+                <div class="detail-row">
+                    <span>Order Date</span>
+                    <strong>—</strong>
+                </div>
+
+            </article>
+
+            <article class="detail-card">
+
+                <h3>Transaction Information</h3>
+
+                <div class="detail-row">
+                    <span>Transaction Reference</span>
+                    <strong>—</strong>
+                </div>
+
+                <div class="detail-row">
+                    <span>Payment Method</span>
+                    <strong>—</strong>
+                </div>
+
+                <div class="detail-row">
+                    <span>Payment Status</span>
+                    <strong>—</strong>
+                </div>
+
+                <div class="detail-row">
+                    <span>Payment Date</span>
+                    <strong>—</strong>
+                </div>
+
+                <div class="detail-row">
+                    <span>Payment Verification</span>
+                    <strong>Pending</strong>
+                </div>
+
+            </article>
+
+        </div>
+
+        <article class="amount-card">
+
+            <h3>Payment Breakdown</h3>
+
+            <div class="detail-row">
+                <span>Subtotal</span>
+                <strong>—</strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Discount</span>
+                <strong>—</strong>
+            </div>
+
+            <div class="detail-row">
+                <span>HST</span>
+                <strong>—</strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Delivery Fee</span>
+                <strong>—</strong>
+            </div>
+
+            <div class="detail-row total">
+                <span>Total Order Amount</span>
+                <strong>—</strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Amount Paid</span>
+                <strong>—</strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Outstanding Amount</span>
+                <strong>—</strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Previously Refunded</span>
+                <strong>—</strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Remaining Refundable Amount</span>
+                <strong>—</strong>
+            </div>
+
+        </article>
+
+        <div class="actions">
+
+            <button disabled>VIEW TRANSACTION</button>
+
+            <button disabled>VERIFY PAYMENT</button>
+
+            <button disabled>RECORD PICKUP PAYMENT</button>
+
+            <button onclick="refundDialog.showModal()">
+                REVIEW REFUND OPTIONS
+            </button>
+
+        </div>
+
+        <div class="notice">
+            Online payment statuses must be verified through Stripe.
+            Payment at pickup can only be recorded after the payment
+            has actually been received.
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Refund History</h2>
+
+        <form class="grid" onsubmit="searchRefunds(event)">
+
+            <label>Search Refund
+                <input type="search"
+                       placeholder="Refund reference or order number">
+            </label>
+
+            <label>Refund Status
+                <select>
+                    <option>All Statuses</option>
+                    <option>Pending</option>
+                    <option>Processing</option>
+                    <option>Completed</option>
+                    <option>Failed</option>
+                </select>
+            </label>
+
+            <label>Sort By
+                <select>
+                    <option>Newest First</option>
+                    <option>Oldest First</option>
+                    <option>Amount: Highest</option>
+                    <option>Amount: Lowest</option>
+                </select>
+            </label>
+
+            <div class="actions">
+
+                <button type="submit">SEARCH REFUNDS</button>
+
+                <button type="reset" class="secondary"
+                        onclick="clearRefunds()">CLEAR FILTERS</button>
+
+            </div>
+
+        </form>
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Refund Reference</th>
+                        <th>Order Number</th>
+                        <th>Original Payment</th>
+                        <th>Refund Amount</th>
+                        <th>Refund Method</th>
+                        <th>Refund Reason</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td colspan="9" id="refundMessage">
+                            Refund records are not connected yet.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Payment Status Reference</h2>
+
+        <div class="status-grid">
+
+            <article>
+                <span class="pill paid">PAID</span>
+                <p>The required payment has been received and verified.</p>
+            </article>
+
+            <article>
+                <span class="pill unpaid">UNPAID</span>
+                <p>No verified payment has been received.</p>
+            </article>
+
+            <article>
+                <span class="pill pending">PENDING</span>
+                <p>Payment is awaiting processing or verification.</p>
+            </article>
+
+            <article>
+                <span class="pill failed">FAILED</span>
+                <p>The payment attempt was unsuccessful.</p>
+            </article>
+
+            <article>
+                <span class="pill refunded">REFUNDED</span>
+                <p>The applicable payment has been refunded.</p>
+            </article>
+
+            <article>
+                <span class="pill partial">PARTIALLY REFUNDED</span>
+                <p>Only part of the original payment has been refunded.</p>
+            </article>
+
+        </div>
+
+        <div class="notice">
+            Authorized staff may view payment status according to their
+            permissions. Financial transaction management and refund
+            processing remain restricted to authorized Owner/Admin accounts.
+        </div>
+
+        <div class="actions">
+
+            <a href="/owner/payment-management" class="button">
+                MANAGE PAYMENT SETTINGS
+            </a>
+
+            <a href="/owner#employee-orders" class="button secondary">
+                VIEW ORDER MANAGEMENT
+            </a>
+
+        </div>
+
+    </section>
+
+</main>
+
+<dialog id="refundDialog">
+
+    <h2>Review Refund Options</h2>
+
+    <div class="notice">
+        Refund eligibility, original payment amount and previous refunds
+        must be verified before a refund can be processed.
+    </div>
+
+    <form onsubmit="previewRefund(event)">
+
+        <div class="grid">
+
+            <label>Order Number
+                <input id="refundOrder" required>
+            </label>
+
+            <label>Original Payment Status
+                <input value="Awaiting verification" readonly>
+            </label>
+
+            <label>Original Amount Paid
+                <input value="Not verified" readonly>
+            </label>
+
+            <label>Remaining Refundable Amount
+                <input value="Not verified" readonly>
+            </label>
+
+            <label>Refund Type
+                <select id="refundType">
+                    <option value="full">Full Refund</option>
+                    <option value="partial">Partial Refund</option>
+                </select>
+            </label>
+
+            <label id="refundAmountField" hidden>
+                Requested Refund Amount ($)
+                <input type="number" id="refundAmount"
+                       min="0.01" step="0.01">
+            </label>
+
+            <label class="full">Refund Method
+                <input value="Original eligible payment method" readonly>
+            </label>
+
+            <label class="full">Refund Reason
+                <select id="refundReason" required>
+                    <option value="">Select Reason</option>
+                    <option>Customer Order Cancellation</option>
+                    <option>Order Modification</option>
+                    <option>Duplicate Payment</option>
+                    <option>Incorrect Charge</option>
+                    <option>Product or Service Issue</option>
+                    <option>Other</option>
+                </select>
+            </label>
+
+            <label class="full">Additional Notes
+                <textarea id="refundNotes"
+                          placeholder="Enter additional refund details"></textarea>
+            </label>
+
+        </div>
+
+        <div class="actions">
+
+            <button type="submit">REVIEW REFUND REQUEST</button>
+
+            <button type="button" class="secondary"
+                    onclick="refundDialog.close()">CANCEL</button>
+
+        </div>
+
+    </form>
+
+    <section class="refund-preview" id="refundPreview" hidden>
+
+        <h3>Refund Request Preview</h3>
+
+        <p id="previewOrder"></p>
+
+        <p id="previewType"></p>
+
+        <p id="previewAmount"></p>
+
+        <p id="previewReason"></p>
+
+        <p id="previewNotes"></p>
+
+        <div class="warning">
+            No refund has been processed. Unpaid orders cannot receive
+            payment refunds. The refund amount cannot exceed the verified
+            remaining refundable balance.
+        </div>
+
+        <div class="actions">
+
+            <button disabled>CONFIRM REFUND</button>
+
+            <button class="secondary"
+                    onclick="refundPreview.hidden=true">BACK TO EDIT</button>
+
+        </div>
+
+    </section>
+
+</dialog>
+
+<footer>CookieGram — Payment Status Management</footer>
+
+<script>
+    function searchPayments(event) {
+
+        event.preventDefault();
+
+        const from = document.getElementById("fromDate").value;
+        const to = document.getElementById("toDate").value;
+
+        const message = document.getElementById("paymentMessage");
+
+        if (from && to && to < from) {
+
+            message.textContent =
+                "The end date cannot be before the start date.";
+
+            return;
+        }
+
+        message.textContent =
+            "Payment records must be loaded before searching.";
+    }
+
+    function clearFilters() {
+
+        document.getElementById("paymentMessage").textContent =
+            "Payment transaction records are not connected yet.";
+    }
+
+    function searchRefunds(event) {
+
+        event.preventDefault();
+
+        document.getElementById("refundMessage").textContent =
+            "Refund records must be loaded before searching.";
+    }
+
+    function clearRefunds() {
+
+        document.getElementById("refundMessage").textContent =
+            "Refund records are not connected yet.";
+    }
+
+    const refundType = document.getElementById("refundType");
+    const refundAmount = document.getElementById("refundAmount");
+
+    function updateRefundFields() {
+
+        const partial = refundType.value === "partial";
+
+        document.getElementById("refundAmountField").hidden = !partial;
+
+        refundAmount.required = partial;
+        refundAmount.disabled = !partial;
+
+        document.getElementById("refundPreview").hidden = true;
+    }
+
+    refundType.addEventListener("change", updateRefundFields);
+
+    updateRefundFields();
+
+    function previewRefund(event) {
+
+        event.preventDefault();
+
+        document.getElementById("previewOrder").textContent =
+            "Order number: " +
+            document.getElementById("refundOrder").value;
+
+        document.getElementById("previewType").textContent =
+            "Refund type: " +
+            (refundType.value === "full"
+                ? "Full Refund" : "Partial Refund");
+
+        document.getElementById("previewAmount").textContent =
+            "Requested amount: " +
+            (refundType.value === "full"
+                ? "Subject to verified refundable balance"
+                : "$" + Number(refundAmount.value).toFixed(2));
+
+        document.getElementById("previewReason").textContent =
+            "Reason: " +
+            document.getElementById("refundReason").value;
+
+        document.getElementById("previewNotes").textContent =
+            "Notes: " +
+            (document.getElementById("refundNotes").value || "None");
+
+        document.getElementById("refundPreview").hidden = false;
+    }
+
+    const requestedStatus =
+        new URLSearchParams(window.location.search).get("status");
+
+    if ([
+        "paid", "unpaid", "pending",
+        "failed", "refunded", "partial"
+    ].includes(requestedStatus)) {
+
+        document.getElementById("statusFilter").value = requestedStatus;
+    }
+</script>
+
+</body>
+</html>

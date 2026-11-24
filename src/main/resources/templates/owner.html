@@ -1,430 +1,736 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Owner Order Management | CookieGram</title>
-
-<link rel="stylesheet" th:href="@{/css/owner.css}" href="/css/owner.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Owner Dashboard | CookieGram</title>
+    <link rel="stylesheet" th:href="@{/css/owner.css}" href="/css/owner.css">
 </head>
 
 <body class="employee-page">
 
-	<!-- =========================================
-         OWNER / ADMIN HEADER
-         ========================================= -->
-	<header class="employee-header">
+<header class="employee-header">
+    <div class="employee-header-inner">
+
+        <div class="owner-header-left">
+            <button type="button" id="menuButton"
+                    class="owner-menu-button"
+                    aria-label="Open management menu"
+                    aria-controls="ownerMenu"
+                    aria-expanded="false">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <a href="/owner" class="employee-logo">CookieGram</a>
+        </div>
+
+        <div class="employee-header-center">OWNER / ADMIN</div>
+
+        <nav class="employee-navigation">
+            <a href="/owner">DASHBOARD</a>
 
-		<div class="employee-header-inner">
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="employee-logout">
+                    LOGOUT
+                </button>
+            </form>
+        </nav>
 
-			<a th:href="@{/owner}" href="/owner" class="employee-logo">
-				CookieGram </a>
+    </div>
+</header>
 
-			<div class="employee-header-center">OWNER / ADMIN</div>
+<dialog id="ownerMenu" class="owner-sidebar">
 
-			<nav class="employee-navigation" aria-label="Owner navigation">
+    <div class="sidebar-heading">
+        <strong>Business Management</strong>
 
-				<a href="#employee-orders"> ORDERS </a>
+        <button type="button" id="closeMenu"
+                class="close-button" aria-label="Close menu">
+            &times;
+        </button>
+    </div>
 
-				<form th:action="@{/logout}" action="/logout" method="post"
-					class="employee-logout-form">
+    <nav class="sidebar-links" aria-label="Business management">
 
-					<button type="submit" class="employee-logout">LOGOUT</button>
+        <a href="/owner" id="dashboardLink">Dashboard</a>
 
-				</form>
+        <a href="/owner#employee-orders">
+            Order Management and Tracking
+        </a>
 
-			</nav>
+        <a href="/owner/bulk-orders">
+            Bulk Order Management
+        </a>
 
-		</div>
+        <a href="/owner/staff">
+            Staff Management
+        </a>
 
-	</header>
+        <a href="/owner/products">
+            Product Management
+        </a>
 
+        <a href="/owner/product-availability">
+            Product Availability
+        </a>
 
-	<main>
+        <a href="/owner/inventory">
+            Inventory Management
+        </a>
 
-		<!-- =========================================
-             ORDER MANAGEMENT HERO
-             ========================================= -->
-		<section class="employee-welcome">
+        <a href="/owner/promotions">
+            Promotions and Flash Sales
+        </a>
 
-			<div class="employee-welcome-content">
+        <a href="/owner/business-hours">
+            Business Hours, Closures and Time
+        </a>
 
-				<p class="employee-eyebrow">COOKIEGRAM OWNER</p>
+        <a href="/owner/payment-management">
+            Payment Management
+        </a>
 
-				<h1>
-					Order Management<br> <span>Dashboard</span>
-				</h1>
+        <a href="/owner/payment-status">
+            Payment-Status Management
+        </a>
 
-				<p class="employee-welcome-text">Review CookieGram orders, find
-					orders that need attention and keep customer orders moving through
-					preparation and fulfillment.</p>
+        <a href="/owner/customer-reviews">
+            Customer Review Management
+        </a>
 
-				<a href="#employee-orders" class="employee-primary-button"> VIEW
-					ORDERS <span>→</span>
+        <a href="/owner/faqs">
+            FAQ and Customer Inquiry Management
+        </a>
 
-				</a>
+        <a href="/owner/business-information">
+            Contact and Business Information
+        </a>
 
-			</div>
+        <a href="/owner/about">
+            About CookieGram
+        </a>
 
-		</section>
+        <a href="/owner/branding">
+            Logo and Branding
+        </a>
 
+        <a href="/owner/account-settings">
+            Account Settings
+        </a>
 
-		<!-- =========================================
-             ORDER MANAGEMENT
-             ========================================= -->
-		<section class="employee-orders-section" id="employee-orders">
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="sidebar-logout">
+                Logout
+            </button>
+        </form>
 
-			<div class="employee-section-heading">
+    </nav>
 
-				<div>
+</dialog>
 
-					<p class="employee-section-number">01 / ORDER MANAGEMENT</p>
+<main>
 
-					<h2>Find and manage orders.</h2>
+    <section id="dashboardView" class="dashboard-container">
 
-				</div>
+        <h1>Business Dashboard</h1>
 
-				<p>Search for an order or filter the order list by its current
-					production status.</p>
+        <section class="dashboard-card store-card">
 
-			</div>
+            <div class="card-heading">
 
+                <h2>Store ON/OFF</h2>
 
-			<!-- SEARCH + FILTER -->
-			<div class="employee-order-tools">
+                <div class="store-switch">
 
-				<div class="employee-search-box">
+                    <span>OFF</span>
 
-					<label for="employee-order-search"> SEARCH ORDER </label>
+                    <label class="switch">
+                        <input type="checkbox" id="storeToggle"
+                               aria-label="Preview store availability">
 
-					<div class="employee-search-control">
+                        <span class="slider"></span>
+                    </label>
 
-						<input id="employee-order-search" type="search"
-							placeholder="Enter order number" autocomplete="off">
+                    <span>ON</span>
 
-						<button id="employee-search-button" type="button">SEARCH
-						</button>
+                </div>
 
-					</div>
+            </div>
 
-				</div>
+            <p id="currentDateTime" class="current-time"></p>
 
+            <p id="storeStatus" class="store-status" role="status">
+                Store status is currently unavailable.
+            </p>
 
-				<div class="employee-filter-box">
+            <p id="storeMessage">
+                Store availability follows business hours and scheduled closures.
+            </p>
 
-					<label for="employee-status-filter"> FILTER BY STATUS </label> <select
-						id="employee-status-filter">
+            <p class="small-note">
+                Preview control only. Actual store availability is not changed.
+            </p>
 
-						<option value="all">All Orders</option>
+            <a href="/owner/business-hours" class="card-link">
+                Manage Business Hours &rarr;
+            </a>
 
-						<option value="pending">Pending</option>
+        </section>
 
-						<option value="preparing">Preparing</option>
+        <section class="dashboard-card summary-card">
 
-						<option value="ready">Ready</option>
+            <div class="card-heading">
 
-					</select>
+                <h2>Order Summary</h2>
 
-				</div>
+                <a href="/owner#employee-orders" class="card-link">
+                    View Orders &rarr;
+                </a>
 
-			</div>
+            </div>
 
+            <div class="summary-grid">
 
-			<!-- SEARCH RESULT MESSAGE -->
-			<div id="owner-search-message" class="employee-preview-message"
-				role="status" aria-live="polite"></div>
+                <a href="/owner#employee-orders" class="summary-item">
+                    <strong id="totalOrders">—</strong>
+                    <span>Total Orders</span>
+                </a>
 
+                <a href="/owner#employee-orders"
+                   data-filter="pending" class="summary-item">
+                    <strong id="pendingOrders">—</strong>
+                    <span>Pending Orders</span>
+                </a>
 
-			<!-- =====================================
-                 ORDER TABLE
-                 ===================================== -->
-			<div class="employee-order-table-wrapper">
+                <a href="/owner#employee-orders"
+                   data-filter="preparing" class="summary-item">
+                    <strong id="preparingOrders">—</strong>
+                    <span>Preparing</span>
+                </a>
 
-				<table class="employee-order-table">
+                <a href="/owner#employee-orders"
+                   data-filter="ready" class="summary-item">
+                    <strong id="readyOrders">—</strong>
+                    <span>Ready Orders</span>
+                </a>
 
-					<thead>
+                <a href="/owner/bulk-orders" class="summary-item">
+                    <strong>—</strong>
+                    <span>Pending Bulk Orders</span>
+                </a>
 
-						<tr>
-							<th>ORDER #</th>
-							<th>REQUIRED DATE</th>
-							<th>METHOD</th>
-							<th>STATUS</th>
-							<th>ORDER DETAILS</th>
-						</tr>
+                <a href="/owner/payment-status" class="summary-item">
+                    <strong id="paidOrders">—</strong>
+                    <span>Paid Orders</span>
+                </a>
 
-					</thead>
+                <a href="/owner/payment-status" class="summary-item">
+                    <strong id="pendingPayments">—</strong>
+                    <span>Outstanding Payments</span>
+                </a>
 
-					<tbody id="owner-order-table-body">
+                <a href="/owner/payment-status" class="summary-item">
+                    <strong id="failedPayments">—</strong>
+                    <span>Failed Payments</span>
+                </a>
 
-						<tr class="owner-order-row" th:each="order : ${orders}"
-							th:attr="data-order=${order.orderNumber},
-                 data-status=${#strings.toLowerCase(order.status)}">
+                <a href="/owner/payment-status" class="summary-item">
+                    <strong id="refundedOrders">—</strong>
+                    <span>Refunded Orders</span>
+                </a>
 
-							<td th:text="'#' + ${order.orderNumber}">#CG-1000</td>
+            </div>
 
-							<td th:text="${order.requiredDate}">2026-10-11</td>
+        </section>
 
-							<td th:text="${order.orderMethod}">Pickup</td>
+    </section>
 
-							<td th:switch="${order.status}"><span th:case="'Pending'"
-								class="employee-status status-new"> PENDING </span> <span
-								th:case="'Preparing'" class="employee-status status-progress">
-									PREPARING </span> <span th:case="'Ready'"
-								class="employee-status status-ready"> READY </span> <span
-								th:case="*" class="employee-status" th:text="${order.status}">
-									STATUS </span></td>
+    <section id="ordersView" class="orders-container" hidden>
 
-							<td><a th:href="@{/owner/order(id=${order.id})}"
-								href="/owner/order" class="employee-view-order"> VIEW ORDER
-									→ </a></td>
+        <div class="orders-heading">
 
-						</tr>
+            <div>
+                <h1>Order Management and Tracking</h1>
+                <p>Search, filter and manage CookieGram orders.</p>
+            </div>
 
-					</tbody>
+            <a href="/owner" class="primary-button">
+                BACK TO DASHBOARD
+            </a>
 
-				</table>
+        </div>
 
-			</div>
+        <section class="orders-panel">
 
+            <div class="employee-order-tools">
 
-			<p class="employee-preview-message">Order information is loaded
-				from the CookieGram backend database.</p>
+                <div class="employee-search-box">
 
-		</section>
+                    <label for="employee-order-search">
+                        SEARCH ORDER
+                    </label>
 
+                    <div class="employee-search-control">
 
-		<!-- =========================================
-             OWNER WORKFLOW
-             ========================================= -->
-		<section class="employee-management-section">
+                        <input type="search" id="employee-order-search"
+                               placeholder="Enter order number">
 
-			<div class="employee-section-heading">
+                        <button type="button" id="employee-search-button">
+                            SEARCH
+                        </button>
 
-				<div>
+                    </div>
 
-					<p class="employee-section-number">02 / OWNER WORKFLOW</p>
+                </div>
 
-					<h2>From order to ready.</h2>
+                <div class="employee-filter-box">
 
-				</div>
+                    <label for="employee-status-filter">
+                        FILTER BY STATUS
+                    </label>
 
-			</div>
+                    <select id="employee-status-filter">
+                        <option value="all">All Orders</option>
+                        <option value="pending">Pending</option>
+                        <option value="preparing">Preparing</option>
+                        <option value="ready">Ready</option>
+                        <option value="out for delivery">Out for Delivery</option>
+                        <option value="delivered">Delivered</option>
+                        <option value="completed">Completed</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
 
+                </div>
 
-			<div class="employee-management-grid">
+                <div class="employee-filter-box">
 
-				<article class="employee-management-card">
+                    <label for="owner-method-filter">
+                        ORDER METHOD
+                    </label>
 
-					<span>01</span>
+                    <select id="owner-method-filter">
+                        <option value="all">All Methods</option>
+                        <option value="pickup">Pickup</option>
+                        <option value="delivery">Delivery</option>
+                    </select>
 
-					<h3>Search Orders</h3>
+                </div>
 
-					<p>Find a customer order using its CookieGram order number.</p>
+                <div class="employee-filter-box">
 
-				</article>
+                    <label for="owner-sort-filter">
+                        SORT BY
+                    </label>
 
+                    <select id="owner-sort-filter">
+                        <option value="default">Default</option>
+                        <option value="date-asc">Required Date: Earliest</option>
+                        <option value="date-desc">Required Date: Latest</option>
+                        <option value="number-asc">Order Number: A-Z</option>
+                        <option value="number-desc">Order Number: Z-A</option>
+                    </select>
 
-				<article class="employee-management-card">
+                </div>
 
-					<span>02</span>
+                <button type="button" id="owner-clear-filters"
+                        class="secondary-button">
+                    CLEAR FILTERS
+                </button>
 
-					<h3>Filter by Status</h3>
+            </div>
 
-					<p>Narrow the order list to Pending, Preparing or Ready orders.
-					</p>
+            <p id="owner-search-message"
+               class="employee-preview-message"
+               role="status"></p>
 
-				</article>
+            <div class="employee-order-table-wrapper">
 
+                <table class="employee-order-table">
 
-				<article class="employee-management-card">
+                    <thead>
+                        <tr>
+                            <th>ORDER #</th>
+                            <th>REQUIRED DATE</th>
+                            <th>METHOD</th>
+                            <th>STATUS</th>
+                            <th>PAYMENT STATUS</th>
+                            <th>ORDER DETAILS</th>
+                        </tr>
+                    </thead>
 
-					<span>03</span>
+                    <tbody id="owner-order-table-body">
 
-					<h3>View Order</h3>
+                        <tr class="owner-order-row"
+                            th:each="order : ${orders}"
+                            th:attr="data-order=${order.orderNumber},
+                                     data-status=${order.status},
+                                     data-method=${order.orderMethod},
+                                     data-date=${order.requiredDate},
+                                     data-payment=${order.paymentStatus}">
 
-					<p>Open the selected order to review its complete order and
-						customer information.</p>
+                            <td th:text="'#' + ${order.orderNumber}"></td>
 
-				</article>
+                            <td th:text="${order.requiredDate}"></td>
 
+                            <td th:text="${order.orderMethod}"></td>
 
-				<article class="employee-management-card">
+                            <td>
+                                <span class="employee-status order-status"
+                                      th:text="${order.status}">
+                                </span>
+                            </td>
 
-					<span>04</span>
+                            <td>
+                                <span class="employee-status payment-status"
+                                      th:text="${order.paymentStatus != null ? order.paymentStatus : 'Unavailable'}">
+                                </span>
+                            </td>
 
-					<h3>Update Status</h3>
+                            <td>
+                                <a th:href="@{/owner/order(id=${order.id})}"
+                                   class="employee-view-order">
+                                    VIEW ORDER &rarr;
+                                </a>
+                            </td>
 
-					<p>Update the selected order as it moves through the CookieGram
-						workflow.</p>
+                        </tr>
 
-				</article>
+                    </tbody>
 
-			</div>
+                </table>
 
-		</section>
+            </div>
 
+            <p class="employee-preview-message">
+                Order information is loaded from the CookieGram database.
+            </p>
 
-		<!-- =========================================
-             OWNER INFORMATION STRIP
-             ========================================= -->
-		<section class="employee-info-strip">
+        </section>
 
-			<div>
-				<strong>SEARCH</strong> <span>Find Orders</span>
-			</div>
+    </section>
 
-			<div>
-				<strong>FILTER</strong> <span>Order Status</span>
-			</div>
+</main>
 
-			<div>
-				<strong>VIEW</strong> <span>Order Details</span>
-			</div>
+<footer class="employee-footer">
+    <strong>CookieGram</strong>
+    <span>Owner / Admin Portal</span>
+</footer>
 
-			<div>
-				<strong>UPDATE</strong> <span>Order Status</span>
-			</div>
+<script>
+    const menu = document.getElementById("ownerMenu");
+    const menuButton = document.getElementById("menuButton");
 
-		</section>
+    menuButton.addEventListener("click", function () {
+        menu.showModal();
+        menuButton.setAttribute("aria-expanded", "true");
+    });
 
-	</main>
+    document.getElementById("closeMenu")
+        .addEventListener("click", function () {
+            menu.close();
+        });
 
+    menu.addEventListener("close", function () {
+        menuButton.setAttribute("aria-expanded", "false");
+        menuButton.focus();
+    });
 
-	<!-- =========================================
-         FOOTER
-         ========================================= -->
-	<footer class="employee-footer">
+    menu.addEventListener("click", function (event) {
+        if (event.target === menu) {
+            const bounds = menu.getBoundingClientRect();
 
-		<div>
+            if (event.clientX > bounds.right ||
+                event.clientX < bounds.left ||
+                event.clientY > bounds.bottom ||
+                event.clientY < bounds.top) {
+                menu.close();
+            }
+        }
+    });
 
-			<strong> CookieGram </strong> <span> Order Management </span>
+    menu.querySelectorAll("a").forEach(function (link) {
+        link.addEventListener("click", function () {
+            menu.close();
+        });
+    });
 
-		</div>
+    const dashboard = document.getElementById("dashboardView");
+    const ordersView = document.getElementById("ordersView");
 
-		<p>CookieGram Owner / Admin Portal</p>
+    const searchInput =
+        document.getElementById("employee-order-search");
 
-	</footer>
+    const statusFilter =
+        document.getElementById("employee-status-filter");
 
+    const methodFilter =
+        document.getElementById("owner-method-filter");
 
-	<!-- =========================================
-         DASHBOARD SEARCH + FILTER
-         Frontend demonstration behaviour
-         ========================================= -->
-	<script>
+    const sortFilter =
+        document.getElementById("owner-sort-filter");
 
-        const searchInput =
-            document.getElementById("employee-order-search");
+    const tableBody =
+        document.getElementById("owner-order-table-body");
 
-        const searchButton =
-            document.getElementById("employee-search-button");
+    const rows = Array.from(
+        document.querySelectorAll(".owner-order-row")
+    );
 
-        const statusFilter =
-            document.getElementById("employee-status-filter");
+    function normalize(value) {
+        return (value || "").trim().toLowerCase();
+    }
 
-        const orderRows =
-            document.querySelectorAll(".owner-order-row");
+    function orderStatus(row) {
+        const status = normalize(row.dataset.status);
 
-        const searchMessage =
-            document.getElementById("owner-search-message");
+        if (status === "order placed") {
+            return "pending";
+        }
 
+        return status;
+    }
 
-        function filterOrders() {
+    function showView() {
 
-            const searchValue =
-                searchInput.value
-                    .trim()
-                    .toUpperCase()
-                    .replace("#", "");
+        const showOrders =
+            window.location.hash === "#employee-orders";
 
-            const selectedStatus =
-                statusFilter.value.toLowerCase();
+        dashboard.hidden = showOrders;
+        ordersView.hidden = !showOrders;
 
-            let visibleOrders = 0;
+        if (showOrders) {
+            filterOrders();
+        }
 
+        window.scrollTo(0, 0);
+    }
 
-            orderRows.forEach(function (row) {
+    window.addEventListener("hashchange", showView);
 
-                const orderNumber =
-                    row.dataset.order.toUpperCase();
+    function updateSummary() {
 
-                const orderStatus =
-                    row.dataset.status.toLowerCase();
+        document.getElementById("totalOrders").textContent =
+            rows.length;
 
+        document.getElementById("pendingOrders").textContent =
+            rows.filter(row => orderStatus(row) === "pending").length;
 
-                const matchesSearch =
-                    searchValue === "" ||
-                    orderNumber.includes(searchValue);
+        document.getElementById("preparingOrders").textContent =
+            rows.filter(row => orderStatus(row) === "preparing").length;
 
+        document.getElementById("readyOrders").textContent =
+            rows.filter(row => orderStatus(row) === "ready").length;
 
-                const matchesStatus =
-                    selectedStatus === "all" ||
-                    orderStatus === selectedStatus;
+        const paymentRecords = rows.filter(function (row) {
 
+            const payment = normalize(row.dataset.payment);
 
-                if (matchesSearch && matchesStatus) {
+            return payment !== "" && payment !== "unavailable";
 
-                    row.style.display = "";
-                    visibleOrders++;
+        });
 
-                } else {
+        function paymentCount(statuses) {
 
-                    row.style.display = "none";
-                }
+            if (!paymentRecords.length) {
+                return "—";
+            }
 
+            const count = paymentRecords.filter(function (row) {
+                return statuses.includes(normalize(row.dataset.payment));
+            }).length;
+
+            return paymentRecords.length === rows.length
+                ? count
+                : count + "+";
+        }
+
+        document.getElementById("paidOrders").textContent =
+            paymentCount(["paid"]);
+
+        document.getElementById("pendingPayments").textContent =
+            paymentCount(["unpaid", "pending", "payment pending"]);
+
+        document.getElementById("failedPayments").textContent =
+            paymentCount(["failed", "payment failed"]);
+
+        document.getElementById("refundedOrders").textContent =
+            paymentCount(["refunded"]);
+    }
+
+    function filterOrders() {
+
+        const search = normalize(searchInput.value).replace("#", "");
+        const selectedStatus = statusFilter.value;
+        const selectedMethod = methodFilter.value;
+
+        let visible = 0;
+
+        rows.forEach(function (row) {
+
+            const matchesSearch =
+                normalize(row.dataset.order).includes(search);
+
+            const matchesStatus =
+                selectedStatus === "all" ||
+                orderStatus(row) === selectedStatus;
+
+            const matchesMethod =
+                selectedMethod === "all" ||
+                normalize(row.dataset.method).includes(selectedMethod);
+
+            const matches =
+                matchesSearch && matchesStatus && matchesMethod;
+
+            row.hidden = !matches;
+
+            if (matches) {
+                visible++;
+            }
+
+        });
+
+        sortOrders();
+
+        document.getElementById("owner-search-message").textContent =
+            "Showing " + visible + " of " + rows.length + " orders.";
+    }
+
+    function sortOrders() {
+
+        const sorted = [...rows];
+        const sort = sortFilter.value;
+
+        if (sort === "date-asc") {
+
+            sorted.sort((a, b) =>
+                (a.dataset.date || "").localeCompare(b.dataset.date || "")
+            );
+
+        } else if (sort === "date-desc") {
+
+            sorted.sort((a, b) =>
+                (b.dataset.date || "").localeCompare(a.dataset.date || "")
+            );
+
+        } else if (sort === "number-asc") {
+
+            sorted.sort((a, b) =>
+                (a.dataset.order || "").localeCompare(
+                    b.dataset.order || "", undefined, {numeric: true}
+                )
+            );
+
+        } else if (sort === "number-desc") {
+
+            sorted.sort((a, b) =>
+                (b.dataset.order || "").localeCompare(
+                    a.dataset.order || "", undefined, {numeric: true}
+                )
+            );
+
+        }
+
+        sorted.forEach(row => tableBody.appendChild(row));
+    }
+
+    document.getElementById("employee-search-button")
+        .addEventListener("click", filterOrders);
+
+    searchInput.addEventListener("input", filterOrders);
+    statusFilter.addEventListener("change", filterOrders);
+    methodFilter.addEventListener("change", filterOrders);
+    sortFilter.addEventListener("change", filterOrders);
+
+    document.getElementById("owner-clear-filters")
+        .addEventListener("click", function () {
+
+            searchInput.value = "";
+            statusFilter.value = "all";
+            methodFilter.value = "all";
+            sortFilter.value = "default";
+
+            filterOrders();
+        });
+
+    document.querySelectorAll("[data-filter]")
+        .forEach(function (link) {
+
+            link.addEventListener("click", function () {
+
+                searchInput.value = "";
+                methodFilter.value = "all";
+                statusFilter.value = link.dataset.filter;
+
+                filterOrders();
             });
 
+        });
 
-            if (visibleOrders === 0) {
+    rows.forEach(function (row) {
 
-                searchMessage.textContent =
-                    "No matching CookieGram orders were found.";
+        const status = row.querySelector(".order-status");
+        const payment = row.querySelector(".payment-status");
+
+        status.dataset.state = orderStatus(row);
+        payment.dataset.state = normalize(row.dataset.payment);
+
+    });
+
+    function updateClock() {
+
+        const now = new Date();
+
+        document.getElementById("currentDateTime").textContent =
+            now.toLocaleString("en-CA", {
+                timeZone: "America/Toronto",
+                weekday: "long",
+                month: "long",
+                day: "numeric",
+                year: "numeric",
+                hour: "numeric",
+                minute: "2-digit",
+                second: "2-digit",
+                hour12: true
+            });
+
+    }
+
+    document.getElementById("storeToggle")
+        .addEventListener("change", function () {
+
+            const status = document.getElementById("storeStatus");
+            const message = document.getElementById("storeMessage");
+
+            if (this.checked) {
+
+                status.textContent = "Manual ON — Preview";
+
+                message.textContent =
+                    "The store will accept new orders during configured business hours, unless a scheduled closure applies.";
+
+                status.className = "store-status status-open";
 
             } else {
 
-                searchMessage.textContent = "";
+                status.textContent = "Manual OFF — Preview";
+
+                message.textContent =
+                    "New orders will be unavailable until the store is switched ON. Existing orders remain accessible.";
+
+                status.className = "store-status status-closed";
+
             }
-        }
 
+        });
 
-        searchButton.addEventListener(
-            "click",
-            filterOrders
-        );
+    updateClock();
+    setInterval(updateClock, 1000);
 
-
-        statusFilter.addEventListener(
-            "change",
-            filterOrders
-        );
-
-
-        searchInput.addEventListener(
-            "keydown",
-            function (event) {
-
-                if (event.key === "Enter") {
-
-                    event.preventDefault();
-                    filterOrders();
-                }
-            }
-        );
-
-
-        searchInput.addEventListener(
-            "input",
-            function () {
-
-                if (searchInput.value.trim() === "") {
-                    filterOrders();
-                }
-            }
-        );
-
-    </script>
+    updateSummary();
+    showView();
+</script>
 
 </body>
-
 </html>

@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business Hours and Closures | CookieGram</title>
+    <link rel="stylesheet" href="/css/owner-business-hours.css">
+</head>
+<body>
+
+<header>
+    <a href="/owner" class="logo">CookieGram</a>
+    <strong>OWNER / ADMIN</strong>
+    <a href="/owner">DASHBOARD</a>
+</header>
+
+<section class="hero">
+    <p>COOKIEGRAM BUSINESS MANAGEMENT</p>
+    <h1>Business Hours, <span>Closures and Time</span></h1>
+    <p>Manage operating hours, holidays, vacations and customer fulfillment schedules.</p>
+    <a href="/owner" class="button">← BACK TO DASHBOARD</a>
+</section>
+
+<main>
+
+    <section class="store-card">
+
+        <div>
+            <p class="eyebrow">STORE AVAILABILITY</p>
+            <h2>Manual Store Control</h2>
+            <span class="status">STATUS UNAVAILABLE</span>
+
+            <p>
+                Manual OFF prevents new orders. Manual ON respects
+                regular business hours and scheduled closures.
+            </p>
+        </div>
+
+        <div class="store-control">
+
+            <div class="switch-row">
+                <strong>OFF</strong>
+
+                <label class="switch">
+                    <input type="checkbox"
+                           aria-label="Store availability" disabled>
+                    <span class="slider"></span>
+                </label>
+
+                <strong>ON</strong>
+            </div>
+
+            <p>Store control requires backend integration.</p>
+
+        </div>
+
+    </section>
+
+    <nav class="section-navigation">
+
+        <a href="#regularHours">Regular Hours</a>
+        <a href="#specialHours">Special and Holiday Hours</a>
+        <a href="#closures">Vacations and Closures</a>
+        <a href="#fulfillment">Pickup and Delivery Times</a>
+        <a href="#affectedOrders">Affected Orders</a>
+
+    </nav>
+
+    <section class="panel" id="regularHours">
+
+        <h2>Regular Business Hours</h2>
+
+        <p>Configure opening and closing times for each day of the week.</p>
+
+        <form id="regularHoursForm" onsubmit="reviewHours(event)">
+
+            <div class="table-wrapper">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Day</th>
+                            <th>Status</th>
+                            <th>Opening Time</th>
+                            <th>Closing Time</th>
+                            <th>Break Start</th>
+                            <th>Break End</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="weeklyHours"></tbody>
+                </table>
+
+            </div>
+
+            <div class="actions">
+                <button type="submit">REVIEW BUSINESS HOURS</button>
+                <button type="reset" class="secondary">CANCEL</button>
+            </div>
+
+            <p id="hoursError" class="error" role="alert"></p>
+
+        </form>
+
+    </section>
+
+    <section class="panel" id="specialHours">
+
+        <div class="heading">
+
+            <div>
+                <h2>Special and Holiday Hours</h2>
+                <p>Configure exceptions to regular operating hours.</p>
+            </div>
+
+            <button onclick="specialDialog.showModal()">
+                + ADD SPECIAL HOURS
+            </button>
+
+        </div>
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Holiday / Event</th>
+                        <th>Date</th>
+                        <th>Opening Time</th>
+                        <th>Closing Time</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td colspan="6">
+                            Special hours records are not connected yet.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+
+        <div class="notice">
+            Special hours override regular business hours on their
+            configured dates.
+        </div>
+
+    </section>
+
+    <section class="panel" id="closures">
+
+        <div class="heading">
+
+            <div>
+                <h2>Vacations and Temporary Closures</h2>
+                <p>Schedule temporary, full-day or multiple-day closures.</p>
+            </div>
+
+            <button onclick="closureDialog.showModal()">
+                + ADD CLOSURE
+            </button>
+
+        </div>
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Closure Name</th>
+                        <th>Type</th>
+                        <th>Start Date / Time</th>
+                        <th>End Date / Time</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td colspan="6">
+                            Scheduled closures are not connected yet.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+
+    </section>
+
+    <section class="panel" id="fulfillment">
+
+        <h2>Pickup and Delivery Schedules</h2>
+
+        <form onsubmit="reviewFulfillment(event)">
+
+            <div class="schedule-grid">
+
+                <article class="schedule-card">
+
+                    <h3>Pickup Schedule</h3>
+
+                    <label>Pickup Availability
+                        <select id="pickupStatus">
+                            <option value="on">Enabled</option>
+                            <option value="off">Disabled</option>
+                        </select>
+                    </label>
+
+                    <label>Earliest Pickup Time
+                        <input type="time" id="pickupStart" required>
+                    </label>
+
+                    <label>Latest Pickup Time
+                        <input type="time" id="pickupEnd" required>
+                    </label>
+
+                    <label>Pickup Slot Interval
+                        <select>
+                            <option>15 Minutes</option>
+                            <option selected>30 Minutes</option>
+                            <option>60 Minutes</option>
+                        </select>
+                    </label>
+
+                </article>
+
+                <article class="schedule-card delivery">
+
+                    <h3>Delivery Schedule</h3>
+
+                    <label>Delivery Availability
+                        <select id="deliveryStatus">
+                            <option value="on">Enabled</option>
+                            <option value="off">Disabled</option>
+                        </select>
+                    </label>
+
+                    <label>Earliest Delivery Time
+                        <input type="time" id="deliveryStart" required>
+                    </label>
+
+                    <label>Latest Delivery Time
+                        <input type="time" id="deliveryEnd" required>
+                    </label>
+
+                    <label>Delivery Slot Interval
+                        <select>
+                            <option>15 Minutes</option>
+                            <option selected>30 Minutes</option>
+                            <option>60 Minutes</option>
+                        </select>
+                    </label>
+
+                </article>
+
+            </div>
+
+            <div class="grid">
+
+                <label>Minimum Preparation Time (Minutes)
+                    <input type="number" min="0" value="120" required>
+                </label>
+
+                <label>Business Time Zone
+                    <input value="Eastern Time — Toronto" readonly>
+                </label>
+
+                <label class="full">Customer Scheduling Instructions
+                    <textarea placeholder="Enter pickup or delivery instructions"></textarea>
+                </label>
+
+            </div>
+
+            <div class="notice">
+                Available pickup and delivery slots must respect regular
+                business hours, special hours, closures and preparation
+                requirements.
+            </div>
+
+            <p id="fulfillmentError" class="error" role="alert"></p>
+
+            <div class="actions">
+                <button type="submit">REVIEW SCHEDULE</button>
+                <button type="reset" class="secondary">CANCEL</button>
+            </div>
+
+        </form>
+
+    </section>
+
+    <section class="panel" id="affectedOrders">
+
+        <h2>Orders Affected by Schedule Changes</h2>
+
+        <p>Review existing customer orders affected by changed hours or closures.</p>
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Order Number</th>
+                        <th>Customer</th>
+                        <th>Scheduled Date / Time</th>
+                        <th>Method</th>
+                        <th>Order Status</th>
+                        <th>Schedule Conflict</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td colspan="7">
+                            Affected orders require schedule verification.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+
+        <div class="notice">
+            Schedule changes must not automatically cancel existing
+            confirmed orders. Affected orders require Owner/Admin review.
+            Customers can continue browsing and tracking existing orders
+            while the store is closed.
+        </div>
+
+        <div class="actions">
+
+            <a href="/owner#employee-orders" class="button">
+                VIEW ORDER MANAGEMENT
+            </a>
+
+        </div>
+
+    </section>
+
+</main>
+
+<dialog id="specialDialog">
+
+    <h2>Add Special or Holiday Hours</h2>
+
+    <form onsubmit="reviewSpecialHours(event)">
+
+        <div class="grid">
+
+            <label>Holiday or Event Name
+                <input required>
+            </label>
+
+            <label>Date
+                <input type="date" required>
+            </label>
+
+            <label>Operating Status
+                <select id="specialStatus">
+                    <option value="open">Special Opening Hours</option>
+                    <option value="closed">Closed All Day</option>
+                </select>
+            </label>
+
+            <label>Opening Time
+                <input type="time" id="specialStart" required>
+            </label>
+
+            <label>Closing Time
+                <input type="time" id="specialEnd" required>
+            </label>
+
+            <label class="full">Customer Message
+                <textarea placeholder="Optional holiday message"></textarea>
+            </label>
+
+        </div>
+
+        <p id="specialError" class="error" role="alert"></p>
+
+        <div class="actions">
+
+            <button type="submit">REVIEW SPECIAL HOURS</button>
+
+            <button type="button" class="secondary"
+                    onclick="specialDialog.close()">CANCEL</button>
+
+        </div>
+
+    </form>
+
+</dialog>
+
+<dialog id="closureDialog">
+
+    <h2>Add Vacation or Temporary Closure</h2>
+
+    <form onsubmit="reviewClosure(event)">
+
+        <div class="grid">
+
+            <label>Closure Name
+                <input required>
+            </label>
+
+            <label>Closure Type
+                <select>
+                    <option>Vacation</option>
+                    <option>Temporary Closure</option>
+                    <option>Holiday Closure</option>
+                    <option>Emergency Closure</option>
+                </select>
+            </label>
+
+            <label>Start Date and Time
+                <input type="datetime-local" id="closureStart" required>
+            </label>
+
+            <label>End Date and Time
+                <input type="datetime-local" id="closureEnd" required>
+            </label>
+
+            <label class="full">Closure Reason
+                <textarea required></textarea>
+            </label>
+
+            <label class="full">Customer-Facing Closure Message
+                <textarea placeholder="Explain when CookieGram will reopen"></textarea>
+            </label>
+
+            <label class="full">Reopening Information
+                <textarea placeholder="Optional reopening instructions"></textarea>
+            </label>
+
+        </div>
+
+        <p id="closureError" class="error" role="alert"></p>
+
+        <div class="actions">
+
+            <button type="submit">REVIEW CLOSURE</button>
+
+            <button type="button" class="secondary"
+                    onclick="closureDialog.close()">CANCEL</button>
+
+        </div>
+
+    </form>
+
+</dialog>
+
+<dialog id="reviewDialog">
+
+    <h2 id="reviewTitle">Review Changes</h2>
+
+    <p id="reviewMessage"></p>
+
+    <div class="notice">
+        Existing orders and scheduling conflicts must be verified before
+        applying these changes.
+    </div>
+
+    <div class="actions">
+
+        <button disabled>CONFIRM AND SAVE</button>
+
+        <button class="secondary" onclick="reviewDialog.close()">
+            BACK TO EDIT
+        </button>
+
+    </div>
+
+</dialog>
+
+<footer>CookieGram — Business Hours, Closures and Time</footer>
+
+<script>
+    const days = [
+        "Monday", "Tuesday", "Wednesday", "Thursday",
+        "Friday", "Saturday", "Sunday"
+    ];
+
+    const weeklyHours = document.getElementById("weeklyHours");
+
+    days.forEach(function (day) {
+
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+            <td><strong>${day}</strong></td>
+            <td>
+                <select class="day-status" aria-label="${day} status">
+                    <option value="">Select Status</option>
+                    <option value="open">Open</option>
+                    <option value="closed">Closed</option>
+                </select>
+            </td>
+            <td>
+                <input type="time" class="opening"
+                       aria-label="${day} opening time">
+            </td>
+            <td>
+                <input type="time" class="closing"
+                       aria-label="${day} closing time">
+            </td>
+            <td>
+                <input type="time" class="break-start"
+                       aria-label="${day} break start">
+            </td>
+            <td>
+                <input type="time" class="break-end"
+                       aria-label="${day} break end">
+            </td>
+        `;
+
+        weeklyHours.appendChild(row);
+
+        const status = row.querySelector(".day-status");
+
+        status.addEventListener("change", function () {
+
+            row.querySelectorAll("input").forEach(function (input) {
+                input.disabled = status.value === "closed";
+            });
+
+        });
+
+    });
+
+    document.getElementById("regularHoursForm")
+        .addEventListener("reset", function () {
+
+            weeklyHours.querySelectorAll("input").forEach(function (input) {
+                input.disabled = false;
+            });
+
+            document.getElementById("hoursError").textContent = "";
+        });
+
+    function openReview(title, message) {
+
+        document.getElementById("reviewTitle").textContent = title;
+
+        document.getElementById("reviewMessage").textContent = message;
+
+        document.getElementById("reviewDialog").showModal();
+    }
+
+    function reviewHours(event) {
+        event.preventDefault();
+
+        const rows = Array.from(weeklyHours.querySelectorAll("tr"));
+        const error = document.getElementById("hoursError");
+
+        error.textContent = "";
+
+        for (const row of rows) {
+
+            const day = row.cells[0].textContent;
+            const status = row.querySelector(".day-status").value;
+            const opening = row.querySelector(".opening").value;
+            const closing = row.querySelector(".closing").value;
+            const breakStart = row.querySelector(".break-start").value;
+            const breakEnd = row.querySelector(".break-end").value;
+
+            if (!status) {
+                error.textContent = "Select an operating status for " + day + ".";
+                return;
+            }
+
+            if (status === "closed") {
+                continue;
+            }
+
+            if (!opening || !closing || closing <= opening) {
+                error.textContent = "Enter valid operating hours for " + day + ".";
+                return;
+            }
+
+            if (breakStart || breakEnd) {
+
+                if (!breakStart || !breakEnd ||
+                    breakStart < opening ||
+                    breakEnd > closing ||
+                    breakEnd <= breakStart) {
+
+                    error.textContent = "Enter a valid break period for " + day + ".";
+                    return;
+                }
+
+            }
+
+        }
+
+        openReview(
+            "Review Regular Business Hours",
+            "Your weekly operating schedule is ready for verification."
+        );
+    }
+
+    const specialStatus = document.getElementById("specialStatus");
+
+    specialStatus.addEventListener("change", function () {
+
+        const closed = this.value === "closed";
+
+        ["specialStart", "specialEnd"].forEach(function (id) {
+
+            const input = document.getElementById(id);
+
+            input.disabled = closed;
+            input.required = !closed;
+
+        });
+
+    });
+
+    function reviewSpecialHours(event) {
+        event.preventDefault();
+
+        const start = document.getElementById("specialStart").value;
+        const end = document.getElementById("specialEnd").value;
+        const error = document.getElementById("specialError");
+
+        error.textContent = "";
+
+        if (specialStatus.value === "open" && end <= start) {
+
+            error.textContent = "Closing time must be after opening time.";
+            return;
+
+        }
+
+        openReview(
+            "Review Special Hours",
+            "Special hours will override regular hours on the selected date after verification."
+        );
+    }
+
+    function reviewClosure(event) {
+        event.preventDefault();
+
+        const start = document.getElementById("closureStart").value;
+        const end = document.getElementById("closureEnd").value;
+        const error = document.getElementById("closureError");
+
+        error.textContent = "";
+
+        if (new Date(end) <= new Date(start)) {
+
+            error.textContent =
+                "Closure end date and time must be after the start date and time.";
+            return;
+
+        }
+
+        if (new Date(end) <= new Date()) {
+
+            error.textContent = "The closure end date must be in the future.";
+            return;
+
+        }
+
+        openReview(
+            "Review Scheduled Closure",
+            "Requested closure: " +
+            new Date(start).toLocaleString() + " to " +
+            new Date(end).toLocaleString()
+        );
+    }
+
+    function updateSchedule(method) {
+
+        const enabled =
+            document.getElementById(method + "Status").value === "on";
+
+        ["Start", "End"].forEach(function (suffix) {
+
+            const input = document.getElementById(method + suffix);
+
+            input.disabled = !enabled;
+            input.required = enabled;
+
+        });
+    }
+
+    ["pickup", "delivery"].forEach(function (method) {
+
+        const status = document.getElementById(method + "Status");
+
+        status.addEventListener("change", function () {
+            updateSchedule(method);
+        });
+
+        status.form.addEventListener("reset", function () {
+            setTimeout(function () {
+                updateSchedule(method);
+            }, 0);
+        });
+
+    });
+
+    function reviewFulfillment(event) {
+        event.preventDefault();
+
+        const error = document.getElementById("fulfillmentError");
+
+        error.textContent = "";
+
+        for (const method of ["pickup", "delivery"]) {
+
+            const status = document.getElementById(method + "Status").value;
+            const start = document.getElementById(method + "Start").value;
+            const end = document.getElementById(method + "End").value;
+
+            if (status === "on" && end <= start) {
+
+                error.textContent =
+                    "Latest " + method + " time must be after the earliest time.";
+                return;
+
+            }
+
+        }
+
+        openReview(
+            "Review Pickup and Delivery Schedule",
+            "Your fulfillment schedule is ready for business hours and availability verification."
+        );
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FAQ Management | CookieGram</title>
+    <link rel="stylesheet" href="/css/owner-faqs.css">
+</head>
+<body>
+
+<header>
+    <a href="/owner" class="logo">CookieGram</a>
+    <strong>OWNER / ADMIN</strong>
+    <a href="/owner">DASHBOARD</a>
+</header>
+
+<section class="hero">
+    <p>COOKIEGRAM BUSINESS MANAGEMENT</p>
+    <h1>FAQ and Customer <span>Inquiry Management</span></h1>
+    <p>Manage frequently asked questions, customer inquiries and staff assignments.</p>
+    <a href="/owner" class="button">← BACK TO DASHBOARD</a>
+</section>
+
+<main>
+
+    <div class="summary">
+
+        <article>Total FAQs<strong>—</strong></article>
+
+        <article>Published FAQs<strong>—</strong></article>
+
+        <article>Unanswered Inquiries<strong>—</strong></article>
+
+        <article>Assigned Inquiries<strong>—</strong></article>
+
+        <article>Resolved Inquiries<strong>—</strong></article>
+
+    </div>
+
+    <nav class="section-navigation">
+
+        <a href="#faqManagement">FAQ Management</a>
+
+        <a href="#inquiryManagement">Customer Inquiries</a>
+
+        <a href="#staffAssignments">Staff Assignments</a>
+
+        <a href="#inquiryAlerts">Inquiry Alerts</a>
+
+    </nav>
+
+    <section class="panel" id="faqManagement">
+
+        <div class="heading">
+
+            <div>
+                <h2>Frequently Asked Questions</h2>
+                <p>Manage questions and answers displayed on the customer website.</p>
+            </div>
+
+            <button onclick="openFaqForm()">
+                + ADD FAQ
+            </button>
+
+        </div>
+
+        <form class="grid" onsubmit="searchFaqs(event)">
+
+            <label>Search FAQ
+                <input type="search"
+                       placeholder="Search questions or answers">
+            </label>
+
+            <label>Category
+                <select>
+                    <option>All Categories</option>
+                    <option>General Information</option>
+                    <option>Products and Customization</option>
+                    <option>Ordering</option>
+                    <option>Bulk Orders</option>
+                    <option>Payment and Refunds</option>
+                    <option>Pickup and Delivery</option>
+                    <option>Order Changes and Cancellation</option>
+                    <option>Other</option>
+                </select>
+            </label>
+
+            <label>Publication Status
+                <select>
+                    <option>All Statuses</option>
+                    <option>Published</option>
+                    <option>Unpublished</option>
+                    <option>Draft</option>
+                </select>
+            </label>
+
+            <label>Sort By
+                <select>
+                    <option>Display Order</option>
+                    <option>Newest First</option>
+                    <option>Oldest First</option>
+                    <option>Question: A–Z</option>
+                    <option>Question: Z–A</option>
+                </select>
+            </label>
+
+            <button type="submit">SEARCH FAQS</button>
+
+            <button type="reset" class="secondary"
+                    onclick="clearFaqs()">CLEAR FILTERS</button>
+
+        </form>
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>FAQ ID</th>
+                        <th>Question</th>
+                        <th>Category</th>
+                        <th>Display Order</th>
+                        <th>Status</th>
+                        <th>Last Updated</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td colspan="7" id="faqMessage">
+                            FAQ records are not connected yet.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+
+        <div class="management-box">
+
+            <h3>Manage Existing FAQ</h3>
+
+            <label>Select FAQ
+                <select>
+                    <option value="">Select FAQ</option>
+                </select>
+            </label>
+
+            <div class="actions">
+
+                <button disabled>VIEW FAQ</button>
+
+                <button disabled>EDIT FAQ</button>
+
+                <button disabled>PUBLISH</button>
+
+                <button disabled>UNPUBLISH</button>
+
+                <button disabled>REMOVE FAQ</button>
+
+            </div>
+
+        </div>
+
+        <div class="notice">
+            Only published FAQs are displayed to customers.
+            Unpublished questions and drafts remain available
+            for authorized business management.
+        </div>
+
+    </section>
+
+    <section class="panel" id="inquiryManagement">
+
+        <div class="heading">
+
+            <div>
+                <h2>Customer Inquiries</h2>
+                <p>Review questions submitted through the customer support section.</p>
+            </div>
+
+            <button class="secondary" onclick="location.reload()">
+                REFRESH INQUIRIES
+            </button>
+
+        </div>
+
+        <form class="grid" onsubmit="searchInquiries(event)">
+
+            <label>Search Inquiry
+                <input type="search"
+                       placeholder="Inquiry ID, customer or subject">
+            </label>
+
+            <label>Inquiry Status
+                <select id="inquiryFilter">
+                    <option value="all">All Statuses</option>
+                    <option value="new">New</option>
+                    <option value="assigned">Assigned</option>
+                    <option value="progress">In Progress</option>
+                    <option value="waiting">Awaiting Customer Response</option>
+                    <option value="follow-up">Follow-Up Required</option>
+                    <option value="resolved">Resolved</option>
+                    <option value="reopened">Reopened</option>
+                </select>
+            </label>
+
+            <label>Assigned Staff
+                <select>
+                    <option>All Staff</option>
+                    <option>Unassigned</option>
+                </select>
+            </label>
+
+            <label>Priority
+                <select>
+                    <option>All Priorities</option>
+                    <option>High</option>
+                    <option>Medium</option>
+                    <option>Low</option>
+                </select>
+            </label>
+
+            <label>Category
+                <select>
+                    <option>All Categories</option>
+                    <option>General Information</option>
+                    <option>Product Question</option>
+                    <option>Order Inquiry</option>
+                    <option>Bulk Order Inquiry</option>
+                    <option>Payment and Refunds</option>
+                    <option>Pickup and Delivery</option>
+                    <option>Other</option>
+                </select>
+            </label>
+
+            <label>Sort By
+                <select>
+                    <option>Newest First</option>
+                    <option>Oldest First</option>
+                    <option>Highest Priority</option>
+                    <option>Follow-Up Date</option>
+                </select>
+            </label>
+
+            <button type="submit">SEARCH INQUIRIES</button>
+
+            <button type="reset" class="secondary"
+                    onclick="clearInquiries()">CLEAR FILTERS</button>
+
+        </form>
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Inquiry ID</th>
+                        <th>Customer</th>
+                        <th>Subject</th>
+                        <th>Category</th>
+                        <th>Received Date</th>
+                        <th>Assigned Staff</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td colspan="9" id="inquiryMessage">
+                            Customer inquiry records are not connected yet.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+
+        <div class="management-box">
+
+            <h3>Inquiry Details</h3>
+
+            <label>Select Customer Inquiry
+                <select>
+                    <option value="">Select Inquiry</option>
+                </select>
+            </label>
+
+            <div class="details-grid">
+
+                <article class="detail-card">
+
+                    <h3>Customer Information</h3>
+
+                    <div class="detail-row">
+                        <span>Customer Name</span>
+                        <strong>—</strong>
+                    </div>
+
+                    <div class="detail-row">
+                        <span>Customer Email</span>
+                        <strong>—</strong>
+                    </div>
+
+                    <div class="detail-row">
+                        <span>Related Order</span>
+                        <strong>—</strong>
+                    </div>
+
+                    <div class="detail-row">
+                        <span>Inquiry Date</span>
+                        <strong>—</strong>
+                    </div>
+
+                </article>
+
+                <article class="detail-card lavender">
+
+                    <h3>Customer Question</h3>
+
+                    <p>No inquiry selected.</p>
+
+                    <h3>Previous Responses</h3>
+
+                    <p>No response history available.</p>
+
+                </article>
+
+            </div>
+
+            <div class="actions">
+
+                <button onclick="responseDialog.showModal()">
+                    RESPOND TO CUSTOMER
+                </button>
+
+                <button onclick="assignmentDialog.showModal()">
+                    ASSIGN TO STAFF
+                </button>
+
+                <button onclick="followUpDialog.showModal()">
+                    MANAGE FOLLOW-UP
+                </button>
+
+                <button disabled>MARK RESOLVED</button>
+
+                <button disabled>REOPEN INQUIRY</button>
+
+                <button onclick="convertToFaq()">
+                    CREATE FAQ FROM INQUIRY
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="panel" id="staffAssignments">
+
+        <div class="heading">
+
+            <div>
+                <h2>Staff Inquiry Assignments</h2>
+                <p>Monitor assigned inquiries and staff response progress.</p>
+            </div>
+
+            <button onclick="assignmentDialog.showModal()">
+                + ASSIGN INQUIRY
+            </button>
+
+        </div>
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Inquiry ID</th>
+                        <th>Subject</th>
+                        <th>Assigned Staff</th>
+                        <th>Assigned Date</th>
+                        <th>Due Date</th>
+                        <th>Instructions</th>
+                        <th>Progress</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td colspan="8">
+                            Staff inquiry assignments are not connected yet.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+
+        <div class="actions">
+
+            <button onclick="openReassignment()">
+                REASSIGN INQUIRY
+            </button>
+
+            <button disabled>UPDATE INSTRUCTIONS</button>
+
+            <button disabled>VIEW STAFF RESPONSE</button>
+
+            <button disabled>REVIEW COMPLETION</button>
+
+            <a href="/owner/staff" class="button secondary">
+                MANAGE STAFF
+            </a>
+
+        </div>
+
+        <div class="notice">
+            Owner/Admin can respond directly or assign inquiries to
+            authorized staff. Assignment instructions and progress
+            must remain available for Owner/Admin review.
+        </div>
+
+    </section>
+
+    <section class="panel" id="inquiryAlerts">
+
+        <h2>Customer Inquiry Alerts</h2>
+
+        <div class="alert-grid">
+
+            <article class="alert yellow">
+
+                <h3>Unanswered Inquiries</h3>
+
+                <p>New customer questions awaiting a response or assignment.</p>
+
+                <button onclick="filterInquiries('new')">
+                    VIEW NEW INQUIRIES
+                </button>
+
+            </article>
+
+            <article class="alert pink">
+
+                <h3>Follow-Up Required</h3>
+
+                <p>Customer inquiries requiring additional communication.</p>
+
+                <button onclick="filterInquiries('follow-up')">
+                    VIEW FOLLOW-UPS
+                </button>
+
+            </article>
+
+            <article class="alert lavender">
+
+                <h3>Assigned Inquiries</h3>
+
+                <p>Monitor inquiries assigned to authorized staff.</p>
+
+                <button onclick="filterInquiries('assigned')">
+                    VIEW ASSIGNMENTS
+                </button>
+
+            </article>
+
+        </div>
+
+    </section>
+
+</main>
+
+<dialog id="faqDialog">
+
+    <h2 id="faqFormTitle">Add Frequently Asked Question</h2>
+
+    <form id="faqForm" onsubmit="previewFaq(event)">
+
+        <div class="grid">
+
+            <label class="full">Question
+                <input id="faqQuestion" maxlength="250" required>
+            </label>
+
+            <label class="full">Answer
+                <textarea id="faqAnswer"
+                          maxlength="3000" required></textarea>
+            </label>
+
+            <label>Category
+                <select id="faqCategory" required>
+                    <option value="">Select Category</option>
+                    <option>General Information</option>
+                    <option>Products and Customization</option>
+                    <option>Ordering</option>
+                    <option>Bulk Orders</option>
+                    <option>Payment and Refunds</option>
+                    <option>Pickup and Delivery</option>
+                    <option>Order Changes and Cancellation</option>
+                    <option>Other</option>
+                </select>
+            </label>
+
+            <label>Display Order
+                <input id="faqOrder" type="number"
+                       min="1" value="1" required>
+            </label>
+
+            <label>Publication Status
+                <select id="faqStatus">
+                    <option>Draft</option>
+                    <option>Published</option>
+                    <option>Unpublished</option>
+                </select>
+            </label>
+
+        </div>
+
+        <div class="notice">
+            FAQ content is public. Do not include customer names,
+            private contact information, order numbers or other
+            confidential information.
+        </div>
+
+        <div class="actions">
+
+            <button type="submit">PREVIEW FAQ</button>
+
+            <button type="button" class="secondary"
+                    onclick="faqDialog.close()">CANCEL</button>
+
+        </div>
+
+    </form>
+
+    <section id="faqPreview" class="preview" hidden>
+
+        <p class="eyebrow" id="previewCategory"></p>
+
+        <h3>Customer Website Preview</h3>
+
+        <details open>
+
+            <summary id="previewQuestion"></summary>
+
+            <p id="previewAnswer"></p>
+
+        </details>
+
+        <p id="previewStatus"></p>
+
+        <p id="previewOrder"></p>
+
+        <p>Preview only. This FAQ has not been saved or published.</p>
+
+        <div class="actions">
+
+            <button disabled>SAVE FAQ</button>
+
+            <button class="secondary"
+                    onclick="faqPreview.hidden=true">BACK TO EDIT</button>
+
+        </div>
+
+    </section>
+
+</dialog>
+
+<dialog id="responseDialog">
+
+    <h2>Respond to Customer Inquiry</h2>
+
+    <form onsubmit="previewResponse(event)">
+
+        <div class="grid">
+
+            <label>Inquiry ID
+                <input id="responseInquiryId" required>
+            </label>
+
+            <label>Response Author
+                <input value="CookieGram Business Team" readonly>
+            </label>
+
+            <label class="full">Response Subject
+                <input id="responseSubject" required>
+            </label>
+
+            <label class="full">Customer Response
+                <textarea id="responseText"
+                          required maxlength="3000"></textarea>
+            </label>
+
+            <label>Response Method
+                <select id="responseMethod">
+                    <option>Customer Support Message</option>
+                    <option>Email</option>
+                </select>
+            </label>
+
+            <label>Requested Inquiry Status
+                <select id="responseStatus">
+                    <option>In Progress</option>
+                    <option>Awaiting Customer Response</option>
+                    <option>Follow-Up Required</option>
+                    <option>Resolved</option>
+                </select>
+            </label>
+
+        </div>
+
+        <div class="actions">
+
+            <button type="submit">PREVIEW RESPONSE</button>
+
+            <button type="button" class="secondary"
+                    onclick="responseDialog.close()">CANCEL</button>
+
+        </div>
+
+    </form>
+
+    <section id="responsePreview" class="preview" hidden>
+
+        <h3 id="previewSubject"></h3>
+
+        <p id="previewResponseText"></p>
+
+        <p id="previewResponseMethod"></p>
+
+        <p id="previewResponseStatus"></p>
+
+        <p>No response has been sent to the customer.</p>
+
+        <div class="actions">
+
+            <button disabled>SEND RESPONSE</button>
+
+            <button class="secondary"
+                    onclick="responsePreview.hidden=true">
+                BACK TO EDIT
+            </button>
+
+        </div>
+
+    </section>
+
+</dialog>
+
+<dialog id="assignmentDialog">
+
+    <h2 id="assignmentTitle">Assign Customer Inquiry</h2>
+
+    <form onsubmit="reviewAssignment(event)">
+
+        <div class="grid">
+
+            <label>Inquiry ID
+                <input required>
+            </label>
+
+            <label>Current Assignment
+                <input value="Awaiting verification" readonly>
+            </label>
+
+            <label>Assign to Staff Member
+                <select required>
+                    <option value="">Select Authorized Staff</option>
+                </select>
+            </label>
+
+            <label>Priority
+                <select>
+                    <option>Low</option>
+                    <option selected>Medium</option>
+                    <option>High</option>
+                </select>
+            </label>
+
+            <label>Response Due Date
+                <input type="date" required>
+            </label>
+
+            <label>Requested Assignment Status
+                <select>
+                    <option>Assigned</option>
+                    <option>In Progress</option>
+                </select>
+            </label>
+
+            <label class="full">Staff Instructions
+                <textarea required
+                          placeholder="Explain how the inquiry should be handled"></textarea>
+            </label>
+
+        </div>
+
+        <div class="actions">
+
+            <button type="submit">REVIEW ASSIGNMENT</button>
+
+            <button type="button" class="secondary"
+                    onclick="assignmentDialog.close()">CANCEL</button>
+
+        </div>
+
+        <p id="assignmentMessage" role="status"></p>
+
+    </form>
+
+</dialog>
+
+<dialog id="followUpDialog">
+
+    <h2>Manage Inquiry Follow-Up</h2>
+
+    <form onsubmit="reviewFollowUp(event)">
+
+        <div class="grid">
+
+            <label>Inquiry ID
+                <input required>
+            </label>
+
+            <label>Inquiry Status
+                <select id="followUpStatus">
+                    <option>In Progress</option>
+                    <option>Awaiting Customer Response</option>
+                    <option>Follow-Up Required</option>
+                    <option>Resolved</option>
+                    <option>Reopened</option>
+                </select>
+            </label>
+
+            <label>Next Follow-Up Date
+                <input type="date" id="followUpDate">
+            </label>
+
+            <label>Contact Method
+                <select>
+                    <option>Email</option>
+                    <option>Phone</option>
+                    <option>Customer Support Message</option>
+                </select>
+            </label>
+
+            <label class="full">Follow-Up Notes
+                <textarea required></textarea>
+            </label>
+
+            <label class="full">Resolution or Reopening Reason
+                <textarea id="resolutionReason"></textarea>
+            </label>
+
+        </div>
+
+        <p id="followUpError" class="error" role="alert"></p>
+
+        <div class="actions">
+
+            <button type="submit">REVIEW FOLLOW-UP</button>
+
+            <button type="button" class="secondary"
+                    onclick="followUpDialog.close()">CANCEL</button>
+
+        </div>
+
+        <p id="followUpMessage" role="status"></p>
+
+    </form>
+
+</dialog>
+
+<footer>CookieGram — FAQ and Customer Inquiry Management</footer>
+
+<script>
+    const faqDialog = document.getElementById("faqDialog");
+    const faqForm = document.getElementById("faqForm");
+    const faqPreview = document.getElementById("faqPreview");
+
+    function openFaqForm() {
+        faqForm.reset();
+        faqPreview.hidden = true;
+
+        document.getElementById("faqFormTitle").textContent =
+            "Add Frequently Asked Question";
+
+        faqDialog.showModal();
+    }
+
+    function convertToFaq() {
+        faqForm.reset();
+        faqPreview.hidden = true;
+
+        document.getElementById("faqFormTitle").textContent =
+            "Create FAQ from Customer Inquiry";
+
+        faqDialog.showModal();
+    }
+
+    function previewFaq(event) {
+        event.preventDefault();
+
+        document.getElementById("previewQuestion").textContent =
+            document.getElementById("faqQuestion").value;
+
+        document.getElementById("previewAnswer").textContent =
+            document.getElementById("faqAnswer").value;
+
+        document.getElementById("previewCategory").textContent =
+            document.getElementById("faqCategory").value;
+
+        document.getElementById("previewStatus").textContent =
+            "Requested status: " +
+            document.getElementById("faqStatus").value;
+
+        document.getElementById("previewOrder").textContent =
+            "Display order: " +
+            document.getElementById("faqOrder").value;
+
+        faqPreview.hidden = false;
+    }
+
+    function searchFaqs(event) {
+        event.preventDefault();
+
+        document.getElementById("faqMessage").textContent =
+            "FAQ records must be loaded before searching.";
+    }
+
+    function clearFaqs() {
+        document.getElementById("faqMessage").textContent =
+            "FAQ records are not connected yet.";
+    }
+
+    function searchInquiries(event) {
+        event.preventDefault();
+
+        document.getElementById("inquiryMessage").textContent =
+            "Customer inquiry records must be loaded before searching.";
+    }
+
+    function clearInquiries() {
+        document.getElementById("inquiryMessage").textContent =
+            "Customer inquiry records are not connected yet.";
+    }
+
+    function filterInquiries(status) {
+        document.getElementById("inquiryFilter").value = status;
+
+        document.getElementById("inquiryManagement").scrollIntoView({
+            behavior: "smooth"
+        });
+    }
+
+    function previewResponse(event) {
+        event.preventDefault();
+
+        document.getElementById("previewSubject").textContent =
+            document.getElementById("responseSubject").value;
+
+        document.getElementById("previewResponseText").textContent =
+            document.getElementById("responseText").value;
+
+        document.getElementById("previewResponseMethod").textContent =
+            "Response method: " +
+            document.getElementById("responseMethod").value;
+
+        document.getElementById("previewResponseStatus").textContent =
+            "Requested status: " +
+            document.getElementById("responseStatus").value;
+
+        document.getElementById("responsePreview").hidden = false;
+    }
+
+    function openReassignment() {
+        document.getElementById("assignmentTitle").textContent =
+            "Reassign Customer Inquiry";
+
+        document.getElementById("assignmentMessage").textContent = "";
+
+        document.getElementById("assignmentDialog").showModal();
+    }
+
+    document.getElementById("assignmentDialog")
+        .addEventListener("close", function () {
+
+            document.getElementById("assignmentTitle").textContent =
+                "Assign Customer Inquiry";
+        });
+
+    function reviewAssignment(event) {
+        event.preventDefault();
+
+        document.getElementById("assignmentMessage").textContent =
+            "Staff permissions and inquiry assignments must be verified before saving.";
+    }
+
+    function reviewFollowUp(event) {
+        event.preventDefault();
+
+        const status = document.getElementById("followUpStatus").value;
+        const date = document.getElementById("followUpDate").value;
+        const reason = document.getElementById("resolutionReason").value.trim();
+
+        const error = document.getElementById("followUpError");
+        const message = document.getElementById("followUpMessage");
+
+        error.textContent = "";
+        message.textContent = "";
+
+        if (status === "Follow-Up Required" && !date) {
+
+            error.textContent = "Select the next follow-up date.";
+
+            return;
+        }
+
+        if ((status === "Resolved" || status === "Reopened") && !reason) {
+
+            error.textContent =
+                "Enter the resolution or reopening reason.";
+
+            return;
+        }
+
+        message.textContent =
+            "Requested status: " + status +
+            ". Follow-up details are ready for verification and have not been saved.";
+    }
+
+    const requestedStatus =
+        new URLSearchParams(location.search).get("status");
+
+    if (["new", "assigned", "follow-up"].includes(requestedStatus)) {
+        filterInquiries(requestedStatus);
+    }
+</script>
+
+</body>
+</html>

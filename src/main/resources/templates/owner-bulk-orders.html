@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bulk Order Management | CookieGram</title>
+    <link rel="stylesheet" href="/css/owner-bulk-orders.css">
+</head>
+<body>
+
+<header>
+    <a href="/owner" class="logo">CookieGram</a>
+    <strong>OWNER / ADMIN</strong>
+    <a href="/owner">DASHBOARD</a>
+</header>
+
+<section class="hero">
+    <p>COOKIEGRAM BUSINESS MANAGEMENT</p>
+    <h1>Bulk Order <span>Management</span></h1>
+    <p>Manage large orders, preparation schedules and staff assignments.</p>
+    <a class="button" href="/owner">← BACK TO DASHBOARD</a>
+</section>
+
+<main>
+    <h2>Bulk Order Overview</h2>
+
+    <div class="summary">
+        <article>Total Orders<strong>—</strong></article>
+        <article>Pending<strong>—</strong></article>
+        <article>Confirmed<strong>—</strong></article>
+        <article>In Preparation<strong>—</strong></article>
+        <article>Ready<strong>—</strong></article>
+        <article>Completed<strong>—</strong></article>
+        <article>Cancelled<strong>—</strong></article>
+    </div>
+
+    <section class="panel">
+        <h2>Bulk Orders</h2>
+
+        <form class="filters" onsubmit="event.preventDefault()">
+            <label>Search
+                <input type="search" placeholder="Order number or customer">
+            </label>
+            <label>Status
+                <select>
+                    <option>All Statuses</option>
+                    <option>Pending</option>
+                    <option>Confirmed</option>
+                    <option>In Preparation</option>
+                    <option>Ready for Pickup</option>
+                    <option>Ready for Delivery</option>
+                    <option>Completed</option>
+                    <option>Cancelled</option>
+                </select>
+            </label>
+            <label>Payment
+                <select>
+                    <option>All Payments</option>
+                    <option>Paid</option>
+                    <option>Pending</option>
+                    <option>Failed</option>
+                    <option>Refunded</option>
+                </select>
+            </label>
+            <label>Sort By
+                <select>
+                    <option>Required Date: Earliest</option>
+                    <option>Required Date: Latest</option>
+                    <option>Quantity: Highest</option>
+                    <option>Quantity: Lowest</option>
+                </select>
+            </label>
+            <button type="submit">SEARCH</button>
+            <button type="reset" class="secondary">CLEAR FILTERS</button>
+        </form>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Order Number</th>
+                        <th>Customer</th>
+                        <th>Occasion</th>
+                        <th>Quantity</th>
+                        <th>Required Date</th>
+                        <th>Status</th>
+                        <th>Payment</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="8">Bulk order records are not connected yet.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Review and Manage Bulk Order</h2>
+
+        <form onsubmit="previewOrder(event)">
+            <div class="form-grid">
+                <label>Order Number
+                    <input required>
+                </label>
+                <label>Customer Name
+                    <input required>
+                </label>
+                <label>Occasion
+                    <input>
+                </label>
+                <label>Product
+                    <input required>
+                </label>
+                <label>Quantity
+                    <input type="number" min="1" required>
+                </label>
+                <label>Icing Colour
+                    <select>
+                        <option>White</option>
+                        <option>Red</option>
+                        <option>Blue</option>
+                        <option>Pink</option>
+                        <option>Yellow</option>
+                        <option>Green</option>
+                    </select>
+                </label>
+                <label>Required Date
+                    <input type="date" required>
+                </label>
+                <label>Required Time
+                    <input type="time" required>
+                </label>
+                <label>Fulfillment Method
+                    <select>
+                        <option>Pickup</option>
+                        <option>Delivery</option>
+                    </select>
+                </label>
+                <label>Reference Images
+                    <input type="file" accept="image/*" multiple>
+                </label>
+                <label class="full">Personalized Message
+                    <textarea></textarea>
+                </label>
+                <label class="full">Special Requirements
+                    <textarea></textarea>
+                </label>
+                <label>Payment Status
+                    <input value="Awaiting verification" readonly>
+                </label>
+                <label>Inventory Availability
+                    <input value="Awaiting verification" readonly>
+                </label>
+                <label class="full">Review Decision
+                    <select>
+                        <option>Accept Order</option>
+                        <option>Request Adjustments</option>
+                        <option>Decline Order</option>
+                    </select>
+                </label>
+            </div>
+
+            <div class="actions">
+                <button type="submit">REVIEW ORDER</button>
+                <button type="reset" class="secondary">CANCEL</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="panel">
+        <h2>Inventory and Preparation Planning</h2>
+        <p>Review required ingredients, preparation capacity and shortages.</p>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Ingredient</th>
+                        <th>Required</th>
+                        <th>Available</th>
+                        <th>Shortage</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td colspan="4">Inventory verification pending.</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="actions">
+            <a class="button" href="/owner/inventory">MANAGE INVENTORY</a>
+        </div>
+
+        <form onsubmit="previewOrder(event)">
+            <div class="form-grid">
+                <label>Assigned Baker
+                    <select required>
+                        <option value="">Select Available Baker</option>
+                    </select>
+                </label>
+                <label>Assigned Delivery Staff
+                    <select>
+                        <option>Select Available Staff</option>
+                    </select>
+                </label>
+                <label>Preparation Batches
+                    <input type="number" min="1" required>
+                </label>
+                <label>Completion Deadline
+                    <input type="datetime-local" required>
+                </label>
+                <label class="full">Preparation Instructions
+                    <textarea></textarea>
+                </label>
+            </div>
+            <div class="actions">
+                <button type="submit">REVIEW ASSIGNMENT</button>
+                <button type="reset" class="secondary">CLEAR</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="panel">
+        <h2>Preparation Progress</h2>
+        <div class="form-grid">
+            <label>Total Quantity
+                <input type="number" id="total" min="0" value="0">
+            </label>
+            <label>Prepared Quantity
+                <input type="number" id="prepared" min="0" value="0">
+            </label>
+            <label>Remaining Quantity
+                <input id="remaining" value="0" readonly>
+            </label>
+            <label>Progress
+                <progress id="progress" value="0" max="100"></progress>
+                <span id="percentage">0%</span>
+            </label>
+            <label class="full">Preparation Issues
+                <textarea placeholder="Report delays or shortages"></textarea>
+            </label>
+        </div>
+        <div class="actions">
+            <button disabled>UPDATE PROGRESS</button>
+            <button disabled>MARK READY</button>
+        </div>
+    </section>
+</main>
+
+<dialog id="reviewDialog">
+    <h2>Review Required</h2>
+    <p>Your entries are ready for review. Inventory, payment and staff availability must be verified before saving.</p>
+    <button disabled>CONFIRM</button>
+    <button class="secondary" onclick="reviewDialog.close()">GO BACK</button>
+</dialog>
+
+<footer>CookieGram — Bulk Order Management</footer>
+
+<script>
+    function previewOrder(event) {
+        event.preventDefault();
+        document.getElementById("reviewDialog").showModal();
+    }
+
+    function updateProgress() {
+        const total = Number(document.getElementById("total").value);
+        const prepared = Number(document.getElementById("prepared").value);
+        document.getElementById("prepared").max = total;
+        document.getElementById("remaining").value =
+            Math.max(0, total - prepared);
+        const percentage = total > 0
+            ? Math.min(100, Math.round(prepared / total * 100)) : 0;
+        document.getElementById("progress").value = percentage;
+        document.getElementById("percentage").textContent = percentage + "%";
+    }
+
+    document.getElementById("total").addEventListener("input", updateProgress);
+    document.getElementById("prepared").addEventListener("input", updateProgress);
+</script>
+
+</body>
+</html>

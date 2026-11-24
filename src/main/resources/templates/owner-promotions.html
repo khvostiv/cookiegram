@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Promotions and Flash Sales | CookieGram</title>
+    <link rel="stylesheet" href="/css/owner-promotions.css">
+</head>
+<body>
+
+<header>
+    <a href="/owner" class="logo">CookieGram</a>
+    <strong>OWNER / ADMIN</strong>
+    <a href="/owner">DASHBOARD</a>
+</header>
+
+<section class="hero">
+    <p>COOKIEGRAM BUSINESS MANAGEMENT</p>
+    <h1>Promotions and <span>Flash Sales</span></h1>
+    <p>Manage special offers, discounts and scheduled promotional campaigns.</p>
+    <a href="/owner" class="button">← BACK TO DASHBOARD</a>
+</section>
+
+<main>
+
+    <div class="summary">
+        <article>Total Promotions<strong>—</strong></article>
+        <article>Active Promotions<strong>—</strong></article>
+        <article>Upcoming Promotions<strong>—</strong></article>
+        <article>Expired Promotions<strong>—</strong></article>
+        <article>Inactive Promotions<strong>—</strong></article>
+    </div>
+
+    <section class="panel">
+
+        <div class="heading">
+            <h2>Promotions and Flash Sales</h2>
+
+            <div class="actions">
+                <button onclick="openPromotion()">
+                    + ADD PROMOTION
+                </button>
+
+                <button class="secondary" onclick="location.reload()">
+                    REFRESH
+                </button>
+            </div>
+        </div>
+
+        <form class="grid" onsubmit="searchPromotions(event)">
+
+            <label>Search Promotion
+                <input type="search" placeholder="Promotion name">
+            </label>
+
+            <label>Promotion Type
+                <select>
+                    <option>All Types</option>
+                    <option>Promotion</option>
+                    <option>Flash Sale</option>
+                </select>
+            </label>
+
+            <label>Status
+                <select>
+                    <option>All Statuses</option>
+                    <option>Active</option>
+                    <option>Inactive</option>
+                    <option>Upcoming</option>
+                    <option>Expired</option>
+                </select>
+            </label>
+
+            <label>Sort By
+                <select>
+                    <option>Name: A–Z</option>
+                    <option>Name: Z–A</option>
+                    <option>Start Date: Earliest</option>
+                    <option>Start Date: Latest</option>
+                    <option>End Date: Earliest</option>
+                    <option>Discount: Highest</option>
+                </select>
+            </label>
+
+            <button type="submit">SEARCH</button>
+
+            <button type="reset" class="secondary"
+                    onclick="clearFilters()">CLEAR FILTERS</button>
+
+        </form>
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Promotion Name</th>
+                        <th>Type</th>
+                        <th>Description</th>
+                        <th>Discount / Offer</th>
+                        <th>Start Date / Time</th>
+                        <th>End Date / Time</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td colspan="8" id="tableMessage">
+                            Promotion records are not connected yet.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Manage Existing Promotion</h2>
+
+        <div class="grid">
+
+            <label>Select Promotion
+                <select>
+                    <option value="">Select Promotion</option>
+                </select>
+            </label>
+
+            <label>Current Status
+                <input value="Unavailable" readonly>
+            </label>
+
+        </div>
+
+        <div class="actions">
+            <button disabled>VIEW DETAILS</button>
+            <button disabled>EDIT PROMOTION</button>
+            <button disabled>ACTIVATE</button>
+            <button disabled>DEACTIVATE</button>
+            <button disabled>REMOVE PROMOTION</button>
+        </div>
+
+        <div class="notice">
+            Active promotions are displayed to eligible logged-in customers
+            during their scheduled promotional period. Inactive and expired
+            promotions are hidden from customers.
+        </div>
+
+    </section>
+
+</main>
+
+<dialog id="promotionDialog">
+
+    <h2>Add Promotion or Flash Sale</h2>
+
+    <form id="promotionForm" onsubmit="previewPromotion(event)">
+
+        <div class="grid">
+
+            <label>Promotion Name
+                <input id="promotionName" required maxlength="100">
+            </label>
+
+            <label>Promotion Type
+                <select id="promotionType" required>
+                    <option value="">Select Type</option>
+                    <option>Promotion</option>
+                    <option>Flash Sale</option>
+                </select>
+            </label>
+
+            <label class="full">Description
+                <textarea id="description" required></textarea>
+            </label>
+
+            <label>Discount Type
+                <select id="discountType">
+                    <option value="percentage">Percentage Discount</option>
+                    <option value="fixed">Fixed Amount Discount</option>
+                    <option value="special">Special Offer</option>
+                </select>
+            </label>
+
+            <label id="discountLabel">Discount Value
+                <input type="number" id="discountValue"
+                       min="0.01" max="100" step="0.01" required>
+            </label>
+
+            <label class="full" id="specialOfferLabel" hidden>
+                Special Offer Details
+                <textarea id="specialOffer"></textarea>
+            </label>
+
+            <label>Applicable Products
+                <select id="applicableProducts">
+                    <option value="all">All Products</option>
+                    <option value="selected">Selected Products</option>
+                </select>
+            </label>
+
+            <label id="productSelection" hidden>
+                Select Products
+                <select id="products" multiple>
+                    <option>Chocolate Chip Cookie Pizza</option>
+                </select>
+            </label>
+
+            <label>Start Date and Time
+                <input type="datetime-local" id="startDate" required>
+            </label>
+
+            <label>End Date and Time
+                <input type="datetime-local" id="endDate" required>
+            </label>
+
+            <label>Promotion Status
+                <select id="promotionStatus">
+                    <option>Active</option>
+                    <option>Inactive</option>
+                </select>
+            </label>
+
+        </div>
+
+        <p id="formError" class="error" role="alert"></p>
+
+        <div class="actions">
+
+            <button type="submit">PREVIEW PROMOTION</button>
+
+            <button type="button" class="secondary"
+                    onclick="promotionDialog.close()">CANCEL</button>
+
+        </div>
+
+    </form>
+
+    <section id="preview" class="preview" hidden>
+
+        <p class="preview-tag" id="previewType"></p>
+
+        <h2 id="previewName"></h2>
+
+        <strong class="offer" id="previewDiscount"></strong>
+
+        <p id="previewDescription"></p>
+
+        <p id="previewProducts"></p>
+
+        <p id="previewDates"></p>
+
+        <p id="previewStatus"></p>
+
+        <div class="notice">
+            This is a customer-facing preview. Saving and publishing
+            require backend integration.
+        </div>
+
+        <div class="actions">
+
+            <button disabled>SAVE PROMOTION</button>
+
+            <button class="secondary" onclick="preview.hidden=true">
+                BACK TO EDIT
+            </button>
+
+        </div>
+
+    </section>
+
+</dialog>
+
+<footer>CookieGram — Promotions and Flash Sales</footer>
+
+<script>
+    const promotionDialog = document.getElementById("promotionDialog");
+    const promotionForm = document.getElementById("promotionForm");
+    const discountType = document.getElementById("discountType");
+    const discountValue = document.getElementById("discountValue");
+    const specialOffer = document.getElementById("specialOffer");
+    const applicableProducts = document.getElementById("applicableProducts");
+    const products = document.getElementById("products");
+    const preview = document.getElementById("preview");
+
+    function updateDiscountFields() {
+        const special = discountType.value === "special";
+
+        document.getElementById("discountLabel").hidden = special;
+        document.getElementById("specialOfferLabel").hidden = !special;
+
+        discountValue.required = !special;
+        discountValue.disabled = special;
+        specialOffer.required = special;
+        specialOffer.disabled = !special;
+
+        if (discountType.value === "percentage") {
+            discountValue.max = 100;
+        } else {
+            discountValue.removeAttribute("max");
+        }
+    }
+
+    function updateProductFields() {
+        const selected = applicableProducts.value === "selected";
+
+        document.getElementById("productSelection").hidden = !selected;
+        products.required = selected;
+        products.disabled = !selected;
+    }
+
+    discountType.addEventListener("change", updateDiscountFields);
+
+    applicableProducts.addEventListener("change", updateProductFields);
+
+    function openPromotion() {
+        promotionForm.reset();
+        preview.hidden = true;
+        document.getElementById("formError").textContent = "";
+
+        updateDiscountFields();
+        updateProductFields();
+
+        promotionDialog.showModal();
+    }
+
+    function searchPromotions(event) {
+        event.preventDefault();
+
+        document.getElementById("tableMessage").textContent =
+            "Promotion records must be loaded before searching.";
+    }
+
+    function clearFilters() {
+        document.getElementById("tableMessage").textContent =
+            "Promotion records are not connected yet.";
+    }
+
+    function previewPromotion(event) {
+        event.preventDefault();
+
+        const start = document.getElementById("startDate").value;
+        const end = document.getElementById("endDate").value;
+        const error = document.getElementById("formError");
+
+        preview.hidden = true;
+        error.textContent = "";
+
+        if (new Date(end) <= new Date(start)) {
+            error.textContent =
+                "End date and time must be after the start date and time.";
+            return;
+        }
+
+        if (new Date(end) <= new Date()) {
+            error.textContent =
+                "The promotion end date must be in the future.";
+            return;
+        }
+
+        let offer;
+
+        if (discountType.value === "percentage") {
+            offer = Number(discountValue.value) + "% OFF";
+        } else if (discountType.value === "fixed") {
+            offer = "$" + Number(discountValue.value).toFixed(2) + " OFF";
+        } else {
+            offer = specialOffer.value;
+        }
+
+        const selectedProducts = Array.from(products.selectedOptions)
+            .map(option => option.textContent)
+            .join(", ");
+
+        document.getElementById("previewName").textContent =
+            document.getElementById("promotionName").value;
+
+        document.getElementById("previewType").textContent =
+            document.getElementById("promotionType").value;
+
+        document.getElementById("previewDiscount").textContent = offer;
+
+        document.getElementById("previewDescription").textContent =
+            document.getElementById("description").value;
+
+        document.getElementById("previewProducts").textContent =
+            "Applicable products: " +
+            (applicableProducts.value === "all"
+                ? "All Products" : selectedProducts);
+
+        document.getElementById("previewDates").textContent =
+            new Date(start).toLocaleString() + " — " +
+            new Date(end).toLocaleString();
+
+        document.getElementById("previewStatus").textContent =
+            "Requested status: " +
+            document.getElementById("promotionStatus").value;
+
+        preview.hidden = false;
+    }
+</script>
+
+</body>
+</html>

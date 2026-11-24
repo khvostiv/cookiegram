@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logo and Branding Management | CookieGram</title>
+    <link rel="stylesheet" href="/css/owner-branding.css">
+</head>
+<body>
+
+<header>
+    <a href="/owner" class="logo">CookieGram</a>
+    <strong>OWNER / ADMIN</strong>
+    <a href="/owner">DASHBOARD</a>
+</header>
+
+<section class="hero">
+    <p>COOKIEGRAM BUSINESS MANAGEMENT</p>
+    <h1>Logo and <span>Branding Management</span></h1>
+    <p>Manage the business logo, brand colours and customer website appearance.</p>
+    <a href="/owner" class="button">← BACK TO DASHBOARD</a>
+</section>
+
+<main>
+
+    <form id="brandingForm">
+
+        <section class="panel">
+
+            <h2>Business Logo</h2>
+
+            <p>Upload, replace or remove the CookieGram business logo.</p>
+
+            <div class="logo-management">
+
+                <div class="logo-box">
+
+                    <span id="defaultLogo" class="preview-logo">
+                        CookieGram
+                    </span>
+
+                    <img id="uploadedLogo" alt="" hidden>
+
+                </div>
+
+                <div class="logo-controls">
+
+                    <label>Upload or Replace Logo
+                        <input type="file" id="logoFile"
+                               accept="image/png,image/jpeg,image/webp">
+                    </label>
+
+                    <label>Logo Alternative Text
+                        <input id="logoAlt"
+                               value="CookieGram business logo"
+                               maxlength="200" required>
+                    </label>
+
+                    <p>Supported formats: PNG, JPG and WebP.</p>
+
+                    <p>Maximum file size: 5 MB.</p>
+
+                    <p id="logoError" class="error" role="alert"></p>
+
+                    <div class="actions">
+
+                        <button type="button" class="secondary"
+                                onclick="removeLogo()">
+                            REMOVE CUSTOM LOGO
+                        </button>
+
+                        <button type="button" class="secondary"
+                                onclick="removeLogo()">
+                            RESTORE DEFAULT LOGO
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="panel">
+
+            <h2>Brand Colours</h2>
+
+            <p>Customize the website colours while preserving the existing CookieGram layout.</p>
+
+            <div class="colour-grid">
+
+                <label class="colour-card">
+                    Primary Brand Colour
+                    <input type="color" id="primaryColour"
+                           value="#f7df4f">
+                    <span id="primaryValue">#F7DF4F</span>
+                </label>
+
+                <label class="colour-card">
+                    Secondary Brand Colour
+                    <input type="color" id="secondaryColour"
+                           value="#c72f4d">
+                    <span id="secondaryValue">#C72F4D</span>
+                </label>
+
+                <label class="colour-card">
+                    Background Colour
+                    <input type="color" id="backgroundColour"
+                           value="#eee5d1">
+                    <span id="backgroundValue">#EEE5D1</span>
+                </label>
+
+                <label class="colour-card">
+                    Heading Colour
+                    <input type="color" id="headingColour"
+                           value="#38284d">
+                    <span id="headingValue">#38284D</span>
+                </label>
+
+                <label class="colour-card">
+                    Text Colour
+                    <input type="color" id="textColour"
+                           value="#4a2c25">
+                    <span id="textValue">#4A2C25</span>
+                </label>
+
+                <label class="colour-card">
+                    Accent Colour
+                    <input type="color" id="accentColour"
+                           value="#d9c8eb">
+                    <span id="accentValue">#D9C8EB</span>
+                </label>
+
+            </div>
+
+            <div class="actions">
+
+                <button type="button" class="secondary"
+                        onclick="restoreColours()">
+                    RESTORE DEFAULT COLOURS
+                </button>
+
+            </div>
+
+        </section>
+
+        <section class="panel">
+
+            <h2>Brand Accessibility</h2>
+
+            <p>Review colour contrast before applying branding changes.</p>
+
+            <div class="accessibility-grid">
+
+                <article class="check-card">
+
+                    <h3>Text and Background</h3>
+
+                    <strong id="textContrast">—</strong>
+
+                    <p id="textResult"></p>
+
+                </article>
+
+                <article class="check-card">
+
+                    <h3>Button Text Contrast</h3>
+
+                    <strong id="buttonContrast">—</strong>
+
+                    <p id="buttonResult"></p>
+
+                </article>
+
+                <article class="check-card">
+
+                    <h3>Heading and Hero Background</h3>
+
+                    <strong id="headingContrast">—</strong>
+
+                    <p id="headingResult"></p>
+
+                </article>
+
+            </div>
+
+            <div id="contrastNotice" class="notice" role="status"></div>
+
+        </section>
+
+        <section class="panel">
+
+            <h2>Live Website Preview</h2>
+
+            <p>Review the proposed branding before saving.</p>
+
+            <div class="website-preview" id="websitePreview">
+
+                <div class="preview-header">
+
+                    <span id="websiteLogo">CookieGram</span>
+
+                    <img id="websiteLogoImage" alt="" hidden>
+
+                    <nav>
+                        <span>Home</span>
+                        <span>Products</span>
+                        <span>About Us</span>
+                        <span>Contact</span>
+                    </nav>
+
+                </div>
+
+                <div class="preview-hero">
+
+                    <p>WELCOME TO COOKIEGRAM</p>
+
+                    <h2>Sweet Moments, Delicious Cookies!</h2>
+
+                    <p>Celebrate your special occasions with CookieGram.</p>
+
+                    <span class="preview-button">ORDER NOW</span>
+
+                </div>
+
+                <div class="preview-content">
+
+                    <h2>Discover Our Products</h2>
+
+                    <div class="preview-cards">
+
+                        <article>
+                            <h3>Cookie Pizza</h3>
+                            <p>Delicious cookies for every celebration.</p>
+                            <span class="preview-button">VIEW PRODUCT</span>
+                        </article>
+
+                        <article>
+                            <h3>Bulk Orders</h3>
+                            <p>Make your special events even sweeter.</p>
+                            <span class="preview-button">EXPLORE</span>
+                        </article>
+
+                    </div>
+
+                </div>
+
+                <div class="preview-footer">
+                    CookieGram — Made for Sweet Moments
+                </div>
+
+            </div>
+
+            <div class="notice">
+                Branding changes must preserve the existing website layout,
+                navigation, readability and accessibility.
+            </div>
+
+            <div class="actions">
+
+                <button type="submit" id="reviewButton">
+                    REVIEW BRANDING CHANGES
+                </button>
+
+                <button type="button" class="secondary"
+                        onclick="restoreDefaults()">
+                    RESTORE ALL DEFAULTS
+                </button>
+
+                <a href="/owner" class="button secondary">CANCEL</a>
+
+            </div>
+
+        </section>
+
+    </form>
+
+</main>
+
+<dialog id="reviewDialog">
+
+    <h2>Review Branding Changes</h2>
+
+    <div class="review-card">
+
+        <h3>Business Logo</h3>
+
+        <p id="reviewLogo"></p>
+
+        <h3>Selected Brand Colours</h3>
+
+        <div id="reviewColours"></div>
+
+        <h3>Accessibility Review</h3>
+
+        <p id="reviewAccessibility"></p>
+
+    </div>
+
+    <div class="notice">
+        Preview only. Branding changes have not been saved
+        or applied to the customer website.
+    </div>
+
+    <div class="actions">
+
+        <button disabled>SAVE BRANDING CHANGES</button>
+
+        <button class="secondary"
+                onclick="document.getElementById('reviewDialog').close()">
+            BACK TO EDIT
+        </button>
+
+    </div>
+
+</dialog>
+
+<footer>CookieGram — Logo and Branding Management</footer>
+
+<script>
+    const defaults = {
+        primary: "#f7df4f",
+        secondary: "#c72f4d",
+        background: "#eee5d1",
+        heading: "#38284d",
+        text: "#4a2c25",
+        accent: "#d9c8eb"
+    };
+
+    let customLogo = null;
+    let imageVersion = 0;
+
+    const logoFile = document.getElementById("logoFile");
+    const logoAlt = document.getElementById("logoAlt");
+
+    function colour(name) {
+        return document.getElementById(name + "Colour").value;
+    }
+
+    function luminance(hex) {
+
+        const rgb = hex.match(/[a-f0-9]{2}/gi).map(function (value) {
+
+            const channel = parseInt(value, 16) / 255;
+
+            return channel <= 0.04045
+                ? channel / 12.92
+                : Math.pow((channel + 0.055) / 1.055, 2.4);
+
+        });
+
+        return rgb[0] * 0.2126 +
+               rgb[1] * 0.7152 +
+               rgb[2] * 0.0722;
+    }
+
+    function contrast(first, second) {
+
+        const a = luminance(first);
+        const b = luminance(second);
+
+        return (Math.max(a, b) + 0.05) /
+               (Math.min(a, b) + 0.05);
+    }
+
+    function displayContrast(name, ratio, minimum) {
+
+        const result = document.getElementById(name + "Result");
+
+        document.getElementById(name + "Contrast").textContent =
+            ratio.toFixed(2) + ":1";
+
+        result.textContent = ratio >= minimum
+            ? "Meets contrast requirement"
+            : "Contrast needs improvement";
+
+        result.className = ratio >= minimum ? "pass" : "error";
+
+        return ratio >= minimum;
+    }
+
+    function updatePreview() {
+
+        const preview = document.getElementById("websitePreview");
+
+        Object.keys(defaults).forEach(function (name) {
+
+            const selected = colour(name);
+
+            preview.style.setProperty("--brand-" + name, selected);
+
+            document.getElementById(name + "Value").textContent =
+                selected.toUpperCase();
+
+        });
+
+        const textPass = displayContrast(
+            "text",
+            contrast(colour("text"), colour("background")),
+            4.5
+        );
+
+        const buttonPass = displayContrast(
+            "button",
+            contrast("#ffffff", colour("secondary")),
+            4.5
+        );
+
+        const headingPass = displayContrast(
+            "heading",
+            contrast(colour("heading"), colour("primary")),
+            3
+        );
+
+        const additionalPass =
+            contrast(colour("text"), colour("primary")) >= 4.5 &&
+            contrast(colour("text"), colour("accent")) >= 4.5 &&
+            contrast(colour("heading"), colour("background")) >= 3 &&
+            contrast(colour("heading"), colour("accent")) >= 3;
+
+        const passed =
+            textPass && buttonPass && headingPass && additionalPass;
+
+        const notice = document.getElementById("contrastNotice");
+
+        notice.textContent = passed
+            ? "The checked colour combinations meet the selected contrast requirements."
+            : "Some colour combinations need improvement before saving.";
+
+        notice.className = passed ? "notice success" : "notice warning";
+
+        document.getElementById("reviewButton").disabled = !passed;
+
+        return passed;
+    }
+
+    Object.keys(defaults).forEach(function (name) {
+
+        document.getElementById(name + "Colour")
+            .addEventListener("input", updatePreview);
+
+    });
+
+    logoFile.addEventListener("change", function () {
+
+        const file = logoFile.files[0];
+        const error = document.getElementById("logoError");
+        const version = ++imageVersion;
+
+        error.textContent = "";
+
+        if (!file) {
+            return;
+        }
+
+        if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+
+            error.textContent = "Select a PNG, JPG or WebP image.";
+            logoFile.value = "";
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+
+            error.textContent = "Logo size must not exceed 5 MB.";
+            logoFile.value = "";
+            return;
+        }
+
+        const reader = new FileReader();
+
+        reader.onload = function () {
+
+            if (version !== imageVersion) {
+                return;
+            }
+
+            const image = new Image();
+
+            image.onload = function () {
+
+                if (version !== imageVersion) {
+                    return;
+                }
+
+                customLogo = reader.result;
+                updateLogo();
+
+            };
+
+            image.onerror = function () {
+
+                if (version !== imageVersion) {
+                    return;
+                }
+
+                error.textContent = "The selected image could not be opened.";
+                logoFile.value = "";
+
+            };
+
+            image.src = reader.result;
+
+        };
+
+        reader.onerror = function () {
+
+            if (version === imageVersion) {
+                error.textContent = "Unable to read the selected file.";
+            }
+
+        };
+
+        reader.readAsDataURL(file);
+
+    });
+
+    function updateLogo() {
+
+        const uploaded = document.getElementById("uploadedLogo");
+        const website = document.getElementById("websiteLogoImage");
+
+        [uploaded, website].forEach(function (image) {
+
+            image.hidden = !customLogo;
+
+            if (customLogo) {
+
+                image.src = customLogo;
+                image.alt = logoAlt.value.trim();
+
+            } else {
+
+                image.removeAttribute("src");
+            }
+
+        });
+
+        document.getElementById("defaultLogo").hidden = !!customLogo;
+        document.getElementById("websiteLogo").hidden = !!customLogo;
+    }
+
+    logoAlt.addEventListener("input", updateLogo);
+
+    function removeLogo() {
+
+        imageVersion++;
+
+        customLogo = null;
+        logoFile.value = "";
+        logoAlt.value = "CookieGram business logo";
+
+        document.getElementById("logoError").textContent = "";
+
+        updateLogo();
+    }
+
+    function restoreColours() {
+
+        Object.keys(defaults).forEach(function (name) {
+
+            document.getElementById(name + "Colour").value =
+                defaults[name];
+
+        });
+
+        updatePreview();
+    }
+
+    function restoreDefaults() {
+
+        removeLogo();
+        restoreColours();
+    }
+
+    document.getElementById("brandingForm")
+        .addEventListener("submit", function (event) {
+
+            event.preventDefault();
+
+            if (!updatePreview()) {
+                return;
+            }
+
+            document.getElementById("reviewLogo").textContent =
+                customLogo ? "Custom logo selected" : "Default CookieGram logo";
+
+            const container = document.getElementById("reviewColours");
+
+            container.replaceChildren();
+
+            Object.keys(defaults).forEach(function (name) {
+
+                const row = document.createElement("div");
+                const swatch = document.createElement("span");
+                const label = document.createElement("span");
+
+                row.className = "colour-row";
+                swatch.className = "swatch";
+                swatch.style.backgroundColor = colour(name);
+
+                label.textContent =
+                    name.charAt(0).toUpperCase() +
+                    name.slice(1) + ": " +
+                    colour(name).toUpperCase();
+
+                row.append(swatch, label);
+                container.appendChild(row);
+
+            });
+
+            document.getElementById("reviewAccessibility").textContent =
+                "The checked colour combinations meet the contrast requirements.";
+
+            document.getElementById("reviewDialog").showModal();
+
+        });
+
+    updatePreview();
+</script>
+
+</body>
+</html><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Owner Account Settings | CookieGram</title>
+    <link rel="stylesheet" href="/css/owner-account-settings.css">
+</head>
+<body>
+
+<header>
+    <a href="/owner" class="logo">CookieGram</a>
+    <strong>OWNER / ADMIN</strong>
+    <a href="/owner">DASHBOARD</a>
+</header>
+
+<section class="hero">
+    <p>COOKIEGRAM BUSINESS MANAGEMENT</p>
+    <h1>Owner <span>Account Settings</span></h1>
+    <p>Manage your personal information, login credentials and account security.</p>
+    <a href="/owner" class="button">← BACK TO DASHBOARD</a>
+</section>
+
+<main>
+
+    <div class="summary">
+
+        <article>
+            Account Role
+            <strong>Owner / Admin</strong>
+        </article>
+
+        <article>
+            Account Status
+            <strong>Not Verified</strong>
+        </article>
+
+        <article>
+            Email Verification
+            <strong>Not Loaded</strong>
+        </article>
+
+        <article>
+            Last Login
+            <strong>—</strong>
+        </article>
+
+    </div>
+
+    <nav class="section-navigation">
+
+        <a href="#personalInformation">Personal Information</a>
+
+        <a href="#loginInformation">Login Email</a>
+
+        <a href="#passwordManagement">Change Password</a>
+
+        <a href="#securitySettings">Account Security</a>
+
+        <a href="#activeSessions">Active Sessions</a>
+
+    </nav>
+
+    <section class="panel" id="personalInformation">
+
+        <h2>Personal Information</h2>
+
+        <p>Manage your private Owner/Admin account information.</p>
+
+        <form id="personalForm">
+
+            <div class="grid">
+
+                <label>First Name
+                    <input id="firstName"
+                           maxlength="100"
+                           autocomplete="given-name" required>
+                </label>
+
+                <label>Last Name
+                    <input id="lastName"
+                           maxlength="100"
+                           autocomplete="family-name" required>
+                </label>
+
+                <label>Personal Contact Email
+                    <input type="email" id="personalEmail"
+                           autocomplete="email" required>
+                </label>
+
+                <label>Personal Phone Number
+                    <input type="tel" id="personalPhone"
+                           autocomplete="tel"
+                           pattern="[0-9()+ .-]{10,20}" required>
+                </label>
+
+                <label>Account Role
+                    <input value="Owner / Admin" readonly>
+                </label>
+
+                <label>Account Status
+                    <input value="Awaiting verification" readonly>
+                </label>
+
+            </div>
+
+            <div class="notice">
+                Your personal contact information is private and should
+                not be displayed on the customer website.
+            </div>
+
+            <div class="actions">
+
+                <button type="submit">REVIEW PERSONAL INFORMATION</button>
+
+                <button type="reset" class="secondary">RESET CHANGES</button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+    <section class="panel" id="loginInformation">
+
+        <h2>Login Email Management</h2>
+
+        <p>Update the email address used to access your Owner/Admin account.</p>
+
+        <form id="emailForm">
+
+            <div class="grid">
+
+                <label>Current Login Email
+                    <input value="Account information not loaded" readonly>
+                </label>
+
+                <label>Email Verification Status
+                    <input value="Awaiting verification" readonly>
+                </label>
+
+                <label>New Login Email
+                    <input type="email" id="newEmail"
+                           autocomplete="off" required>
+                </label>
+
+                <label>Confirm New Login Email
+                    <input type="email" id="confirmEmail"
+                           autocomplete="off" required>
+                </label>
+
+                <label class="full">Current Password
+
+                    <div class="password-field">
+
+                        <input type="password" id="emailPassword"
+                               autocomplete="current-password" required>
+
+                        <button type="button" class="show-password"
+                                onclick="togglePassword('emailPassword', this)">
+                            SHOW
+                        </button>
+
+                    </div>
+
+                </label>
+
+            </div>
+
+            <p id="emailError" class="error" role="alert"></p>
+
+            <div class="notice">
+                Changing your login email requires identity verification
+                and confirmation of the new email address.
+            </div>
+
+            <div class="actions">
+
+                <button type="submit">REVIEW EMAIL CHANGE</button>
+
+                <button type="reset" class="secondary">CANCEL</button>
+
+            </div>
+
+        </form>
+
+        <div class="verification-box">
+
+            <h3>Email Verification</h3>
+
+            <p>Verification must be completed before the new login email becomes active.</p>
+
+            <div class="grid">
+
+                <label>Verification Code
+                    <input type="text" inputmode="numeric"
+                           maxlength="6"
+                           autocomplete="one-time-code" disabled>
+                </label>
+
+                <label>Verification Status
+                    <input value="No verification requested" readonly>
+                </label>
+
+            </div>
+
+            <div class="actions">
+
+                <button disabled>REQUEST VERIFICATION CODE</button>
+
+                <button disabled>VERIFY EMAIL</button>
+
+                <button disabled>RESEND CODE</button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="panel" id="passwordManagement">
+
+        <h2>Change Password</h2>
+
+        <p>Update your account password securely.</p>
+
+        <form id="passwordForm">
+
+            <div class="grid">
+
+                <label class="full">Current Password
+
+                    <div class="password-field">
+
+                        <input type="password" id="currentPassword"
+                               autocomplete="current-password" required>
+
+                        <button type="button" class="show-password"
+                                onclick="togglePassword('currentPassword', this)">
+                            SHOW
+                        </button>
+
+                    </div>
+
+                </label>
+
+                <label>New Password
+
+                    <div class="password-field">
+
+                        <input type="password" id="newPassword"
+                               autocomplete="new-password"
+                               minlength="12" required>
+
+                        <button type="button" class="show-password"
+                                onclick="togglePassword('newPassword', this)">
+                            SHOW
+                        </button>
+
+                    </div>
+
+                </label>
+
+                <label>Confirm New Password
+
+                    <div class="password-field">
+
+                        <input type="password" id="confirmPassword"
+                               autocomplete="new-password" required>
+
+                        <button type="button" class="show-password"
+                                onclick="togglePassword('confirmPassword', this)">
+                            SHOW
+                        </button>
+
+                    </div>
+
+                </label>
+
+            </div>
+
+            <div class="password-requirements">
+
+                <h3>Password Requirements</h3>
+
+                <p id="lengthRequirement">○ At least 12 characters</p>
+
+                <p id="matchRequirement">○ New passwords must match</p>
+
+                <p id="differentRequirement">○ Different from the current password</p>
+
+            </div>
+
+            <p id="passwordError" class="error" role="alert"></p>
+
+            <div class="notice">
+                Passwords must never be displayed in account summaries
+                or stored in browser storage. The current password
+                must be verified before a new password can be saved.
+            </div>
+
+            <div class="actions">
+
+                <button type="submit">REVIEW PASSWORD CHANGE</button>
+
+                <button type="reset" class="secondary">CANCEL</button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+    <section class="panel" id="securitySettings">
+
+        <h2>Account Security</h2>
+
+        <div class="security-grid">
+
+            <article class="security-card">
+
+                <h3>Identity Verification</h3>
+
+                <p>Verify your identity before making sensitive account changes.</p>
+
+                <strong>Status: Not verified</strong>
+
+                <div class="actions">
+
+                    <button disabled>VERIFY IDENTITY</button>
+
+                </div>
+
+            </article>
+
+            <article class="security-card">
+
+                <h3>Account Permissions</h3>
+
+                <p>Owner/Admin permissions are protected from unauthorized changes.</p>
+
+                <strong>Role: Owner / Admin</strong>
+
+                <div class="actions">
+
+                    <a href="/owner/staff" class="button">
+                        MANAGE STAFF PERMISSIONS
+                    </a>
+
+                </div>
+
+            </article>
+
+            <article class="security-card">
+
+                <h3>Login Activity</h3>
+
+                <p>Review recent account access and identify unfamiliar login activity.</p>
+
+                <strong>Last Login: Not loaded</strong>
+
+                <div class="actions">
+
+                    <a href="#loginHistory" class="button">
+                        VIEW LOGIN HISTORY
+                    </a>
+
+                </div>
+
+            </article>
+
+        </div>
+
+        <div class="notice">
+            Account roles, permissions and account status cannot
+            be changed through personal account settings.
+        </div>
+
+    </section>
+
+    <section class="panel" id="activeSessions">
+
+        <div class="heading">
+
+            <div>
+
+                <h2>Active Account Sessions</h2>
+
+                <p>Review devices currently signed in to your account.</p>
+
+            </div>
+
+            <button class="secondary" onclick="location.reload()">
+                REFRESH SESSIONS
+            </button>
+
+        </div>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+                        <th>Device</th>
+                        <th>Browser</th>
+                        <th>Location</th>
+                        <th>Login Time</th>
+                        <th>Last Activity</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    <tr>
+                        <td colspan="7">
+                            Account session records are not connected yet.
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="actions">
+
+            <button disabled>END SELECTED SESSION</button>
+
+            <button onclick="document.getElementById('sessionDialog').showModal()">
+                SIGN OUT OTHER DEVICES
+            </button>
+
+        </div>
+
+    </section>
+
+    <section class="panel" id="loginHistory">
+
+        <h2>Recent Login History</h2>
+
+        <form class="grid" id="historyForm">
+
+            <label>Login Status
+                <select>
+                    <option>All Statuses</option>
+                    <option>Successful</option>
+                    <option>Failed</option>
+                </select>
+            </label>
+
+            <label>Sort By
+                <select>
+                    <option>Newest First</option>
+                    <option>Oldest First</option>
+                </select>
+            </label>
+
+            <label>From Date
+                <input type="date" id="fromDate">
+            </label>
+
+            <label>To Date
+                <input type="date" id="toDate">
+            </label>
+
+            <button type="submit">SEARCH LOGIN HISTORY</button>
+
+            <button type="reset" class="secondary"
+                    onclick="clearHistory()">CLEAR FILTERS</button>
+
+        </form>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+                        <th>Date and Time</th>
+                        <th>Device</th>
+                        <th>Browser</th>
+                        <th>Location</th>
+                        <th>Login Status</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    <tr>
+                        <td colspan="5" id="historyMessage">
+                            Login history records are not connected yet.
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Public Business Information</h2>
+
+        <p>
+            To update the contact details displayed to customers,
+            use Contact and Business Information Management.
+        </p>
+
+        <a href="/owner/business-information" class="button">
+            MANAGE BUSINESS INFORMATION
+        </a>
+
+    </section>
+
+</main>
+
+<dialog id="reviewDialog">
+
+    <h2 id="reviewTitle">Review Account Changes</h2>
+
+    <div class="review-card" id="reviewContent"></div>
+
+    <div class="notice">
+        Account changes require secure verification.
+        No account information has been saved or updated.
+    </div>
+
+    <div class="actions">
+
+        <button disabled>CONFIRM AND SAVE</button>
+
+        <button class="secondary"
+                onclick="document.getElementById('reviewDialog').close()">
+            BACK TO EDIT
+        </button>
+
+    </div>
+
+</dialog>
+
+<dialog id="sessionDialog">
+
+    <h2>Sign Out Other Devices</h2>
+
+    <p>
+        This action will end other active account sessions
+        after secure identity verification.
+    </p>
+
+    <div class="notice">
+        Session management must be connected to account security services.
+        No sessions have been ended.
+    </div>
+
+    <div class="actions">
+
+        <button disabled>CONFIRM SIGN OUT</button>
+
+        <button class="secondary"
+                onclick="document.getElementById('sessionDialog').close()">
+            CANCEL
+        </button>
+
+    </div>
+
+</dialog>
+
+<footer>CookieGram — Owner Account Settings</footer>
+
+<script>
+    function value(id) {
+        return document.getElementById(id).value;
+    }
+
+    function togglePassword(id, button) {
+
+        const field = document.getElementById(id);
+        const visible = field.type === "password";
+
+        field.type = visible ? "text" : "password";
+
+        button.textContent = visible ? "HIDE" : "SHOW";
+
+        button.setAttribute("aria-pressed", String(visible));
+    }
+
+    function openReview(title, details) {
+
+        document.getElementById("reviewTitle").textContent = title;
+
+        const container = document.getElementById("reviewContent");
+
+        container.replaceChildren();
+
+        details.forEach(function (detail) {
+
+            const row = document.createElement("p");
+
+            row.textContent = detail;
+
+            container.appendChild(row);
+
+        });
+
+        document.getElementById("reviewDialog").showModal();
+    }
+
+    document.getElementById("personalForm")
+        .addEventListener("submit", function (event) {
+
+            event.preventDefault();
+
+            openReview("Review Personal Information", [
+
+                "First name: " + value("firstName").trim(),
+
+                "Last name: " + value("lastName").trim(),
+
+                "Personal email: " + value("personalEmail").trim(),
+
+                "Personal phone: " + value("personalPhone").trim(),
+
+                "Account role: Owner / Admin"
+
+            ]);
+
+        });
+
+    document.getElementById("emailForm")
+        .addEventListener("submit", function (event) {
+
+            event.preventDefault();
+
+            const error = document.getElementById("emailError");
+
+            error.textContent = "";
+
+            const email = value("newEmail").trim();
+            const confirmation = value("confirmEmail").trim();
+
+            if (email !== confirmation) {
+
+                error.textContent = "The email addresses do not match.";
+
+                return;
+            }
+
+            document.getElementById("emailPassword").value = "";
+
+            openReview("Review Login Email Change", [
+
+                "Requested login email: " + email,
+
+                "Identity verification is required.",
+
+                "The new email address must be verified before activation."
+
+            ]);
+
+        });
+
+    function updateRequirement(id, passed, message) {
+
+        const element = document.getElementById(id);
+
+        element.textContent = (passed ? "✓ " : "○ ") + message;
+
+        element.className = passed ? "pass" : "";
+    }
+
+    function checkPassword() {
+
+        const current = value("currentPassword");
+        const password = value("newPassword");
+        const confirmation = value("confirmPassword");
+
+        const length = password.length >= 12;
+
+        const match =
+            password.length > 0 && password === confirmation;
+
+        const different =
+            current.length > 0 &&
+            password.length > 0 &&
+            password !== current;
+
+        updateRequirement(
+            "lengthRequirement",
+            length,
+            "At least 12 characters"
+        );
+
+        updateRequirement(
+            "matchRequirement",
+            match,
+            "New passwords must match"
+        );
+
+        updateRequirement(
+            "differentRequirement",
+            different,
+            "Different from the current password"
+        );
+
+        return length && match && different;
+    }
+
+    ["currentPassword", "newPassword", "confirmPassword"]
+        .forEach(function (id) {
+
+            document.getElementById(id)
+                .addEventListener("input", function () {
+
+                    document.getElementById("passwordError").textContent = "";
+
+                    checkPassword();
+
+                });
+
+        });
+
+    document.getElementById("passwordForm")
+        .addEventListener("submit", function (event) {
+
+            event.preventDefault();
+
+            const error = document.getElementById("passwordError");
+
+            error.textContent = "";
+
+            if (!checkPassword()) {
+
+                error.textContent =
+                    "Complete all password requirements before continuing.";
+
+                return;
+            }
+
+            event.target.reset();
+
+            openReview("Review Password Change", [
+
+                "The entered passwords meet the front-end requirements.",
+
+                "Current password verification is required.",
+
+                "No password has been changed.",
+
+                "For security, entered passwords have been cleared."
+
+            ]);
+
+        });
+
+    ["emailForm", "passwordForm"].forEach(function (id) {
+
+        document.getElementById(id)
+            .addEventListener("reset", function () {
+
+                const form = this;
+
+                setTimeout(function () {
+
+                    form.querySelectorAll(".password-field input")
+                        .forEach(function (field) {
+
+                            field.type = "password";
+
+                        });
+
+                    form.querySelectorAll(".show-password")
+                        .forEach(function (button) {
+
+                            button.textContent = "SHOW";
+
+                            button.setAttribute("aria-pressed", "false");
+
+                        });
+
+                    form.querySelectorAll(".error")
+                        .forEach(function (error) {
+
+                            error.textContent = "";
+
+                        });
+
+                    checkPassword();
+
+                }, 0);
+
+            });
+
+    });
+
+    document.getElementById("historyForm")
+        .addEventListener("submit", function (event) {
+
+            event.preventDefault();
+
+            const from = value("fromDate");
+            const to = value("toDate");
+
+            const message = document.getElementById("historyMessage");
+
+            if (from && to && to < from) {
+
+                message.textContent =
+                    "The end date cannot be before the start date.";
+
+                return;
+            }
+
+            message.textContent =
+                "Login history records must be loaded before searching.";
+
+        });
+
+    function clearHistory() {
+
+        document.getElementById("historyMessage").textContent =
+            "Login history records are not connected yet.";
+    }
+</script>
+
+</body>
+</html>

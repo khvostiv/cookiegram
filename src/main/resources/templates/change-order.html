@@ -1,0 +1,1457 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Change Order | CookieGram</title>
+    <link rel="stylesheet" th:href="@{/css/order-confirmation.css}">
+    <link rel="stylesheet" th:href="@{/css/change-order.css}">
+</head>
+
+<body class="manage-page">
+
+<header class="manage-header">
+    <a class="manage-logo" th:href="@{/}">CookieGram</a>
+    <nav>
+        <a th:href="@{/}">HOME</a>
+        <a th:href="@{/customer}" th:if="${order.customer != null}">
+            MY COOKIEGRAM
+        </a>
+    </nav>
+</header>
+
+<main>
+
+    <section class="manage-hero">
+        <p>MANAGE YOUR COOKIEGRAM</p>
+        <h1>Change <span>Your Order.</span></h1>
+        <div>Make your CookieGram just right. Update your order details below.</div>
+    </section>
+
+    <section class="manage-content">
+        <div class="manage-container">
+
+            <div class="manage-order-number">
+                <div>
+                    <small>ORDER NUMBER</small>
+                    <h2 th:text="${'#' + order.orderNumber}"></h2>
+                </div>
+                <span th:text="${order.status}"></span>
+            </div>
+
+            <div class="manage-progress">
+                <div class="progress-step active">
+                    <span>1</span>
+                    <strong>Change Order</strong>
+                </div>
+                <div class="progress-line"></div>
+                <div class="progress-step">
+                    <span>2</span>
+                    <strong>Review Changes</strong>
+                </div>
+            </div>
+
+            <div class="manage-notice yellow">
+                <strong>24-Hour Order Policy</strong>
+                <p>Changes are available at least 24 hours before your scheduled order, provided preparation has not started.</p>
+            </div>
+
+            <form id="changeForm"
+                  method="post"
+                  th:action="@{/review-order-changes}"
+                  th:attr="data-total=${order.totalAmount},
+                           data-unit-price=${order.unitPrice},
+                           data-payment-status=${order.paymentStatus},
+                           data-payment-method=${order.paymentMethod}">
+
+                <input type="hidden"
+                       name="orderNumber"
+                       th:value="${order.orderNumber}">
+
+                <article class="manage-card">
+
+                    <p class="manage-eyebrow">YOUR PERSONALIZED COOKIEGRAM</p>
+                    <h2>Customize Your Order</h2>
+
+                    <div class="product-banner">
+                        <small>YOUR PRODUCT</small>
+                        <strong th:text="${order.productName}"></strong>
+                    </div>
+
+                    <div class="form-grid">
+
+                        <div class="form-field">
+                            <label for="icingColor">Icing Colour</label>
+                            <select id="icingColor" name="icingColor" required>
+
+                                <option value="White"
+                                        th:selected="${order.icingColor == 'White'}">
+                                    White
+                                </option>
+
+                                <option value="Red"
+                                        th:selected="${order.icingColor == 'Red'}">
+                                    Red
+                                </option>
+
+                                <option value="Blue"
+                                        th:selected="${order.icingColor == 'Blue'}">
+                                    Blue
+                                </option>
+
+                                <option value="Pink"
+                                        th:selected="${order.icingColor == 'Pink'}">
+                                    Pink
+                                </option>
+
+                                <option value="Yellow"
+                                        th:selected="${order.icingColor == 'Yellow'}">
+                                    Yellow
+                                </option>
+
+                                <option value="Green"
+                                        th:selected="${order.icingColor == 'Green'}">
+                                    Green
+                                </option>
+
+                            </select>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="quantity">Quantity</label>
+                            <input type="number"
+                                   id="quantity"
+                                   name="quantity"
+                                   min="1"
+                                   max="12"
+                                   step="1"
+                                   th:value="${order.quantity}"
+                                   required>
+                        </div>
+
+                        <div class="form-field full-width">
+                            <label for="cookieMessage">Personalized Message</label>
+                            <textarea id="cookieMessage"
+                                      name="cookieMessage"
+                                      maxlength="40"
+                                      rows="3"
+                                      th:text="${order.cookieMessage}"
+                                      required></textarea>
+                            <small id="messageCount">Maximum 40 characters.</small>
+                        </div>
+
+                    </div>
+                </article>
+
+                <article class="manage-card">
+
+                    <p class="manage-eyebrow">YOUR COOKIEGRAM SCHEDULE</p>
+                    <h2>Pickup or Delivery</h2>
+
+                    <div class="form-grid">
+
+                        <div class="form-field full-width">
+                            <label for="orderMethod">Order Method</label>
+
+                            <select id="orderMethod" name="orderMethod" required>
+
+                                <option value="Pickup"
+                                        th:selected="${order.orderMethod == 'Pickup'}">
+                                    Pickup
+                                </option>
+
+                                <option value="GTA Delivery"
+                                        th:selected="${order.orderMethod != null and #strings.containsIgnoreCase(order.orderMethod, 'delivery')}">
+                                    GTA Delivery
+                                </option>
+
+                            </select>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="requiredDate">Scheduled Date</label>
+                            <input type="date"
+                                   id="requiredDate"
+                                   name="requiredDate"
+                                   th:value="${order.requiredDate}"
+                                   required>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="requiredTime">Scheduled Time</label>
+                            <select id="requiredTime"
+                                    name="requiredTime"
+                                    th:attr="data-current=${order.requiredTime}"
+                                    required>
+                                <option value="">Select a time</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <div class="manage-notice green">
+                        <strong>Schedule Availability</strong>
+                        <p>Your requested date and time are subject to availability.</p>
+                    </div>
+
+                </article>
+
+                <article class="manage-card" id="deliverySection" hidden>
+
+                    <p class="manage-eyebrow">WHERE SHOULD WE DELIVER?</p>
+                    <h2>Delivery Address</h2>
+
+                    <div class="manage-notice green">
+                        <strong>Our Delivery Areas</strong>
+                        <p>We currently deliver to Toronto, Mississauga and Oakville only.</p>
+                    </div>
+
+                    <div class="form-grid">
+
+                        <div class="form-field full-width">
+                            <label for="deliveryStreet">Street Address</label>
+                            <input type="text"
+                                   id="deliveryStreet"
+                                   name="deliveryStreet"
+                                   autocomplete="address-line1"
+                                   placeholder="Street number and street name"
+                                   th:value="${order.deliveryStreet}">
+                        </div>
+
+                        <div class="form-field">
+                            <label for="deliveryUnit">Apartment / Unit (Optional)</label>
+                            <input type="text"
+                                   id="deliveryUnit"
+                                   name="deliveryUnit"
+                                   autocomplete="address-line2"
+                                   th:value="${order.deliveryUnit}">
+                        </div>
+
+                        <div class="form-field">
+                            <label for="deliveryCity">City</label>
+
+                            <select id="deliveryCity" name="deliveryCity">
+
+                                <option value="">Select your city</option>
+
+                                <option value="Toronto"
+                                        th:selected="${order.deliveryCity == 'Toronto'}">
+                                    Toronto
+                                </option>
+
+                                <option value="Mississauga"
+                                        th:selected="${order.deliveryCity == 'Mississauga'}">
+                                    Mississauga
+                                </option>
+
+                                <option value="Oakville"
+                                        th:selected="${order.deliveryCity == 'Oakville'}">
+                                    Oakville
+                                </option>
+
+                            </select>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="deliveryProvince">Province</label>
+                            <input type="text"
+                                   id="deliveryProvince"
+                                   name="deliveryProvince"
+                                   value="Ontario"
+                                   readonly>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="deliveryPostalCode">Postal Code</label>
+                            <input type="text"
+                                   id="deliveryPostalCode"
+                                   name="deliveryPostalCode"
+                                   autocomplete="postal-code"
+                                   maxlength="7"
+                                   placeholder="A1A 1A1"
+                                   th:value="${order.deliveryPostalCode}">
+
+                            <small id="postalCodeHint">
+                                Enter a postal code matching your selected city.
+                            </small>
+                        </div>
+
+                    </div>
+
+                    <div class="manage-error"
+                         id="deliveryError"
+                         role="alert"
+                         hidden></div>
+
+                    <div class="manage-notice green">
+                        <strong>GTA Delivery</strong>
+                        <p>A $10 delivery fee plus applicable HST will be included.</p>
+                    </div>
+
+                </article>
+
+                <article class="manage-card">
+
+                    <p class="manage-eyebrow">MAKE SOMEONE'S DAY</p>
+                    <h2>Send as a Gift</h2>
+
+                    <label class="choice-card gift-choice">
+
+                        <input type="checkbox"
+                               id="giftOrder"
+                               name="giftOrder"
+                               value="true"
+                               th:checked="${order.giftOrder}">
+
+                        <span>
+                            <strong>Make this order a gift</strong>
+                            <small>Add recipient details and a special gift message.</small>
+                        </span>
+
+                    </label>
+
+                    <div id="giftSection" hidden>
+
+                        <div class="form-grid">
+
+                            <div class="form-field">
+                                <label for="recipientName">Recipient Name</label>
+                                <input type="text"
+                                       id="recipientName"
+                                       name="recipientName"
+                                       th:value="${order.recipientName}">
+                            </div>
+
+                            <div class="form-field">
+                                <label for="recipientPhone">Recipient Phone</label>
+                                <input type="tel"
+                                       id="recipientPhone"
+                                       name="recipientPhone"
+                                       th:value="${order.recipientPhone}">
+                            </div>
+
+                            <div class="form-field full-width">
+                                <label for="giftMessage">Gift Message (Optional)</label>
+                                <textarea id="giftMessage"
+                                          name="giftMessage"
+                                          maxlength="250"
+                                          rows="3"
+                                          th:text="${order.giftMessage}"></textarea>
+                            </div>
+
+                            <div class="form-field full-width">
+                                <label for="giftInstructions">Gift Instructions (Optional)</label>
+                                <textarea id="giftInstructions"
+                                          name="giftInstructions"
+                                          maxlength="250"
+                                          rows="3"
+                                          th:text="${order.giftInstructions}"></textarea>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+                <article class="manage-card">
+
+                    <p class="manage-eyebrow">STAY CONNECTED</p>
+                    <h2>Customer Information</h2>
+
+                    <div class="form-grid">
+
+                        <div class="form-field">
+                            <label for="firstName">First Name</label>
+                            <input type="text"
+                                   id="firstName"
+                                   name="firstName"
+                                   autocomplete="given-name"
+                                   th:value="${order.firstName}"
+                                   required>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="lastName">Last Name</label>
+                            <input type="text"
+                                   id="lastName"
+                                   name="lastName"
+                                   autocomplete="family-name"
+                                   th:value="${order.lastName}"
+                                   required>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="email">Email Address</label>
+                            <input type="email"
+                                   id="email"
+                                   name="email"
+                                   autocomplete="email"
+                                   th:value="${order.email}"
+                                   required>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="phone">Phone Number</label>
+                            <input type="tel"
+                                   id="phone"
+                                   name="phone"
+                                   autocomplete="tel"
+                                   th:value="${order.phone}"
+                                   required>
+                        </div>
+
+                    </div>
+
+                </article>
+
+                <article class="manage-card">
+
+                    <p class="manage-eyebrow">YOUR UPDATED ORDER</p>
+                    <h2>Updated Price Summary</h2>
+
+                    <div class="manage-price-row">
+                        <span>Original Order Total</span>
+                        <strong id="originalTotal"></strong>
+                    </div>
+
+                    <div class="manage-price-row">
+                        <span>Amount Already Paid</span>
+                        <strong id="amountPaid"></strong>
+                    </div>
+
+                    <hr>
+
+                    <div class="manage-price-row">
+                        <span>Updated Subtotal</span>
+                        <strong id="subtotal"></strong>
+                    </div>
+
+                    <div class="manage-price-row">
+                        <span>Delivery Fee</span>
+                        <strong id="deliveryFee"></strong>
+                    </div>
+
+                    <div class="manage-price-row">
+                        <span>HST (13%)</span>
+                        <strong id="hst"></strong>
+                    </div>
+
+                    <div class="manage-total">
+                        <div>
+                            <small>UPDATED ORDER TOTAL</small>
+                            <p>Estimated order amount</p>
+                        </div>
+                        <strong id="updatedTotal"></strong>
+                    </div>
+
+                    <div class="payment-difference" aria-live="polite">
+                        <div>
+                            <strong id="differenceLabel"></strong>
+                            <p id="differenceMessage"></p>
+                        </div>
+                        <strong id="differenceAmount"></strong>
+                    </div>
+
+                </article>
+
+                <article class="manage-card">
+
+                    <p class="manage-eyebrow">PAYMENT INFORMATION</p>
+                    <h2>Payment Method</h2>
+
+                    <div class="manage-price-row">
+                        <span>Current Payment Method</span>
+                        <strong th:text="${order.paymentMethod}"></strong>
+                    </div>
+
+                    <div class="manage-price-row">
+                        <span>Payment Status</span>
+                        <strong th:text="${order.paymentStatus}"></strong>
+                    </div>
+
+                    <div class="manage-notice green">
+                        <p id="paymentMessage" aria-live="polite"></p>
+                    </div>
+
+                    <div id="paymentOptions" hidden>
+
+                        <label class="choice-card">
+
+                            <input type="radio"
+                                   id="onlinePayment"
+                                   name="paymentMethod"
+                                   value="ONLINE_CARD">
+
+                            <span>
+                                <strong>Online Card</strong>
+                                <small>Pay your outstanding balance securely online.</small>
+                            </span>
+
+                        </label>
+
+                        <label class="choice-card" id="pickupPaymentOption">
+
+                            <input type="radio"
+                                   id="pickupPayment"
+                                   name="paymentMethod"
+                                   value="PAY_AT_PICKUP">
+
+                            <span>
+                                <strong>Pay at Pickup</strong>
+                                <small>Pay when collecting your CookieGram.</small>
+                            </span>
+
+                        </label>
+
+                    </div>
+
+                </article>
+
+                <div class="manage-error"
+                     th:if="${errorMessage != null}"
+                     th:text="${errorMessage}"
+                     role="alert"></div>
+
+                <div class="manage-error"
+                     id="formError"
+                     role="alert"
+                     hidden></div>
+
+                <button type="submit"
+                        class="manage-primary"
+                        th:disabled="${eligible == false}">
+                    REVIEW CHANGES <span>→</span>
+                </button>
+
+                <a class="manage-secondary"
+                   id="backToStatus"
+                   th:href="@{/order-confirmation(orderNumber=${order.orderNumber})}">
+                    ← BACK TO ORDER STATUS
+                </a>
+
+                <a class="manage-text-link"
+                   id="cancelChanges"
+                   th:href="@{/order-confirmation(orderNumber=${order.orderNumber})}">
+                    CANCEL CHANGES
+                </a>
+
+            </form>
+
+        </div>
+    </section>
+
+</main>
+
+<footer class="manage-footer">
+    <div>
+        <strong>CookieGram</strong>
+        <p>Personalized cookies for special moments.</p>
+    </div>
+    <p>Pizza-sized chocolate chip cookies with personalized icing messages.</p>
+</footer>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const get = id => document.getElementById(id);
+
+    const form = get("changeForm");
+
+    const orderNumber = form.querySelector(
+        'input[name="orderNumber"]'
+    ).value;
+
+    const storageKey = "cookiegram-order-draft-" + orderNumber;
+
+    const originalTotal = form.dataset.total
+        ? Math.round(Number(form.dataset.total) * 100)
+        : NaN;
+
+    const unitPrice = form.dataset.unitPrice
+        ? Math.round(Number(form.dataset.unitPrice) * 100)
+        : NaN;
+
+    const paymentStatus = String(
+        form.dataset.paymentStatus || ""
+    ).trim();
+
+    const originalPayment = String(
+        form.dataset.paymentMethod || ""
+    ).trim();
+
+    const paid = paymentStatus.toLowerCase() === "paid";
+
+    const unpaid =
+        paymentStatus.toLowerCase() === "payment pending";
+
+    const knownPayment = paid || unpaid;
+
+    const paidAmount = paid ? originalTotal : 0;
+
+    const postalAreas = {
+
+        Toronto: [
+            "M1B", "M1C", "M1E", "M1G", "M1H",
+            "M1J", "M1K", "M1L", "M1M", "M1N",
+            "M1P", "M1R", "M1S", "M1T", "M1V",
+            "M1W", "M1X", "M2H", "M2J", "M2K",
+            "M2L", "M2M", "M2N", "M2P", "M2R",
+            "M3A", "M3B", "M3C", "M3H", "M3J",
+            "M3K", "M3L", "M3M", "M3N", "M4A",
+            "M4B", "M4C", "M4E", "M4G", "M4H",
+            "M4J", "M4K", "M4L", "M4M", "M4N",
+            "M4P", "M4R", "M4S", "M4T", "M4V",
+            "M4W", "M4X", "M4Y", "M5A", "M5B",
+            "M5C", "M5E", "M5G", "M5H", "M5J",
+            "M5K", "M5L", "M5M", "M5N", "M5P",
+            "M5R", "M5S", "M5T", "M5V", "M5W",
+            "M5X", "M6A", "M6B", "M6C", "M6E",
+            "M6G", "M6H", "M6J", "M6K", "M6L",
+            "M6M", "M6N", "M6P", "M6R", "M6S",
+            "M8V", "M8W", "M8X", "M8Y", "M8Z",
+            "M9A", "M9B", "M9C", "M9L", "M9M",
+            "M9N", "M9P", "M9R", "M9V", "M9W"
+        ],
+
+        Mississauga: [
+            "L4T", "L4V", "L4W", "L4X", "L4Y",
+            "L4Z", "L5A", "L5B", "L5C", "L5E",
+            "L5G", "L5H", "L5J", "L5K", "L5L",
+            "L5M", "L5N", "L5P", "L5R", "L5S",
+            "L5T", "L5V", "L5W"
+        ],
+
+        Oakville: [
+            "L6H", "L6J", "L6K", "L6L", "L6M"
+        ]
+    };
+
+    const fieldNames = [
+        "icingColor",
+        "quantity",
+        "cookieMessage",
+        "orderMethod",
+        "requiredDate",
+        "requiredTime",
+        "deliveryStreet",
+        "deliveryUnit",
+        "deliveryCity",
+        "deliveryProvince",
+        "deliveryPostalCode",
+        "giftOrder",
+        "recipientName",
+        "recipientPhone",
+        "giftMessage",
+        "giftInstructions",
+        "firstName",
+        "lastName",
+        "email",
+        "phone"
+    ];
+
+    function money(cents) {
+
+        return Number.isFinite(cents)
+            ? "$" + (cents / 100).toFixed(2)
+            : "Unavailable";
+    }
+
+    function normalizePayment(method) {
+
+        const value = String(method || "").toLowerCase();
+
+        if (value === "online card" ||
+            value === "online_card") {
+
+            return "ONLINE_CARD";
+        }
+
+        if (value === "pay at pickup" ||
+            value === "pay_at_pickup") {
+
+            return "PAY_AT_PICKUP";
+        }
+
+        return "";
+    }
+
+    function readDraft() {
+
+        try {
+
+            const value = sessionStorage.getItem(storageKey);
+
+            return value ? JSON.parse(value) : null;
+
+        } catch (error) {
+
+            return null;
+        }
+    }
+
+    function clearDraft() {
+
+        try {
+
+            sessionStorage.removeItem(storageKey);
+
+        } catch (error) {
+
+            return;
+        }
+    }
+
+    function initializeTimeOptions() {
+
+        const timeSelect = get("requiredTime");
+
+        for (let minutes = 540;
+             minutes <= 1080;
+             minutes += 30) {
+
+            const hour = Math.floor(minutes / 60);
+
+            const minute = minutes % 60;
+
+            const option = document.createElement("option");
+
+            option.value =
+                String(hour).padStart(2, "0") + ":" +
+                String(minute).padStart(2, "0");
+
+            option.textContent =
+                (hour % 12 || 12) + ":" +
+                String(minute).padStart(2, "0") +
+                (hour >= 12 ? " PM" : " AM");
+
+            timeSelect.appendChild(option);
+        }
+
+        timeSelect.value = String(
+            timeSelect.dataset.current || ""
+        ).substring(0, 5);
+    }
+
+    function initializeDate() {
+
+        const today = new Date();
+
+        get("requiredDate").min =
+            today.getFullYear() + "-" +
+            String(today.getMonth() + 1).padStart(2, "0") + "-" +
+            String(today.getDate()).padStart(2, "0");
+    }
+
+    function selectPayment(method) {
+
+        const normalized = normalizePayment(method);
+
+        get("onlinePayment").checked =
+            normalized === "ONLINE_CARD";
+
+        get("pickupPayment").checked =
+            normalized === "PAY_AT_PICKUP";
+    }
+
+    function collectFields() {
+
+        const details = {};
+
+        fieldNames.forEach(function (name) {
+
+            const field = get(name);
+
+            details[name] = field.type === "checkbox"
+                ? field.checked
+                : field.value;
+        });
+
+        const selectedPayment = form.querySelector(
+            'input[name="paymentMethod"]:checked:not(:disabled)'
+        );
+
+        details.paymentMethod = selectedPayment
+            ? selectedPayment.value
+            : normalizePayment(originalPayment);
+
+        return details;
+    }
+
+    initializeTimeOptions();
+
+    initializeDate();
+
+    selectPayment(originalPayment);
+
+    const originalDetails = collectFields();
+
+    originalDetails.paymentMethod =
+        normalizePayment(originalPayment);
+
+    const originalSignature = JSON.stringify(originalDetails);
+
+    function updateSections() {
+
+        const delivery =
+            get("orderMethod").value === "GTA Delivery";
+
+        const gift = get("giftOrder").checked;
+
+        get("deliverySection").hidden = !delivery;
+
+        get("giftSection").hidden = !gift;
+
+        [
+            "deliveryStreet",
+            "deliveryCity",
+            "deliveryPostalCode"
+        ].forEach(function (id) {
+
+            get(id).required = delivery;
+
+            get(id).disabled = !delivery;
+        });
+
+        [
+            "deliveryUnit",
+            "deliveryProvince"
+        ].forEach(function (id) {
+
+            get(id).disabled = !delivery;
+        });
+
+        [
+            "recipientName",
+            "recipientPhone",
+            "giftMessage",
+            "giftInstructions"
+        ].forEach(function (id) {
+
+            get(id).disabled = !gift;
+        });
+
+        get("recipientName").required = gift;
+
+        get("recipientPhone").required =
+            gift && delivery;
+
+        get("messageCount").textContent =
+            get("cookieMessage").value.length +
+            " / 40 characters";
+
+        if (!delivery) {
+
+            get("deliveryError").hidden = true;
+
+            get("deliveryPostalCode").setCustomValidity("");
+
+            get("deliveryStreet").setCustomValidity("");
+        }
+    }
+
+    function formatPostalCode() {
+
+        const field = get("deliveryPostalCode");
+
+        const value = field.value
+            .toUpperCase()
+            .replace(/\s/g, "");
+
+        field.value = value.length > 3
+            ? value.substring(0, 3) + " " + value.substring(3)
+            : value;
+    }
+
+    function validateDelivery(showEmptyErrors) {
+
+        const streetField = get("deliveryStreet");
+
+        const postalField = get("deliveryPostalCode");
+
+        const errorBox = get("deliveryError");
+
+        const hint = get("postalCodeHint");
+
+        streetField.setCustomValidity("");
+
+        postalField.setCustomValidity("");
+
+        errorBox.hidden = true;
+
+        if (get("orderMethod").value !== "GTA Delivery") {
+
+            return true;
+        }
+
+        const city = get("deliveryCity").value;
+
+        const street = streetField.value.trim();
+
+        const postalCode = postalField.value
+            .toUpperCase()
+            .replace(/\s/g, "");
+
+        let error = "";
+
+        let invalidField = postalField;
+
+        if (!street && showEmptyErrors) {
+
+            error = "Please enter your street address.";
+
+            invalidField = streetField;
+
+        } else if (street &&
+                   !/^\d+[A-Za-z]?\s+.*[A-Za-z]/.test(street)) {
+
+            error = "Please enter a street number and street name.";
+
+            invalidField = streetField;
+
+        } else if (!city && showEmptyErrors) {
+
+            error = "Please select Toronto, Mississauga or Oakville.";
+
+            invalidField = get("deliveryCity");
+
+        } else if (!postalCode && showEmptyErrors) {
+
+            error = "Please enter your postal code.";
+
+        } else if (postalCode &&
+                   !/^[ABCEGHJKLMNPRSTVXY]\d[ABCEGHJKLMNPRSTVWXYZ]\d[ABCEGHJKLMNPRSTVWXYZ]\d$/.test(postalCode)) {
+
+            if (postalCode.length >= 6 || showEmptyErrors) {
+
+                error = "Please enter a valid Canadian postal code, such as L6H 1A1.";
+            }
+
+        } else if (postalCode.length === 6 && city) {
+
+            const prefix = postalCode.substring(0, 3);
+
+            if (!postalAreas[city] ||
+                !postalAreas[city].includes(prefix)) {
+
+                error =
+                    "This postal code does not match " +
+                    city +
+                    ". Please enter a postal code within the selected delivery city.";
+            }
+        }
+
+        if (error) {
+
+            invalidField.setCustomValidity(error);
+
+            errorBox.textContent = error;
+
+            errorBox.hidden = false;
+
+            hint.textContent =
+                "Enter a postal code matching your selected city.";
+
+            return false;
+        }
+
+        if (city &&
+            postalCode.length === 6 &&
+            postalAreas[city] &&
+            postalAreas[city].includes(postalCode.substring(0, 3))) {
+
+            hint.textContent =
+                "Postal code area matches " + city + ".";
+
+        } else {
+
+            hint.textContent =
+                "Enter a postal code matching your selected city.";
+        }
+
+        return true;
+    }
+
+    function calculate() {
+
+        const quantity = Number(get("quantity").value);
+
+        const validQuantity =
+            Number.isInteger(quantity) &&
+            quantity >= 1 &&
+            quantity <= 12;
+
+        const subtotal = validQuantity
+            ? quantity * unitPrice
+            : NaN;
+
+        const delivery =
+            get("orderMethod").value === "GTA Delivery";
+
+        const deliveryFee = delivery ? 1000 : 0;
+
+        const hst = Math.round(
+            (subtotal + deliveryFee) * 0.13
+        );
+
+        const total = subtotal + deliveryFee + hst;
+
+        const due = Math.max(total - paidAmount, 0);
+
+        const refund = Math.max(paidAmount - total, 0);
+
+        return {
+            subtotal,
+            deliveryFee,
+            hst,
+            total,
+            due,
+            refund,
+            delivery
+        };
+    }
+
+    function updatePrices() {
+
+        const price = calculate();
+
+        get("originalTotal").textContent =
+            money(originalTotal);
+
+        get("amountPaid").textContent =
+            knownPayment
+                ? money(paidAmount)
+                : "Unavailable";
+
+        get("subtotal").textContent =
+            money(price.subtotal);
+
+        get("deliveryFee").textContent =
+            money(price.deliveryFee);
+
+        get("hst").textContent =
+            money(price.hst);
+
+        get("updatedTotal").textContent =
+            money(price.total);
+
+        const valid =
+            knownPayment &&
+            Number.isFinite(originalTotal) &&
+            Number.isFinite(unitPrice) &&
+            unitPrice > 0 &&
+            Number.isFinite(price.total);
+
+        const needsPayment =
+            valid && price.due > 0;
+
+        get("paymentOptions").hidden =
+            !needsPayment;
+
+        get("onlinePayment").disabled =
+            !needsPayment;
+
+        get("onlinePayment").required =
+            needsPayment;
+
+        get("pickupPaymentOption").hidden =
+            price.delivery || paid;
+
+        get("pickupPayment").disabled =
+            !needsPayment || price.delivery || paid;
+
+        if (needsPayment &&
+            (price.delivery || paid)) {
+
+            get("onlinePayment").checked = true;
+        }
+
+        if (needsPayment &&
+            !get("onlinePayment").checked &&
+            !get("pickupPayment").checked) {
+
+            get("onlinePayment").checked = true;
+        }
+
+        if (!valid) {
+
+            get("differenceLabel").textContent =
+                "Payment Verification Required";
+
+            get("differenceAmount").textContent =
+                "Unavailable";
+
+            get("differenceMessage").textContent =
+                "Your payment information must be verified.";
+
+            get("paymentMessage").textContent =
+                "Payment information is currently unavailable.";
+
+        } else if (price.refund > 0) {
+
+            get("differenceLabel").textContent =
+                "Potential Refund";
+
+            get("differenceAmount").textContent =
+                money(price.refund);
+
+            get("differenceMessage").textContent =
+                "Your updated order costs less than the amount already paid.";
+
+            get("paymentMessage").textContent =
+                "Any applicable refund will follow the approved refund policy.";
+
+        } else if (price.due > 0) {
+
+            get("differenceLabel").textContent = paid
+                ? "Additional Payment Required"
+                : "Outstanding Balance";
+
+            get("differenceAmount").textContent =
+                money(price.due);
+
+            get("differenceMessage").textContent =
+                "Only your outstanding balance is payable.";
+
+            if (price.delivery) {
+
+                get("paymentMessage").textContent =
+                    "GTA Delivery requires online payment.";
+
+            } else if (paid) {
+
+                get("paymentMessage").textContent =
+                    "Only the additional balance is payable online.";
+
+            } else {
+
+                get("paymentMessage").textContent =
+                    "Select your preferred payment method for the outstanding balance.";
+            }
+
+        } else {
+
+            get("differenceLabel").textContent =
+                "No Additional Payment Required";
+
+            get("differenceAmount").textContent =
+                "$0.00";
+
+            get("differenceMessage").textContent =
+                "Your existing payment covers your updated order.";
+
+            get("paymentMessage").textContent =
+                "You do not need to pay again.";
+        }
+    }
+
+    function saveDraft() {
+
+        const draft = {
+            orderNumber: orderNumber,
+            original: originalDetails,
+            originalSignature: originalSignature,
+            updated: collectFields(),
+            originalTotal: originalTotal,
+            originalPaymentStatus: paymentStatus,
+            originalPaymentMethod: originalPayment,
+            savedAt: Date.now()
+        };
+
+        try {
+
+            sessionStorage.setItem(
+                storageKey,
+                JSON.stringify(draft)
+            );
+
+            return true;
+
+        } catch (error) {
+
+            return false;
+        }
+    }
+
+    function restoreDraft() {
+
+        const draft = readDraft();
+
+        if (!draft) {
+
+            return;
+        }
+
+        if (draft.orderNumber !== orderNumber ||
+            !draft.updated ||
+            draft.originalSignature !== originalSignature ||
+            draft.originalTotal !== originalTotal ||
+            draft.originalPaymentStatus !== paymentStatus ||
+            draft.originalPaymentMethod !== originalPayment ||
+            Date.now() - draft.savedAt > 1800000) {
+
+            clearDraft();
+
+            return;
+        }
+
+        fieldNames.forEach(function (name) {
+
+            const field = get(name);
+
+            if (!Object.prototype.hasOwnProperty.call(
+                draft.updated,
+                name
+            )) {
+
+                return;
+            }
+
+            if (field.type === "checkbox") {
+
+                field.checked =
+                    Boolean(draft.updated[name]);
+
+            } else {
+
+                field.value =
+                    draft.updated[name];
+            }
+        });
+
+        updateSections();
+
+        selectPayment(draft.updated.paymentMethod);
+
+        formatPostalCode();
+
+        validateDelivery(false);
+
+        updatePrices();
+    }
+
+    function showError(message) {
+
+        get("formError").textContent = message;
+
+        get("formError").hidden = false;
+
+        get("formError").scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
+    }
+
+    updateSections();
+
+    updatePrices();
+
+    restoreDraft();
+
+    get("deliveryPostalCode").addEventListener(
+        "input",
+        function () {
+
+            formatPostalCode();
+
+            validateDelivery(false);
+        }
+    );
+
+    get("deliveryPostalCode").addEventListener(
+        "blur",
+        function () {
+
+            formatPostalCode();
+
+            validateDelivery(true);
+        }
+    );
+
+    get("deliveryCity").addEventListener(
+        "change",
+        function () {
+
+            this.setCustomValidity("");
+
+            validateDelivery(false);
+        }
+    );
+
+    get("deliveryStreet").addEventListener(
+        "input",
+        function () {
+
+            validateDelivery(false);
+        }
+    );
+
+    form.addEventListener("input", function () {
+
+        get("formError").hidden = true;
+
+        updateSections();
+
+        validateDelivery(false);
+
+        updatePrices();
+
+        saveDraft();
+    });
+
+    form.addEventListener("change", function () {
+
+        get("formError").hidden = true;
+
+        updateSections();
+
+        validateDelivery(false);
+
+        updatePrices();
+
+        saveDraft();
+    });
+
+    form.addEventListener("submit", function (event) {
+
+        if (!validateDelivery(true)) {
+
+            event.preventDefault();
+
+            get("deliverySection").scrollIntoView({
+                behavior: "smooth",
+                block: "center"
+            });
+
+            form.reportValidity();
+
+            return;
+        }
+
+        if (!get("cookieMessage").value.trim()) {
+
+            event.preventDefault();
+
+            showError(
+                "Please enter your personalized message."
+            );
+
+            return;
+        }
+
+        if (!get("firstName").value.trim() ||
+            !get("lastName").value.trim()) {
+
+            event.preventDefault();
+
+            showError(
+                "Please enter your first and last name."
+            );
+
+            return;
+        }
+
+        if (get("phone").value.replace(/\D/g, "").length !== 10) {
+
+            event.preventDefault();
+
+            showError(
+                "Please enter a valid 10-digit phone number."
+            );
+
+            return;
+        }
+
+        if (get("giftOrder").checked &&
+            !get("recipientName").value.trim()) {
+
+            event.preventDefault();
+
+            showError(
+                "Please enter the gift recipient's name."
+            );
+
+            return;
+        }
+
+        if (get("giftOrder").checked &&
+            get("recipientPhone").value &&
+            get("recipientPhone").value.replace(/\D/g, "").length !== 10) {
+
+            event.preventDefault();
+
+            showError(
+                "Please enter a valid recipient phone number."
+            );
+
+            return;
+        }
+
+        const scheduledDate = new Date(
+            get("requiredDate").value + "T" +
+            get("requiredTime").value
+        );
+
+        if (!Number.isFinite(scheduledDate.getTime()) ||
+            scheduledDate.getTime() < Date.now() + 7200000) {
+
+            event.preventDefault();
+
+            showError(
+                "Please select a date and time at least two hours in the future."
+            );
+
+            return;
+        }
+
+        const price = calculate();
+
+        if (!knownPayment ||
+            !Number.isFinite(originalTotal) ||
+            !Number.isFinite(unitPrice) ||
+            unitPrice <= 0 ||
+            !Number.isFinite(price.total)) {
+
+            event.preventDefault();
+
+            showError(
+                "Your order pricing or payment information could not be verified."
+            );
+
+            return;
+        }
+
+        if (!saveDraft()) {
+
+            event.preventDefault();
+
+            showError(
+                "Your changes could not be retained. Please allow browser session storage and try again."
+            );
+        }
+    });
+
+    get("backToStatus").addEventListener(
+        "click",
+        clearDraft
+    );
+
+    get("cancelChanges").addEventListener(
+        "click",
+        clearDraft
+    );
+
+    window.addEventListener("pageshow", function (event) {
+
+        if (event.persisted) {
+
+            restoreDraft();
+        }
+    });
+
+});
+</script>
+
+</body>
+</html>

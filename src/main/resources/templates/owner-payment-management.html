@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Management | CookieGram</title>
+    <link rel="stylesheet" href="/css/owner-payment-management.css">
+</head>
+<body>
+
+<header>
+    <a href="/owner" class="logo">CookieGram</a>
+    <strong>OWNER / ADMIN</strong>
+    <a href="/owner">DASHBOARD</a>
+</header>
+
+<section class="hero">
+    <p>COOKIEGRAM BUSINESS MANAGEMENT</p>
+    <h1>Payment <span>Management</span></h1>
+    <p>Manage payment methods, Stripe account settings and business payouts.</p>
+    <a href="/owner" class="button">← BACK TO DASHBOARD</a>
+</section>
+
+<main>
+
+    <div class="summary">
+
+        <article>
+            Stripe Connection
+            <strong class="small-value">Not Verified</strong>
+        </article>
+
+        <article>
+            Available Balance
+            <strong>—</strong>
+        </article>
+
+        <article>
+            Pending Balance
+            <strong>—</strong>
+        </article>
+
+        <article>
+            Next Payout
+            <strong>—</strong>
+        </article>
+
+    </div>
+
+    <section class="panel">
+
+        <div class="heading">
+
+            <div>
+                <h2>Stripe Account Connection</h2>
+                <p>Manage your secure payment processing account.</p>
+            </div>
+
+            <span class="status">CONNECTION NOT VERIFIED</span>
+
+        </div>
+
+        <div class="grid">
+
+            <label>Business Account
+                <input value="CookieGram" readonly>
+            </label>
+
+            <label>Stripe Account ID
+                <input value="Not available" readonly>
+            </label>
+
+            <label>Account Verification
+                <input value="Awaiting verification" readonly>
+            </label>
+
+            <label>Payment Processing Status
+                <input value="Not verified" readonly>
+            </label>
+
+        </div>
+
+        <div class="actions">
+
+            <button disabled>CONNECT STRIPE ACCOUNT</button>
+
+            <button disabled>MANAGE STRIPE ACCOUNT</button>
+
+            <button class="secondary" onclick="location.reload()">
+                REFRESH STATUS
+            </button>
+
+        </div>
+
+        <div class="notice">
+            Stripe account connections and financial information must
+            be verified through secure Stripe services.
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Accepted Payment Methods</h2>
+
+        <p>Configure the payment methods available to customers.</p>
+
+        <form onsubmit="reviewPaymentMethods(event)">
+
+            <div class="payment-method">
+
+                <div>
+                    <h3>Online Card Payment</h3>
+                    <p>Secure credit and debit card payments through Stripe.</p>
+                </div>
+
+                <label class="switch">
+                    <input type="checkbox" id="cardPayment"
+                           aria-label="Enable online card payment">
+                    <span class="slider"></span>
+                </label>
+
+            </div>
+
+            <div class="payment-method">
+
+                <div>
+                    <h3>Pay at Pickup</h3>
+                    <p>Allow eligible customers to pay when collecting their order.</p>
+                </div>
+
+                <label class="switch">
+                    <input type="checkbox" id="pickupPayment"
+                           aria-label="Enable payment at pickup">
+                    <span class="slider"></span>
+                </label>
+
+            </div>
+
+            <div class="payment-method">
+
+                <div>
+                    <h3>Apple Pay</h3>
+                    <p>Available only when supported and enabled through Stripe.</p>
+                </div>
+
+                <label class="switch">
+                    <input type="checkbox" id="applePayment"
+                           aria-label="Enable Apple Pay" disabled>
+                    <span class="slider"></span>
+                </label>
+
+            </div>
+
+            <div class="payment-method">
+
+                <div>
+                    <h3>Google Pay</h3>
+                    <p>Available only when supported and enabled through Stripe.</p>
+                </div>
+
+                <label class="switch">
+                    <input type="checkbox" id="googlePayment"
+                           aria-label="Enable Google Pay" disabled>
+                    <span class="slider"></span>
+                </label>
+
+            </div>
+
+            <div class="notice">
+                These controls are a settings preview. Only verified and
+                supported payment methods can be displayed during checkout.
+            </div>
+
+            <p id="paymentError" class="error" role="alert"></p>
+
+            <div class="actions">
+
+                <button type="submit">REVIEW PAYMENT METHODS</button>
+
+                <button type="reset" class="secondary">CANCEL</button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Bank Account and Payout Information</h2>
+
+        <div class="bank-card">
+
+            <p>REGISTERED PAYOUT ACCOUNT</p>
+
+            <h3>Bank Account Not Verified</h3>
+
+            <strong class="account-number">•••• •••• ••••</strong>
+
+            <div class="grid">
+
+                <label>Bank Name
+                    <input value="Not available" readonly>
+                </label>
+
+                <label>Account Holder
+                    <input value="Not available" readonly>
+                </label>
+
+                <label>Currency
+                    <input value="CAD" readonly>
+                </label>
+
+                <label>Verification Status
+                    <input value="Not verified" readonly>
+                </label>
+
+            </div>
+
+        </div>
+
+        <div class="actions">
+
+            <button disabled>ADD BANK ACCOUNT</button>
+
+            <button disabled>UPDATE BANK ACCOUNT</button>
+
+        </div>
+
+        <div class="notice">
+            Bank account information must be managed through Stripe.
+            Full account numbers and sensitive financial information
+            are not displayed on this page.
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Payout Settings</h2>
+
+        <form onsubmit="reviewPayout(event)">
+
+            <div class="grid">
+
+                <label>Payout Schedule
+                    <select id="payoutSchedule">
+                        <option value="daily">Daily</option>
+                        <option value="weekly">Weekly</option>
+                        <option value="monthly">Monthly</option>
+                        <option value="manual">Manual</option>
+                    </select>
+                </label>
+
+                <label>Payout Currency
+                    <input value="CAD — Canadian Dollar" readonly>
+                </label>
+
+                <label id="weeklyField" hidden>
+                    Weekly Payout Day
+                    <select id="weeklyDay">
+                        <option>Monday</option>
+                        <option>Tuesday</option>
+                        <option>Wednesday</option>
+                        <option>Thursday</option>
+                        <option>Friday</option>
+                    </select>
+                </label>
+
+                <label id="monthlyField" hidden>
+                    Monthly Payout Day
+                    <input type="number" id="monthlyDay"
+                           min="1" max="31" value="1">
+                </label>
+
+            </div>
+
+            <div class="actions">
+
+                <button type="submit">REVIEW PAYOUT SETTINGS</button>
+
+                <button type="button" disabled>REQUEST PAYOUT</button>
+
+                <button type="reset" class="secondary">CANCEL</button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Payout History</h2>
+
+        <form class="grid" onsubmit="searchPayouts(event)">
+
+            <label>Search Payout
+                <input type="search" placeholder="Payout reference">
+            </label>
+
+            <label>Payout Status
+                <select>
+                    <option>All Statuses</option>
+                    <option>Pending</option>
+                    <option>In Transit</option>
+                    <option>Paid</option>
+                    <option>Failed</option>
+                    <option>Cancelled</option>
+                </select>
+            </label>
+
+            <label>From Date
+                <input type="date" id="fromDate">
+            </label>
+
+            <label>To Date
+                <input type="date" id="toDate">
+            </label>
+
+            <label>Sort By
+                <select>
+                    <option>Newest First</option>
+                    <option>Oldest First</option>
+                    <option>Amount: Highest</option>
+                    <option>Amount: Lowest</option>
+                </select>
+            </label>
+
+            <div class="actions">
+
+                <button type="submit">SEARCH</button>
+
+                <button type="reset" class="secondary"
+                        onclick="clearPayouts()">CLEAR FILTERS</button>
+
+            </div>
+
+        </form>
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Payout Reference</th>
+                        <th>Amount</th>
+                        <th>Currency</th>
+                        <th>Destination Account</th>
+                        <th>Created Date</th>
+                        <th>Arrival Date</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td colspan="8" id="payoutMessage">
+                            Stripe payout records are not connected yet.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Customer Payment Transactions</h2>
+
+        <p>Review order payments, transaction details and eligible refunds.</p>
+
+        <a href="/owner/payment-status" class="button">
+            VIEW PAYMENT STATUS MANAGEMENT
+        </a>
+
+    </section>
+
+</main>
+
+<dialog id="reviewDialog">
+
+    <h2 id="reviewTitle">Review Payment Settings</h2>
+
+    <p id="reviewMessage"></p>
+
+    <div class="notice">
+        Financial settings must be verified through Stripe before saving.
+        No payment or payout changes have been applied.
+    </div>
+
+    <div class="actions">
+
+        <button disabled>CONFIRM AND SAVE</button>
+
+        <button class="secondary" onclick="reviewDialog.close()">
+            BACK TO EDIT
+        </button>
+
+    </div>
+
+</dialog>
+
+<footer>CookieGram — Payment Management</footer>
+
+<script>
+    const payoutSchedule = document.getElementById("payoutSchedule");
+
+    function openReview(title, message) {
+
+        document.getElementById("reviewTitle").textContent = title;
+
+        document.getElementById("reviewMessage").textContent = message;
+
+        document.getElementById("reviewDialog").showModal();
+    }
+
+    function reviewPaymentMethods(event) {
+
+        event.preventDefault();
+
+        const card = document.getElementById("cardPayment").checked;
+        const pickup = document.getElementById("pickupPayment").checked;
+        const error = document.getElementById("paymentError");
+
+        error.textContent = "";
+
+        if (!card && !pickup) {
+
+            error.textContent =
+                "Select at least one payment method.";
+
+            return;
+        }
+
+        const methods = [];
+
+        if (card) {
+            methods.push("Online Card Payment");
+        }
+
+        if (pickup) {
+            methods.push("Pay at Pickup");
+        }
+
+        openReview(
+            "Review Payment Methods",
+            "Requested payment methods: " + methods.join(", ")
+        );
+    }
+
+    function updatePayoutFields() {
+
+        const weekly = payoutSchedule.value === "weekly";
+        const monthly = payoutSchedule.value === "monthly";
+
+        document.getElementById("weeklyField").hidden = !weekly;
+        document.getElementById("monthlyField").hidden = !monthly;
+
+        document.getElementById("weeklyDay").disabled = !weekly;
+        document.getElementById("monthlyDay").disabled = !monthly;
+
+        document.getElementById("monthlyDay").required = monthly;
+    }
+
+    payoutSchedule.addEventListener("change", updatePayoutFields);
+
+    payoutSchedule.form.addEventListener("reset", function () {
+
+        setTimeout(updatePayoutFields, 0);
+
+    });
+
+    updatePayoutFields();
+
+    function reviewPayout(event) {
+
+        event.preventDefault();
+
+        let schedule = payoutSchedule.value;
+
+        if (schedule === "weekly") {
+
+            schedule += " — " +
+                document.getElementById("weeklyDay").value;
+
+        } else if (schedule === "monthly") {
+
+            schedule += " — Day " +
+                document.getElementById("monthlyDay").value;
+        }
+
+        openReview(
+            "Review Payout Settings",
+            "Requested payout schedule: " + schedule
+        );
+    }
+
+    function searchPayouts(event) {
+
+        event.preventDefault();
+
+        const from = document.getElementById("fromDate").value;
+        const to = document.getElementById("toDate").value;
+
+        const message = document.getElementById("payoutMessage");
+
+        if (from && to && to < from) {
+
+            message.textContent =
+                "The end date cannot be before the start date.";
+
+            return;
+        }
+
+        message.textContent =
+            "Payout records must be loaded before searching.";
+    }
+
+    function clearPayouts() {
+
+        document.getElementById("payoutMessage").textContent =
+            "Stripe payout records are not connected yet.";
+    }
+</script>
+
+</body>
+</html>

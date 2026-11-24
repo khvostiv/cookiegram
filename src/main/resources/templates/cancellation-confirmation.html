@@ -1,0 +1,246 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cancellation Confirmation | CookieGram</title>
+    <link rel="stylesheet" th:href="@{/css/review-order-changes.css}">
+    <link rel="stylesheet" th:href="@{/css/cancellation-confirmation.css}">
+</head>
+<body>
+
+<header class="manage-header">
+    <a class="manage-logo" th:href="@{/}">CookieGram</a>
+    <nav>
+        <a th:href="@{/}">HOME</a>
+        <a th:href="@{/customer}">MY COOKIEGRAM</a>
+    </nav>
+</header>
+
+<main>
+
+    <section class="manage-hero confirmation-hero"
+             th:if="${order != null and #strings.equalsIgnoreCase(order.status, 'Cancelled')}">
+
+        <div class="cancellation-success-icon">✓</div>
+
+        <p>ORDER CANCELLED</p>
+
+        <h1>Your Order Has<br><span>Been Cancelled.</span></h1>
+
+        <div>Your order has been cancelled successfully.</div>
+
+    </section>
+
+    <section class="manage-hero confirmation-hero"
+             th:unless="${order != null and #strings.equalsIgnoreCase(order.status, 'Cancelled')}">
+
+        <div class="cancellation-unavailable-icon">!</div>
+
+        <p>CANCELLATION STATUS</p>
+
+        <h1>Cancellation<br><span>Not Confirmed.</span></h1>
+
+        <div>We’re unable to display your cancellation confirmation.</div>
+
+    </section>
+
+    <section class="manage-content">
+        <div class="manage-container">
+
+            <div th:if="${order != null and #strings.equalsIgnoreCase(order.status, 'Cancelled')}">
+
+                <div class="manage-order-number">
+                    <div>
+                        <small>ORDER NUMBER</small>
+                        <h2 th:text="${'#' + order.orderNumber}"></h2>
+                    </div>
+                    <span class="cancelled-status-badge">Cancelled</span>
+                </div>
+
+                <article class="manage-card">
+                    <p class="manage-eyebrow">YOUR COOKIEGRAM ORDER</p>
+                    <h2>Cancellation Details</h2>
+
+                    <div class="confirmation-details-grid">
+
+                        <div class="confirmation-detail">
+                            <small>ORDER NUMBER</small>
+                            <strong th:text="${order.orderNumber}"></strong>
+                        </div>
+
+                        <div class="confirmation-detail">
+                            <small>ORDER STATUS</small>
+                            <strong class="cancelled-text"
+                                    th:text="${order.status}"></strong>
+                        </div>
+
+                        <div class="confirmation-detail">
+                            <small>PRODUCT</small>
+                            <strong th:text="${order.productName}"></strong>
+                        </div>
+
+                        <div class="confirmation-detail">
+                            <small>QUANTITY</small>
+                            <strong th:text="${order.quantity}"></strong>
+                        </div>
+
+                        <div class="confirmation-detail full-width">
+                            <small>CANCELLATION REASON</small>
+                            <strong th:text="${cancellationReason != null ? cancellationReason : 'Unavailable'}"></strong>
+                        </div>
+
+                        <div class="confirmation-detail full-width">
+                            <small>ADDITIONAL COMMENTS</small>
+                            <strong th:text="${cancellationComments != null and !#strings.isEmpty(cancellationComments) ? cancellationComments : 'No additional comments'}"></strong>
+                        </div>
+
+                    </div>
+                </article>
+
+                <article class="manage-card">
+                    <p class="manage-eyebrow">YOUR COOKIEGRAM REFUND</p>
+                    <h2>Refund Information</h2>
+
+                    <div class="manage-price-row">
+                        <span>Original Order Amount</span>
+                        <strong th:text="${'$' + #numbers.formatDecimal(order.subtotal,1,2)}"></strong>
+                    </div>
+
+                    <div class="manage-price-row">
+                        <span>HST</span>
+                        <strong th:text="${'$' + #numbers.formatDecimal(order.hstAmount,1,2)}"></strong>
+                    </div>
+
+                    <div class="manage-price-row">
+                        <span>Delivery Fees</span>
+                        <strong th:text="${'$' + #numbers.formatDecimal(order.deliveryFee,1,2)}"></strong>
+                    </div>
+
+                    <div class="manage-price-row">
+                        <span>Refund Method</span>
+                        <strong th:text="${refundMethod != null ? refundMethod : 'Unavailable'}"></strong>
+                    </div>
+
+                    <div class="manage-price-row">
+                        <span>Refund Status</span>
+                        <strong th:text="${refundStatus != null ? refundStatus : 'Unavailable'}"></strong>
+                    </div>
+
+                    <div class="manage-total">
+                        <div>
+                            <small>TOTAL REFUND AMOUNT</small>
+                            <p>Refund associated with your cancellation</p>
+                        </div>
+                        <strong th:text="${refundAmount != null ? '$' + #numbers.formatDecimal(refundAmount,1,2) : 'Unavailable'}"></strong>
+                    </div>
+
+                    <div class="manage-notice green"
+                         th:if="${refundStatus != null and #strings.equalsIgnoreCase(refundStatus, 'Completed')}">
+                        <strong>Refund Completed</strong>
+                        <p>Your refund has been processed through the supported original payment method.</p>
+                    </div>
+
+                    <div class="manage-notice yellow"
+                         th:if="${refundStatus != null and (#strings.equalsIgnoreCase(refundStatus, 'Pending') or #strings.equalsIgnoreCase(refundStatus, 'Initiated') or #strings.equalsIgnoreCase(refundStatus, 'Processing'))}">
+                        <strong>Refund Processing</strong>
+                        <p>Your refund is awaiting completion. Processing times may depend on your payment provider.</p>
+                    </div>
+
+                    <div class="manage-notice pink"
+                         th:if="${refundStatus != null and #strings.equalsIgnoreCase(refundStatus, 'Failed')}">
+                        <strong>Refund Requires Attention</strong>
+                        <p>Your refund could not be processed. Please contact CookieGram.</p>
+                    </div>
+
+                    <div class="manage-notice yellow"
+                         th:if="${refundStatus == null}">
+                        <strong>Refund Status Unavailable</strong>
+                        <p>We’re unable to retrieve your refund information.</p>
+                    </div>
+
+                </article>
+
+                <a class="manage-primary"
+                   th:href="@{/order-confirmation(orderNumber=${order.orderNumber})}">
+                    VIEW ORDER STATUS <span>→</span>
+                </a>
+
+                <a class="manage-secondary"
+                   th:href="@{/cookie-details}">
+                    MAKE A NEW ORDER
+                </a>
+
+                <a class="manage-text-link"
+                   th:href="@{/order-confirmation(orderNumber=${order.orderNumber})}">
+                    ← GO BACK
+                </a>
+
+            </div>
+
+            <div th:unless="${order != null and #strings.equalsIgnoreCase(order.status, 'Cancelled')}">
+
+                <div class="manage-error" role="alert">
+                    We’re unable to display your cancellation confirmation. Please check your order status before trying again.
+                </div>
+
+                <a class="manage-secondary"
+                   th:if="${order != null}"
+                   th:href="@{/order-confirmation(orderNumber=${order.orderNumber})}">
+                    VIEW ORDER STATUS
+                </a>
+
+                <a class="manage-secondary"
+                   th:href="@{/}">
+                    BACK TO HOME
+                </a>
+
+            </div>
+
+        </div>
+    </section>
+
+    <section class="cancellation-next-section">
+        <div class="cancellation-next-container">
+
+            <p>WHAT HAPPENS NEXT?</p>
+            <h2>We hope to see you again.</h2>
+
+            <div class="cancellation-next-grid">
+
+                <article>
+                    <span>01</span>
+                    <h3>ORDER STATUS</h3>
+                    <p>Check your order status to view your saved cancellation information.</p>
+                </article>
+
+                <article>
+                    <span>02</span>
+                    <h3>REFUND INFORMATION</h3>
+                    <p>Review your refund amount, payment method and current processing status.</p>
+                </article>
+
+                <article>
+                    <span>03</span>
+                    <h3>YOUR NEXT COOKIEGRAM</h3>
+                    <p>We look forward to making your next special occasion a little sweeter.</p>
+                </article>
+
+            </div>
+
+        </div>
+    </section>
+
+</main>
+
+<footer class="manage-footer">
+    <div>
+        <strong>CookieGram</strong>
+        <p>Personalized cookies for special moments.</p>
+    </div>
+    <p>Pizza-sized chocolate chip cookies with personalized icing messages.</p>
+</footer>
+
+</body>
+</html>

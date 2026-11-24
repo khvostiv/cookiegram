@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business Information | CookieGram</title>
+    <link rel="stylesheet" href="/css/owner-business-information.css">
+</head>
+<body>
+
+<header>
+    <a href="/owner" class="logo">CookieGram</a>
+    <strong>OWNER / ADMIN</strong>
+    <a href="/owner">DASHBOARD</a>
+</header>
+
+<section class="hero">
+    <p>COOKIEGRAM BUSINESS MANAGEMENT</p>
+    <h1>Contact and <span>Business Information</span></h1>
+    <p>Manage public business details, contact information and social media links.</p>
+    <a href="/owner" class="button">← BACK TO DASHBOARD</a>
+</section>
+
+<main>
+
+    <form id="businessForm">
+
+        <section class="panel">
+
+            <h2>Business Information</h2>
+            <p>Update the business information displayed to customers.</p>
+
+            <div class="grid">
+
+                <label>Business Name
+                    <input id="businessName" value="CookieGram"
+                           maxlength="100" required>
+                </label>
+
+                <label>Business Email
+                    <input type="email" id="businessEmail"
+                           placeholder="Enter business email" required>
+                </label>
+
+                <label>Business Phone Number
+                    <input type="tel" id="businessPhone"
+                           placeholder="Enter business phone number"
+                           pattern="[0-9()+ .-]{10,20}" required>
+                </label>
+
+                <label>Business Website
+                    <input type="url" id="website"
+                           placeholder="https://">
+                </label>
+
+            </div>
+
+        </section>
+
+        <section class="panel">
+
+            <h2>Business Location</h2>
+
+            <div class="grid">
+
+                <label>Street Address
+                    <input id="street" required>
+                </label>
+
+                <label>Unit or Suite Number
+                    <input id="unit">
+                </label>
+
+                <label>City
+                    <input id="city" required>
+                </label>
+
+                <label>Province
+                    <select id="province">
+                        <option>Ontario</option>
+                        <option>Alberta</option>
+                        <option>British Columbia</option>
+                        <option>Manitoba</option>
+                        <option>New Brunswick</option>
+                        <option>Newfoundland and Labrador</option>
+                        <option>Nova Scotia</option>
+                        <option>Prince Edward Island</option>
+                        <option>Quebec</option>
+                        <option>Saskatchewan</option>
+                        <option>Northwest Territories</option>
+                        <option>Nunavut</option>
+                        <option>Yukon</option>
+                    </select>
+                </label>
+
+                <label>Postal Code
+                    <input id="postalCode"
+                           placeholder="A1A 1A1"
+                           pattern="[A-Za-z][0-9][A-Za-z] ?[0-9][A-Za-z][0-9]"
+                           maxlength="7" required>
+                </label>
+
+                <label>Country
+                    <input id="country" value="Canada" readonly>
+                </label>
+
+                <label class="full">Google Maps Location Link
+                    <input type="url" id="mapLink"
+                           placeholder="https://maps.google.com/">
+                </label>
+
+                <label class="full">Additional Pickup Instructions
+                    <textarea id="pickupInstructions"
+                              maxlength="500"
+                              placeholder="Enter location or pickup instructions"></textarea>
+                </label>
+
+            </div>
+
+        </section>
+
+        <section class="panel">
+
+            <h2>Social Media Links</h2>
+
+            <p>Manage the official social media accounts displayed to customers.</p>
+
+            <div class="grid">
+
+                <label>Instagram
+                    <input type="url" id="instagram"
+                           placeholder="https://www.instagram.com/">
+                </label>
+
+                <label>Facebook
+                    <input type="url" id="facebook"
+                           placeholder="https://www.facebook.com/">
+                </label>
+
+                <label>TikTok
+                    <input type="url" id="tiktok"
+                           placeholder="https://www.tiktok.com/">
+                </label>
+
+                <label>Other Social Media
+                    <input type="url" id="otherSocial"
+                           placeholder="https://">
+                </label>
+
+            </div>
+
+        </section>
+
+        <section class="panel">
+
+            <h2>Customer Contact Information</h2>
+
+            <div class="grid">
+
+                <label>Customer Support Email
+                    <input type="email" id="supportEmail">
+                </label>
+
+                <label>Customer Support Phone
+                    <input type="tel" id="supportPhone"
+                           pattern="[0-9()+ .-]{10,20}">
+                </label>
+
+                <label class="full">Customer Contact Message
+                    <textarea id="contactMessage"
+                              maxlength="500"
+                              placeholder="Enter a message for customers"></textarea>
+                </label>
+
+            </div>
+
+            <div class="notice">
+                Only public business contact information should be entered
+                here. Personal Owner/Admin contact information belongs
+                in Account Settings.
+            </div>
+
+            <div class="actions">
+
+                <button type="submit">PREVIEW BUSINESS INFORMATION</button>
+
+                <button type="reset" class="secondary">RESET CHANGES</button>
+
+                <a href="/owner" class="button secondary">CANCEL</a>
+
+            </div>
+
+        </section>
+
+    </form>
+
+    <section class="panel">
+
+        <h2>Related Business Settings</h2>
+
+        <div class="actions">
+
+            <a href="/owner/business-hours" class="button">
+                MANAGE BUSINESS HOURS
+            </a>
+
+            <a href="/owner/about" class="button">
+                MANAGE ABOUT COOKIEGRAM
+            </a>
+
+            <a href="/owner/account-settings" class="button secondary">
+                ACCOUNT SETTINGS
+            </a>
+
+        </div>
+
+    </section>
+
+</main>
+
+<dialog id="previewDialog">
+
+    <h2>Customer Website Preview</h2>
+
+    <div class="preview">
+
+        <h2 id="previewName"></h2>
+
+        <h3>Visit Us</h3>
+        <p id="previewAddress"></p>
+        <p id="previewPickup"></p>
+
+        <h3>Contact Us</h3>
+        <p id="previewEmail"></p>
+        <p id="previewPhone"></p>
+
+        <h3>Customer Support</h3>
+        <p id="previewSupportEmail"></p>
+        <p id="previewSupportPhone"></p>
+        <p id="previewMessage"></p>
+
+        <div class="social-links" id="previewLinks"></div>
+
+    </div>
+
+    <div class="notice">
+        Preview only. Business information has not been saved
+        or published to the customer website.
+    </div>
+
+    <div class="actions">
+
+        <button disabled>SAVE BUSINESS INFORMATION</button>
+
+        <button class="secondary" id="closePreview">BACK TO EDIT</button>
+
+    </div>
+
+</dialog>
+
+<footer>CookieGram — Contact and Business Information</footer>
+
+<script>
+    const form = document.getElementById("businessForm");
+    const dialog = document.getElementById("previewDialog");
+
+    function value(id) {
+        return document.getElementById(id).value.trim();
+    }
+
+    function display(id, text) {
+        document.getElementById(id).textContent = text;
+    }
+
+    function addLink(container, label, address) {
+
+        if (!address) {
+            return;
+        }
+
+        try {
+
+            const url = new URL(address);
+
+            if (!["https:", "http:"].includes(url.protocol)) {
+                return;
+            }
+
+            const link = document.createElement("a");
+
+            link.textContent = label;
+            link.href = url.href;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+
+            container.appendChild(link);
+
+        } catch (error) {
+            return;
+        }
+    }
+
+    form.addEventListener("submit", function (event) {
+
+        event.preventDefault();
+
+        display("previewName", value("businessName"));
+
+        display("previewAddress", [
+            value("street"),
+            value("unit"),
+            value("city"),
+            value("province"),
+            value("postalCode").toUpperCase(),
+            value("country")
+        ].filter(Boolean).join(", "));
+
+        display("previewPickup", value("pickupInstructions"));
+        display("previewEmail", value("businessEmail"));
+        display("previewPhone", value("businessPhone"));
+
+        display("previewSupportEmail", value("supportEmail"));
+        display("previewSupportPhone", value("supportPhone"));
+        display("previewMessage", value("contactMessage"));
+
+        const links = document.getElementById("previewLinks");
+
+        links.replaceChildren();
+
+        addLink(links, "Website", value("website"));
+        addLink(links, "View Location", value("mapLink"));
+        addLink(links, "Instagram", value("instagram"));
+        addLink(links, "Facebook", value("facebook"));
+        addLink(links, "TikTok", value("tiktok"));
+        addLink(links, "Other Social Media", value("otherSocial"));
+
+        dialog.showModal();
+
+    });
+
+    document.getElementById("closePreview")
+        .addEventListener("click", function () {
+            dialog.close();
+        });
+</script>
+
+</body>
+</html>
