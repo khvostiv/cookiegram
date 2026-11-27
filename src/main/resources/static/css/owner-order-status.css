@@ -498,3 +498,23 @@ body.owner-status-page {
         gap: 20px;
     }
 }
+
+.success-message {
+    max-width: 900px;
+    margin: 20px auto;
+    padding: 14px 18px;
+    border: 2px solid #2e7d32;
+    background: #e8f5e9;
+    color: #1b5e20;
+    font-weight: bold;
+}
+
+.error-message {
+    max-width: 900px;
+    margin: 20px auto;
+    padding: 14px 18px;
+    border: 2px solid #c62828;
+    background: #ffebee;
+    color: #b71c1c;
+    font-weight: bold;
+}

@@ -1,4 +1,3 @@
-
 package com.cookiegram.model;
 
 import java.math.BigDecimal;

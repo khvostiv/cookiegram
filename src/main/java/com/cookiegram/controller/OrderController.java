@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import com.cookiegram.model.Order;
 import com.cookiegram.service.OrderService;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 public class OrderController {
@@ -83,27 +84,94 @@ public class OrderController {
 		}).orElse("redirect:/owner");
 	}
 
+	/**
+	 * Updates an order status from the Owner dashboard.
+	 *
+	 * @param id order ID
+	 * @param orderStatus requested status
+	 * @param redirectAttributes stores success or error messages
+	 * @return redirect to the order details or status page
+	 */
 	@PostMapping("/owner/order/status")
-	public String updateOwnerOrderStatus(@RequestParam("id") Long id, @RequestParam("orderStatus") String orderStatus) {
+	public String updateOwnerOrderStatus(
+	        @RequestParam("id") Long id,
+	        @RequestParam("orderStatus") String orderStatus,
+	        RedirectAttributes redirectAttributes) {
 
-		Order updatedOrder = orderService.updateOrderStatus(id, orderStatus);
+	    try {
 
-		if (updatedOrder == null) {
-			return "redirect:/owner";
-		}
+	        orderService.updateOrderStatus(id, orderStatus);
 
-		return "redirect:/owner/order?id=" + id;
+	        redirectAttributes.addFlashAttribute(
+	            "successMessage",
+	            "Order status updated successfully."
+	        );
+
+	        return "redirect:/owner/order?id=" + id;
+
+	    } catch (IllegalArgumentException ex) {
+
+	        redirectAttributes.addFlashAttribute(
+	            "errorMessage",
+	            ex.getMessage()
+	        );
+
+	        return "redirect:/owner/order/status?id=" + id;
+	    }
 	}
 
+	/**
+	 * Displays Baker orders using optional database-backed filters.
+	 *
+	 * @param status order status filter
+	 * @param orderMethod pickup or delivery filter
+	 * @param requiredDate required order date filter
+	 * @param orderNumber optional order number search
+	 * @param model Spring MVC model
+	 * @return Baker dashboard page
+	 */
 	@GetMapping("/baker")
-	public String bakerDashboard(Model model) {
+	public String bakerDashboard(
+	        @RequestParam(
+	            value = "status",
+	            defaultValue = ""
+	        ) String status,
 
-		List<Order> orders = orderService.getAllOrders();
+	        @RequestParam(
+	            value = "orderMethod",
+	            defaultValue = ""
+	        ) String orderMethod,
 
-		model.addAttribute("orders", orders);
-		model.addAttribute("today", LocalDate.now());
+	        @RequestParam(
+	            value = "requiredDate",
+	            required = false
+	        ) LocalDate requiredDate,
 
-		return "baker";
+	        @RequestParam(
+	            value = "orderNumber",
+	            defaultValue = ""
+	        ) String orderNumber,
+
+	        Model model) {
+
+	    List<Order> orders =
+	        orderService.getFilteredOrders(
+	            status,
+	            orderMethod,
+	            requiredDate,
+	            orderNumber
+	        );
+
+	    model.addAttribute("orders", orders);
+	    model.addAttribute("today", LocalDate.now());
+
+	    // Keep selected filters visible after search
+	    model.addAttribute("selectedStatus", status);
+	    model.addAttribute("selectedOrderMethod", orderMethod);
+	    model.addAttribute("selectedDate", requiredDate);
+	    model.addAttribute("searchedOrderNumber", orderNumber);
+
+	    return "baker";
 	}
 
 	@GetMapping("/baker/order")
@@ -124,19 +192,40 @@ public class OrderController {
 		}).orElse("redirect:/baker");
 	}
 
+	/**
+	 * Updates an order status from the Baker dashboard.
+	 *
+	 * @param id order ID
+	 * @param orderStatus requested status
+	 * @param redirectAttributes stores success or error messages
+	 * @return redirect to the order details or status page
+	 */
 	@PostMapping("/baker/order/status")
-    public String updateBakerOrderStatus(
-            @RequestParam("id") Long id,
-            @RequestParam("orderStatus") String orderStatus) {
+	public String updateBakerOrderStatus(
+	        @RequestParam("id") Long id,
+	        @RequestParam("orderStatus") String orderStatus,
+	        RedirectAttributes redirectAttributes) {
 
-        Order updatedOrder =
-            orderService.updateOrderStatus(id, orderStatus);
+	    try {
 
-        if (updatedOrder == null) {
-            return "redirect:/baker";
-        }
+	        orderService.updateOrderStatus(id, orderStatus);
 
-        return "redirect:/baker/order?id=" + id;
+	        redirectAttributes.addFlashAttribute(
+	            "successMessage",
+	            "Order status updated successfully."
+	        );
+
+	        return "redirect:/baker/order?id=" + id;
+
+	    } catch (IllegalArgumentException ex) {
+
+	        redirectAttributes.addFlashAttribute(
+	            "errorMessage",
+	            ex.getMessage()
+	        );
+
+	        return "redirect:/baker/order/status?id=" + id;
+	    }
 	}
 
 	@PostMapping("/guest/order")

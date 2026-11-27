@@ -10,493 +10,389 @@ import java.time.LocalTime;
 import java.util.Set;
 import com.cookiegram.model.Order;
 import com.cookiegram.repository.OrderRepository;
+import java.time.LocalDate;
 
 @Service
 public class OrderService {
 
 	private final OrderRepository orderRepository;
 	private final PaymentService paymentService;
-	
-	private static final Set<String> VALID_ICING_COLORS =
-		    Set.of("White", "Red", "Blue", "Pink", "Yellow", "Green");
 
-	private static final Set<String> DELIVERY_CITIES =
-		    Set.of("Toronto", "Mississauga", "Oakville");
+	private static final Set<String> VALID_ICING_COLORS = Set.of("White", "Red", "Blue", "Pink", "Yellow", "Green");
 
-	public OrderService(
-	        OrderRepository orderRepository,
-	        PaymentService paymentService) {
+	private static final Set<String> DELIVERY_CITIES = Set.of("Toronto", "Mississauga", "Oakville");
 
-	    this.orderRepository = orderRepository;
-	    this.paymentService = paymentService;
+	public OrderService(OrderRepository orderRepository, PaymentService paymentService) {
+
+		this.orderRepository = orderRepository;
+		this.paymentService = paymentService;
 	}
 
-    public Order saveOrder(Order order) {
-        return orderRepository.save(order);
-    }
-
-    public List<Order> getAllOrders() {
-        return orderRepository.findAll();
-    }
-
-    public Optional<Order> getOrderById(Long id) {
-        return orderRepository.findById(id);
-    }
-
-    public Optional<Order> getOrderByOrderNumber(String orderNumber) {
-        return orderRepository.findByOrderNumber(orderNumber);
-    }
-    
-    public List<Order> getOrdersForCustomer(String email) {
-        return orderRepository
-            .findByCustomer_EmailIgnoreCaseOrderByRequiredDateDesc(email);
-    }
-
-    public Optional<Order> getCustomerOrderById(
-            Long id,
-            String email) {
-
-        return orderRepository
-            .findByIdAndCustomer_EmailIgnoreCase(id, email);
-    }
-    
-    public Optional<Order> prepareReorder(
-            Long id,
-            String email) {
-
-        Optional<Order> originalOrder =
-            orderRepository
-                .findByIdAndCustomer_EmailIgnoreCase(
-                    id,
-                    email
-                );
-
-        if (originalOrder.isEmpty()) {
-            return Optional.empty();
-        }
-
-        Order original = originalOrder.get();
-
-        Order reorder = new Order();
-
-        reorder.setProductName(
-            original.getProductName()
-        );
+	public Order saveOrder(Order order) {
+		return orderRepository.save(order);
+	}
 
-        reorder.setIcingColor(
-            original.getIcingColor()
-        );
-
-        reorder.setCookieMessage(
-            original.getCookieMessage()
-        );
+	public List<Order> getAllOrders() {
+		return orderRepository.findAll();
+	}
 
-        reorder.setQuantity(
-            original.getQuantity()
-        );
+	/**
+	 * Retrieves orders using optional employee filter criteria.
+	 *
+	 * @param status       order status filter
+	 * @param orderMethod  pickup or delivery filter
+	 * @param requiredDate required order date filter
+	 * @param orderNumber  optional order number search
+	 * @return list of matching orders
+	 */
+	public List<Order> getFilteredOrders(String status, String orderMethod, LocalDate requiredDate,
+			String orderNumber) {
 
-        reorder.setCustomer(
-            original.getCustomer()
-        );
-
-        return Optional.of(reorder);
-    }
-
-    public Order updateOrderStatus(Long id, String newStatus) {
+		return orderRepository.findFilteredOrders(status, orderMethod, requiredDate, orderNumber);
+	}
 
-        Optional<Order> existingOrder = orderRepository.findById(id);
+	public Optional<Order> getOrderById(Long id) {
+		return orderRepository.findById(id);
+	}
 
-        if (existingOrder.isPresent()) {
+	public Optional<Order> getOrderByOrderNumber(String orderNumber) {
+		return orderRepository.findByOrderNumber(orderNumber);
+	}
 
-            Order order = existingOrder.get();
+	public List<Order> getOrdersForCustomer(String email) {
+		return orderRepository.findByCustomer_EmailIgnoreCaseOrderByRequiredDateDesc(email);
+	}
 
-            order.setStatus(newStatus);
+	public Optional<Order> getCustomerOrderById(Long id, String email) {
 
-            return orderRepository.save(order);
-        }
-
-        return null;
-    }
-    
-    public Order createCheckoutOrder(
-            Order order,
-            String paymentMethod,
-            String checkoutToken) {
-    	
-    	validateCheckoutOrder(order);
+		return orderRepository.findByIdAndCustomer_EmailIgnoreCase(id, email);
+	}
 
-        if (checkoutToken == null || checkoutToken.isBlank()) {
-            throw new IllegalArgumentException(
-                "Checkout token is required."
-            );
-        }
+	public Optional<Order> prepareReorder(Long id, String email) {
 
-        Optional<Order> existingOrder =
-            orderRepository.findByCheckoutToken(checkoutToken);
+		Optional<Order> originalOrder = orderRepository.findByIdAndCustomer_EmailIgnoreCase(id, email);
 
-        // Prevent duplicate orders from double-clicking checkout
-        if (existingOrder.isPresent()) {
-            return existingOrder.get();
-        }
+		if (originalOrder.isEmpty()) {
+			return Optional.empty();
+		}
 
-        boolean delivery =
-            order.getOrderMethod() != null &&
-            order.getOrderMethod()
-                .toLowerCase()
-                .contains("delivery");
+		Order original = originalOrder.get();
 
-        if (!"ONLINE_CARD".equalsIgnoreCase(paymentMethod)
-                && !"PAY_AT_PICKUP".equalsIgnoreCase(paymentMethod)) {
+		Order reorder = new Order();
 
-            throw new IllegalArgumentException(
-                "Please select a valid payment method."
-            );
-        }
+		reorder.setProductName(original.getProductName());
 
-        // Delivery orders must be paid online
-        if (delivery &&
-                "PAY_AT_PICKUP".equalsIgnoreCase(paymentMethod)) {
+		reorder.setIcingColor(original.getIcingColor());
 
-            throw new IllegalArgumentException(
-                "GTA delivery requires online payment."
-            );
-        }
+		reorder.setCookieMessage(original.getCookieMessage());
 
-        order.setProductName(
-            "Chocolate Chip Cookie Pizza"
-        );
+		reorder.setQuantity(original.getQuantity());
 
-        if (order.getRequiredTime() == null ||
-                order.getRequiredTime().isBlank()) {
+		reorder.setCustomer(original.getCustomer());
 
-            order.setRequiredTime("Not specified");
-        }
+		return Optional.of(reorder);
+	}
 
-        order.setCheckoutToken(checkoutToken);
+	/**
+	 * Updates an order to a valid workflow status.
+	 *
+	 * @param id ID of the order to update
+	 * @param newStatus requested order status
+	 * @return updated order
+	 * @throws IllegalArgumentException if the order does not exist 
+	 *                                  or the status is invalid
+	 */
+	public Order updateOrderStatus(Long id, String newStatus) {
 
-        if ("ONLINE_CARD".equalsIgnoreCase(paymentMethod)) {
+		if (newStatus == null || newStatus.isBlank()) {
+			throw new IllegalArgumentException("Order status is required.");
+		}
 
-            order.setPaymentMethod("Online Card");
-            order.setPaymentStatus("Payment Pending");
-            order.setStatus("Awaiting Payment");
+		String normalizedStatus = newStatus.trim();
 
-        } else {
+		boolean validStatus = normalizedStatus.equalsIgnoreCase("Pending")
+				|| normalizedStatus.equalsIgnoreCase("Preparing") || normalizedStatus.equalsIgnoreCase("Ready")
+				|| normalizedStatus.equalsIgnoreCase("Completed");
 
-            order.setPaymentMethod("Pay at Pickup");
-            order.setPaymentStatus("Payment Pending");
-            order.setStatus("Order Placed");
-        }
+		if (!validStatus) {
+			throw new IllegalArgumentException("Invalid order status.");
+		}
 
-        // Server calculates subtotal, delivery, HST and total
-        paymentService.calculateTotals(order);
+		Order order = orderRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Order not found."));
 
-        Order savedOrder =
-            orderRepository.save(order);
+		if (normalizedStatus.equalsIgnoreCase("Pending")) {
+			order.setStatus("Pending");
 
-        savedOrder.setOrderNumber(
-            String.format(
-                "CG-%04d",
-                999 + savedOrder.getId()
-            )
-        );
+		} else if (normalizedStatus.equalsIgnoreCase("Preparing")) {
+			order.setStatus("Preparing");
 
-        return orderRepository.save(savedOrder);
-    }
+		} else if (normalizedStatus.equalsIgnoreCase("Ready")) {
+			order.setStatus("Ready");
 
+		} else {
+			order.setStatus("Completed");
+		}
 
-    public Order saveStripeSession(
-            Long orderId,
-            String stripeSessionId) {
+		return orderRepository.save(order);
+	}
 
-        Order order = orderRepository
-            .findById(orderId)
-            .orElseThrow(() ->
-                new IllegalArgumentException(
-                    "Order not found."
-                )
-            );
+	public Order createCheckoutOrder(Order order, String paymentMethod, String checkoutToken) {
 
-        order.setStripeSessionId(stripeSessionId);
+		validateCheckoutOrder(order);
 
-        return orderRepository.save(order);
-    }
+		if (checkoutToken == null || checkoutToken.isBlank()) {
+			throw new IllegalArgumentException("Checkout token is required.");
+		}
 
+		Optional<Order> existingOrder = orderRepository.findByCheckoutToken(checkoutToken);
 
-    public Optional<Order> markPaymentPaid(
-            String stripeSessionId) {
+		// Prevent duplicate orders from double-clicking checkout
+		if (existingOrder.isPresent()) {
+			return existingOrder.get();
+		}
 
-        Optional<Order> existing =
-            orderRepository.findByStripeSessionId(
-                stripeSessionId
-            );
+		boolean delivery = order.getOrderMethod() != null && order.getOrderMethod().toLowerCase().contains("delivery");
 
-        if (existing.isEmpty()) {
-            return Optional.empty();
-        }
+		if (!"ONLINE_CARD".equalsIgnoreCase(paymentMethod) && !"PAY_AT_PICKUP".equalsIgnoreCase(paymentMethod)) {
 
-        Order order = existing.get();
+			throw new IllegalArgumentException("Please select a valid payment method.");
+		}
 
-        order.setPaymentStatus("Paid");
-        order.setStatus("Order Placed");
+		// Delivery orders must be paid online
+		if (delivery && "PAY_AT_PICKUP".equalsIgnoreCase(paymentMethod)) {
 
-        return Optional.of(
-            orderRepository.save(order)
-        );
-    }
+			throw new IllegalArgumentException("GTA delivery requires online payment.");
+		}
 
+		order.setProductName("Chocolate Chip Cookie Pizza");
 
-    public Optional<Order> cancelPayment(
-            String orderNumber) {
+		if (order.getRequiredTime() == null || order.getRequiredTime().isBlank()) {
 
-        Optional<Order> existing =
-            orderRepository.findByOrderNumber(
-                orderNumber
-            );
+			order.setRequiredTime("Not specified");
+		}
 
-        if (existing.isEmpty()) {
-            return Optional.empty();
-        }
+		order.setCheckoutToken(checkoutToken);
 
-        Order order = existing.get();
+		if ("ONLINE_CARD".equalsIgnoreCase(paymentMethod)) {
 
-        // Never cancel an already successful payment
-        if ("Paid".equalsIgnoreCase(
-                order.getPaymentStatus())) {
+			order.setPaymentMethod("Online Card");
+			order.setPaymentStatus("Payment Pending");
+			order.setStatus("Awaiting Payment");
 
-            return Optional.of(order);
-        }
+		} else {
 
-        order.setPaymentStatus("Payment Cancelled");
-        order.setStatus("Payment Cancelled");
+			order.setPaymentMethod("Pay at Pickup");
+			order.setPaymentStatus("Payment Pending");
+			order.setStatus("Order Placed");
+		}
 
-        return Optional.of(
-            orderRepository.save(order)
-        );
-    }
+		// Server calculates subtotal, delivery, HST and total
+		paymentService.calculateTotals(order);
 
-    public Order createGuestOrder(Order order) {
+		Order savedOrder = orderRepository.save(order);
 
-        order.setProductName("Chocolate Chip Cookie Pizza");
-        order.setStatus("Order Placed");
-        order.setRequiredTime("Not specified");
+		savedOrder.setOrderNumber(String.format("CG-%04d", 999 + savedOrder.getId()));
 
-        order.setUnitPrice(new java.math.BigDecimal("24.99"));
+		return orderRepository.save(savedOrder);
+	}
 
-        if (order.getOrderMethod() != null
-                && order.getOrderMethod().toLowerCase().contains("delivery")) {
+	public Order saveStripeSession(Long orderId, String stripeSessionId) {
 
-            order.setDeliveryFee(new java.math.BigDecimal("10.00"));
+		Order order = orderRepository.findById(orderId)
+				.orElseThrow(() -> new IllegalArgumentException("Order not found."));
 
-        } else {
+		order.setStripeSessionId(stripeSessionId);
 
-            order.setDeliveryFee(java.math.BigDecimal.ZERO);
-        }
+		return orderRepository.save(order);
+	}
 
-        Order savedOrder = orderRepository.save(order);
+	public Optional<Order> markPaymentPaid(String stripeSessionId) {
 
-        savedOrder.setOrderNumber(
-            String.format("CG-%04d", 999 + savedOrder.getId())
-        );
+		Optional<Order> existing = orderRepository.findByStripeSessionId(stripeSessionId);
 
-        return orderRepository.save(savedOrder);
-    }
-    
-    private void validateCheckoutOrder(Order order) {
+		if (existing.isEmpty()) {
+			return Optional.empty();
+		}
 
-        if (order == null) {
-            throw new IllegalArgumentException(
-                "Order information is required."
-            );
-        }
+		Order order = existing.get();
 
-        if (!VALID_ICING_COLORS.contains(order.getIcingColor())) {
-            throw new IllegalArgumentException(
-                "Please select a valid icing colour."
-            );
-        }
+		order.setPaymentStatus("Paid");
+		order.setStatus("Order Placed");
 
-        if (order.getCookieMessage() == null ||
-                order.getCookieMessage().isBlank() ||
-                order.getCookieMessage().length() > 40) {
+		return Optional.of(orderRepository.save(order));
+	}
 
-            throw new IllegalArgumentException(
-                "Cookie message must be between 1 and 40 characters."
-            );
-        }
+	public Optional<Order> cancelPayment(String orderNumber) {
 
-        if (order.getQuantity() < 1 ||
-                order.getQuantity() > 12) {
+		Optional<Order> existing = orderRepository.findByOrderNumber(orderNumber);
 
-            throw new IllegalArgumentException(
-                "Quantity must be between 1 and 12."
-            );
-        }
+		if (existing.isEmpty()) {
+			return Optional.empty();
+		}
 
-        boolean pickup =
-            "Pickup".equalsIgnoreCase(order.getOrderMethod());
+		Order order = existing.get();
 
-        boolean delivery =
-            "GTA Delivery".equalsIgnoreCase(order.getOrderMethod());
+		// Never cancel an already successful payment
+		if ("Paid".equalsIgnoreCase(order.getPaymentStatus())) {
 
-        if (!pickup && !delivery) {
-            throw new IllegalArgumentException(
-                "Please select Pickup or GTA Delivery."
-            );
-        }
+			return Optional.of(order);
+		}
 
-        if (order.getRequiredDate() == null) {
-            throw new IllegalArgumentException(
-                "Required date is missing."
-            );
-        }
+		order.setPaymentStatus("Payment Cancelled");
+		order.setStatus("Payment Cancelled");
 
-        if (order.getRequiredTime() == null ||
-                !order.getRequiredTime().matches("\\d{2}:\\d{2}")) {
+		return Optional.of(orderRepository.save(order));
+	}
 
-            throw new IllegalArgumentException(
-                "Please select a valid required time."
-            );
-        }
+	public Order createGuestOrder(Order order) {
 
-        LocalTime time;
+		order.setProductName("Chocolate Chip Cookie Pizza");
+		order.setStatus("Order Placed");
+		order.setRequiredTime("Not specified");
 
-        try {
-            time = LocalTime.parse(order.getRequiredTime());
-        } catch (Exception exception) {
-            throw new IllegalArgumentException(
-                "Please select a valid required time."
-            );
-        }
+		order.setUnitPrice(new java.math.BigDecimal("24.99"));
 
-        if (time.isBefore(LocalTime.of(9, 0)) ||
-                time.isAfter(LocalTime.of(18, 0)) ||
-                (time.getMinute() != 0 &&
-                 time.getMinute() != 30)) {
+		if (order.getOrderMethod() != null && order.getOrderMethod().toLowerCase().contains("delivery")) {
 
-            throw new IllegalArgumentException(
-                "Order time must be between 9 AM and 6 PM in 30-minute intervals."
-            );
-        }
+			order.setDeliveryFee(new java.math.BigDecimal("10.00"));
 
-        LocalDateTime requestedDateTime =
-            LocalDateTime.of(
-                order.getRequiredDate(),
-                time
-            );
+		} else {
 
-        if (requestedDateTime.isBefore(
-                LocalDateTime.now().plusHours(2))) {
+			order.setDeliveryFee(java.math.BigDecimal.ZERO);
+		}
 
-            throw new IllegalArgumentException(
-                "Orders require at least 2 hours of preparation."
-            );
-        }
+		Order savedOrder = orderRepository.save(order);
 
-        if (order.getFirstName() == null ||
-                order.getFirstName().isBlank() ||
-                order.getLastName() == null ||
-                order.getLastName().isBlank()) {
+		savedOrder.setOrderNumber(String.format("CG-%04d", 999 + savedOrder.getId()));
 
-            throw new IllegalArgumentException(
-                "Customer name is required."
-            );
-        }
+		return orderRepository.save(savedOrder);
+	}
 
-        if (order.getEmail() == null ||
-                !order.getEmail().matches(
-                    "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
+	private void validateCheckoutOrder(Order order) {
 
-            throw new IllegalArgumentException(
-                "Please enter a valid email address."
-            );
-        }
+		if (order == null) {
+			throw new IllegalArgumentException("Order information is required.");
+		}
 
-        String customerPhone =
-            order.getPhone() == null
-                ? ""
-                : order.getPhone().replaceAll("\\D", "");
+		if (!VALID_ICING_COLORS.contains(order.getIcingColor())) {
+			throw new IllegalArgumentException("Please select a valid icing colour.");
+		}
 
-        if (customerPhone.length() != 10) {
-            throw new IllegalArgumentException(
-                "Please enter a valid 10-digit phone number."
-            );
-        }
+		if (order.getCookieMessage() == null || order.getCookieMessage().isBlank()
+				|| order.getCookieMessage().length() > 40) {
 
-        if (delivery) {
+			throw new IllegalArgumentException("Cookie message must be between 1 and 40 characters.");
+		}
 
-            if (order.getDeliveryStreet() == null ||
-                    order.getDeliveryStreet().isBlank()) {
+		if (order.getQuantity() < 1 || order.getQuantity() > 12) {
 
-                throw new IllegalArgumentException(
-                    "Delivery street address is required."
-                );
-            }
+			throw new IllegalArgumentException("Quantity must be between 1 and 12.");
+		}
 
-            if (!DELIVERY_CITIES.contains(
-                    order.getDeliveryCity())) {
+		boolean pickup = "Pickup".equalsIgnoreCase(order.getOrderMethod());
 
-                throw new IllegalArgumentException(
-                    "Delivery city is not supported."
-                );
-            }
+		boolean delivery = "GTA Delivery".equalsIgnoreCase(order.getOrderMethod());
 
-            if (!"Ontario".equalsIgnoreCase(
-                    order.getDeliveryProvince())) {
+		if (!pickup && !delivery) {
+			throw new IllegalArgumentException("Please select Pickup or GTA Delivery.");
+		}
 
-                throw new IllegalArgumentException(
-                    "Delivery must be within Ontario."
-                );
-            }
+		if (order.getRequiredDate() == null) {
+			throw new IllegalArgumentException("Required date is missing.");
+		}
 
-            if (order.getDeliveryPostalCode() == null ||
-                    order.getDeliveryPostalCode().isBlank()) {
+		if (order.getRequiredTime() == null || !order.getRequiredTime().matches("\\d{2}:\\d{2}")) {
 
-                throw new IllegalArgumentException(
-                    "Delivery postal code is required."
-                );
-            }
-        }
+			throw new IllegalArgumentException("Please select a valid required time.");
+		}
 
-        if (order.isGiftOrder()) {
+		LocalTime time;
 
-            if (order.getRecipientName() == null ||
-                    order.getRecipientName().isBlank()) {
+		try {
+			time = LocalTime.parse(order.getRequiredTime());
+		} catch (Exception exception) {
+			throw new IllegalArgumentException("Please select a valid required time.");
+		}
 
-                throw new IllegalArgumentException(
-                    "Gift recipient name is required."
-                );
-            }
+		if (time.isBefore(LocalTime.of(9, 0)) || time.isAfter(LocalTime.of(18, 0))
+				|| (time.getMinute() != 0 && time.getMinute() != 30)) {
 
-            if (delivery) {
+			throw new IllegalArgumentException("Order time must be between 9 AM and 6 PM in 30-minute intervals.");
+		}
 
-                String recipientPhone =
-                    order.getRecipientPhone() == null
-                        ? ""
-                        : order.getRecipientPhone()
-                            .replaceAll("\\D", "");
+		LocalDateTime requestedDateTime = LocalDateTime.of(order.getRequiredDate(), time);
 
-                if (recipientPhone.length() != 10) {
-                    throw new IllegalArgumentException(
-                        "Please enter a valid 10-digit recipient phone number."
-                    );
-                }
-            }
+		if (requestedDateTime.isBefore(LocalDateTime.now().plusHours(2))) {
 
-            if (order.getGiftMessage() != null &&
-                    order.getGiftMessage().length() > 250) {
+			throw new IllegalArgumentException("Orders require at least 2 hours of preparation.");
+		}
 
-                throw new IllegalArgumentException(
-                    "Gift message must be 250 characters or fewer."
-                );
-            }
+		if (order.getFirstName() == null || order.getFirstName().isBlank() || order.getLastName() == null
+				|| order.getLastName().isBlank()) {
 
-            if (order.getGiftInstructions() != null &&
-                    order.getGiftInstructions().length() > 250) {
+			throw new IllegalArgumentException("Customer name is required.");
+		}
 
-                throw new IllegalArgumentException(
-                    "Gift instructions must be 250 characters or fewer."
-                );
-            }
-        }
-    }
+		if (order.getEmail() == null || !order.getEmail().matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
+
+			throw new IllegalArgumentException("Please enter a valid email address.");
+		}
+
+		String customerPhone = order.getPhone() == null ? "" : order.getPhone().replaceAll("\\D", "");
+
+		if (customerPhone.length() != 10) {
+			throw new IllegalArgumentException("Please enter a valid 10-digit phone number.");
+		}
+
+		if (delivery) {
+
+			if (order.getDeliveryStreet() == null || order.getDeliveryStreet().isBlank()) {
+
+				throw new IllegalArgumentException("Delivery street address is required.");
+			}
+
+			if (!DELIVERY_CITIES.contains(order.getDeliveryCity())) {
+
+				throw new IllegalArgumentException("Delivery city is not supported.");
+			}
+
+			if (!"Ontario".equalsIgnoreCase(order.getDeliveryProvince())) {
+
+				throw new IllegalArgumentException("Delivery must be within Ontario.");
+			}
+
+			if (order.getDeliveryPostalCode() == null || order.getDeliveryPostalCode().isBlank()) {
+
+				throw new IllegalArgumentException("Delivery postal code is required.");
+			}
+		}
+
+		if (order.isGiftOrder()) {
+
+			if (order.getRecipientName() == null || order.getRecipientName().isBlank()) {
+
+				throw new IllegalArgumentException("Gift recipient name is required.");
+			}
+
+			if (delivery) {
+
+				String recipientPhone = order.getRecipientPhone() == null ? ""
+						: order.getRecipientPhone().replaceAll("\\D", "");
+
+				if (recipientPhone.length() != 10) {
+					throw new IllegalArgumentException("Please enter a valid 10-digit recipient phone number.");
+				}
+			}
+
+			if (order.getGiftMessage() != null && order.getGiftMessage().length() > 250) {
+
+				throw new IllegalArgumentException("Gift message must be 250 characters or fewer.");
+			}
+
+			if (order.getGiftInstructions() != null && order.getGiftInstructions().length() > 250) {
+
+				throw new IllegalArgumentException("Gift instructions must be 250 characters or fewer.");
+			}
+		}
+	}
 }

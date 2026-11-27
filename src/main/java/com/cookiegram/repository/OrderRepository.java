@@ -1,9 +1,12 @@
 package com.cookiegram.repository;
 
-import java.util.Optional;
+import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.cookiegram.model.Order;
@@ -12,6 +15,7 @@ import com.cookiegram.model.Order;
 public interface OrderRepository extends JpaRepository<Order, Long> {
 
     Optional<Order> findByOrderNumber(String orderNumber);
+
     List<Order> findByCustomer_EmailIgnoreCaseOrderByRequiredDateDesc(
             String email);
 
@@ -22,4 +26,33 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     Optional<Order> findByCheckoutToken(String checkoutToken);
 
     Optional<Order> findByStripeSessionId(String stripeSessionId);
+
+    /**
+     * Retrieves orders using optional employee filter criteria.
+     *
+     * @param status order status such as Pending, Preparing, or Ready
+     * @param orderMethod Pickup or GTA Delivery
+     * @param requiredDate required pickup or delivery date
+     * @param orderNumber optional order number search
+     * @return matching orders ordered by required date and time
+     */
+    @Query("""
+        SELECT o
+        FROM Order o
+        WHERE (:status IS NULL OR :status = ''
+               OR LOWER(o.status) = LOWER(:status))
+          AND (:orderMethod IS NULL OR :orderMethod = ''
+               OR LOWER(o.orderMethod) = LOWER(:orderMethod))
+          AND (:requiredDate IS NULL
+               OR o.requiredDate = :requiredDate)
+          AND (:orderNumber IS NULL OR :orderNumber = ''
+               OR LOWER(o.orderNumber)
+                  LIKE LOWER(CONCAT('%', :orderNumber, '%')))
+        ORDER BY o.requiredDate ASC, o.requiredTime ASC
+        """)
+    List<Order> findFilteredOrders(
+            @Param("status") String status,
+            @Param("orderMethod") String orderMethod,
+            @Param("requiredDate") LocalDate requiredDate,
+            @Param("orderNumber") String orderNumber);
 }
