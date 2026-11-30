@@ -36,16 +36,30 @@ public class DataInitializer implements CommandLineRunner {
 		createStaff(System.getenv("COOKIEGRAM_BAKER_EMAIL"), System.getenv("COOKIEGRAM_BAKER_PASSWORD"), "Baker",
 				"Account", "BAKER");
 
-		if (!customerRepository.existsByEmailIgnoreCase("customer@cookiegram.com")) {
+		String customerEmail =
+		        System.getenv("COOKIEGRAM_CUSTOMER_EMAIL");
 
-			Customer customer = new Customer();
+		String customerPassword =
+		        System.getenv("COOKIEGRAM_CUSTOMER_PASSWORD");
 
-			customer.setFirstName("Demo");
-			customer.setLastName("Customer");
-			customer.setEmail("customer@cookiegram.com");
-			customer.setPassword(passwordEncoder.encode("Customer123!"));
+		if (customerEmail != null
+		        && !customerEmail.isBlank()
+		        && customerPassword != null
+		        && !customerPassword.isBlank()
+		        && !customerRepository.existsByEmailIgnoreCase(customerEmail)) {
 
-			customerRepository.save(customer);
+		    Customer customer = new Customer();
+
+		    customer.setFirstName("Demo");
+		    customer.setLastName("Customer");
+		    customer.setEmail(
+		        customerEmail.trim().toLowerCase()
+		    );
+		    customer.setPassword(
+		        passwordEncoder.encode(customerPassword)
+		    );
+
+		    customerRepository.save(customer);
 		}
 
 		// Only add demo orders if the database is empty

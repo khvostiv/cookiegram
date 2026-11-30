@@ -12,6 +12,13 @@ import com.cookiegram.model.Order;
 import com.cookiegram.repository.OrderRepository;
 import java.time.LocalDate;
 
+/**
+ * Provides business logic for CookieGram orders.
+ *
+ * Handles order retrieval, filtering, checkout validation, payment status
+ * updates, reorders, and employee order-status changes. Database access is
+ * performed through {@link OrderRepository}.
+ */
 @Service
 public class OrderService {
 
@@ -22,16 +29,34 @@ public class OrderService {
 
 	private static final Set<String> DELIVERY_CITIES = Set.of("Toronto", "Mississauga", "Oakville");
 
+	/**
+	 * Creates the order service with its required dependencies.
+	 *
+	 * @param orderRepository repository used to retrieve and save orders
+	 * @param paymentService  service used to calculate and process payment information
+	 *                        
+	 */
 	public OrderService(OrderRepository orderRepository, PaymentService paymentService) {
 
 		this.orderRepository = orderRepository;
 		this.paymentService = paymentService;
 	}
 
+	/**
+	 * Saves an order to the database.
+	 *
+	 * @param order order to save
+	 * @return saved order
+	 */
 	public Order saveOrder(Order order) {
 		return orderRepository.save(order);
 	}
 
+	/**
+	 * Retrieves all orders from the database.
+	 *
+	 * @return all saved orders
+	 */
 	public List<Order> getAllOrders() {
 		return orderRepository.findAll();
 	}
@@ -39,7 +64,7 @@ public class OrderService {
 	/**
 	 * Retrieves orders using optional employee filter criteria.
 	 *
-	 * @param status       order status filter
+	 * @param status order status filter
 	 * @param orderMethod  pickup or delivery filter
 	 * @param requiredDate required order date filter
 	 * @param orderNumber  optional order number search
@@ -51,23 +76,55 @@ public class OrderService {
 		return orderRepository.findFilteredOrders(status, orderMethod, requiredDate, orderNumber);
 	}
 
+	/**
+	 * Retrieves an order by its database ID.
+	 *
+	 * @param id order ID
+	 * @return matching order, or empty if it does not exist
+	 */
 	public Optional<Order> getOrderById(Long id) {
 		return orderRepository.findById(id);
 	}
 
+	/**
+	 * Retrieves an order using its customer-facing order number.
+	 *
+	 * @param orderNumber order number to search for
+	 * @return matching order, or empty if it does not exist
+	 */
 	public Optional<Order> getOrderByOrderNumber(String orderNumber) {
 		return orderRepository.findByOrderNumber(orderNumber);
 	}
 
+	/**
+	 * Retrieves the orders belonging to a customer.
+	 *
+	 * @param email customer's email address
+	 * @return customer's orders ordered by required date
+	 */
 	public List<Order> getOrdersForCustomer(String email) {
 		return orderRepository.findByCustomer_EmailIgnoreCaseOrderByRequiredDateDesc(email);
 	}
 
+	/**
+	 * Retrieves a specific order only when it belongs to the supplied customer.
+	 *
+	 * @param id order ID
+	 * @param email customer's email address
+	 * @return matching customer order, or empty if not found
+	 */
 	public Optional<Order> getCustomerOrderById(Long id, String email) {
 
 		return orderRepository.findByIdAndCustomer_EmailIgnoreCase(id, email);
 	}
 
+	/**
+	 * Creates a new unsaved order using reusable details from a customer's previous order.
+	 *
+	 * @param id ID of the original order
+	 * @param email email of the customer who owns the order
+	 * @return prepared reorder, or empty if the original order is not found
+	 */
 	public Optional<Order> prepareReorder(Long id, String email) {
 
 		Optional<Order> originalOrder = orderRepository.findByIdAndCustomer_EmailIgnoreCase(id, email);
@@ -99,8 +156,8 @@ public class OrderService {
 	 * @param id ID of the order to update
 	 * @param newStatus requested order status
 	 * @return updated order
-	 * @throws IllegalArgumentException if the order does not exist 
-	 *                                  or the status is invalid
+	 * @throws IllegalArgumentException if the order does not exist or the status is invalid
+	 *                                
 	 */
 	public Order updateOrderStatus(Long id, String newStatus) {
 
@@ -136,6 +193,18 @@ public class OrderService {
 		return orderRepository.save(order);
 	}
 
+	/**
+	 * Validates and creates an order during checkout.
+	 *
+	 * Prevents duplicate checkout submissions, validates the selected payment
+	 * method, calculates order totals, and generates an order number.
+	 *
+	 * @param order order containing the customer's checkout information
+	 * @param paymentMethod selected payment method
+	 * @param checkoutToken unique token used to prevent duplicate orders
+	 * @return saved checkout order
+	 * @throws IllegalArgumentException if checkout information or payment information is invalid
+	 */
 	public Order createCheckoutOrder(Order order, String paymentMethod, String checkoutToken) {
 
 		validateCheckoutOrder(order);
@@ -196,6 +265,14 @@ public class OrderService {
 		return orderRepository.save(savedOrder);
 	}
 
+	/**
+	 * Stores the Stripe checkout session ID for an order.
+	 *
+	 * @param orderId ID of the order
+	 * @param stripeSessionId Stripe checkout session identifier
+	 * @return updated order
+	 * @throws IllegalArgumentException if the order does not exist
+	 */
 	public Order saveStripeSession(Long orderId, String stripeSessionId) {
 
 		Order order = orderRepository.findById(orderId)
@@ -206,6 +283,12 @@ public class OrderService {
 		return orderRepository.save(order);
 	}
 
+	/**
+	 * Marks an order payment as successful after Stripe confirmation.
+	 *
+	 * @param stripeSessionId Stripe checkout session identifier
+	 * @return updated paid order, or empty if no matching order exists
+	 */
 	public Optional<Order> markPaymentPaid(String stripeSessionId) {
 
 		Optional<Order> existing = orderRepository.findByStripeSessionId(stripeSessionId);
@@ -222,6 +305,14 @@ public class OrderService {
 		return Optional.of(orderRepository.save(order));
 	}
 
+	/**
+	 * Marks an incomplete payment as cancelled.
+	 *
+	 * An order that has already been successfully paid is not cancelled.
+	 *
+	 * @param orderNumber customer-facing order number
+	 * @return updated order, or empty if the order does not exist
+	 */
 	public Optional<Order> cancelPayment(String orderNumber) {
 
 		Optional<Order> existing = orderRepository.findByOrderNumber(orderNumber);
@@ -244,6 +335,12 @@ public class OrderService {
 		return Optional.of(orderRepository.save(order));
 	}
 
+	/**
+	 * Creates and saves an order for a guest customer.
+	 *
+	 * @param order guest order information
+	 * @return saved guest order with its generated order number
+	 */
 	public Order createGuestOrder(Order order) {
 
 		order.setProductName("Chocolate Chip Cookie Pizza");
@@ -268,6 +365,15 @@ public class OrderService {
 		return orderRepository.save(savedOrder);
 	}
 
+	/**
+	 * Validates checkout information before an order is saved.
+	 *
+	 * Checks customization, quantity, order method, required date and time,
+	 * customer contact information, delivery details, and gift information.
+	 *
+	 * @param order order to validate
+	 * @throws IllegalArgumentException if any required checkout information is invalid
+	 */
 	private void validateCheckoutOrder(Order order) {
 
 		if (order == null) {

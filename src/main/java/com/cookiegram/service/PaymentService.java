@@ -12,6 +12,12 @@ import com.stripe.exception.StripeException;
 import com.stripe.model.checkout.Session;
 import com.stripe.param.checkout.SessionCreateParams;
 
+/**
+ * Handles CookieGram payment calculations and Stripe checkout operations.
+ *
+ * Calculates order totals, creates Stripe checkout sessions,
+ * retrieves Stripe sessions, and verifies payment status.
+ */
 @Service
 public class PaymentService {
 
@@ -30,6 +36,13 @@ public class PaymentService {
     @Value("${app.base-url:http://localhost:8080}")
     private String appBaseUrl;
 
+    /**
+     * Calculates the subtotal, delivery fee, HST, and final total
+     * for an order.
+     *
+     * @param order order whose pricing information will be calculated
+     * @throws IllegalArgumentException if the order quantity is invalid
+     */
     public void calculateTotals(Order order) {
 
         if (order.getQuantity() < 1 ||
@@ -74,6 +87,15 @@ public class PaymentService {
         order.setTotalAmount(total);
     }
 
+    /**
+     * Creates a Stripe checkout session for a saved order.
+     *
+     * @param order saved order requiring online payment
+     * @return created Stripe checkout session
+     * @throws StripeException if Stripe cannot create the session
+     * @throws IllegalStateException if the Stripe key is not configured
+     * @throws IllegalArgumentException if the order has not been saved
+     */
     public Session createCheckoutSession(Order order)
             throws StripeException {
 
@@ -161,6 +183,14 @@ public class PaymentService {
         return Session.create(params);
     }
 
+    /**
+     * Retrieves an existing Stripe checkout session.
+     *
+     * @param sessionId Stripe checkout session identifier
+     * @return matching Stripe session
+     * @throws StripeException if Stripe cannot retrieve the session
+     * @throws IllegalStateException if the Stripe key is not configured
+     */
     public Session retrieveSession(String sessionId)
             throws StripeException {
 
@@ -177,6 +207,12 @@ public class PaymentService {
         return Session.retrieve(sessionId);
     }
 
+    /**
+     * Checks whether a Stripe checkout session has been paid successfully.
+     *
+     * @param session Stripe checkout session
+     * @return true when the payment status is paid; otherwise false
+     */
     public boolean isPaymentSuccessful(Session session) {
 
         return session != null &&

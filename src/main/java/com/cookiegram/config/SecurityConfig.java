@@ -31,9 +31,22 @@ import com.cookiegram.repository.CustomerRepository;
 import com.cookiegram.model.Staff;
 import com.cookiegram.repository.StaffRepository;
 
+/**
+ * Configures authentication, authorization, login, logout,
+ * password encoding, and role-based access for CookieGram.
+ *
+ * Customer and staff accounts are loaded from the database,
+ * while protected pages are restricted according to user roles.
+ */
 @Configuration
 public class SecurityConfig {
 
+	/**
+	 * Provides the password encoder used to securely store
+	 * and verify account passwords.
+	 *
+	 * @return configured password encoder
+	 */
 	@Bean
 	PasswordEncoder passwordEncoder() {
 		return PasswordEncoderFactories.createDelegatingPasswordEncoder();
@@ -74,10 +87,17 @@ public class SecurityConfig {
 		};
 	}
 
-	//
-	// SECURITY
-	//
-
+	/**
+	 * Configures application security rules.
+	 *
+	 * Defines public pages, role-based access for Owner,
+	 * Baker, and Customer pages, login handling, logout handling,
+	 * and H2 console access.
+	 *
+	 * @param http Spring Security HTTP configuration
+	 * @return configured security filter chain
+	 * @throws Exception if the security configuration cannot be created
+	 */
 	@Bean
 	SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
@@ -212,10 +232,12 @@ public class SecurityConfig {
 		return http.build();
 	}
 
-	//
-	// ROLE-BASED SUCCESS REDIRECTION
-	//
-
+	/**
+	 * Redirects an authenticated user to the correct dashboard
+	 * according to their assigned role.
+	 *
+	 * @return authentication success handler
+	 */
 	@Bean
 	AuthenticationSuccessHandler roleBasedSuccessHandler() {
 

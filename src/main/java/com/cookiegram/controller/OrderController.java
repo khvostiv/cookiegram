@@ -22,6 +22,12 @@ import com.cookiegram.model.Order;
 import com.cookiegram.service.OrderService;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+/**
+ * Handles CookieGram order-related web requests.
+ *
+ * Manages customer checkout, order confirmation, Owner and Baker
+ * order views, employee status updates, and Stripe payment callbacks.
+ */
 @Controller
 public class OrderController {
 
@@ -29,6 +35,13 @@ public class OrderController {
 	private final CustomerService customerService;
 	private final PaymentService paymentService;
 
+	/**
+	 * Creates the order controller with its required services.
+	 *
+	 * @param orderService service for order business logic
+	 * @param customerService service for customer account operations
+	 * @param paymentService service for payment and Stripe operations
+	 */
 	public OrderController(
 	        OrderService orderService,
 	        CustomerService customerService,
@@ -39,16 +52,33 @@ public class OrderController {
 	    this.paymentService = paymentService;
 	}
 
+	/**
+	 * Displays the payment page.
+	 *
+	 * @return payment page
+	 */
 	@GetMapping("/payment")
 	public String paymentPage() {
 		return "payment";
 	}
 
+	/**
+	 * Displays the gift-recipient information page.
+	 *
+	 * @return gift-recipient page
+	 */
 	@GetMapping("/gift-recipient")
 	public String giftRecipientPage() {
 		return "gift-recipient";
 	}
 
+	/**
+	 * Displays confirmation information for a completed order.
+	 *
+	 * @param orderNumber customer-facing order number
+	 * @param model Spring MVC model
+	 * @return order confirmation page, or home if the order is not found
+	 */
 	@GetMapping("/order-confirmation")
 	public String orderConfirmationPage(@RequestParam("orderNumber") String orderNumber, Model model) {
 
@@ -58,6 +88,12 @@ public class OrderController {
 		}).orElse("redirect:/");
 	}
 
+	/**
+	 * Displays all orders on the Owner dashboard.
+	 *
+	 * @param model Spring MVC model
+	 * @return Owner dashboard page
+	 */
 	@GetMapping("/owner")
 	public String ownerDashboard(Model model) {
 
@@ -66,6 +102,13 @@ public class OrderController {
 		return "owner";
 	}
 
+	/**
+	 * Displays the details of a selected order for the Owner.
+	 *
+	 * @param id order ID
+	 * @param model Spring MVC model
+	 * @return Owner order-details page
+	 */
 	@GetMapping("/owner/order")
 	public String ownerOrder(@RequestParam("id") Long id, Model model) {
 
@@ -75,6 +118,13 @@ public class OrderController {
 		}).orElse("redirect:/owner");
 	}
 
+	/**
+	 * Displays the Owner order-status update page.
+	 *
+	 * @param id order ID
+	 * @param model Spring MVC model
+	 * @return Owner order-status page
+	 */
 	@GetMapping("/owner/order/status")
 	public String ownerOrderStatus(@RequestParam("id") Long id, Model model) {
 
@@ -174,6 +224,13 @@ public class OrderController {
 	    return "baker";
 	}
 
+	/**
+	 * Displays the details of a selected order for the Baker.
+	 *
+	 * @param id order ID
+	 * @param model Spring MVC model
+	 * @return Baker order-details page
+	 */
 	@GetMapping("/baker/order")
 	public String bakerOrder(@RequestParam("id") Long id, Model model) {
 
@@ -183,6 +240,13 @@ public class OrderController {
 		}).orElse("redirect:/baker");
 	}
 
+	/**
+	 * Displays the Baker order-status update page.
+	 *
+	 * @param id order ID
+	 * @param model Spring MVC model
+	 * @return Baker order-status page
+	 */
 	@GetMapping("/baker/order/status")
 	public String bakerOrderStatus(@RequestParam("id") Long id, Model model) {
 
@@ -228,6 +292,38 @@ public class OrderController {
 	    }
 	}
 
+	/**
+	 * Processes a customer checkout submission.
+	 *
+	 * Builds the order from submitted form data, links the order to a
+	 * registered customer when applicable, validates and saves the order,
+	 * and either completes Pay at Pickup or redirects to Stripe Checkout.
+	 *
+	 * @param icingColor selected icing colour
+	 * @param cookieMessage personalized cookie message
+	 * @param quantity order quantity
+	 * @param orderMethod pickup or delivery method
+	 * @param requiredDate requested pickup or delivery date
+	 * @param requiredTime requested pickup or delivery time
+	 * @param firstName customer first name
+	 * @param lastName customer last name
+	 * @param email customer email
+	 * @param phone customer phone number
+	 * @param paymentMethod selected payment method
+	 * @param checkoutToken token used to prevent duplicate checkout submissions
+	 * @param deliveryStreet delivery street address
+	 * @param deliveryUnit delivery unit number
+	 * @param deliveryCity delivery city
+	 * @param deliveryProvince delivery province
+	 * @param deliveryPostalCode delivery postal code
+	 * @param giftOrder whether the order is a gift
+	 * @param recipientName gift recipient name
+	 * @param recipientPhone gift recipient phone number
+	 * @param giftMessage optional gift message
+	 * @param giftInstructions optional gift instructions
+	 * @param principal currently authenticated customer, if available
+	 * @return redirect to confirmation, Stripe Checkout, or an error state
+	 */
 	@PostMapping("/guest/order")
 	public String submitGuestOrder(
 	        @RequestParam("icingColor") String icingColor,
@@ -409,6 +505,15 @@ public class OrderController {
 	    }
 	}
 	
+	/**
+	 * Handles a successful return from Stripe Checkout.
+	 *
+	 * Verifies the Stripe payment and marks the matching order as paid
+	 * before redirecting to the order confirmation page.
+	 *
+	 * @param sessionId Stripe checkout session identifier
+	 * @return redirect to order confirmation or payment error page
+	 */
 	@GetMapping("/payment/success")
 	public String paymentSuccess(
 	        @RequestParam("session_id") String sessionId) {
@@ -441,7 +546,15 @@ public class OrderController {
 	    }
 	}
 
-
+	/**
+	 * Handles a cancelled Stripe checkout.
+	 *
+	 * Updates the matching unpaid order and returns the customer
+	 * to the order review page.
+	 *
+	 * @param orderNumber customer-facing order number
+	 * @return redirect to the order review page
+	 */
 	@GetMapping("/payment/cancel")
 	public String paymentCancel(
 	        @RequestParam("orderNumber") String orderNumber) {
