@@ -3,21 +3,21 @@ name: Java CI with Maven
 on:
   push:
     branches: [ "main" ]
+
   pull_request:
     branches: [ "main" ]
 
 jobs:
   build:
+    runs-on: ubuntu-latest
 
-   runs-on: ubuntu-latest  
-	
-   env:
-    COOKIEGRAM_OWNER_EMAIL: ${{ secrets.COOKIEGRAM_OWNER_EMAIL }}
-    COOKIEGRAM_OWNER_PASSWORD: ${{ secrets.COOKIEGRAM_OWNER_PASSWORD }}
-    COOKIEGRAM_BAKER_EMAIL: ${{ secrets.COOKIEGRAM_BAKER_EMAIL }}
-    COOKIEGRAM_BAKER_PASSWORD: ${{ secrets.COOKIEGRAM_BAKER_PASSWORD }}
+    env:
+      COOKIEGRAM_OWNER_EMAIL: ${{ secrets.COOKIEGRAM_OWNER_EMAIL }}
+      COOKIEGRAM_OWNER_PASSWORD: ${{ secrets.COOKIEGRAM_OWNER_PASSWORD }}
+      COOKIEGRAM_BAKER_EMAIL: ${{ secrets.COOKIEGRAM_BAKER_EMAIL }}
+      COOKIEGRAM_BAKER_PASSWORD: ${{ secrets.COOKIEGRAM_BAKER_PASSWORD }}
 
-   steps:
+    steps:
       - uses: actions/checkout@v4
 
       - name: Set up JDK 21
