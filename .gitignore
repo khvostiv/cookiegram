@@ -63,3 +63,6 @@ data/
 
 ### VS Code ###
 .vscode/
+
+# Local environment variables
+.env

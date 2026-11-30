@@ -28,6 +28,9 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import com.cookiegram.model.Customer;
 import com.cookiegram.repository.CustomerRepository;
 
+import com.cookiegram.model.Staff;
+import com.cookiegram.repository.StaffRepository;
+
 @Configuration
 public class SecurityConfig {
 
@@ -36,31 +39,35 @@ public class SecurityConfig {
 		return PasswordEncoderFactories.createDelegatingPasswordEncoder();
 	}
 
-	//
-	// DEMO USERS
-	//
-
+	/**
+	 * Loads customer and staff accounts from the database for Spring Security
+	 * authentication.
+	 *
+	 * @param customerRepository repository for customer accounts
+	 * @param staffRepository    repository for staff accounts
+	 * @return database-backed user details service
+	 */
 	@Bean
-	UserDetailsService userDetailsService(CustomerRepository customerRepository) {
+	UserDetailsService userDetailsService(CustomerRepository customerRepository, StaffRepository staffRepository) {
 
 		return username -> {
 
+			// Check staff accounts first
+			Staff staff = staffRepository.findByEmailIgnoreCase(username).orElse(null);
+
+			if (staff != null) {
+
+				return User.withUsername(staff.getEmail()).password(staff.getPassword())
+						.roles(staff.getRole().toUpperCase()).disabled(!staff.isActive()).build();
+			}
+
+			// Check customer accounts
 			Customer customer = customerRepository.findByEmailIgnoreCase(username).orElse(null);
 
 			if (customer != null) {
 
 				return User.withUsername(customer.getEmail()).password(customer.getPassword()).roles("CUSTOMER")
 						.build();
-			}
-
-			if (username.equalsIgnoreCase("owner@cookiegram.com")) {
-
-				return User.withUsername("owner@cookiegram.com").password("{noop}Owner123!").roles("OWNER").build();
-			}
-
-			if (username.equalsIgnoreCase("baker@cookiegram.com")) {
-
-				return User.withUsername("baker@cookiegram.com").password("{noop}Baker123!").roles("BAKER").build();
 			}
 
 			throw new UsernameNotFoundException("User not found");
@@ -89,14 +96,12 @@ public class SecurityConfig {
 								"/order-review",
 
 								// NEW PAYMENT PAGE
-								"/payment/**",
-								"/error",
+								"/payment/**", "/error",
 
 								"/order-confirmation",
 
 								// ALLOW GUEST ORDER SUBMISSION
-								"/guest/order",
-								"/gift-recipient",
+								"/guest/order", "/gift-recipient",
 
 								// STATIC FILES
 								"/css/**", "/js/**", "/images/**", "/cookie-details.js",
