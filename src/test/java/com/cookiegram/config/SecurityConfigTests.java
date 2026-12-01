@@ -1,5 +1,11 @@
 package com.cookiegram.config;
 
+import com.cookiegram.model.Staff;
+import com.cookiegram.repository.StaffRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import com.cookiegram.model.Customer;
+import com.cookiegram.repository.CustomerRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.unauthenticated;
@@ -18,93 +24,96 @@ import org.springframework.test.web.servlet.MockMvc;
 @AutoConfigureMockMvc
 class SecurityConfigTests {
 
-    @Autowired
-    private MockMvc mockMvc;
+	@Autowired
+	private MockMvc mockMvc;
 
+	@Autowired
+	private CustomerRepository customerRepository;
 
-    // Public home page should open without login
-    @Test
-    void homePageShouldBePublic() throws Exception {
+	@Autowired
+	private PasswordEncoder passwordEncoder;
+	@Autowired
+	private StaffRepository staffRepository;
 
-        mockMvc.perform(get("/"))
-            .andExpect(status().isOk());
-    }
+	// Public home page should open without login
+	@Test
+	void homePageShouldBePublic() throws Exception {
 
+		mockMvc.perform(get("/")).andExpect(status().isOk());
+	}
 
-    // Customer should be able to login successfully
-    @Test
-    void customerLoginShouldWork() throws Exception {
+	// Customer should be able to login successfully
+	@Test
+	void customerLoginShouldWork() throws Exception {
 
-        mockMvc.perform(formLogin()
-                .user("customer@cookiegram.com")
-                .password("Customer123!"))
-            .andExpect(authenticated().withRoles("CUSTOMER"))
-            .andExpect(redirectedUrl("/customer"));
-    }
+		Customer customer = customerRepository.findByEmailIgnoreCase("testcustomer@cookiegram.test")
+				.orElseGet(Customer::new);
 
+		customer.setFirstName("Test");
+		customer.setLastName("Customer");
+		customer.setEmail("testcustomer@cookiegram.test");
+		customer.setPassword(passwordEncoder.encode("TestCustomer123!"));
 
-    // Owner should be able to login successfully
-    @Test
-    void ownerLoginShouldWork() throws Exception {
+		customerRepository.save(customer);
 
-        mockMvc.perform(formLogin()
-                .user("owner@cookiegram.com")
-                .password("Owner123!"))
-            .andExpect(authenticated().withRoles("OWNER"))
-            .andExpect(redirectedUrl("/owner"));
-    }
+		mockMvc.perform(formLogin().user("testcustomer@cookiegram.test").password("TestCustomer123!"))
+				.andExpect(authenticated().withRoles("CUSTOMER")).andExpect(redirectedUrl("/customer"));
+	}
 
+	// Owner should be able to login successfully
 
-    // Wrong password should not allow login
-    @Test
-    void invalidLoginShouldFail() throws Exception {
+	@Test
+	void ownerLoginShouldWork() throws Exception {
 
-        mockMvc.perform(formLogin()
-                .user("customer@cookiegram.com")
-                .password("wrongPassword"))
-            .andExpect(unauthenticated())
-            .andExpect(redirectedUrl("/login?error"));
-    }
+		Staff owner = new Staff();
 
+		owner.setFirstName("Test");
+		owner.setLastName("Owner");
+		owner.setEmail("test-owner@cookiegram.test");
+		owner.setPassword(passwordEncoder.encode("TestOwner123!"));
+		owner.setRole("OWNER");
+		owner.setActive(true);
 
-    // Customer must not be able to enter the Owner area
-    @Test
-    void customerShouldNotAccessOwnerPage() throws Exception {
+		staffRepository.save(owner);
 
-        mockMvc.perform(
-                get("/owner")
-                .with(user("customer@cookiegram.com")
-                .roles("CUSTOMER")))
-            .andExpect(status().isForbidden());
-    }
+		mockMvc.perform(formLogin().user("test-owner@cookiegram.test").password("TestOwner123!"))
+				.andExpect(authenticated().withRoles("OWNER")).andExpect(redirectedUrl("/owner"));
+	}
 
+	// Wrong password should not allow login
+	@Test
+	void invalidLoginShouldFail() throws Exception {
 
-    // Owner should be able to access the Owner dashboard
-    @Test
-    void ownerShouldAccessOwnerPage() throws Exception {
+		mockMvc.perform(formLogin().user("customer@cookiegram.com").password("wrongPassword"))
+				.andExpect(unauthenticated()).andExpect(redirectedUrl("/login?error"));
+	}
 
-        mockMvc.perform(
-                get("/owner")
-                .with(user("owner@cookiegram.com")
-                .roles("OWNER")))
-            .andExpect(status().isOk());
-    }
+	// Customer must not be able to enter the Owner area
+	@Test
+	void customerShouldNotAccessOwnerPage() throws Exception {
 
+		mockMvc.perform(get("/owner").with(user("customer@cookiegram.com").roles("CUSTOMER")))
+				.andExpect(status().isForbidden());
+	}
 
-    // Guest should be able to access the cookie ordering flow
-    @Test
-    void guestShouldAccessCookieDetails() throws Exception {
+	// Owner should be able to access the Owner dashboard
+	@Test
+	void ownerShouldAccessOwnerPage() throws Exception {
 
-        mockMvc.perform(get("/cookie-details"))
-            .andExpect(status().isOk());
-    }
+		mockMvc.perform(get("/owner").with(user("owner@cookiegram.com").roles("OWNER"))).andExpect(status().isOk());
+	}
 
+	// Guest should be able to access the cookie ordering flow
+	@Test
+	void guestShouldAccessCookieDetails() throws Exception {
 
-    // Guest should be able to access the cart
-    @Test
-    void guestShouldAccessCart() throws Exception {
+		mockMvc.perform(get("/cookie-details")).andExpect(status().isOk());
+	}
 
-        mockMvc.perform(get("/cart"))
-            .andExpect(status().isOk());
-    }
+	// Guest should be able to access the cart
+	@Test
+	void guestShouldAccessCart() throws Exception {
+
+		mockMvc.perform(get("/cart")).andExpect(status().isOk());
+	}
 }

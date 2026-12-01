@@ -33,8 +33,9 @@ public class OrderService {
 	 * Creates the order service with its required dependencies.
 	 *
 	 * @param orderRepository repository used to retrieve and save orders
-	 * @param paymentService  service used to calculate and process payment information
-	 *                        
+	 * @param paymentService  service used to calculate and process payment
+	 *                        information
+	 * 
 	 */
 	public OrderService(OrderRepository orderRepository, PaymentService paymentService) {
 
@@ -64,7 +65,7 @@ public class OrderService {
 	/**
 	 * Retrieves orders using optional employee filter criteria.
 	 *
-	 * @param status order status filter
+	 * @param status       order status filter
 	 * @param orderMethod  pickup or delivery filter
 	 * @param requiredDate required order date filter
 	 * @param orderNumber  optional order number search
@@ -109,7 +110,7 @@ public class OrderService {
 	/**
 	 * Retrieves a specific order only when it belongs to the supplied customer.
 	 *
-	 * @param id order ID
+	 * @param id    order ID
 	 * @param email customer's email address
 	 * @return matching customer order, or empty if not found
 	 */
@@ -119,9 +120,10 @@ public class OrderService {
 	}
 
 	/**
-	 * Creates a new unsaved order using reusable details from a customer's previous order.
+	 * Creates a new unsaved order using reusable details from a customer's previous
+	 * order.
 	 *
-	 * @param id ID of the original order
+	 * @param id    ID of the original order
 	 * @param email email of the customer who owns the order
 	 * @return prepared reorder, or empty if the original order is not found
 	 */
@@ -153,11 +155,12 @@ public class OrderService {
 	/**
 	 * Updates an order to a valid workflow status.
 	 *
-	 * @param id ID of the order to update
+	 * @param id        ID of the order to update
 	 * @param newStatus requested order status
 	 * @return updated order
-	 * @throws IllegalArgumentException if the order does not exist or the status is invalid
-	 *                                
+	 * @throws IllegalArgumentException if the order does not exist or the status is
+	 *                                  invalid
+	 * 
 	 */
 	public Order updateOrderStatus(Long id, String newStatus) {
 
@@ -199,11 +202,12 @@ public class OrderService {
 	 * Prevents duplicate checkout submissions, validates the selected payment
 	 * method, calculates order totals, and generates an order number.
 	 *
-	 * @param order order containing the customer's checkout information
+	 * @param order         order containing the customer's checkout information
 	 * @param paymentMethod selected payment method
 	 * @param checkoutToken unique token used to prevent duplicate orders
 	 * @return saved checkout order
-	 * @throws IllegalArgumentException if checkout information or payment information is invalid
+	 * @throws IllegalArgumentException if checkout information or payment
+	 *                                  information is invalid
 	 */
 	public Order createCheckoutOrder(Order order, String paymentMethod, String checkoutToken) {
 
@@ -232,8 +236,6 @@ public class OrderService {
 
 			throw new IllegalArgumentException("GTA delivery requires online payment.");
 		}
-
-		order.setProductName("Chocolate Chip Cookie Pizza");
 
 		if (order.getRequiredTime() == null || order.getRequiredTime().isBlank()) {
 
@@ -268,7 +270,7 @@ public class OrderService {
 	/**
 	 * Stores the Stripe checkout session ID for an order.
 	 *
-	 * @param orderId ID of the order
+	 * @param orderId         ID of the order
 	 * @param stripeSessionId Stripe checkout session identifier
 	 * @return updated order
 	 * @throws IllegalArgumentException if the order does not exist
@@ -341,22 +343,14 @@ public class OrderService {
 	 * @param order guest order information
 	 * @return saved guest order with its generated order number
 	 */
+
 	public Order createGuestOrder(Order order) {
 
-		order.setProductName("Chocolate Chip Cookie Pizza");
 		order.setStatus("Order Placed");
 		order.setRequiredTime("Not specified");
 
-		order.setUnitPrice(new java.math.BigDecimal("24.99"));
-
-		if (order.getOrderMethod() != null && order.getOrderMethod().toLowerCase().contains("delivery")) {
-
-			order.setDeliveryFee(new java.math.BigDecimal("10.00"));
-
-		} else {
-
-			order.setDeliveryFee(java.math.BigDecimal.ZERO);
-		}
+		// Calculate prices using database values
+		paymentService.calculateTotals(order);
 
 		Order savedOrder = orderRepository.save(order);
 
@@ -372,7 +366,8 @@ public class OrderService {
 	 * customer contact information, delivery details, and gift information.
 	 *
 	 * @param order order to validate
-	 * @throws IllegalArgumentException if any required checkout information is invalid
+	 * @throws IllegalArgumentException if any required checkout information is
+	 *                                  invalid
 	 */
 	private void validateCheckoutOrder(Order order) {
 
