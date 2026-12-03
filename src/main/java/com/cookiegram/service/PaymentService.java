@@ -14,6 +14,9 @@ import com.stripe.Stripe;
 import com.stripe.exception.StripeException;
 import com.stripe.model.checkout.Session;
 import com.stripe.param.checkout.SessionCreateParams;
+import java.util.List;
+
+import com.stripe.net.RequestOptions;
 
 /**
  * Handles CookieGram payment calculations and Stripe checkout operations.
@@ -27,6 +30,7 @@ public class PaymentService {
 
 	private final ProductRepository productRepository;
 	private final BusinessSettingsRepository businessSettingsRepository;
+	private final ProductIngredientService productIngredientService;
 
 	@Value("${stripe.secret-key:}")
 	private String stripeSecretKey;
@@ -48,11 +52,35 @@ public class PaymentService {
 			throw new IllegalArgumentException("Quantity must be between 1 and 12.");
 		}
 
-		Product product = productRepository.findById(1L)
-				.orElseThrow(() -> new IllegalStateException("Product not found."));
+		List<Product> products = productRepository.findByArchivedFalse();
 
-		BusinessSettings settings = businessSettingsRepository.findById(1L)
-				.orElseThrow(() -> new IllegalStateException("Business settings not found."));
+		if (products.size() != 1) {
+		    throw new IllegalStateException(
+		        "Exactly one product must be configured."
+		    );
+		}
+
+		Product product = products.get(0);
+
+		// Validate manual and inventory-based product availability.
+		if (!productIngredientService.isProductOrderable(
+		        product.getId(), order.getQuantity())) {
+
+		    throw new IllegalArgumentException(
+		            "This product is currently unavailable "
+		            + "or has insufficient inventory.");
+		}
+
+		List<BusinessSettings> allSettings =
+		        businessSettingsRepository.findAll();
+
+		if (allSettings.size() != 1) {
+		    throw new IllegalStateException(
+		        "Business settings are missing or incorrectly configured."
+		    );
+		}
+
+		BusinessSettings settings = allSettings.get(0);
 
 		BigDecimal cookiePrice = product.getPrice();
 		BigDecimal configuredDeliveryFee = settings.getDeliveryFee();
@@ -87,8 +115,8 @@ public class PaymentService {
 	 *
 	 * @param order saved order requiring online payment
 	 * @return created Stripe checkout session
-	 * @throws StripeException          if Stripe cannot create the session
-	 * @throws IllegalStateException    if the Stripe key is not configured
+	 * @throws StripeException if Stripe cannot create the session
+	 * @throws IllegalStateException if the Stripe key is not configured
 	 * @throws IllegalArgumentException if the order has not been saved
 	 */
 	public Session createCheckoutSession(Order order) throws StripeException {
@@ -103,7 +131,8 @@ public class PaymentService {
 			throw new IllegalArgumentException("Order must be saved before starting payment.");
 		}
 
-		calculateTotals(order);
+		// Use the saved order total calculated before inventory reservation.
+		// Do not recalculate availability after stock has been reserved.
 
 		Stripe.apiKey = stripeSecretKey;
 
@@ -127,7 +156,13 @@ public class PaymentService {
 				.putMetadata("orderId", String.valueOf(order.getId()))
 				.putMetadata("orderNumber", order.getOrderNumber()).addLineItem(lineItem).build();
 
-		return Session.create(params);
+		// Prevent duplicate Stripe checkout sessions for the same order.
+		RequestOptions requestOptions = RequestOptions.builder()
+		        .setIdempotencyKey(
+		                "cookiegram-checkout-" + order.getId())
+		        .build();
+
+		return Session.create(params, requestOptions);
 	}
 
 	/**

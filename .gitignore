@@ -66,3 +66,6 @@ data/
 
 # Local environment variables
 .env
+
+# Locally uploaded images
+/uploads/

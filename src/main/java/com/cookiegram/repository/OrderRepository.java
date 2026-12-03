@@ -10,6 +10,8 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.cookiegram.model.Order;
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.Lock;
 
 @Repository
 public interface OrderRepository extends JpaRepository<Order, Long> {
@@ -55,4 +57,32 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
             @Param("orderMethod") String orderMethod,
             @Param("requiredDate") LocalDate requiredDate,
             @Param("orderNumber") String orderNumber);
+    
+    /**
+     * Retrieves and locks an order during inventory
+     * reservation or release.
+     *
+     * Prevents duplicate inventory operations for the
+     * same order.
+     *
+     * @param id the order identifier
+     * @return the locked order, if found
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT o FROM Order o WHERE o.id = :id")
+    Optional<Order> findByIdForUpdate(
+            @Param("id") Long id);
+    
+    /**
+     * Retrieves pending online card orders that have
+     * an associated Stripe checkout session.
+     *
+     * @param paymentMethod the order payment method
+     * @param paymentStatus the current payment status
+     * @return orders requiring payment reconciliation
+     */
+    List<Order>
+        findByPaymentMethodAndPaymentStatusAndStripeSessionIdIsNotNull(
+                String paymentMethod,
+                String paymentStatus);
 }

@@ -12,6 +12,13 @@ import com.cookiegram.model.Order;
 import com.cookiegram.repository.OrderRepository;
 import java.time.LocalDate;
 
+import org.springframework.transaction.annotation.Transactional;
+import com.cookiegram.model.Product;
+import com.cookiegram.repository.ProductRepository;
+
+import com.stripe.exception.StripeException;
+import com.stripe.model.checkout.Session;
+
 /**
  * Provides business logic for CookieGram orders.
  *
@@ -24,6 +31,8 @@ public class OrderService {
 
 	private final OrderRepository orderRepository;
 	private final PaymentService paymentService;
+	private final OrderInventoryService orderInventoryService;
+	private final ProductRepository productRepository;
 
 	private static final Set<String> VALID_ICING_COLORS = Set.of("White", "Red", "Blue", "Pink", "Yellow", "Green");
 
@@ -32,15 +41,21 @@ public class OrderService {
 	/**
 	 * Creates the order service with its required dependencies.
 	 *
-	 * @param orderRepository repository used to retrieve and save orders
-	 * @param paymentService  service used to calculate and process payment
-	 *                        information
-	 * 
+	 * @param orderRepository repository for customer orders
+	 * @param paymentService service for payment processing
+	 * @param orderInventoryService service for inventory reservations
+	 * @param productRepository repository for product information
 	 */
-	public OrderService(OrderRepository orderRepository, PaymentService paymentService) {
+	public OrderService(
+	        OrderRepository orderRepository,
+	        PaymentService paymentService,
+	        OrderInventoryService orderInventoryService,
+	        ProductRepository productRepository) {
 
-		this.orderRepository = orderRepository;
-		this.paymentService = paymentService;
+	    this.orderRepository = orderRepository;
+	    this.paymentService = paymentService;
+	    this.orderInventoryService = orderInventoryService;
+	    this.productRepository = productRepository;
 	}
 
 	/**
@@ -209,7 +224,9 @@ public class OrderService {
 	 * @throws IllegalArgumentException if checkout information or payment
 	 *                                  information is invalid
 	 */
-	public Order createCheckoutOrder(Order order, String paymentMethod, String checkoutToken) {
+	@Transactional
+	public Order createCheckoutOrder(Order order,
+	        String paymentMethod, String checkoutToken) {
 
 		validateCheckoutOrder(order);
 
@@ -264,13 +281,20 @@ public class OrderService {
 
 		savedOrder.setOrderNumber(String.format("CG-%04d", 999 + savedOrder.getId()));
 
-		return orderRepository.save(savedOrder);
+		savedOrder = orderRepository.save(savedOrder);
+
+		// Reserve inventory before completing checkout.
+		reserveOrderInventory(
+		        savedOrder,
+		        "PAY_AT_PICKUP".equalsIgnoreCase(paymentMethod));
+
+		return savedOrder;
 	}
 
 	/**
 	 * Stores the Stripe checkout session ID for an order.
 	 *
-	 * @param orderId         ID of the order
+	 * @param orderId ID of the order
 	 * @param stripeSessionId Stripe checkout session identifier
 	 * @return updated order
 	 * @throws IllegalArgumentException if the order does not exist
@@ -286,25 +310,46 @@ public class OrderService {
 	}
 
 	/**
-	 * Marks an order payment as successful after Stripe confirmation.
+	 * Marks an order payment as successful after verified
+	 * Stripe payment confirmation.
+	 *
+	 * Confirms the associated inventory reservation without
+	 * deducting inventory a second time.
+	 *
+	 * Repeated payment confirmations do not reset the
+	 * existing order status or deduct additional inventory.
 	 *
 	 * @param stripeSessionId Stripe checkout session identifier
-	 * @return updated paid order, or empty if no matching order exists
+	 * @return updated paid order, or empty if no matching
+	 *         order exists
 	 */
+	@Transactional
 	public Optional<Order> markPaymentPaid(String stripeSessionId) {
-
-		Optional<Order> existing = orderRepository.findByStripeSessionId(stripeSessionId);
-
-		if (existing.isEmpty()) {
-			return Optional.empty();
-		}
-
-		Order order = existing.get();
-
-		order.setPaymentStatus("Paid");
-		order.setStatus("Order Placed");
-
-		return Optional.of(orderRepository.save(order));
+	
+	    Optional<Order> existing =
+	            orderRepository.findByStripeSessionId(stripeSessionId);
+	
+	    if (existing.isEmpty()) {
+	        return Optional.empty();
+	    }
+	
+	    Order order = orderRepository
+	            .findByIdForUpdate(existing.get().getId())
+	            .orElseThrow(() -> new IllegalStateException(
+	                    "Order not found."));
+	
+	    // Prevent duplicate payment processing.
+	    if ("Paid".equalsIgnoreCase(order.getPaymentStatus())) {
+	        return Optional.of(order);
+	    }
+	
+	    // Confirm inventory without deducting stock again.
+	    orderInventoryService.confirmStock(order.getId());
+	
+	    order.setPaymentStatus("Paid");
+	    order.setStatus("Order Placed");
+	
+	    return Optional.of(orderRepository.save(order));
 	}
 
 	/**
@@ -344,6 +389,7 @@ public class OrderService {
 	 * @return saved guest order with its generated order number
 	 */
 
+	@Transactional
 	public Order createGuestOrder(Order order) {
 
 		order.setStatus("Order Placed");
@@ -356,7 +402,11 @@ public class OrderService {
 
 		savedOrder.setOrderNumber(String.format("CG-%04d", 999 + savedOrder.getId()));
 
-		return orderRepository.save(savedOrder);
+		savedOrder = orderRepository.save(savedOrder);
+
+		reserveOrderInventory(savedOrder, true);
+
+		return savedOrder;
 	}
 
 	/**
@@ -496,4 +546,87 @@ public class OrderService {
 			}
 		}
 	}
+	
+
+	/**
+	 * Reserves inventory for a newly created customer order.
+	 *
+	 * @param order the saved customer order
+	 * @param confirmImmediately whether the reservation should
+	 *        be confirmed immediately
+	 * @throws IllegalArgumentException if the product or
+	 *         required inventory is unavailable
+	 */
+	private void reserveOrderInventory(
+	        Order order, boolean confirmImmediately) {
+	
+	    Product product = productRepository
+	            .findByNameIgnoreCase(order.getProductName())
+	            .filter(p -> !p.isArchived())
+	            .orElseThrow(() -> new IllegalArgumentException(
+	                    "Ordered product is unavailable."));
+	
+	    orderInventoryService.reserveStock(
+	            order.getId(),
+	            product.getId(),
+	            order.getQuantity());
+	
+	    if (confirmImmediately) {
+	
+	        orderInventoryService.confirmStock(order.getId());
+	    }
+	}
+	
+
+/**
+ * Verifies the Stripe payment session before releasing
+ * inventory associated with an expired checkout.
+ *
+ * Paid orders and open payment sessions retain their
+ * inventory allocations.
+ *
+ * @param orderId the customer order identifier
+ * @return true if the expired order was cancelled
+ * @throws StripeException if Stripe verification fails
+ * @throws IllegalArgumentException if the order is not found
+ */
+@Transactional
+public boolean releaseExpiredPayment(Long orderId)
+        throws StripeException {
+
+    Order order = orderRepository
+            .findByIdForUpdate(orderId)
+            .orElseThrow(() -> new IllegalArgumentException(
+                    "Order not found."));
+
+    if ("Paid".equalsIgnoreCase(order.getPaymentStatus())) {
+        return false;
+    }
+
+    String sessionId = order.getStripeSessionId();
+
+    if (sessionId == null || sessionId.isBlank()) {
+        return false;
+    }
+
+    Session session = paymentService.retrieveSession(sessionId);
+
+    if (!"expired".equalsIgnoreCase(session.getStatus())
+            || !"unpaid".equalsIgnoreCase(
+                    session.getPaymentStatus())) {
+
+        return false;
+    }
+
+    orderInventoryService.releaseReservedStock(orderId);
+
+    order.setPaymentStatus("Payment Cancelled");
+    order.setStatus("Payment Cancelled");
+
+    orderRepository.save(order);
+
+    return true;
+}
+
+
 }

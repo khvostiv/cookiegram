@@ -482,10 +482,32 @@ public class OrderController {
 	    // Online Card goes to Stripe Checkout
 	    try {
 
-	        Session session =
-	            paymentService.createCheckoutSession(
-	                savedOrder
-	            );
+	    	Session session;
+
+	    	// Reuse an existing Stripe session when available.
+	    	if (savedOrder.getStripeSessionId() != null
+	    	        && !savedOrder.getStripeSessionId().isBlank()) {
+
+	    	    session = paymentService.retrieveSession(
+	    	            savedOrder.getStripeSessionId());
+
+	    	    if (paymentService.isPaymentSuccessful(session)) {
+
+	    	        orderService.markPaymentPaid(session.getId());
+
+	    	        return "redirect:/order-confirmation?orderNumber="
+	    	                + savedOrder.getOrderNumber();
+	    	    }
+
+	    	    if (!"open".equalsIgnoreCase(session.getStatus())) {
+
+	    	        return "redirect:/order-review?paymentError=true";
+	    	    }
+
+	    	} else {
+
+	    	    session = paymentService.createCheckoutSession(savedOrder);
+	    	}
 
 	        orderService.saveStripeSession(
 	            savedOrder.getId(),
@@ -495,14 +517,13 @@ public class OrderController {
 	        return "redirect:" + session.getUrl();
 
 	    } catch (StripeException |
-	             IllegalStateException exception) {
+	            IllegalStateException exception) {
 
-	        orderService.cancelPayment(
-	            savedOrder.getOrderNumber()
-	        );
+	       // Preserve the pending order and inventory reservation
+	       // until the Stripe payment status can be verified.
 
-	        return "redirect:/order-review?paymentError=true";
-	    }
+	       return "redirect:/order-review?paymentError=true";
+	   }
 	}
 	
 	/**
@@ -547,10 +568,14 @@ public class OrderController {
 	}
 
 	/**
-	 * Handles a cancelled Stripe checkout.
+	 * Handles a customer returning from Stripe Checkout
+	 * without completing the payment process.
 	 *
-	 * Updates the matching unpaid order and returns the customer
-	 * to the order review page.
+	 * Returning through this URL does not prove that the
+	 * Stripe payment session has expired or failed.
+	 *
+	 * Inventory remains reserved until the payment status
+	 * is verified by the application.
 	 *
 	 * @param orderNumber customer-facing order number
 	 * @return redirect to the order review page
@@ -558,9 +583,8 @@ public class OrderController {
 	@GetMapping("/payment/cancel")
 	public String paymentCancel(
 	        @RequestParam("orderNumber") String orderNumber) {
-
-	    orderService.cancelPayment(orderNumber);
-
+	
 	    return "redirect:/order-review?paymentCancelled=true";
 	}
+
 }
