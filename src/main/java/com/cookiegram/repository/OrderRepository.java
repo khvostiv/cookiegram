@@ -85,4 +85,22 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
         findByPaymentMethodAndPaymentStatusAndStripeSessionIdIsNotNull(
                 String paymentMethod,
                 String paymentStatus);
+    
+    /**
+     * Retrieves orders with the specified payment status.
+     *
+     * @param paymentStatus requested payment status
+     * @return matching customer orders
+     */
+    List<Order> findByPaymentStatusIgnoreCase(
+            String paymentStatus);
+
+    /**
+     * Retrieves orders with the specified payment method.
+     *
+     * @param paymentMethod requested payment method
+     * @return matching customer orders
+     */
+    List<Order> findByPaymentMethodIgnoreCase(
+            String paymentMethod);
 }

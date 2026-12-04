@@ -15,6 +15,8 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.Instant;
+
 @Entity
 @Table(name = "orders")
 @Data
@@ -71,6 +73,33 @@ public class Order {
 
     @Column(length = 500)
     private String giftInstructions;
+    
+    @Column(precision = 10, scale = 2)
+    private BigDecimal originalUnitPrice;
+
+    @Column(precision = 10, scale = 2)
+    private BigDecimal discountPerUnit;
+
+    private Long appliedPromotionId;
+
+    private String appliedPromotionName;
+    
+    @Column(length = 100)
+    private String cancellationReason;
+
+    @Column(length = 1000)
+    private String cancellationComments;
+
+    private Instant cancelledAt;
+
+    private String cancelledBy;
+
+    @Column(precision = 10, scale = 2)
+    private BigDecimal refundAmount;
+
+    private String refundStatus;
+
+    private String stripeRefundId;
 
     @ManyToOne
     @JoinColumn(name = "customer_id")

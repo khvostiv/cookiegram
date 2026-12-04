@@ -99,10 +99,10 @@ public class SecurityConfig {
 	 * @throws Exception if the security configuration cannot be created
 	 */
 	@Bean
-	SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+	SecurityFilterChain securityFilterChain(HttpSecurity http, StaffRepository staffRepository) throws Exception {
 
 		http
-
+                .addFilterBefore(new StaffAccessFilter(staffRepository), org.springframework.security.web.access.intercept.AuthorizationFilter.class)
 				.authorizeHttpRequests(auth -> auth
 
 						//
@@ -127,14 +127,27 @@ public class SecurityConfig {
 								"/css/**", "/js/**", "/images/**", "/cookie-details.js",
 
 								// DATABASE
-								"/h2-console/**")
-						.permitAll()
+								
+						
+								// Public business information
+								"/api/business/status",
+								"/api/business/hours",
+								"/api/business/fulfilment-availability",
+								"/api/business/information",
+								
+								// Public promotions
+								"/api/promotions",
+								"/api/promotions/price/**")
+								.permitAll()
 
 						//
 						// OWNER ONLY
 						//
 
-						.requestMatchers("/owner", "/owner/**").hasRole("OWNER")
+						.requestMatchers(org.springframework.http.HttpMethod.GET, "/api/faqs", "/api/reviews", "/guest/api/csrf", "/guest/api/orders/details").permitAll()
+
+                        .requestMatchers(org.springframework.http.HttpMethod.POST, "/guest/api/orders/cancel", "/guest/api/orders/change").permitAll()
+                        .requestMatchers("/h2-console/**", "/owner", "/owner/**").hasRole("OWNER")
 
 						//
 						// BAKER ONLY
@@ -146,7 +159,9 @@ public class SecurityConfig {
 						// CUSTOMER ONLY
 						//
 
-						.requestMatchers("/customer", "/customer/**").hasRole("CUSTOMER")
+						 .requestMatchers("/staff/api/payment-status").hasRole("ORDER_TAKING")
+                        .requestMatchers("/staff/api/inquiries", "/staff/api/inquiries/**").hasAnyRole("BAKER", "ORDER_TAKING", "DELIVERY", "ADMIN")
+                        .requestMatchers("/customer", "/customer/**").hasRole("CUSTOMER")
 
 						//
 						// EVERYTHING ELSE

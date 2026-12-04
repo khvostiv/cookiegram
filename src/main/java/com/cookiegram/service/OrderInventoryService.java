@@ -206,73 +206,119 @@ public class OrderInventoryService {
         }
     }
 
-    /**
-     * Releases inventory reserved for an order that did
-     * not proceed.
-     *
-     * Must only be called after the application verifies
-     * that releasing the reservation is appropriate.
-     *
-     * Confirmed orders are not automatically restored.
-     *
-     * @param orderId the order identifier
-     * @throws IllegalStateException if the inventory reservation
-     *         cannot safely be released
-     */
-    @Transactional
-    public void releaseReservedStock(Long orderId) {
 
-        lockOrder(orderId);
+	/**
+	 * Releases pending inventory reservations for an order
+	 * that did not proceed.
+	 *
+	 * Confirmed inventory allocations remain unchanged.
+	 *
+	 * @param orderId the order identifier
+	 */
+	@Transactional
+	public void releaseReservedStock(Long orderId) {
+	
+	    restoreStock(orderId, false);
+	}
 
-        List<OrderInventoryReservation> reservations =
-                reservationRepository
-                    .findByOrderIdForUpdate(orderId);
-
-        for (OrderInventoryReservation reservation : reservations) {
-
-            if (!"RESERVED".equals(reservation.getStatus())) {
-                continue;
-            }
-
-            InventoryItem item = lockInventoryItem(
-                    reservation.getInventoryItemId());
-
-            if (item.isArchived()
-                    || !item.getUnit().equals(reservation.getUnit())) {
-
-                throw new IllegalStateException(
-                        "Inventory configuration has changed. "
-                        + "Manual review is required.");
-            }
-
-            BigDecimal previousQuantity = item.getQuantity();
-
-            BigDecimal newQuantity = previousQuantity.add(
-                    reservation.getReservedQuantity());
-
-            if (newQuantity.compareTo(
-                    new BigDecimal("999999999.999")) > 0) {
-
-                throw new IllegalStateException(
-                        "Restored quantity exceeds supported range.");
-            }
-
-            item.setQuantity(newQuantity);
-
-            inventoryRepository.save(item);
-
-            reservation.setStatus("RELEASED");
-
-            reservationRepository.save(reservation);
-
-            recordTransaction(
-                    item,
-                    "ORDER_RESTORE",
-                    previousQuantity,
-                    newQuantity,
-                    "Reservation released for order " + orderId);
-        }
-    }
+	/**
+	 * Restores reserved and confirmed inventory allocations
+	 * for an eligible cancelled order.
+	 *
+	 * Must only be called after cancellation eligibility,
+	 * authorization and payment conditions are verified.
+	 *
+	 * @param orderId the cancelled order identifier
+	 */
+	@Transactional
+	public void restoreCancelledOrderStock(Long orderId) {
+	
+	    restoreStock(orderId, true);
+	}
+	
+	/**
+	 * Restores inventory using the original reservation
+	 * quantities and units.
+	 *
+	 * Prevents duplicate stock restoration and records
+	 * inventory transaction history.
+	 *
+	 * @param orderId the order identifier
+	 * @param includeConfirmed whether confirmed allocations
+	 *        should also be restored
+	 * @throws IllegalStateException if inventory cannot
+	 *         safely be restored
+	 */
+	private void restoreStock(
+	        Long orderId,
+	        boolean includeConfirmed) {
+	
+	    lockOrder(orderId);
+	
+	    List<OrderInventoryReservation> reservations =
+	            reservationRepository
+	                .findByOrderIdForUpdate(orderId)
+	                .stream()
+	                .sorted(Comparator.comparing(
+	                    OrderInventoryReservation::getInventoryItemId))
+	                .toList();
+	
+	    for (OrderInventoryReservation reservation : reservations) {
+	
+	        boolean reserved =
+	                "RESERVED".equals(reservation.getStatus());
+	
+	        boolean confirmed =
+	                "CONFIRMED".equals(reservation.getStatus());
+	
+	        // Skip already released or ineligible reservations.
+	        if (!reserved && !(includeConfirmed && confirmed)) {
+	            continue;
+	        }
+	
+	        InventoryItem item = lockInventoryItem(
+	                reservation.getInventoryItemId());
+	
+	        if (item.isArchived()
+	                || !item.getUnit().equals(reservation.getUnit())) {
+	
+	            throw new IllegalStateException(
+	                    "Inventory configuration has changed. "
+	                    + "Manual review is required.");
+	        }
+	
+	        BigDecimal previousQuantity = item.getQuantity();
+	
+	        BigDecimal newQuantity = previousQuantity.add(
+	                reservation.getReservedQuantity());
+	
+	        if (newQuantity.compareTo(
+	                new BigDecimal("999999999.999")) > 0) {
+	
+	            throw new IllegalStateException(
+	                    "Restored quantity exceeds supported range.");
+	        }
+	
+	        item.setQuantity(newQuantity);
+	
+	        inventoryRepository.save(item);
+	
+	        reservation.setStatus("RELEASED");
+	
+	        reservationRepository.save(reservation);
+	
+	        recordTransaction(
+	                item,
+	                "ORDER_RESTORE",
+	                previousQuantity,
+	                newQuantity,
+	                includeConfirmed
+	                    ? "Inventory restored for cancelled order "
+	                        + orderId
+	                    : "Reservation released for order "
+	                        + orderId);
+	    }
+	}
 
     /**
      * Retrieves the inventory reservations for an order.
@@ -351,4 +397,37 @@ public class OrderInventoryService {
 
         transactionRepository.save(transaction);
     }
+
+
+/** Resizes a confirmed unpaid pickup allocation using its original per-unit ingredient snapshot.
+ * @param orderId locked order identifier
+ * @param productName saved product name
+ * @param previousQuantity original order quantity
+ * @param requestedQuantity proposed order quantity
+ */
+@Transactional
+public void resizeConfirmedPickupStock(Long orderId,String productName,int previousQuantity,int requestedQuantity) {
+    if(previousQuantity<1||requestedQuantity<1)throw new IllegalArgumentException("Invalid order quantity.");
+    if(previousQuantity==requestedQuantity)return;
+    lockOrder(orderId);
+    Product product=productRepository.findByNameIgnoreCase(productName).filter(p->!p.isArchived()).orElseThrow(()->new IllegalArgumentException("Original product is unavailable."));
+    if(requestedQuantity>previousQuantity&&!product.isAvailable())throw new IllegalArgumentException("Product is currently unavailable.");
+    var allocations=reservationRepository.findByOrderIdForUpdate(orderId).stream().sorted(Comparator.comparing(OrderInventoryReservation::getInventoryItemId)).toList();
+    if(allocations.isEmpty()&&!ingredientRepository.findByProductId(product.getId()).isEmpty())throw new IllegalStateException("Original inventory allocation is missing. Manual review required.");
+    for(OrderInventoryReservation allocation:allocations){
+        if(!"CONFIRMED".equals(allocation.getStatus()))throw new IllegalStateException("Only confirmed allocations can be resized.");
+        InventoryItem item=lockInventoryItem(allocation.getInventoryItemId());
+        if(item.isArchived()||!item.getUnit().equals(allocation.getUnit()))throw new IllegalStateException("Inventory configuration changed. Manual review required.");
+        BigDecimal revised;
+        try { revised=allocation.getReservedQuantity().divide(BigDecimal.valueOf(previousQuantity)).multiply(BigDecimal.valueOf(requestedQuantity)).setScale(3,java.math.RoundingMode.UNNECESSARY); }
+        catch(ArithmeticException e){throw new IllegalStateException("Original allocation cannot be resized exactly.",e);}
+        BigDecimal difference=revised.subtract(allocation.getReservedQuantity());
+        BigDecimal before=item.getQuantity();BigDecimal after=before.subtract(difference);
+        if(after.signum()<0||(difference.signum()>0&&!item.isAvailable()))throw new IllegalArgumentException("Insufficient available stock for "+item.getName()+".");
+        if(after.compareTo(new BigDecimal("999999999.999"))>0)throw new IllegalStateException("Inventory quantity exceeds supported range.");
+        item.setQuantity(after);inventoryRepository.save(item);allocation.setReservedQuantity(revised);reservationRepository.save(allocation);
+        if(difference.signum()!=0)recordTransaction(item,difference.signum()>0?"ORDER_RESERVATION":"ORDER_RESTORE",before,after,"Order quantity changed for order "+orderId);
+    }
+}
+
 }

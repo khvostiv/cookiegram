@@ -1,4 +1,5 @@
 package com.cookiegram.model;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -37,5 +38,17 @@ public class Staff {
 
     @Column(nullable = false)
     private boolean active = true;
+
+    private String phone;
+    private java.time.LocalDate employmentStartDate;
+    @Column(length = 2000)
+    private String notes;
+    
+    public Staff(Long id, String firstName, String lastName, String email,
+                 String password, String role, boolean active) {
+        this.id = id; this.firstName = firstName; this.lastName = lastName;
+        this.email = email; this.password = password; this.role = role;
+        this.active = active;
+    }
 
 }

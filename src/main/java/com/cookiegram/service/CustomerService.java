@@ -19,6 +19,7 @@ public class CustomerService {
 
     private final CustomerRepository customerRepository;
     private final PasswordEncoder passwordEncoder;
+    private final com.cookiegram.repository.StaffRepository staffRepository;
 
     /**
      * Creates the customer service with its required dependencies.
@@ -28,10 +29,11 @@ public class CustomerService {
      */
     public CustomerService(
             CustomerRepository customerRepository,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder, com.cookiegram.repository.StaffRepository staffRepository) {
 
         this.customerRepository = customerRepository;
         this.passwordEncoder = passwordEncoder;
+        this.staffRepository = staffRepository;
     }
 
     /**
@@ -54,7 +56,7 @@ public class CustomerService {
             String email,
             String password) {
 
-        if (customerRepository.existsByEmailIgnoreCase(email)) {
+        if (email == null || email.isBlank() || customerRepository.existsByEmailIgnoreCase(email.trim()) || staffRepository.existsByEmailIgnoreCase(email.trim())) {
             throw new IllegalArgumentException(
                 "An account with this email already exists."
             );
