@@ -1,14 +1,10 @@
-
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My CookieGram | CookieGram</title>
-    <link rel="stylesheet"
-          th:href="@{/css/customer.css}"
-          href="/css/customer.css">
+    <link rel="stylesheet" th:href="@{/css/customer.css}" href="/css/customer.css">
 </head>
 
 <body class="customer-page">
@@ -16,23 +12,19 @@
 <header class="site-header">
     <div class="header-inner">
 
-        <a class="cookiegram-logo"
-           th:href="@{/}"
-           href="/">
+        <a class="cookiegram-logo" th:href="@{/}" href="/">
             CookieGram
         </a>
 
         <nav class="main-navigation" aria-label="Customer navigation">
 
-            <a th:href="@{/}" href="/">
-                HOME
-            </a>
+            <a th:href="@{/}" href="/">HOME</a>
 
-            <a class="active"
-               th:href="@{/customer}"
-               href="/customer">
+            <a class="active" th:href="@{/customer}" href="/customer">
                 MY COOKIEGRAM
             </a>
+
+            <a th:href="@{/products}" href="/products">SHOP</a>
 
             <a th:if="${#authentication != null and #authentication.authenticated and #authentication.principal != 'anonymousUser'}"
                th:href="@{/customer/account}"
@@ -40,9 +32,9 @@
                 MY ACCOUNT
             </a>
 
-            <a th:href="@{/cart}"
-               href="/cart"
-               class="customer-cart-link">
+            <a th:href="@{/faq}" href="/faq">FAQ</a>
+
+            <a th:href="@{/cart}" href="/cart" class="customer-cart-link">
                 CART
                 <span id="customer-cart-count">0</span>
             </a>
@@ -60,9 +52,7 @@
 
             <div class="customer-welcome-copy">
 
-                <p class="customer-eyebrow">
-                    MY COOKIEGRAM
-                </p>
+                <p class="customer-eyebrow">MY COOKIEGRAM</p>
 
                 <h1>
                     Welcome back,
@@ -81,6 +71,33 @@
                     ORDER A COOKIE
                     <span>→</span>
                 </a>
+
+                <p>
+                    <a href="/products" style="color:#38284d;font-weight:bold">
+                        Browse All Products →
+                    </a>
+                </p>
+
+                <form action="/products" method="get"
+                      style="display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;align-items:center">
+
+                    <label for="product-search"
+                           style="font-weight:bold;width:100%">
+                        Find your CookieGram
+                    </label>
+
+                    <input id="product-search"
+                           name="search"
+                           type="search"
+                           placeholder="Search cookies or occasions"
+                           style="padding:12px;border:2px solid #38284d;border-radius:5px;max-width:100%">
+
+                    <button type="submit"
+                            style="padding:12px 18px;background:#38284d;color:white;border:0;border-radius:5px;cursor:pointer">
+                        SEARCH
+                    </button>
+
+                </form>
 
             </div>
 
@@ -132,9 +149,7 @@
             <article class="customer-promotion-card"
                      th:each="promotion : ${promotions}">
 
-                <span class="promotion-badge">
-                    SPECIAL
-                </span>
+                <span class="promotion-badge">SPECIAL</span>
 
                 <h3 th:text="${promotion.title}">
                     Promotion
@@ -144,8 +159,7 @@
                     Current CookieGram promotion.
                 </p>
 
-                <a th:href="@{/cookie-details}"
-                   href="/cookie-details">
+                <a th:href="@{/cookie-details}" href="/cookie-details">
                     ORDER NOW →
                 </a>
 
@@ -156,9 +170,7 @@
         <div class="customer-no-promotions"
              th:if="${promotions == null or promotions.isEmpty()}">
 
-            <div class="customer-no-promotion-icon">
-                ★
-            </div>
+            <div class="customer-no-promotion-icon">★</div>
 
             <div>
 
@@ -183,9 +195,7 @@
 
             <div class="customer-order-visual">
 
-                <p class="customer-small-label">
-                    OUR COOKIEGRAM
-                </p>
+                <p class="customer-small-label">OUR COOKIEGRAM</p>
 
                 <div class="customer-order-cookie">
 
@@ -206,9 +216,7 @@
 
             <div class="customer-order-copy">
 
-                <p class="customer-section-label">
-                    MAKE IT PERSONAL
-                </p>
+                <p class="customer-section-label">MAKE IT PERSONAL</p>
 
                 <h2>
                     One big cookie.
@@ -243,9 +251,7 @@
 
                         <div>
                             <strong>CHOOSE YOUR MESSAGE</strong>
-                            <p>
-                                Add your personalized icing message.
-                            </p>
+                            <p>Add your personalized icing message.</p>
                         </div>
 
                     </div>
@@ -256,9 +262,7 @@
 
                         <div>
                             <strong>CHOOSE YOUR ICING COLOR</strong>
-                            <p>
-                                White, red, blue, pink, yellow or green.
-                            </p>
+                            <p>White, red, blue, pink, yellow or green.</p>
                         </div>
 
                     </div>
@@ -297,9 +301,7 @@
         <div class="customer-section-heading dashboard-heading">
 
             <div>
-                <p class="customer-section-label">
-                    YOUR ACCOUNT
-                </p>
+                <p class="customer-section-label">YOUR ACCOUNT</p>
                 <h2>My CookieGram</h2>
             </div>
 
@@ -313,13 +315,9 @@
 
             <article class="customer-dashboard-card">
 
-                <span class="dashboard-number">
-                    01
-                </span>
+                <span class="dashboard-number">01</span>
 
-                <div class="dashboard-icon">
-                    ◎
-                </div>
+                <div class="dashboard-icon">◎</div>
 
                 <h3>My Orders</h3>
 
@@ -328,8 +326,7 @@
                     and previous purchases.
                 </p>
 
-                <a th:href="@{/customer/orders}"
-                   href="/customer/orders">
+                <a th:href="@{/customer/orders}" href="/customer/orders">
                     VIEW MY ORDERS →
                 </a>
 
@@ -337,13 +334,9 @@
 
             <article class="customer-dashboard-card">
 
-                <span class="dashboard-number">
-                    02
-                </span>
+                <span class="dashboard-number">02</span>
 
-                <div class="dashboard-icon">
-                    ↗
-                </div>
+                <div class="dashboard-icon">↗</div>
 
                 <h3>Order Status</h3>
 
@@ -352,8 +345,7 @@
                     and their current status.
                 </p>
 
-                <a th:href="@{/customer/orders}"
-                   href="/customer/orders">
+                <a th:href="@{/customer/orders}" href="/customer/orders">
                     CHECK ORDER STATUS →
                 </a>
 
@@ -361,25 +353,41 @@
 
             <article class="customer-dashboard-card">
 
-                <span class="dashboard-number">
-                    03
-                </span>
+                <span class="dashboard-number">03</span>
 
-                <div class="dashboard-icon">
-                    ?
-                </div>
+                <div class="dashboard-icon">★</div>
+
+                <h3>My Reviews</h3>
+
+                <p>
+                    Share your CookieGram experience
+                    and manage your previous reviews.
+                </p>
+
+                <a href="/my-reviews">
+                    VIEW MY REVIEWS →
+                </a>
+
+            </article>
+
+            <article class="customer-dashboard-card">
+
+                <span class="dashboard-number">04</span>
+
+                <div class="dashboard-icon">?</div>
 
                 <h3>Need Help?</h3>
 
                 <p>
-                    Find CookieGram information and
-                    customer support details.
+                    Find answers, ask a question
+                    or track your previous inquiries.
                 </p>
 
-                <a th:href="@{/}"
-                   href="/">
-                    VISIT HOME →
-                </a>
+                <a href="/faq">VIEW FAQs →</a>
+
+                <p>
+                    <a href="/track-inquiry">TRACK MY INQUIRY →</a>
+                </p>
 
             </article>
 
@@ -432,7 +440,7 @@
                     <strong>ORDER CHANGES</strong>
                     <p>
                         Changes or cancellations may be requested
-                        up to 24 hours before production.
+                        up to 24 hours before scheduled pickup or delivery.
                     </p>
                 </div>
 
@@ -446,28 +454,22 @@
 
         <div class="customer-bottom-inner">
 
-            <a th:href="@{/cookie-details}"
-               href="/cookie-details"
+            <a th:href="@{/products}"
+               href="/products"
                class="customer-bottom-link">
 
-                <span class="customer-bottom-icon">
-                    +
-                </span>
+                <span class="customer-bottom-icon">+</span>
 
                 <div>
                     <small>READY?</small>
-                    <strong>ORDER A COOKIE</strong>
+                    <strong>BROWSE PRODUCTS</strong>
                 </div>
 
             </a>
 
-            <a th:href="@{/}"
-               href="/"
-               class="customer-bottom-link">
+            <a href="/#about" class="customer-bottom-link">
 
-                <span class="customer-bottom-icon">
-                    C
-                </span>
+                <span class="customer-bottom-icon">C</span>
 
                 <div>
                     <small>COOKIEGRAM</small>
@@ -476,13 +478,9 @@
 
             </a>
 
-            <a th:href="@{/}"
-               href="/"
-               class="customer-bottom-link">
+            <a href="/reviews" class="customer-bottom-link">
 
-                <span class="customer-bottom-icon">
-                    ★
-                </span>
+                <span class="customer-bottom-icon">★</span>
 
                 <div>
                     <small>CUSTOMERS</small>
@@ -491,13 +489,9 @@
 
             </a>
 
-            <a th:href="@{/}"
-               href="/"
-               class="customer-bottom-link">
+            <a href="/faq" class="customer-bottom-link">
 
-                <span class="customer-bottom-icon">
-                    ↗
-                </span>
+                <span class="customer-bottom-icon">↗</span>
 
                 <div>
                     <small>QUESTIONS?</small>
@@ -515,13 +509,8 @@
 <footer class="customer-footer">
 
     <div>
-
         <strong>CookieGram</strong>
-
-        <span>
-            Personalized cookies for special moments.
-        </span>
-
+        <span>Personalized cookies for special moments.</span>
     </div>
 
     <p>
@@ -534,16 +523,13 @@
 <script>
 document.addEventListener("DOMContentLoaded", function () {
 
-    const cartCount =
-        document.getElementById("customer-cart-count");
+    const cartCount = document.getElementById("customer-cart-count");
 
     const storedQuantity =
         Number(sessionStorage.getItem("cookiegramQuantity"));
 
-    if (storedQuantity > 0) {
-        cartCount.textContent = storedQuantity;
-    } else {
-        cartCount.textContent = "0";
+    if (cartCount) {
+        cartCount.textContent = storedQuantity > 0 ? storedQuantity : "0";
     }
 
 });

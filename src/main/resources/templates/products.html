@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shop CookieGram</title>
+    <link rel="stylesheet" href="/css/customer.css">
+    <link rel="stylesheet" href="/css/customer-support.css">
+</head>
+<body class="customer-page support-page">
+
+<header class="site-header">
+    <div class="header-inner">
+        <a class="cookiegram-logo" href="/">CookieGram</a>
+        <nav class="main-navigation">
+            <a href="/">HOME</a>
+            <a class="active" href="/products">SHOP</a>
+            <a href="/reviews">REVIEWS</a>
+            <a href="/faq">FAQ</a>
+            <a href="/cart">CART</a>
+        </nav>
+    </div>
+</header>
+
+<section class="support-hero">
+    <p class="support-label">MADE FOR YOUR SPECIAL MOMENTS</p>
+    <h1>Find your perfect <span>CookieGram.</span></h1>
+    <p>Celebrate birthdays, milestones and everyday moments with something sweet and personal.</p>
+</section>
+
+<main class="support-container">
+
+    <section class="support-panel">
+        <form id="productFilters" class="support-filters">
+
+            <div class="support-field">
+                <label for="search">Find a CookieGram</label>
+                <input type="search" id="search"
+                       placeholder="Search cookies, occasions and more">
+            </div>
+
+            <div class="support-field">
+                <label for="category">Category</label>
+                <select id="category">
+                    <option value="">All Categories</option>
+                </select>
+            </div>
+
+            <div class="support-field">
+                <label for="occasion">Occasion</label>
+                <select id="occasion">
+                    <option value="">All Occasions</option>
+                    <option>Birthday</option>
+                    <option>Wedding &amp; Anniversary</option>
+                    <option>Business &amp; Events</option>
+                    <option>Special Events</option>
+                </select>
+            </div>
+
+            <div class="support-field">
+                <label for="price">Price</label>
+                <select id="price">
+                    <option value="">Any Price</option>
+                    <option value="25">Up to $25</option>
+                    <option value="50">Up to $50</option>
+                    <option value="100">Up to $100</option>
+                </select>
+            </div>
+
+            <div class="support-field">
+                <label for="availability">Availability</label>
+                <select id="availability">
+                    <option value="">All Products</option>
+                    <option value="true">Available</option>
+                    <option value="false">Unavailable</option>
+                </select>
+            </div>
+
+            <div class="support-field">
+                <label for="rating">Rating</label>
+                <select id="rating">
+                    <option value="">All Ratings</option>
+                    <option value="4">4 Stars and Above</option>
+                    <option value="5">5 Stars</option>
+                </select>
+            </div>
+
+            <div class="support-field">
+                <label for="sort">Sort By</label>
+                <select id="sort">
+                    <option value="default">Featured</option>
+                    <option value="low">Price: Low to High</option>
+                    <option value="high">Price: High to Low</option>
+                    <option value="name">Name A-Z</option>
+                    <option value="rating">Highest Rated</option>
+                </select>
+            </div>
+
+        </form>
+
+        <div class="support-actions">
+            <button class="support-secondary" type="button" id="clear">
+                CLEAR FILTERS
+            </button>
+        </div>
+    </section>
+
+    <p id="resultCount" role="status">Loading products...</p>
+
+    <div id="productGrid" class="support-grid"></div>
+
+    <section class="support-panel" id="catalogueNotice" hidden>
+        <h2>Something sweet awaits.</h2>
+        <p id="catalogueMessage"></p>
+        <div class="support-actions">
+            <button class="support-secondary" id="retry">TRY AGAIN</button>
+            <a class="support-button" href="/cookie-details">
+                PERSONALIZE A COOKIEGRAM →
+            </a>
+        </div>
+    </section>
+
+    <section class="support-highlight" style="margin-top:35px">
+        <h2>Not sure what to choose?</h2>
+        <p>Every celebration deserves something personal. Explore customer experiences or ask us a question.</p>
+        <div class="support-actions">
+            <a class="support-secondary" href="/reviews">CUSTOMER REVIEWS</a>
+            <a class="support-secondary" href="/faq">NEED HELP?</a>
+        </div>
+    </section>
+
+</main>
+
+<footer class="customer-footer">
+    <div>
+        <strong>CookieGram</strong>
+        <span>Personalized cookies for special moments.</span>
+    </div>
+    <p>Made with love, personalized for you.</p>
+</footer>
+
+<script>
+    let products = [];
+    let loaded = false;
+
+    const el = id => document.getElementById(id);
+    const filters = el("productFilters");
+
+    function normalize(value) {
+        return String(value ?? "").toLowerCase().trim();
+    }
+
+    function saveFilters() {
+        const params = new URLSearchParams();
+
+        filters.querySelectorAll("input, select").forEach(field => {
+            if (field.value && field.value !== "default") {
+                params.set(field.id, field.value);
+            }
+        });
+
+        history.replaceState(null, "", location.pathname +
+            (params.toString() ? "?" + params.toString() : ""));
+    }
+
+    function restoreFilters() {
+        const params = new URLSearchParams(location.search);
+
+        filters.querySelectorAll("input, select").forEach(field => {
+            if (params.has(field.id)) {
+                field.value = params.get(field.id);
+            }
+        });
+    }
+
+    function createText(tag, value, className) {
+        const node = document.createElement(tag);
+        node.textContent = value;
+
+        if (className) {
+            node.className = className;
+        }
+
+        return node;
+    }
+
+    function renderProducts() {
+        if (!loaded) return;
+
+        const search = normalize(el("search").value);
+        const category = el("category").value;
+        const occasion = normalize(el("occasion").value);
+        const price = el("price").value;
+        const availability = el("availability").value;
+        const rating = el("rating").value;
+        const sort = el("sort").value;
+
+        const results = products.filter(product => {
+            const text = normalize([
+                product.name,
+                product.description,
+                product.category,
+                product.occasion
+            ].join(" "));
+
+            return text.includes(search)
+                && (!category || product.category === category)
+                && (!occasion || text.includes(occasion))
+                && (!price || Number(product.price) <= Number(price))
+                && (!availability ||
+                    String(product.available) === availability)
+                && (!rating ||
+                    Number(product.averageRating) >= Number(rating));
+        });
+
+        if (sort === "low") {
+            results.sort((a, b) => Number(a.price) - Number(b.price));
+        } else if (sort === "high") {
+            results.sort((a, b) => Number(b.price) - Number(a.price));
+        } else if (sort === "name") {
+            results.sort((a, b) =>
+                String(a.name).localeCompare(String(b.name)));
+        } else if (sort === "rating") {
+            results.sort((a, b) =>
+                Number(b.averageRating || 0) -
+                Number(a.averageRating || 0));
+        }
+
+        el("productGrid").replaceChildren();
+        el("resultCount").textContent =
+            results.length + " products found";
+
+        el("catalogueNotice").hidden = true;
+
+        if (!results.length) {
+            el("productGrid").appendChild(
+                createText("p",
+                    "No matching cookies. Try changing your filters.",
+                    "support-empty")
+            );
+        }
+
+        results.forEach(product => {
+            const card = document.createElement("article");
+            card.className = "support-card";
+
+            if (product.imageUrl) {
+                const image = document.createElement("img");
+                image.className = "support-product-image";
+                image.src = product.imageUrl;
+                image.alt = product.altText || product.name;
+                image.loading = "lazy";
+                card.appendChild(image);
+            }
+
+            card.appendChild(createText(
+                "p", product.category || "COOKIEGRAM",
+                "support-label"
+            ));
+
+            card.appendChild(createText("h2", product.name));
+
+            card.appendChild(createText(
+                "p", product.description || "Personalize your special moment."
+            ));
+
+            if (product.price != null) {
+                card.appendChild(createText(
+                    "p",
+                    "$" + Number(product.price).toFixed(2),
+                    "support-price"
+                ));
+            }
+
+            if (product.averageRating != null) {
+                card.appendChild(createText(
+                    "p",
+                    "★ " + Number(product.averageRating).toFixed(1) +
+                    " / 5",
+                    "support-stars"
+                ));
+            }
+
+            const available = product.available === true;
+
+            card.appendChild(createText(
+                "span",
+                available ? "Available" :
+                    product.available === false ?
+                    "Unavailable" : "Availability unconfirmed",
+                "support-status " +
+                    (available ? "available" : "unavailable")
+            ));
+
+            const actions = document.createElement("div");
+            actions.className = "support-actions";
+
+            const reviews = createText(
+                "a", "VIEW REVIEWS", "support-secondary"
+            );
+
+            reviews.href = "/reviews?productId=" +
+                encodeURIComponent(product.id);
+
+            actions.appendChild(reviews);
+
+            const button = createText(
+                "button",
+                available ? "PERSONALIZE →" : "NOT AVAILABLE",
+                "support-button"
+            );
+
+            button.type = "button";
+            button.disabled = true;
+            button.title = available ?
+                "Product-specific ordering integration pending" :
+                "Product availability must be confirmed";
+
+            actions.appendChild(button);
+            card.appendChild(actions);
+            el("productGrid").appendChild(card);
+        });
+
+        saveFilters();
+    }
+
+    async function loadProducts() {
+        loaded = false;
+        el("resultCount").textContent = "Loading products...";
+        el("catalogueNotice").hidden = true;
+        el("productGrid").replaceChildren();
+
+        try {
+            const response = await fetch("/customer/api/products", {
+                headers: {"Accept": "application/json"}
+            });
+
+            if (!response.ok) throw new Error();
+
+            const data = await response.json();
+
+            if (!Array.isArray(data)) throw new Error();
+
+            products = data.filter(product =>
+                product.archived !== true &&
+                product.published !== false
+            );
+
+            el("category").replaceChildren(
+                new Option("All Categories", "")
+            );
+
+            [...new Set(products.map(p => p.category).filter(Boolean))]
+                .sort()
+                .forEach(category =>
+                    el("category").add(new Option(category, category)));
+
+            loaded = true;
+            restoreFilters();
+            renderProducts();
+
+        } catch (error) {
+            el("resultCount").textContent = "Catalogue unavailable.";
+            el("catalogueNotice").hidden = false;
+            el("catalogueMessage").textContent =
+                "Our product catalogue is temporarily unavailable. You can still explore our original CookieGram.";
+        }
+    }
+
+    filters.addEventListener("submit", event => event.preventDefault());
+    filters.addEventListener("input", renderProducts);
+    filters.addEventListener("change", renderProducts);
+
+    el("clear").addEventListener("click", () => {
+        filters.reset();
+        history.replaceState(null, "", location.pathname);
+        renderProducts();
+    });
+
+    el("retry").addEventListener("click", loadProducts);
+
+    restoreFilters();
+    loadProducts();
+</script>
+
+</body>
+</html>

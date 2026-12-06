@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Reviews | CookieGram</title>
+    <link rel="stylesheet" href="/css/customer.css">
+    <link rel="stylesheet" href="/css/customer-support.css">
+</head>
+<body class="customer-page support-page">
+
+<header class="site-header">
+    <div class="header-inner">
+        <a class="cookiegram-logo" href="/">CookieGram</a>
+        <nav class="main-navigation">
+            <a href="/">HOME</a>
+            <a href="/products">SHOP</a>
+            <a class="active" href="/reviews">REVIEWS</a>
+            <a href="/faq">FAQ</a>
+            <a href="/cart">CART</a>
+        </nav>
+    </div>
+</header>
+
+<section class="support-hero">
+    <p class="support-label">SWEET MOMENTS, REAL STORIES</p>
+    <h1>Made with love.<br><span>Loved by you.</span></h1>
+    <p>Discover what customers have to say about their CookieGram experiences.</p>
+</section>
+
+<main class="support-container">
+
+    <section class="support-highlight">
+        <p class="support-label">CUSTOMER SATISFACTION</p>
+        <h2 id="averageRating">Customer Ratings</h2>
+        <p id="reviewCount" role="status">Loading customer reviews...</p>
+
+        <div class="support-actions">
+            <a class="support-button" href="/write-review">
+                WRITE A REVIEW →
+            </a>
+            <a class="support-secondary" href="/my-reviews">
+                MY REVIEWS
+            </a>
+        </div>
+    </section>
+
+    <section class="support-panel">
+
+        <div class="support-filters">
+
+            <div class="support-field">
+                <label for="rating">Filter by Rating</label>
+                <select id="rating">
+                    <option value="">All Ratings</option>
+                    <option value="5">5 Stars</option>
+                    <option value="4">4 Stars</option>
+                    <option value="3">3 Stars</option>
+                    <option value="2">2 Stars</option>
+                    <option value="1">1 Star</option>
+                </select>
+            </div>
+
+            <div class="support-field">
+                <label for="sort">Sort Reviews</label>
+                <select id="sort">
+                    <option value="newest">Most Recent</option>
+                    <option value="oldest">Oldest First</option>
+                    <option value="highest">Highest Rating</option>
+                    <option value="lowest">Lowest Rating</option>
+                </select>
+            </div>
+
+            <div class="support-field">
+                <label for="photos">Photos</label>
+                <select id="photos">
+                    <option value="">All Reviews</option>
+                    <option value="yes">With Photos</option>
+                </select>
+            </div>
+
+        </div>
+
+        <button class="support-secondary" id="clearFilters">
+            CLEAR FILTERS
+        </button>
+
+    </section>
+
+    <div id="reviewList" class="support-grid"></div>
+
+    <div id="reviewNotice" class="support-notice" role="status" hidden></div>
+
+    <section class="support-panel" style="margin-top:30px">
+        <h2>Your experience matters.</h2>
+        <p>Have a question or concern about your order? We would love to help.</p>
+        <a class="support-button" href="/ask-question">
+            CONTACT OUR TEAM →
+        </a>
+    </section>
+
+</main>
+
+<footer class="customer-footer">
+    <div>
+        <strong>CookieGram</strong>
+        <span>Personalized cookies for special moments.</span>
+    </div>
+    <p>Thank you for sharing your sweet moments.</p>
+</footer>
+
+<script>
+    let reviews = [];
+
+    const el = id => document.getElementById(id);
+
+    function text(tag, value, className) {
+        const node = document.createElement(tag);
+        node.textContent = value;
+        if (className) node.className = className;
+        return node;
+    }
+
+    function photosOf(review) {
+        return Array.isArray(review.photos) ? review.photos : [];
+    }
+
+    function renderReviews() {
+        const rating = el("rating").value;
+        const sort = el("sort").value;
+        const photos = el("photos").value;
+
+        const results = reviews.filter(review =>
+            (!rating || Number(review.rating) === Number(rating))
+            && (!photos || photosOf(review).length > 0)
+        );
+
+        results.sort((a, b) => {
+            if (sort === "highest") return b.rating - a.rating;
+            if (sort === "lowest") return a.rating - b.rating;
+
+            const first = Date.parse(a.createdAt) || 0;
+            const second = Date.parse(b.createdAt) || 0;
+
+            return sort === "oldest" ?
+                first - second : second - first;
+        });
+
+        el("reviewList").replaceChildren();
+
+        if (!results.length) {
+            el("reviewList").appendChild(
+                text("p", "No matching reviews yet.", "support-empty")
+            );
+        }
+
+        results.forEach(review => {
+            const card = document.createElement("article");
+            card.className = "support-card";
+
+            const rating = Math.max(1,
+                Math.min(5, Math.round(Number(review.rating))));
+
+            card.appendChild(text(
+                "p",
+                "★".repeat(rating) + "☆".repeat(5 - rating),
+                "support-stars"
+            ));
+
+            card.appendChild(text(
+                "h3", review.displayName || "CookieGram Customer"
+            ));
+
+            if (review.verifiedPurchase === true) {
+                card.appendChild(text(
+                    "span", "Verified Purchase", "support-status"
+                ));
+            }
+
+            if (review.productName) {
+                card.appendChild(text("p", review.productName));
+            }
+
+            card.appendChild(text(
+                "p", review.feedback || review.comment || ""
+            ));
+
+            if (review.createdAt) {
+                card.appendChild(text(
+                    "small", String(review.createdAt).slice(0, 10)
+                ));
+            }
+
+            photosOf(review).forEach(photo => {
+                const url = typeof photo === "string" ?
+                    photo : photo.url;
+
+                if (!url) return;
+
+                const image = document.createElement("img");
+                image.src = url;
+                image.alt = "Customer review photo";
+                image.className = "support-product-image";
+                image.loading = "lazy";
+                card.appendChild(image);
+            });
+
+            if (review.ownerReply) {
+                const reply = document.createElement("div");
+                reply.className = "support-notice";
+                reply.appendChild(text("strong", "CookieGram Team"));
+                reply.appendChild(text("p", review.ownerReply));
+                card.appendChild(reply);
+            }
+
+            el("reviewList").appendChild(card);
+        });
+    }
+
+    async function loadReviews() {
+        try {
+            const response = await fetch("/api/reviews", {
+                headers: {"Accept": "application/json"}
+            });
+
+            if (!response.ok) throw new Error();
+
+            const data = await response.json();
+
+            if (!Array.isArray(data)) throw new Error();
+
+            const productId =
+                new URLSearchParams(location.search).get("productId");
+
+            reviews = data.filter(review =>
+                review.published !== false &&
+                Number(review.rating) >= 1 &&
+                Number(review.rating) <= 5 &&
+                (!productId || String(review.productId) === productId)
+            );
+
+            const average = reviews.length ?
+                reviews.reduce((sum, review) =>
+                    sum + Number(review.rating), 0) / reviews.length : 0;
+
+            el("averageRating").textContent = reviews.length ?
+                "★ " + average.toFixed(1) + " out of 5" :
+                "Be the first to share your experience.";
+
+            el("reviewCount").textContent =
+                reviews.length + " customer reviews";
+
+            renderReviews();
+
+        } catch (error) {
+            el("reviewCount").textContent = "Reviews unavailable.";
+            el("reviewNotice").hidden = false;
+            el("reviewNotice").textContent =
+                "We couldn't load customer reviews. Please try again later.";
+        }
+    }
+
+    ["rating", "sort", "photos"].forEach(id =>
+        el(id).addEventListener("change", renderReviews));
+
+    el("clearFilters").addEventListener("click", () => {
+        el("rating").value = "";
+        el("sort").value = "newest";
+        el("photos").value = "";
+        renderReviews();
+    });
+
+    loadReviews();
+</script>
+
+</body>
+</html>

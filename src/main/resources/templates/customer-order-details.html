@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -8,61 +7,130 @@
     <link rel="stylesheet" th:href="@{/css/customer.css}" href="/css/customer.css">
     <link rel="stylesheet" th:href="@{/css/customer-account.css}" href="/css/customer-account.css">
 </head>
+
 <body class="customer-page account-page">
 
 <header class="site-header">
     <div class="header-inner">
+
         <a class="cookiegram-logo" th:href="@{/}" href="/">CookieGram</a>
 
         <nav class="main-navigation" aria-label="Customer navigation">
+
             <a th:href="@{/}" href="/">HOME</a>
-            <a class="active" th:href="@{/customer}" href="/customer">MY COOKIEGRAM</a>
+
+            <a class="active" th:href="@{/customer}" href="/customer">
+                MY COOKIEGRAM
+            </a>
+
+            <a href="/products">SHOP</a>
+
+            <a href="/faq">FAQ</a>
+
             <a th:href="@{/cart}" href="/cart" class="customer-cart-link">
                 CART
                 <span id="customer-cart-count">0</span>
             </a>
+
         </nav>
+
     </div>
 </header>
 
 <main>
+
     <section class="account-hero">
+
         <div class="account-hero-inner">
+
             <p class="customer-section-label">MY COOKIEGRAM</p>
+
             <h1>Order Details</h1>
+
             <p>Review your CookieGram order and reorder your favourites.</p>
+
         </div>
+
     </section>
 
     <section class="account-section">
+
         <div class="account-layout">
 
             <aside class="account-sidebar">
+
                 <div class="account-sidebar-heading">
+
                     <span class="account-avatar">C</span>
+
                     <div>
                         <strong>My CookieGram</strong>
                         <small>Customer Account</small>
                     </div>
+
                 </div>
 
                 <nav class="account-menu" aria-label="Account menu">
-                    <a th:href="@{/customer/account}" href="/customer/account">My Profile</a>
-                    <a class="active" th:href="@{/customer/orders}" href="/customer/orders">Recent Orders</a>
-                    <a th:href="@{/customer/account#payment-methods}" href="/customer/account#payment-methods">Payment Methods</a>
-                    <a th:href="@{/customer/account#support}" href="/customer/account#support">Support</a>
-                    <a th:href="@{/customer/account#manage-account}" href="/customer/account#manage-account">Manage Account</a>
-                    <a th:href="@{/customer/account#terms-privacy}" href="/customer/account#terms-privacy">Terms &amp; Privacy</a>
+
+                    <a th:href="@{/customer/account}" href="/customer/account">
+                        My Profile
+                    </a>
+
+                    <a class="active" th:href="@{/customer/orders}" href="/customer/orders">
+                        Recent Orders
+                    </a>
+
+                    <a href="/my-reviews">
+                        My Reviews
+                    </a>
+
+                    <a th:href="@{/customer/account#payment-methods}"
+                       href="/customer/account#payment-methods">
+                        Payment Methods
+                    </a>
+
+                    <a href="/faq">
+                        FAQs
+                    </a>
+
+                    <a href="/track-inquiry">
+                        My Inquiries
+                    </a>
+
+                    <a th:href="@{/customer/account#support}"
+                       href="/customer/account#support">
+                        Support
+                    </a>
+
+                    <a th:href="@{/customer/account#manage-account}"
+                       href="/customer/account#manage-account">
+                        Manage Account
+                    </a>
+
+                    <a th:href="@{/customer/account#terms-privacy}"
+                       href="/customer/account#terms-privacy">
+                        Terms &amp; Privacy
+                    </a>
+
                 </nav>
 
-                <form th:action="@{/logout}" action="/logout" method="post" class="account-logout-form">
-                    <button type="submit" class="account-logout-button">Log Out</button>
+                <form th:action="@{/logout}"
+                      action="/logout"
+                      method="post"
+                      class="account-logout-form">
+
+                    <button type="submit" class="account-logout-button">
+                        Log Out
+                    </button>
+
                 </form>
+
             </aside>
 
             <div class="account-content">
 
                 <section class="account-panel">
+
                     <a class="account-back-link"
                        th:href="@{/customer/orders}"
                        href="/customer/orders">
@@ -70,14 +138,24 @@
                     </a>
 
                     <div class="account-panel-heading">
+
                         <div>
-                            <p class="customer-section-label">YOUR PREVIOUS ORDER</p>
-                            <h2 th:text="${'Order #' + order.orderNumber}">Order #CG-1001</h2>
+
+                            <p class="customer-section-label">
+                                YOUR PREVIOUS ORDER
+                            </p>
+
+                            <h2 th:text="${'Order #' + order.orderNumber}">
+                                Order #CG-1001
+                            </h2>
+
                         </div>
+
                         <span class="account-status"
                               th:text="${order.status != null ? order.status : 'Order Placed'}">
                             Order Placed
                         </span>
+
                     </div>
 
                     <p class="account-panel-description">
@@ -86,6 +164,7 @@
                     </p>
 
                     <div class="account-detail-grid">
+
                         <div class="account-detail-item">
                             <span>Order Number</span>
                             <strong th:text="${order.orderNumber}">CG-1001</strong>
@@ -165,55 +244,78 @@
                                 Phone Number
                             </strong>
                         </div>
+
                     </div>
+
                 </section>
 
                 <section class="account-panel">
+
                     <div class="account-panel-heading">
+
                         <div>
                             <p class="customer-section-label">ORDER SUMMARY</p>
                             <h2>Price Details</h2>
                         </div>
+
                     </div>
 
                     <div class="account-detail-grid">
+
                         <div class="account-detail-item">
+
                             <span>Unit Price</span>
+
                             <strong th:text="${'$' + #numbers.formatDecimal(order.unitPrice != null ? order.unitPrice.doubleValue() : 0, 1, 2)}">
                                 $24.99
                             </strong>
+
                         </div>
 
                         <div class="account-detail-item">
+
                             <span>Cookie Subtotal</span>
+
                             <strong th:text="${'$' + #numbers.formatDecimal((order.unitPrice != null ? order.unitPrice.doubleValue() : 0) * order.quantity, 1, 2)}">
                                 $24.99
                             </strong>
+
                         </div>
 
                         <div class="account-detail-item">
+
                             <span>Delivery Fee</span>
+
                             <strong th:text="${'$' + #numbers.formatDecimal(order.deliveryFee != null ? order.deliveryFee.doubleValue() : 0, 1, 2)}">
                                 $0.00
                             </strong>
+
                         </div>
 
                         <div class="account-detail-item">
+
                             <span>HST (13%)</span>
+
                             <strong th:text="${'$' + #numbers.formatDecimal(((order.unitPrice != null ? order.unitPrice.doubleValue() : 0) * order.quantity + (order.deliveryFee != null ? order.deliveryFee.doubleValue() : 0)) * 0.13, 1, 2)}">
                                 $3.25
                             </strong>
+
                         </div>
 
                         <div class="account-detail-item">
+
                             <span>Order Total</span>
+
                             <strong th:text="${'$' + #numbers.formatDecimal(((order.unitPrice != null ? order.unitPrice.doubleValue() : 0) * order.quantity + (order.deliveryFee != null ? order.deliveryFee.doubleValue() : 0)) * 1.13, 1, 2)}">
                                 $28.24
                             </strong>
+
                         </div>
+
                     </div>
 
                     <div class="account-detail-actions">
+
                         <a class="account-primary-button"
                            th:href="@{/customer/order/reorder(id=${order.id})}"
                            href="/customer/order/reorder">
@@ -225,12 +327,86 @@
                            href="/customer/orders">
                             BACK TO MY ORDERS
                         </a>
+
                     </div>
+
+                </section>
+
+                <section class="account-panel"
+                         th:if="${order.status != null and (#strings.equalsIgnoreCase(order.status, 'Completed') or #strings.equalsIgnoreCase(order.status, 'Delivered') or #strings.equalsIgnoreCase(order.status, 'Collected'))}">
+
+                    <div class="account-panel-heading">
+
+                        <div>
+                            <p class="customer-section-label">YOUR EXPERIENCE</p>
+                            <h2>How was your CookieGram?</h2>
+                        </div>
+
+                    </div>
+
+                    <p style="color:#9b6800;font-size:30px;letter-spacing:5px">
+                        ☆☆☆☆☆
+                    </p>
+
+                    <p class="account-panel-description">
+                        We would love to hear about your experience.
+                        Share your feedback and help us make every CookieGram better.
+                    </p>
+
+                    <div class="account-detail-actions">
+
+                        <a class="account-primary-button"
+                           th:href="@{/write-review(orderNumber=${order.orderNumber})}"
+                           href="/write-review">
+                            WRITE A REVIEW →
+                        </a>
+
+                        <a class="account-secondary-button" href="/my-reviews">
+                            MY REVIEWS
+                        </a>
+
+                    </div>
+
+                </section>
+
+                <section class="account-panel">
+
+                    <div class="account-panel-heading">
+
+                        <div>
+                            <p class="customer-section-label">WE ARE HERE TO HELP</p>
+                            <h2>Need help with this order?</h2>
+                        </div>
+
+                    </div>
+
+                    <p class="account-panel-description">
+                        Have a question or concern? Contact our team
+                        and we will be happy to assist you.
+                    </p>
+
+                    <div class="account-detail-actions">
+
+                        <a class="account-primary-button"
+                           th:href="@{/ask-question(orderNumber=${order.orderNumber})}"
+                           href="/ask-question">
+                            CONTACT US →
+                        </a>
+
+                        <a class="account-secondary-button" href="/track-inquiry">
+                            TRACK MY INQUIRY
+                        </a>
+
+                    </div>
+
                 </section>
 
                 <section class="account-order-cta">
+
                     <p class="customer-section-label">MAKE IT PERSONAL</p>
+
                     <h2>Want to create something new?</h2>
+
                     <p>
                         Personalize another pizza-sized chocolate chip CookieGram
                         with a special message and icing colour.
@@ -241,89 +417,126 @@
                        href="/cookie-details">
                         CREATE A NEW COOKIEGRAM →
                     </a>
+
                 </section>
 
             </div>
+
         </div>
+
     </section>
 
     <section class="customer-information-strip">
+
         <div class="customer-information-inner">
+
             <div class="customer-information-item">
+
                 <span>01</span>
+
                 <div>
                     <strong>OPEN 7 DAYS</strong>
                     <p>9:00 AM – 6:00 PM</p>
                 </div>
+
             </div>
 
             <div class="customer-information-item">
+
                 <span>02</span>
+
                 <div>
                     <strong>PICKUP AVAILABLE</strong>
                     <p>Select pickup during your order.</p>
                 </div>
+
             </div>
 
             <div class="customer-information-item">
+
                 <span>03</span>
+
                 <div>
                     <strong>GTA DELIVERY</strong>
                     <p>Delivery is available for $10.</p>
                 </div>
+
             </div>
 
             <div class="customer-information-item">
+
                 <span>04</span>
+
                 <div>
                     <strong>ORDER CHANGES</strong>
                     <p>
                         Changes or cancellations may be requested
-                        up to 24 hours before production.
+                        up to 24 hours before scheduled pickup or delivery.
                     </p>
                 </div>
+
             </div>
+
         </div>
+
     </section>
 
     <section class="customer-bottom-navigation">
+
         <div class="customer-bottom-inner">
-            <a th:href="@{/cookie-details}" href="/cookie-details" class="customer-bottom-link">
+
+            <a href="/products" class="customer-bottom-link">
+
                 <span class="customer-bottom-icon">+</span>
+
                 <div>
                     <small>READY?</small>
-                    <strong>ORDER A COOKIE</strong>
+                    <strong>BROWSE PRODUCTS</strong>
                 </div>
+
             </a>
 
-            <a th:href="@{/}" href="/" class="customer-bottom-link">
+            <a href="/#about" class="customer-bottom-link">
+
                 <span class="customer-bottom-icon">C</span>
+
                 <div>
                     <small>COOKIEGRAM</small>
                     <strong>ABOUT US</strong>
                 </div>
+
             </a>
 
-            <a th:href="@{/}" href="/" class="customer-bottom-link">
+            <a href="/reviews" class="customer-bottom-link">
+
                 <span class="customer-bottom-icon">★</span>
+
                 <div>
                     <small>CUSTOMERS</small>
                     <strong>REVIEWS</strong>
                 </div>
+
             </a>
 
-            <a th:href="@{/}" href="/" class="customer-bottom-link">
+            <a href="/faq" class="customer-bottom-link">
+
                 <span class="customer-bottom-icon">↗</span>
+
                 <div>
                     <small>QUESTIONS?</small>
                     <strong>CONTACT US</strong>
                 </div>
+
             </a>
+
         </div>
+
     </section>
+
 </main>
 
 <footer class="customer-footer">
+
     <div>
         <strong>CookieGram</strong>
         <span>Personalized cookies for special moments.</span>
@@ -333,16 +546,21 @@
         Pizza-sized chocolate chip cookies with
         personalized icing messages.
     </p>
+
 </footer>
 
 <script>
 document.addEventListener("DOMContentLoaded", function () {
+
     const cartCount = document.getElementById("customer-cart-count");
-    const storedQuantity = Number(sessionStorage.getItem("cookiegramQuantity"));
+
+    const storedQuantity =
+        Number(sessionStorage.getItem("cookiegramQuantity"));
 
     if (cartCount) {
         cartCount.textContent = storedQuantity > 0 ? storedQuantity : "0";
     }
+
 });
 </script>
 

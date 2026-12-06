@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Frequently Asked Questions | CookieGram</title>
+    <link rel="stylesheet" href="/css/customer.css">
+    <link rel="stylesheet" href="/css/customer-support.css">
+</head>
+<body class="customer-page support-page">
+
+<header class="site-header">
+    <div class="header-inner">
+        <a class="cookiegram-logo" href="/">CookieGram</a>
+        <nav class="main-navigation">
+            <a href="/">HOME</a>
+            <a href="/products">SHOP</a>
+            <a href="/reviews">REVIEWS</a>
+            <a class="active" href="/faq">FAQ</a>
+            <a href="/cart">CART</a>
+        </nav>
+    </div>
+</header>
+
+<section class="support-hero">
+    <p class="support-label">WE ARE HERE TO HELP</p>
+    <h1>Questions?<br><span>We've got you.</span></h1>
+    <p>Find answers to your CookieGram questions, from personalization to pickup and delivery.</p>
+</section>
+
+<main class="support-container">
+
+    <section class="support-panel">
+
+        <div class="support-filters">
+
+            <div class="support-field">
+                <label for="search">What can we help you with?</label>
+                <input type="search" id="search"
+                       placeholder="Search questions...">
+            </div>
+
+            <div class="support-field">
+                <label for="category">Category</label>
+                <select id="category">
+                    <option value="">All Categories</option>
+                </select>
+            </div>
+
+        </div>
+
+        <button class="support-secondary" id="clear">
+            CLEAR SEARCH
+        </button>
+
+    </section>
+
+    <p id="faqCount" role="status">Loading questions...</p>
+
+    <div id="faqList"></div>
+
+    <div class="support-notice" id="faqNotice" hidden></div>
+
+    <section class="support-highlight" style="margin-top:35px">
+
+        <h2>Still have a question?</h2>
+        <p>Our team is happy to help make your CookieGram experience special.</p>
+
+        <div class="support-actions">
+            <a class="support-button" href="/ask-question">
+                ASK A QUESTION →
+            </a>
+            <a class="support-secondary" href="/track-inquiry">
+                TRACK MY INQUIRY
+            </a>
+        </div>
+
+    </section>
+
+    <div class="support-grid">
+
+        <article class="support-card">
+            <p class="support-label">01 / ORDERING</p>
+            <h2>Ready to celebrate?</h2>
+            <p>Browse our cookies and personalize your special message.</p>
+            <a class="support-button" href="/products">SHOP NOW</a>
+        </article>
+
+        <article class="support-card">
+            <p class="support-label">02 / CUSTOMER SUPPORT</p>
+            <h2>Need assistance?</h2>
+            <p>Ask us about ingredients, allergies, bulk orders, delivery or an existing order.</p>
+            <a class="support-button" href="/ask-question">CONTACT US</a>
+        </article>
+
+    </div>
+
+</main>
+
+<footer class="customer-footer">
+    <div>
+        <strong>CookieGram</strong>
+        <span>Personalized cookies for special moments.</span>
+    </div>
+    <p>Here to make your celebrations sweeter.</p>
+</footer>
+
+<script>
+    let faqs = [];
+
+    const el = id => document.getElementById(id);
+
+    function renderFaqs() {
+        const search = el("search").value.toLowerCase().trim();
+        const category = el("category").value;
+
+        const results = faqs.filter(faq =>
+            [faq.question, faq.answer, faq.category]
+                .join(" ").toLowerCase().includes(search)
+            && (!category || faq.category === category)
+        );
+
+        el("faqList").replaceChildren();
+
+        el("faqCount").textContent =
+            results.length + " questions found";
+
+        if (!results.length) {
+            const empty = document.createElement("p");
+            empty.className = "support-empty";
+            empty.textContent =
+                "No matching questions. You can always ask our team.";
+            el("faqList").appendChild(empty);
+        }
+
+        results.forEach(faq => {
+            const details = document.createElement("details");
+            details.className = "support-faq";
+
+            const question = document.createElement("summary");
+            question.textContent = faq.question;
+
+            const answer = document.createElement("p");
+            answer.textContent = faq.answer;
+            answer.style.whiteSpace = "pre-wrap";
+
+            details.append(question, answer);
+            el("faqList").appendChild(details);
+        });
+    }
+
+    async function loadFaqs() {
+        try {
+            const response = await fetch("/api/faqs", {
+                headers: {"Accept": "application/json"}
+            });
+
+            if (!response.ok) throw new Error();
+
+            const data = await response.json();
+
+            if (!Array.isArray(data)) throw new Error();
+
+            faqs = data.filter(faq =>
+                faq.published !== false &&
+                faq.question && faq.answer
+            );
+
+            [...new Set(faqs.map(faq => faq.category).filter(Boolean))]
+                .sort()
+                .forEach(category =>
+                    el("category").add(new Option(category, category)));
+
+            renderFaqs();
+
+        } catch (error) {
+            el("faqCount").textContent = "Questions unavailable.";
+            el("faqNotice").hidden = false;
+            el("faqNotice").textContent =
+                "Frequently asked questions are temporarily unavailable. Please contact our team for assistance.";
+        }
+    }
+
+    el("search").addEventListener("input", renderFaqs);
+    el("category").addEventListener("change", renderFaqs);
+
+    el("clear").addEventListener("click", () => {
+        el("search").value = "";
+        el("category").value = "";
+        renderFaqs();
+    });
+
+    loadFaqs();
+</script>
+
+</body>
+</html>

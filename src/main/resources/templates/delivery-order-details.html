@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delivery Order Details | CookieGram</title>
+    <link rel="stylesheet" th:href="@{/css/staff-dashboard.css}">
+</head>
+<body>
+
+<header class="baker-header">
+
+    <a class="logo" th:href="@{/delivery}">CookieGram</a>
+
+    <span>DELIVERY STAFF PORTAL</span>
+
+    <div class="header-actions">
+
+        <details class="staff-menu">
+            <summary>☰ MENU</summary>
+            <nav>
+                <a th:href="@{/delivery}">Dashboard</a>
+                <a href="/delivery#assigned-orders">Assigned Deliveries</a>
+                <a href="/delivery#delivery-history">Delivery History</a>
+                <a th:href="@{/delivery/inquiries}">Assigned Inquiries</a>
+            </nav>
+        </details>
+
+        <form th:action="@{/logout}" method="post">
+            <button type="submit">LOGOUT</button>
+        </form>
+
+    </div>
+
+</header>
+
+<section class="hero">
+
+    <p>COOKIEGRAM DELIVERY TEAM</p>
+
+    <h1>Delivery<br><span>Details.</span></h1>
+
+    <p class="hero-text">
+        Review delivery instructions, recipient information and scheduled
+        delivery details before updating the order status.
+    </p>
+
+</section>
+
+<main class="orders">
+
+    <div class="actions" style="margin:0 0 30px">
+        <a class="secondary-button" href="/delivery#assigned-orders">
+            ← BACK TO DELIVERIES
+        </a>
+    </div>
+
+    <div class="section-heading">
+        <div>
+            <p>01 / DELIVERY INFORMATION</p>
+            <h2>Order Details.</h2>
+        </div>
+    </div>
+
+    <div class="summary-grid">
+
+        <div class="summary-card">
+            <span>ORDER NUMBER</span>
+            <strong id="orderNumber">—</strong>
+        </div>
+
+        <div class="summary-card">
+            <span>PREPARATION STATUS</span>
+            <strong id="preparationStatus">—</strong>
+        </div>
+
+        <div class="summary-card">
+            <span>DELIVERY STATUS</span>
+            <strong id="deliveryStatus">—</strong>
+        </div>
+
+        <div class="summary-card">
+            <span>SCHEDULED DELIVERY</span>
+            <strong id="scheduledDelivery">—</strong>
+        </div>
+
+    </div>
+
+    <section class="panel">
+
+        <h2>Recipient Information</h2>
+
+        <div class="details-grid">
+
+            <div class="detail-item">
+                <span>RECIPIENT NAME</span>
+                <strong id="recipientName">—</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>CONTACT NUMBER</span>
+                <strong id="recipientPhone">—</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>DELIVERY ADDRESS</span>
+                <strong id="deliveryAddress">—</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>APARTMENT / UNIT NUMBER</span>
+                <strong id="unitNumber">—</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>CITY</span>
+                <strong id="deliveryCity">—</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>POSTAL CODE</span>
+                <strong id="postalCode">—</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>DELIVERY DATE</span>
+                <strong id="deliveryDate">—</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>DELIVERY TIME</span>
+                <strong id="deliveryTime">—</strong>
+            </div>
+
+        </div>
+
+        <div class="actions">
+            <button class="primary-button"
+                    id="openMap"
+                    type="button"
+                    disabled>
+                OPEN DELIVERY LOCATION ↗
+            </button>
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Order Information</h2>
+
+        <div class="details-grid">
+
+            <div class="detail-item">
+                <span>PRODUCT</span>
+                <strong id="productName">—</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>QUANTITY</span>
+                <strong id="quantity">—</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>ORDER TYPE</span>
+                <strong id="orderType">—</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>GIFT ORDER</span>
+                <strong id="giftOrder">—</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>GIFT RECIPIENT</span>
+                <strong id="giftRecipient">—</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>PREPARATION STATUS</span>
+                <strong id="orderPreparationStatus">—</strong>
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Special Delivery Instructions</h2>
+
+        <div class="detail-item">
+            <span>CUSTOMER INSTRUCTIONS</span>
+            <strong id="deliveryInstructions">—</strong>
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Update Delivery Status</h2>
+
+        <div class="notice" id="deliveryNotice" role="status">
+            Delivery information must be available and verified
+            before updating the delivery status.
+        </div>
+
+        <div class="details-grid">
+
+            <div class="detail-item">
+                <span>START DELIVERY</span>
+                <p>Confirm that the order is ready and has been collected for delivery.</p>
+
+                <button class="primary-button"
+                        id="startDelivery"
+                        type="button"
+                        onclick="openConfirmation('Out for Delivery')"
+                        disabled>
+                    OUT FOR DELIVERY
+                </button>
+            </div>
+
+            <div class="detail-item">
+                <span>COMPLETE DELIVERY</span>
+                <p>Confirm that the order has been successfully delivered to the recipient.</p>
+
+                <button class="primary-button"
+                        id="completeDelivery"
+                        type="button"
+                        onclick="openConfirmation('Delivered')"
+                        disabled>
+                    MARK AS DELIVERED
+                </button>
+            </div>
+
+            <div class="detail-item">
+                <span>DELIVERY ISSUE</span>
+                <p>Report an unsuccessful delivery and provide the reason.</p>
+
+                <button class="secondary-button"
+                        id="reportIssue"
+                        type="button"
+                        onclick="openIssueDialog()"
+                        disabled>
+                    REPORT UNSUCCESSFUL DELIVERY
+                </button>
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Delivery Status History</h2>
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>DATE &amp; TIME</th>
+                        <th>STATUS</th>
+                        <th>NOTES</th>
+                    </tr>
+                </thead>
+
+                <tbody id="historyTable">
+                    <tr>
+                        <td colspan="3" class="empty-state">
+                            Delivery history is currently unavailable.
+                        </td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <div class="actions">
+
+        <a class="secondary-button" href="/delivery#assigned-orders">
+            ← BACK TO ASSIGNED DELIVERIES
+        </a>
+
+        <a class="primary-button" th:href="@{/delivery/inquiries}">
+            VIEW ASSIGNED INQUIRIES →
+        </a>
+
+    </div>
+
+</main>
+
+<dialog id="confirmationDialog"
+        aria-labelledby="confirmationTitle"
+        style="width:min(520px,90%);border:2px solid #38284d;border-radius:12px;padding:35px;color:#38284d">
+
+    <p style="color:#cf2f4e;font-size:11px;font-weight:900;letter-spacing:2px">
+        COOKIEGRAM DELIVERY
+    </p>
+
+    <h2 id="confirmationTitle">Confirm Status Update</h2>
+
+    <p id="confirmationMessage"></p>
+
+    <div class="notice" id="confirmationNotice" role="status" hidden></div>
+
+    <div class="actions">
+
+        <button class="secondary-button"
+                type="button"
+                onclick="closeConfirmation()">
+            CANCEL
+        </button>
+
+        <button class="primary-button"
+                id="confirmStatus"
+                type="button"
+                onclick="confirmStatusUpdate()">
+            CONFIRM UPDATE
+        </button>
+
+    </div>
+
+</dialog>
+
+<dialog id="issueDialog"
+        aria-labelledby="issueTitle"
+        style="width:min(600px,90%);border:2px solid #38284d;border-radius:12px;padding:35px;color:#38284d">
+
+    <p style="color:#cf2f4e;font-size:11px;font-weight:900;letter-spacing:2px">
+        COOKIEGRAM DELIVERY
+    </p>
+
+    <h2 id="issueTitle">Report Unsuccessful Delivery</h2>
+
+    <p>Select the reason and provide additional information about the delivery issue.</p>
+
+    <form id="issueForm">
+
+        <div class="field" style="margin-bottom:20px">
+
+            <label for="issueReason">REASON *</label>
+
+            <select id="issueReason" required>
+                <option value="">Select a reason</option>
+                <option>Recipient unavailable</option>
+                <option>Unable to contact recipient</option>
+                <option>Incorrect delivery address</option>
+                <option>Unable to access delivery location</option>
+                <option>Recipient refused delivery</option>
+                <option>Delivery safety concern</option>
+                <option>Other</option>
+            </select>
+
+        </div>
+
+        <div class="field">
+
+            <label for="issueNotes">ADDITIONAL NOTES *</label>
+
+            <textarea id="issueNotes"
+                      maxlength="1000"
+                      placeholder="Describe the delivery issue..."
+                      required></textarea>
+
+        </div>
+
+        <div class="notice" id="issueNotice" role="status" hidden></div>
+
+        <div class="actions">
+
+            <button class="secondary-button"
+                    type="button"
+                    onclick="closeIssueDialog()">
+                CANCEL
+            </button>
+
+            <button class="primary-button" type="submit">
+                SUBMIT REPORT
+            </button>
+
+        </div>
+
+    </form>
+
+</dialog>
+
+<footer>
+
+    <strong>CookieGram</strong>
+
+    <span>DELIVERY STAFF MANAGEMENT</span>
+
+</footer>
+
+<script>
+
+    let selectedStatus = "";
+
+    const confirmationDialog =
+        document.getElementById("confirmationDialog");
+
+    const issueDialog =
+        document.getElementById("issueDialog");
+
+    function openConfirmation(status) {
+
+        selectedStatus = status;
+
+        document.getElementById("confirmationNotice").hidden = true;
+
+        document.getElementById("confirmationMessage").textContent =
+            status === "Delivered"
+                ? "Confirm that this order has been successfully delivered."
+                : "Confirm that this order is ready and out for delivery.";
+
+        confirmationDialog.showModal();
+    }
+
+    function closeConfirmation() {
+
+        selectedStatus = "";
+
+        confirmationDialog.close();
+    }
+
+    function confirmStatusUpdate() {
+
+        const notice = document.getElementById("confirmationNotice");
+
+        notice.textContent =
+            "The status update is currently unavailable. No changes have been saved.";
+
+        notice.hidden = false;
+    }
+
+    function openIssueDialog() {
+
+        document.getElementById("issueForm").reset();
+
+        document.getElementById("issueNotice").hidden = true;
+
+        issueDialog.showModal();
+    }
+
+    function closeIssueDialog() {
+
+        issueDialog.close();
+    }
+
+    document.getElementById("issueForm")
+        .addEventListener("submit", function(event) {
+
+            event.preventDefault();
+
+            const reason =
+                document.getElementById("issueReason").value;
+
+            const notes =
+                document.getElementById("issueNotes").value.trim();
+
+            const notice =
+                document.getElementById("issueNotice");
+
+            if (!reason || !notes) {
+
+                notice.textContent =
+                    "Please select a reason and enter additional notes.";
+
+                notice.hidden = false;
+
+                return;
+            }
+
+            notice.textContent =
+                "Report submission is currently unavailable. No report has been saved.";
+
+            notice.hidden = false;
+        });
+
+</script>
+
+</body>
+</html>

@@ -1,56 +1,46 @@
-
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Cookie Details | CookieGram</title>
-
-    <link rel="stylesheet"
-          th:href="@{/css/cookie-details.css}"
-          href="/css/cookie-details.css">
+    <link rel="stylesheet" th:href="@{/css/cookie-details.css}" href="/css/cookie-details.css">
 </head>
 
 <body class="cookie-details-page">
 
 <header class="details-header">
+
     <div class="details-header-inner">
 
-        <a class="details-logo"
-           th:href="@{/}"
-           href="/">
+        <a class="details-logo" th:href="@{/}" href="/">
             CookieGram
         </a>
 
         <nav class="details-navigation">
 
-            <a th:href="@{/}"
-               href="/">
-                HOME
-            </a>
+            <a th:href="@{/}" href="/">HOME</a>
 
-            <a th:href="@{/customer}"
-               href="/customer">
+            <a href="/products">SHOP</a>
+
+            <a th:href="@{/customer}" href="/customer">
                 MY COOKIEGRAM
             </a>
 
-            <a class="details-cart-link"
-               th:href="@{/cart}"
-               href="/cart">
+            <a href="/faq">FAQ</a>
+
+            <a class="details-cart-link" th:href="@{/cart}" href="/cart">
 
                 CART
 
-                <span id="details-cart-count">
-                    0
-                </span>
+                <span id="details-cart-count">0</span>
 
             </a>
 
         </nav>
 
     </div>
+
 </header>
 
 <main>
@@ -61,9 +51,7 @@
 
             <div class="details-hero-copy">
 
-                <p class="details-eyebrow">
-                    ONLINE ORDER
-                </p>
+                <p class="details-eyebrow">ONLINE ORDER</p>
 
                 <h1>
                     Hi Cookie Lover,
@@ -85,9 +73,7 @@
                     <strong>01</strong>
                 </div>
 
-                <p>
-                    Personalize your CookieGram
-                </p>
+                <p>Personalize your CookieGram</p>
 
             </div>
 
@@ -110,9 +96,7 @@
                     class="details-occasion-option occasion-birthday"
                     data-occasion="Birthday">
 
-                <span class="occasion-symbol">
-                    ★
-                </span>
+                <span class="occasion-symbol">★</span>
 
                 <div>
                     <small>CELEBRATE</small>
@@ -123,11 +107,9 @@
 
             <button type="button"
                     class="details-occasion-option occasion-wedding"
-                    data-occasion="Wedding & Anniversary">
+                    data-occasion="Wedding &amp; Anniversary">
 
-                <span class="occasion-symbol">
-                    ♥
-                </span>
+                <span class="occasion-symbol">♥</span>
 
                 <div>
                     <small>CELEBRATE</small>
@@ -138,11 +120,9 @@
 
             <button type="button"
                     class="details-occasion-option occasion-business"
-                    data-occasion="Business & Events">
+                    data-occasion="Business &amp; Events">
 
-                <span class="occasion-symbol">
-                    B
-                </span>
+                <span class="occasion-symbol">B</span>
 
                 <div>
                     <small>CELEBRATE</small>
@@ -155,9 +135,7 @@
                     class="details-occasion-option occasion-special"
                     data-occasion="Special Events">
 
-                <span class="occasion-symbol">
-                    +
-                </span>
+                <span class="occasion-symbol">+</span>
 
                 <div>
                     <small>CELEBRATE</small>
@@ -170,8 +148,7 @@
 
     </section>
 
-    <section class="details-product-section"
-             id="personalize">
+    <section class="details-product-section" id="personalize">
 
         <div class="details-product-container">
 
@@ -179,9 +156,7 @@
 
                 <div class="details-cookie-panel-heading">
 
-                    <p class="details-panel-label">
-                        YOUR COOKIEGRAM
-                    </p>
+                    <p class="details-panel-label">YOUR COOKIEGRAM</p>
 
                     <span id="selected-occasion-label">
                         PERSONALIZED FOR YOU
@@ -202,9 +177,7 @@
 
                     <div class="details-cookie-message"
                          id="cookie-preview-message">
-
                         Happy Birthday!
-
                     </div>
 
                 </div>
@@ -249,15 +222,25 @@
 
                 </div>
 
+                <div style="margin:15px 0">
+
+                    <a href="/reviews"
+                       style="color:#38284d;font-weight:bold;text-decoration:none">
+
+                        <span style="color:#9b6800">★</span>
+                        Read Customer Reviews →
+
+                    </a>
+
+                </div>
+
                 <div class="details-availability">
 
                     <span class="details-availability-dot"></span>
 
                     <div>
 
-                        <strong>
-                            AVAILABLE TO ORDER
-                        </strong>
+                        <strong>AVAILABLE TO ORDER</strong>
 
                         <p>
                             Availability is subject to CookieGram
@@ -268,8 +251,7 @@
 
                 </div>
 
-                <form id="cookie-details-form"
-                      class="details-form">
+                <form id="cookie-details-form" class="details-form">
 
                     <fieldset class="details-option-section">
 
@@ -279,13 +261,9 @@
 
                             <div>
 
-                                <strong>
-                                    CHOOSE ICING COLOR
-                                </strong>
+                                <strong>CHOOSE ICING COLOR</strong>
 
-                                <small>
-                                    Select one color
-                                </small>
+                                <small>Select one color</small>
 
                             </div>
 
@@ -301,9 +279,7 @@
 
                                 <span class="color-circle color-white"></span>
 
-                                <strong>
-                                    WHITE
-                                </strong>
+                                <strong>WHITE</strong>
 
                             </label>
 
@@ -315,9 +291,7 @@
 
                                 <span class="color-circle color-red"></span>
 
-                                <strong>
-                                    RED
-                                </strong>
+                                <strong>RED</strong>
 
                             </label>
 
@@ -329,9 +303,7 @@
 
                                 <span class="color-circle color-blue"></span>
 
-                                <strong>
-                                    BLUE
-                                </strong>
+                                <strong>BLUE</strong>
 
                             </label>
 
@@ -344,9 +316,7 @@
 
                                 <span class="color-circle color-pink"></span>
 
-                                <strong>
-                                    PINK
-                                </strong>
+                                <strong>PINK</strong>
 
                             </label>
 
@@ -358,9 +328,7 @@
 
                                 <span class="color-circle color-yellow"></span>
 
-                                <strong>
-                                    YELLOW
-                                </strong>
+                                <strong>YELLOW</strong>
 
                             </label>
 
@@ -372,9 +340,7 @@
 
                                 <span class="color-circle color-green"></span>
 
-                                <strong>
-                                    GREEN
-                                </strong>
+                                <strong>GREEN</strong>
 
                             </label>
 
@@ -390,9 +356,7 @@
 
                             <div>
 
-                                <strong>
-                                    ADD YOUR MESSAGE
-                                </strong>
+                                <strong>ADD YOUR MESSAGE</strong>
 
                                 <small>
                                     Enter the icing message for your cookie
@@ -405,9 +369,7 @@
                         <label class="details-message-field"
                                for="cookie-message">
 
-                            <span>
-                                ICING MESSAGE
-                            </span>
+                            <span>ICING MESSAGE</span>
 
                             <input type="text"
                                    id="cookie-message"
@@ -433,9 +395,7 @@
 
                             <div>
 
-                                <strong>
-                                    QUANTITY
-                                </strong>
+                                <strong>QUANTITY</strong>
 
                                 <small>
                                     Choose how many CookieGrams
@@ -473,9 +433,7 @@
 
                             <div class="details-total">
 
-                                <small>
-                                    PRODUCT TOTAL
-                                </small>
+                                <small>PRODUCT TOTAL</small>
 
                                 <strong id="cookie-total-price">
                                     $24.99
@@ -492,16 +450,11 @@
                        hidden>
                     </p>
 
-                    <button type="submit"
-                            class="details-add-cart-button">
+                    <button type="submit" class="details-add-cart-button">
 
-                        <span>
-                            ADD TO CART
-                        </span>
+                        <span>ADD TO CART</span>
 
-                        <strong>
-                            →
-                        </strong>
+                        <strong>→</strong>
 
                     </button>
 
@@ -519,13 +472,9 @@
 
             <div class="details-information-heading">
 
-                <p class="details-panel-label">
-                    BEFORE YOU ORDER
-                </p>
+                <p class="details-panel-label">BEFORE YOU ORDER</p>
 
-                <h2>
-                    Good to know.
-                </h2>
+                <h2>Good to know.</h2>
 
             </div>
 
@@ -535,14 +484,17 @@
 
                     <span>01</span>
 
-                    <h3>
-                        ALLERGEN INFORMATION
-                    </h3>
+                    <h3>ALLERGEN INFORMATION</h3>
 
                     <p>
                         Contains wheat, eggs and dairy.
                         May contain nuts.
                     </p>
+
+                    <a href="/ask-question"
+                       style="color:#38284d;font-weight:bold">
+                        Ask About Ingredients →
+                    </a>
 
                 </article>
 
@@ -550,14 +502,17 @@
 
                     <span>02</span>
 
-                    <h3>
-                        PICKUP OR DELIVERY
-                    </h3>
+                    <h3>PICKUP OR DELIVERY</h3>
 
                     <p>
                         Choose pickup or GTA delivery during
                         the next steps of your order.
                     </p>
+
+                    <a href="/faq"
+                       style="color:#38284d;font-weight:bold">
+                        Learn More →
+                    </a>
 
                 </article>
 
@@ -565,14 +520,17 @@
 
                     <span>03</span>
 
-                    <h3>
-                        ORDER CHANGES
-                    </h3>
+                    <h3>ORDER CHANGES</h3>
 
                     <p>
                         Changes or cancellations may be requested
-                        up to 24 hours before production.
+                        up to 24 hours before scheduled pickup or delivery.
                     </p>
+
+                    <a href="/faq"
+                       style="color:#38284d;font-weight:bold">
+                        View FAQs →
+                    </a>
 
                 </article>
 
@@ -582,27 +540,50 @@
 
     </section>
 
+    <section style="background:#b8e1e8;padding:45px 7%;color:#38284d">
+
+        <p class="details-panel-label">
+            SWEET MOMENTS, REAL STORIES
+        </p>
+
+        <h2 style="font-size:36px;margin:12px 0">
+            Loved by our customers.
+        </h2>
+
+        <p style="line-height:1.7;max-width:650px">
+            Discover customer experiences and see how CookieGram
+            makes special celebrations a little sweeter.
+        </p>
+
+        <div style="display:flex;flex-wrap:wrap;gap:15px;margin-top:20px">
+
+            <a href="/reviews"
+               style="display:inline-block;background:#38284d;color:white;padding:15px 22px;border-radius:5px;font-weight:bold;text-decoration:none;font-size:12px">
+                READ CUSTOMER REVIEWS →
+            </a>
+
+            <a href="/write-review"
+               style="display:inline-block;background:white;color:#38284d;border:2px solid #38284d;padding:13px 22px;border-radius:5px;font-weight:bold;text-decoration:none;font-size:12px">
+                WRITE A REVIEW
+            </a>
+
+        </div>
+
+    </section>
+
     <section class="details-bottom-navigation">
 
         <div class="details-bottom-inner">
 
-            <a th:href="@{/customer}"
-               href="/customer"
-               class="details-bottom-link">
+            <a href="/products" class="details-bottom-link">
 
-                <span>
-                    ←
-                </span>
+                <span>←</span>
 
                 <div>
 
-                    <small>
-                        BACK
-                    </small>
+                    <small>BACK</small>
 
-                    <strong>
-                        MY COOKIEGRAM
-                    </strong>
+                    <strong>BROWSE PRODUCTS</strong>
 
                 </div>
 
@@ -612,19 +593,13 @@
                href="/cart"
                class="details-bottom-link">
 
-                <span>
-                    →
-                </span>
+                <span>→</span>
 
                 <div>
 
-                    <small>
-                        NEXT
-                    </small>
+                    <small>NEXT</small>
 
-                    <strong>
-                        VIEW CART
-                    </strong>
+                    <strong>VIEW CART</strong>
 
                 </div>
 
@@ -640,13 +615,9 @@
 
     <div>
 
-        <strong>
-            CookieGram
-        </strong>
+        <strong>CookieGram</strong>
 
-        <span>
-            Personalized cookies for special moments.
-        </span>
+        <span>Personalized cookies for special moments.</span>
 
     </div>
 

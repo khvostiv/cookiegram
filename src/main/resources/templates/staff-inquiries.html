@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assigned Customer Inquiries | CookieGram</title>
+    <link rel="stylesheet" th:href="@{/css/staff-dashboard.css}">
+</head>
+<body>
+
+<header class="baker-header">
+
+    <a class="logo" id="logoLink" href="/">CookieGram</a>
+    <span id="portalName">STAFF PORTAL</span>
+
+    <div class="header-actions">
+
+        <details class="staff-menu">
+            <summary>☰ MENU</summary>
+            <nav id="staffNavigation">
+                <a id="dashboardLink" href="/">Dashboard</a>
+                <a href="#inquiries">Assigned Inquiries</a>
+                <a href="#inquiry-details">Inquiry Details</a>
+            </nav>
+        </details>
+
+        <form th:action="@{/logout}" method="post">
+            <button type="submit">LOGOUT</button>
+        </form>
+
+    </div>
+
+</header>
+
+<section class="hero">
+    <p>COOKIEGRAM CUSTOMER SUPPORT</p>
+    <h1>Customer<br><span>Inquiries.</span></h1>
+    <p class="hero-text">
+        View assigned customer questions, review conversation history
+        and assist customers with their CookieGram inquiries.
+    </p>
+</section>
+
+<main class="orders">
+
+    <div class="actions" style="margin:0 0 30px">
+        <a class="secondary-button" id="backDashboard" href="/">
+            ← BACK TO DASHBOARD
+        </a>
+    </div>
+
+    <section id="inquiries">
+
+        <div class="section-heading">
+            <div>
+                <p>01 / CUSTOMER SUPPORT</p>
+                <h2>Assigned Inquiries.</h2>
+            </div>
+        </div>
+
+        <div class="summary-grid">
+
+            <div class="summary-card">
+                <span>TOTAL ASSIGNED</span>
+                <strong id="totalInquiries">—</strong>
+            </div>
+
+            <div class="summary-card">
+                <span>SUBMITTED</span>
+                <strong id="submittedInquiries">—</strong>
+            </div>
+
+            <div class="summary-card">
+                <span>IN PROGRESS</span>
+                <strong id="progressInquiries">—</strong>
+            </div>
+
+            <div class="summary-card">
+                <span>AWAITING CUSTOMER</span>
+                <strong id="awaitingInquiries">—</strong>
+            </div>
+
+            <div class="summary-card">
+                <span>ANSWERED</span>
+                <strong id="answeredInquiries">—</strong>
+            </div>
+
+            <div class="summary-card">
+                <span>RESOLVED</span>
+                <strong id="resolvedInquiries">—</strong>
+            </div>
+
+        </div>
+
+        <div class="notice" id="inquiryNotice" role="status">
+            Loading assigned inquiries...
+        </div>
+
+        <form class="tools" id="inquiryFilters">
+
+            <div class="field">
+                <label for="search">SEARCH INQUIRIES</label>
+                <input id="search" type="search"
+                       placeholder="Reference, subject or customer">
+            </div>
+
+            <div class="field">
+                <label for="category">CATEGORY</label>
+                <select id="category">
+                    <option value="">All Categories</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="status">STATUS</label>
+                <select id="status">
+                    <option value="">All Statuses</option>
+                    <option>Submitted</option>
+                    <option>In Progress</option>
+                    <option>Awaiting Customer Response</option>
+                    <option>Answered</option>
+                    <option>Resolved</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="sort">SORT BY</label>
+                <select id="sort">
+                    <option value="newest">Newest First</option>
+                    <option value="oldest">Oldest First</option>
+                    <option value="subject">Subject A-Z</option>
+                </select>
+            </div>
+
+            <button class="primary-button" type="submit">
+                FILTER
+            </button>
+
+            <button class="secondary-button" type="reset">
+                CLEAR
+            </button>
+
+            <button class="secondary-button" type="button" id="refresh">
+                REFRESH
+            </button>
+
+        </form>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>REFERENCE #</th>
+                        <th>CUSTOMER</th>
+                        <th>SUBJECT</th>
+                        <th>CATEGORY</th>
+                        <th>DATE</th>
+                        <th>STATUS</th>
+                        <th>ACTION</th>
+                    </tr>
+                </thead>
+                <tbody id="inquiryTable"></tbody>
+            </table>
+        </div>
+
+    </section>
+
+    <section class="panel" id="inquiry-details" style="margin-top:35px">
+
+        <h2>Inquiry Details</h2>
+
+        <div class="details-grid">
+
+            <div class="detail-item">
+                <span>INQUIRY REFERENCE</span>
+                <strong id="detailReference">—</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>CUSTOMER NAME</span>
+                <strong id="detailName">—</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>EMAIL</span>
+                <strong id="detailEmail">—</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>CONTACT NUMBER</span>
+                <strong id="detailPhone">—</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>CATEGORY</span>
+                <strong id="detailCategory">—</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>SUBJECT</span>
+                <strong id="detailSubject">—</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>RELATED ORDER</span>
+                <strong id="detailOrder">—</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>SUBMISSION DATE</span>
+                <strong id="detailDate">—</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>CURRENT STATUS</span>
+                <strong id="detailStatus">—</strong>
+            </div>
+
+        </div>
+
+        <h3>Original Customer Question</h3>
+
+        <div class="detail-item">
+            <p id="detailQuestion" style="white-space:pre-wrap">—</p>
+        </div>
+
+        <h3>Customer Attachments</h3>
+
+        <div class="detail-item" id="attachmentList">
+            Attachment information unavailable.
+        </div>
+
+        <h3>Conversation History</h3>
+
+        <div id="conversationHistory" class="detail-item">
+            Conversation information unavailable.
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Reply to Customer</h2>
+
+        <form id="replyForm">
+
+            <div class="field">
+                <label for="reply">YOUR RESPONSE *</label>
+                <textarea id="reply"
+                          maxlength="3000"
+                          placeholder="Write your response to the customer..."
+                          required></textarea>
+            </div>
+
+            <div class="field" style="margin-top:20px">
+                <label for="replyStatus">UPDATE INQUIRY STATUS</label>
+                <select id="replyStatus">
+                    <option>In Progress</option>
+                    <option>Awaiting Customer Response</option>
+                    <option>Answered</option>
+                    <option>Resolved</option>
+                </select>
+            </div>
+
+            <div class="actions">
+                <button class="primary-button" type="submit" disabled>
+                    SEND RESPONSE
+                </button>
+
+                <button class="secondary-button" type="reset">
+                    CLEAR RESPONSE
+                </button>
+
+                <button class="secondary-button" type="button" disabled>
+                    REQUEST OWNER ASSISTANCE
+                </button>
+
+                <button class="secondary-button" type="button" disabled>
+                    MARK AS RESOLVED
+                </button>
+            </div>
+
+        </form>
+
+    </section>
+
+</main>
+
+<footer>
+    <strong>CookieGram</strong>
+    <span>CUSTOMER INQUIRY MANAGEMENT</span>
+</footer>
+
+<script>
+    let inquiries = [];
+
+    const element = id => document.getElementById(id);
+
+    const path = window.location.pathname;
+
+    let dashboard = "/baker";
+    let portal = "BAKER PORTAL";
+
+    if (path.startsWith("/delivery/")) {
+        dashboard = "/delivery";
+        portal = "DELIVERY STAFF PORTAL";
+    } else if (path.startsWith("/order-taking/")) {
+        dashboard = "/order-taking";
+        portal = "ORDER-TAKING STAFF PORTAL";
+    }
+
+    element("logoLink").href = dashboard;
+    element("dashboardLink").href = dashboard;
+    element("backDashboard").href = dashboard;
+    element("portalName").textContent = portal;
+
+    function display(value) {
+        return value == null || value === "" ? "—" : String(value);
+    }
+
+    function normalize(value) {
+        return String(value || "").trim().toLowerCase();
+    }
+
+    function reference(item) {
+        return item.referenceNumber
+            ?? item.inquiryNumber
+            ?? item.reference
+            ?? item.id;
+    }
+
+    function customerName(item) {
+        return item.customerName
+            ?? item.name
+            ?? [item.firstName, item.lastName].filter(Boolean).join(" ");
+    }
+
+    function inquiryDate(item) {
+        return item.createdAt ?? item.submittedAt ?? item.date;
+    }
+
+    function showEmpty(message) {
+        const table = element("inquiryTable");
+        table.replaceChildren();
+
+        const row = table.insertRow();
+        const cell = row.insertCell();
+
+        cell.colSpan = 7;
+        cell.className = "empty-state";
+        cell.textContent = message;
+    }
+
+    function updateSummary() {
+        element("totalInquiries").textContent = inquiries.length;
+
+        const statuses = {
+            submittedInquiries: "submitted",
+            progressInquiries: "in progress",
+            awaitingInquiries: "awaiting customer response",
+            answeredInquiries: "answered",
+            resolvedInquiries: "resolved"
+        };
+
+        Object.entries(statuses).forEach(([id, status]) => {
+            element(id).textContent = inquiries.filter(
+                item => normalize(item.status) === status
+            ).length;
+        });
+    }
+
+    function showDetails(item) {
+        const fields = {
+            detailReference: reference(item),
+            detailName: customerName(item),
+            detailEmail: item.email ?? item.customerEmail,
+            detailPhone: item.phone ?? item.customerPhone,
+            detailCategory: item.category,
+            detailSubject: item.subject,
+            detailOrder: item.orderNumber,
+            detailDate: inquiryDate(item),
+            detailStatus: item.status,
+            detailQuestion: item.question ?? item.message
+        };
+
+        Object.entries(fields).forEach(([id, value]) => {
+            element(id).textContent = display(value);
+        });
+
+        const attachments = element("attachmentList");
+        attachments.replaceChildren();
+
+        if (Array.isArray(item.attachments)) {
+            if (!item.attachments.length) {
+                attachments.textContent = "No attachments.";
+            } else {
+                item.attachments.forEach(attachment => {
+                    const paragraph = document.createElement("p");
+
+                    paragraph.textContent =
+                        attachment.fileName
+                        ?? attachment.filename
+                        ?? attachment.name
+                        ?? "Attached file";
+
+                    attachments.appendChild(paragraph);
+                });
+            }
+        } else {
+            attachments.textContent = "Attachment information unavailable.";
+        }
+
+        const history = element("conversationHistory");
+        history.replaceChildren();
+
+        const replies = item.replies ?? item.responses;
+
+        if (Array.isArray(replies)) {
+            if (!replies.length) {
+                history.textContent = "No replies recorded.";
+            } else {
+                replies.forEach(reply => {
+                    const article = document.createElement("article");
+                    const heading = document.createElement("strong");
+                    const date = document.createElement("p");
+                    const message = document.createElement("p");
+
+                    heading.textContent =
+                        display(reply.authorName ?? reply.responderName);
+
+                    date.textContent =
+                        display(reply.createdAt ?? reply.date);
+
+                    message.textContent =
+                        display(reply.message ?? reply.response);
+
+                    message.style.whiteSpace = "pre-wrap";
+
+                    article.append(heading, date, message);
+                    history.appendChild(article);
+                });
+            }
+        } else {
+            history.textContent = "Conversation information unavailable.";
+        }
+
+        element("replyForm").reset();
+
+        element("inquiry-details").scrollIntoView({
+            behavior: "smooth"
+        });
+    }
+
+    function renderInquiries() {
+        const search = normalize(element("search").value);
+        const category = element("category").value;
+        const status = element("status").value;
+        const sort = element("sort").value;
+
+        const filtered = inquiries.filter(item => {
+            const searchable = [
+                reference(item),
+                customerName(item),
+                item.subject,
+                item.orderNumber
+            ].map(normalize).join(" ");
+
+            return searchable.includes(search)
+                && (!category || item.category === category)
+                && (!status || normalize(item.status) === normalize(status));
+        });
+
+        filtered.sort((a, b) => {
+            if (sort === "subject") {
+                return String(a.subject || "")
+                    .localeCompare(String(b.subject || ""));
+            }
+
+            const first = Date.parse(inquiryDate(a)) || 0;
+            const second = Date.parse(inquiryDate(b)) || 0;
+
+            return sort === "oldest"
+                ? first - second
+                : second - first;
+        });
+
+        const table = element("inquiryTable");
+        table.replaceChildren();
+
+        if (!filtered.length) {
+            showEmpty("No matching assigned inquiries.");
+            return;
+        }
+
+        filtered.forEach(item => {
+            const row = table.insertRow();
+
+            [
+                reference(item),
+                customerName(item),
+                item.subject,
+                item.category,
+                inquiryDate(item),
+                item.status
+            ].forEach(value => {
+                row.insertCell().textContent = display(value);
+            });
+
+            const cell = row.insertCell();
+            const button = document.createElement("button");
+
+            button.type = "button";
+            button.className = "secondary-button";
+            button.textContent = "VIEW →";
+
+            button.addEventListener("click", () => showDetails(item));
+
+            cell.appendChild(button);
+        });
+    }
+
+    async function loadInquiries() {
+        element("inquiryNotice").textContent =
+            "Loading assigned inquiries...";
+
+        try {
+            const response = await fetch("/staff/api/inquiries", {
+                headers: {"Accept": "application/json"},
+                cache: "no-store"
+            });
+
+            if (!response.ok) {
+                throw new Error("Unable to load inquiries");
+            }
+
+            const data = await response.json();
+
+            if (!Array.isArray(data)) {
+                throw new Error("Invalid inquiry response");
+            }
+
+            inquiries = data;
+
+            const category = element("category");
+            const previousCategory = category.value;
+
+            category.replaceChildren(new Option("All Categories", ""));
+
+            [...new Set(inquiries.map(item => item.category).filter(Boolean))]
+                .sort()
+                .forEach(value => {
+                    category.add(new Option(value, value));
+                });
+
+            if ([...category.options].some(option =>
+                option.value === previousCategory)) {
+                category.value = previousCategory;
+            }
+
+            updateSummary();
+            renderInquiries();
+
+            element("inquiryNotice").textContent =
+                inquiries.length + " assigned inquiries available.";
+
+        } catch (error) {
+            inquiries = [];
+
+            [
+                "totalInquiries",
+                "submittedInquiries",
+                "progressInquiries",
+                "awaitingInquiries",
+                "answeredInquiries",
+                "resolvedInquiries"
+            ].forEach(id => {
+                element(id).textContent = "—";
+            });
+
+            [
+                "detailReference",
+                "detailName",
+                "detailEmail",
+                "detailPhone",
+                "detailCategory",
+                "detailSubject",
+                "detailOrder",
+                "detailDate",
+                "detailStatus",
+                "detailQuestion"
+            ].forEach(id => {
+                element(id).textContent = "—";
+            });
+
+            element("attachmentList").textContent =
+                "Attachment information unavailable.";
+
+            element("conversationHistory").textContent =
+                "Conversation information unavailable.";
+
+            element("inquiryNotice").textContent =
+                "Unable to load assigned inquiries. Please try again.";
+
+            showEmpty("Inquiry information unavailable.");
+        }
+    }
+
+    element("inquiryFilters").addEventListener("submit", event => {
+        event.preventDefault();
+        renderInquiries();
+    });
+
+    element("inquiryFilters").addEventListener("reset", () => {
+        setTimeout(renderInquiries, 0);
+    });
+
+    element("search").addEventListener("input", renderInquiries);
+    element("refresh").addEventListener("click", loadInquiries);
+
+    element("replyForm").addEventListener("submit", event => {
+        event.preventDefault();
+    });
+
+    loadInquiries();
+</script>
+
+</body>
+</html>

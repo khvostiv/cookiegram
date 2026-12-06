@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us | CookieGram</title>
+    <link rel="stylesheet" href="/css/customer.css">
+    <link rel="stylesheet" href="/css/customer-support.css">
+</head>
+<body class="customer-page support-page">
+
+<header class="site-header">
+    <div class="header-inner">
+        <a class="cookiegram-logo" href="/">CookieGram</a>
+        <nav class="main-navigation">
+            <a href="/">HOME</a>
+            <a href="/products">SHOP</a>
+            <a href="/reviews">REVIEWS</a>
+            <a class="active" href="/faq">FAQ</a>
+        </nav>
+    </div>
+</header>
+
+<section class="support-hero">
+    <p class="support-label">LET'S TALK COOKIEGRAM</p>
+    <h1>How can we <span>help you?</span></h1>
+    <p>Questions, special requests or concerns? We would love to hear from you.</p>
+</section>
+
+<main class="support-container">
+
+    <div class="support-form">
+
+        <section class="support-panel" id="questionEditor">
+
+            <h2>Ask Us a Question</h2>
+            <p>Complete the form below so our team can assist you.</p>
+
+            <form id="questionForm">
+
+                <div class="support-field">
+                    <label for="name">Your Name *</label>
+                    <input id="name" maxlength="100"
+                           autocomplete="name" required>
+                </div>
+
+                <div class="support-field">
+                    <label for="email">Email Address *</label>
+                    <input id="email" type="email"
+                           autocomplete="email" required>
+                </div>
+
+                <div class="support-field">
+                    <label for="category">How Can We Help? *</label>
+                    <select id="category" required>
+                        <option value="">Choose a category</option>
+                        <option>Ordering</option>
+                        <option>Customization</option>
+                        <option>Bulk Orders</option>
+                        <option>Pricing and Promotions</option>
+                        <option>Ingredients and Allergies</option>
+                        <option>Pickup and Delivery</option>
+                        <option>Payments</option>
+                        <option>Changes and Cancellations</option>
+                        <option>Feedback and Complaints</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+
+                <div class="support-field">
+                    <label for="orderNumber">Order Number (Optional)</label>
+                    <input id="orderNumber"
+                           placeholder="If your question relates to an order">
+                </div>
+
+                <div class="support-field">
+                    <label for="subject">Subject *</label>
+                    <input id="subject" maxlength="150"
+                           placeholder="What is your question about?" required>
+                </div>
+
+                <div class="support-field">
+                    <label for="question">Your Message *</label>
+                    <textarea id="question" maxlength="3000"
+                              placeholder="Tell us how we can help..."
+                              required></textarea>
+                </div>
+
+                <div class="support-field">
+                    <label for="attachments">Add Photos (Optional)</label>
+                    <input type="file" id="attachments"
+                           accept="image/jpeg,image/png,image/webp"
+                           multiple>
+                    <small>Up to 3 photos, maximum 5 MB each.</small>
+                </div>
+
+                <div id="notice" class="support-notice"
+                     role="alert" hidden></div>
+
+                <div class="support-actions">
+                    <button class="support-button" type="submit">
+                        REVIEW MESSAGE →
+                    </button>
+                    <a class="support-secondary" href="/faq">CANCEL</a>
+                </div>
+
+            </form>
+
+        </section>
+
+        <section class="support-panel" id="questionPreview" hidden>
+
+            <h2>Review Your Message</h2>
+
+            <p><strong>Name:</strong> <span id="previewName"></span></p>
+            <p><strong>Email:</strong> <span id="previewEmail"></span></p>
+            <p><strong>Category:</strong> <span id="previewCategory"></span></p>
+            <p><strong>Order:</strong> <span id="previewOrder"></span></p>
+
+            <h3 id="previewSubject"></h3>
+            <p id="previewQuestion" style="white-space:pre-wrap"></p>
+            <p id="previewAttachments"></p>
+
+            <div class="support-notice">
+                Your contact information will be used to respond to your inquiry.
+                Submission requires secure contact verification.
+            </div>
+
+            <div class="support-actions">
+                <button class="support-secondary" id="edit">
+                    ← EDIT MESSAGE
+                </button>
+                <button class="support-button" disabled>
+                    SEND MESSAGE
+                </button>
+            </div>
+
+        </section>
+
+        <section class="support-highlight" style="margin-top:25px">
+            <h2>Already contacted us?</h2>
+            <p>Track your previous inquiry and check for a response.</p>
+            <a class="support-secondary" href="/track-inquiry">
+                TRACK MY INQUIRY →
+            </a>
+        </section>
+
+    </div>
+
+</main>
+
+<footer class="customer-footer">
+    <div>
+        <strong>CookieGram</strong>
+        <span>Personalized cookies for special moments.</span>
+    </div>
+    <p>We are happy to help.</p>
+</footer>
+
+<script>
+    const el = id => document.getElementById(id);
+
+    el("orderNumber").value =
+        new URLSearchParams(location.search).get("orderNumber") || "";
+
+    el("questionForm").addEventListener("submit", event => {
+        event.preventDefault();
+
+        const files = [...el("attachments").files];
+
+        const validFiles = files.length <= 3 &&
+            files.every(file =>
+                ["image/jpeg", "image/png", "image/webp"].includes(file.type)
+                && file.size <= 5 * 1024 * 1024
+            );
+
+        if (!validFiles) {
+            el("notice").hidden = false;
+            el("notice").textContent =
+                "Please select up to 3 supported photos under 5 MB each.";
+            return;
+        }
+
+        if (!el("name").value.trim() ||
+            !el("subject").value.trim() ||
+            !el("question").value.trim()) {
+
+            el("notice").hidden = false;
+            el("notice").textContent =
+                "Please complete all required fields.";
+            return;
+        }
+
+        el("notice").hidden = true;
+
+        const values = {
+            previewName: el("name").value,
+            previewEmail: el("email").value,
+            previewCategory: el("category").value,
+            previewOrder: el("orderNumber").value || "Not provided",
+            previewSubject: el("subject").value,
+            previewQuestion: el("question").value,
+            previewAttachments: files.length ?
+                "Attachments: " + files.map(file => file.name).join(", ") :
+                "No attachments"
+        };
+
+        Object.entries(values).forEach(([id, value]) => {
+            el(id).textContent = value;
+        });
+
+        el("questionEditor").hidden = true;
+        el("questionPreview").hidden = false;
+        el("questionPreview").scrollIntoView({behavior: "smooth"});
+    });
+
+    el("edit").addEventListener("click", () => {
+        el("questionPreview").hidden = true;
+        el("questionEditor").hidden = false;
+        el("questionEditor").scrollIntoView({behavior: "smooth"});
+    });
+</script>
+
+</body>
+</html>

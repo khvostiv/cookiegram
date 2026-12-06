@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment and Pickup Management | CookieGram</title>
+    <link rel="stylesheet" th:href="@{/css/staff-dashboard.css}">
+</head>
+<body>
+
+<header class="baker-header">
+    <a class="logo" th:href="@{/order-taking}">CookieGram</a>
+    <span>ORDER-TAKING STAFF PORTAL</span>
+
+    <div class="header-actions">
+        <details class="staff-menu">
+            <summary>☰ MENU</summary>
+            <nav>
+                <a th:href="@{/order-taking}">Dashboard</a>
+                <a th:href="@{/order-taking/orders}">Order Management</a>
+                <a href="/order-taking/orders#create-order">Create Customer Order</a>
+                <a href="/order-taking/orders#changes">Changes and Cancellations</a>
+                <a href="#payments">Payment Status</a>
+                <a href="#pickup">Pickup Management</a>
+                <a href="/order-taking/orders#products">Product Availability</a>
+                <a href="/order-taking/orders#bulk-orders">Bulk Orders</a>
+                <a th:href="@{/order-taking/inquiries}">Assigned Inquiries</a>
+            </nav>
+        </details>
+
+        <form th:action="@{/logout}" method="post">
+            <button type="submit">LOGOUT</button>
+        </form>
+    </div>
+</header>
+
+<section class="hero">
+    <p>COOKIEGRAM ORDER-TAKING TEAM</p>
+    <h1>Payments &amp;<br><span>Pickups.</span></h1>
+    <p class="hero-text">
+        Monitor payment statuses, verify customer pickup information
+        and coordinate completed order collection.
+    </p>
+</section>
+
+<main class="orders">
+
+    <div class="actions" style="margin:0 0 30px">
+        <a class="secondary-button" th:href="@{/order-taking}">
+            ← BACK TO DASHBOARD
+        </a>
+    </div>
+
+    <section id="payments">
+
+        <div class="section-heading">
+            <div>
+                <p>01 / CUSTOMER PAYMENTS</p>
+                <h2>Payment Status.</h2>
+            </div>
+        </div>
+
+        <div class="summary-grid">
+
+            <div class="summary-card">
+                <span>TOTAL RECORDS</span>
+                <strong id="totalCount">—</strong>
+            </div>
+
+            <div class="summary-card">
+                <span>PAID</span>
+                <strong id="paidCount">—</strong>
+            </div>
+
+            <div class="summary-card">
+                <span>PENDING PAYMENTS</span>
+                <strong id="pendingCount">—</strong>
+            </div>
+
+            <div class="summary-card">
+                <span>CANCELLED PAYMENTS</span>
+                <strong id="cancelledCount">—</strong>
+            </div>
+
+            <div class="summary-card">
+                <span>REFUNDED</span>
+                <strong id="refundedCount">—</strong>
+            </div>
+
+        </div>
+
+        <div class="notice" id="paymentNotice" role="status">
+            Loading payment records...
+        </div>
+
+        <form class="tools" id="filterForm">
+
+            <div class="field">
+                <label for="search">SEARCH ORDER NUMBER</label>
+                <input id="search" type="search" placeholder="Enter order number">
+            </div>
+
+            <div class="field">
+                <label for="paymentStatus">PAYMENT STATUS</label>
+                <select id="paymentStatus">
+                    <option value="">All Statuses</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="refundStatus">REFUND STATUS</label>
+                <select id="refundStatus">
+                    <option value="">All Refund Statuses</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="sort">SORT BY</label>
+                <select id="sort">
+                    <option value="default">Default Order</option>
+                    <option value="asc">Order Number A-Z</option>
+                    <option value="desc">Order Number Z-A</option>
+                </select>
+            </div>
+
+            <button class="primary-button" type="submit">FILTER</button>
+            <button class="secondary-button" type="reset">CLEAR</button>
+            <button class="secondary-button" type="button" id="refresh">
+                REFRESH
+            </button>
+
+        </form>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ORDER #</th>
+                        <th>PAYMENT STATUS</th>
+                        <th>REFUND STATUS</th>
+                        <th>ACTION</th>
+                    </tr>
+                </thead>
+                <tbody id="paymentTable"></tbody>
+            </table>
+        </div>
+
+    </section>
+
+    <section class="panel" style="margin-top:35px" id="payment-details">
+
+        <h2>Selected Payment Details</h2>
+
+        <div class="details-grid">
+            <div class="detail-item">
+                <span>ORDER NUMBER</span>
+                <strong id="selectedOrder">—</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>PAYMENT STATUS</span>
+                <strong id="selectedPayment">—</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>REFUND STATUS</span>
+                <strong id="selectedRefund">—</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>PAYMENT METHOD</span>
+                <strong>—</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>ORDER TOTAL</span>
+                <strong>—</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>AMOUNT PAID</span>
+                <strong>—</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>OUTSTANDING AMOUNT</span>
+                <strong>—</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>REFUND AMOUNT</span>
+                <strong>—</strong>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button class="secondary-button" type="button" id="verifyPayment">
+                REFRESH PAYMENT RECORD
+            </button>
+
+            <button class="primary-button" type="button" disabled>
+                RECORD PICKUP PAYMENT
+            </button>
+        </div>
+
+    </section>
+
+    <section class="panel" id="pickup">
+
+        <h2>Pickup Management</h2>
+
+        <div class="summary-grid">
+            <div class="summary-card">
+                <span>UPCOMING PICKUPS</span>
+                <strong>—</strong>
+            </div>
+
+            <div class="summary-card">
+                <span>READY FOR PICKUP</span>
+                <strong>—</strong>
+            </div>
+
+            <div class="summary-card">
+                <span>COLLECTED</span>
+                <strong>—</strong>
+            </div>
+        </div>
+
+        <div class="tools">
+            <div class="field">
+                <label for="pickupSearch">SEARCH PICKUP ORDER</label>
+                <input id="pickupSearch" type="search"
+                       placeholder="Order number or customer" disabled>
+            </div>
+
+            <div class="field">
+                <label for="pickupDate">PICKUP DATE</label>
+                <input id="pickupDate" type="date" disabled>
+            </div>
+
+            <div class="field">
+                <label for="pickupStatus">PICKUP STATUS</label>
+                <select id="pickupStatus" disabled>
+                    <option>All Statuses</option>
+                    <option>Upcoming</option>
+                    <option>Ready</option>
+                    <option>Collected</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ORDER #</th>
+                        <th>CUSTOMER</th>
+                        <th>PICKUP DATE &amp; TIME</th>
+                        <th>ORDER STATUS</th>
+                        <th>PAYMENT STATUS</th>
+                        <th>ACTION</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="6" class="empty-state">
+                            Pickup records are currently unavailable.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h3>Pickup Verification</h3>
+
+        <div class="detail-item">
+            <p>
+                <label>
+                    <input type="checkbox" disabled>
+                    Customer and order number verified
+                </label>
+            </p>
+
+            <p>
+                <label>
+                    <input type="checkbox" disabled>
+                    Order is ready for collection
+                </label>
+            </p>
+
+            <p>
+                <label>
+                    <input type="checkbox" disabled>
+                    Required payment has been received
+                </label>
+            </p>
+
+            <p>
+                <label>
+                    <input type="checkbox" disabled>
+                    Customer has collected the order
+                </label>
+            </p>
+        </div>
+
+        <div class="actions">
+            <button class="primary-button" type="button" disabled>
+                CONFIRM ORDER COLLECTION
+            </button>
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    <strong>CookieGram</strong>
+    <span>PAYMENT AND PICKUP MANAGEMENT</span>
+</footer>
+
+<script>
+    let payments = [];
+    let selectedOrderNumber = null;
+
+    const element = id => document.getElementById(id);
+
+    function displayValue(value) {
+        return value == null || value === "" ? "—" : String(value);
+    }
+
+    function normalized(value) {
+        return String(value || "").trim().toLowerCase();
+    }
+
+    function addCell(row, value) {
+        const cell = document.createElement("td");
+        cell.textContent = displayValue(value);
+        row.appendChild(cell);
+        return cell;
+    }
+
+    function showEmpty(message) {
+        const table = element("paymentTable");
+        table.replaceChildren();
+
+        const row = table.insertRow();
+        const cell = row.insertCell();
+
+        cell.colSpan = 4;
+        cell.className = "empty-state";
+        cell.textContent = message;
+    }
+
+    function populateOptions(id, values, firstLabel) {
+        const select = element(id);
+        const previous = select.value;
+
+        select.replaceChildren(new Option(firstLabel, ""));
+
+        [...new Set(values.filter(Boolean))]
+            .sort()
+            .forEach(value => select.add(new Option(value, value)));
+
+        if ([...select.options].some(option => option.value === previous)) {
+            select.value = previous;
+        }
+    }
+
+    function updateSummary() {
+        element("totalCount").textContent = payments.length;
+
+        element("paidCount").textContent = payments.filter(
+            item => normalized(item.paymentStatus) === "paid"
+        ).length;
+
+        element("pendingCount").textContent = payments.filter(
+            item => normalized(item.paymentStatus) === "payment pending"
+        ).length;
+
+        element("cancelledCount").textContent = payments.filter(
+            item => normalized(item.paymentStatus) === "payment cancelled"
+        ).length;
+
+        element("refundedCount").textContent = payments.filter(
+            item => ["refunded", "succeeded"].includes(normalized(item.refundStatus))
+                || normalized(item.paymentStatus) === "refunded"
+        ).length;
+    }
+
+    function viewPayment(payment, scroll = true) {
+        selectedOrderNumber = payment.orderNumber;
+
+        element("selectedOrder").textContent =
+            displayValue(payment.orderNumber);
+
+        element("selectedPayment").textContent =
+            displayValue(payment.paymentStatus);
+
+        element("selectedRefund").textContent =
+            displayValue(payment.refundStatus);
+
+        if (scroll) {
+            element("payment-details").scrollIntoView({
+                behavior: "smooth"
+            });
+        }
+    }
+
+    function clearSelection() {
+        selectedOrderNumber = null;
+        element("selectedOrder").textContent = "—";
+        element("selectedPayment").textContent = "—";
+        element("selectedRefund").textContent = "—";
+    }
+
+    function renderPayments() {
+        const search = normalized(element("search").value);
+        const status = element("paymentStatus").value;
+        const refund = element("refundStatus").value;
+        const sort = element("sort").value;
+
+        const filtered = payments.filter(item =>
+            normalized(item.orderNumber).includes(search)
+            && (!status || item.paymentStatus === status)
+            && (!refund || item.refundStatus === refund)
+        );
+
+        if (sort !== "default") {
+            filtered.sort((a, b) => {
+                const result = String(a.orderNumber || "")
+                    .localeCompare(String(b.orderNumber || ""), undefined, {
+                        numeric: true
+                    });
+
+                return sort === "asc" ? result : -result;
+            });
+        }
+
+        const table = element("paymentTable");
+        table.replaceChildren();
+
+        if (!filtered.length) {
+            showEmpty("No matching payment records.");
+            return;
+        }
+
+        filtered.forEach(payment => {
+            const row = table.insertRow();
+
+            addCell(row, payment.orderNumber);
+            addCell(row, payment.paymentStatus);
+            addCell(row, payment.refundStatus);
+
+            const action = row.insertCell();
+            const button = document.createElement("button");
+
+            button.type = "button";
+            button.className = "secondary-button";
+            button.textContent = "VIEW →";
+            button.addEventListener("click", () => viewPayment(payment));
+
+            action.appendChild(button);
+        });
+    }
+
+    async function loadPayments() {
+        element("paymentNotice").textContent =
+            "Loading payment records...";
+
+        try {
+            const response = await fetch("/staff/api/payment-status", {
+                headers: {"Accept": "application/json"},
+                cache: "no-store"
+            });
+
+            if (!response.ok) {
+                throw new Error("Unable to load payments");
+            }
+
+            const data = await response.json();
+
+            if (!Array.isArray(data)) {
+                throw new Error("Invalid payment response");
+            }
+
+            payments = data;
+
+            populateOptions(
+                "paymentStatus",
+                payments.map(item => item.paymentStatus),
+                "All Statuses"
+            );
+
+            populateOptions(
+                "refundStatus",
+                payments.map(item => item.refundStatus),
+                "All Refund Statuses"
+            );
+
+            updateSummary();
+            renderPayments();
+
+            const selected = payments.find(
+                item => item.orderNumber === selectedOrderNumber
+            );
+
+            if (selected) {
+                viewPayment(selected, false);
+            } else {
+                clearSelection();
+            }
+
+            element("paymentNotice").textContent =
+                "Payment records loaded. " + payments.length + " records available.";
+
+        } catch (error) {
+            payments = [];
+
+            ["totalCount", "paidCount", "pendingCount",
+             "cancelledCount", "refundedCount"].forEach(id => {
+                element(id).textContent = "—";
+            });
+
+            clearSelection();
+
+            element("paymentNotice").textContent =
+                "Unable to load payment records. Please refresh and try again.";
+
+            showEmpty("Payment information unavailable.");
+        }
+    }
+
+    element("filterForm").addEventListener("submit", event => {
+        event.preventDefault();
+        renderPayments();
+    });
+
+    element("filterForm").addEventListener("reset", () => {
+        setTimeout(renderPayments, 0);
+    });
+
+    element("refresh").addEventListener("click", loadPayments);
+    element("verifyPayment").addEventListener("click", loadPayments);
+    element("search").addEventListener("input", renderPayments);
+
+    loadPayments();
+</script>
+
+</body>
+</html>

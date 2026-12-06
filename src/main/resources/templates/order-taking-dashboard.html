@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order-Taking Dashboard | CookieGram</title>
+    <link rel="stylesheet" th:href="@{/css/staff-dashboard.css}">
+</head>
+<body>
+
+<header class="baker-header">
+    <a class="logo" th:href="@{/order-taking}">CookieGram</a>
+    <span>ORDER-TAKING STAFF PORTAL</span>
+
+    <div class="header-actions">
+        <details class="staff-menu">
+            <summary>☰ MENU</summary>
+            <nav>
+                <a th:href="@{/order-taking}">Dashboard</a>
+                <a th:href="@{/order-taking/orders}">Order Management</a>
+                <a href="/order-taking/orders#create-order">Create Customer Order</a>
+                <a href="/order-taking/orders#changes">Changes and Cancellations</a>
+                <a th:href="@{/order-taking/payment-status}">Payment Status</a>
+                <a href="/order-taking/payment-status#pickup">Pickup Management</a>
+                <a href="/order-taking/orders#products">Product Availability</a>
+                <a href="/order-taking/orders#bulk-orders">Bulk Orders</a>
+                <a th:href="@{/order-taking/inquiries}">Assigned Inquiries</a>
+            </nav>
+        </details>
+
+        <form th:action="@{/logout}" method="post">
+            <button type="submit">LOGOUT</button>
+        </form>
+    </div>
+</header>
+
+<section class="hero">
+    <p>COOKIEGRAM ORDER-TAKING TEAM</p>
+    <h1>Making Orders<br><span>Sweeter.</span></h1>
+    <p class="hero-text">
+        Manage customer orders, coordinate pickups, monitor payments
+        and assist customers throughout their CookieGram experience.
+    </p>
+</section>
+
+<main class="orders">
+
+    <div class="section-heading">
+        <div>
+            <p>01 / STAFF DASHBOARD</p>
+            <h2>Welcome, Order Staff.</h2>
+        </div>
+    </div>
+
+    <div class="summary-grid">
+        <div class="summary-card">
+            <span>TOTAL ORDERS</span>
+            <strong>—</strong>
+        </div>
+
+        <div class="summary-card">
+            <span>NEW ORDERS</span>
+            <strong>—</strong>
+        </div>
+
+        <div class="summary-card">
+            <span>UPCOMING ORDERS</span>
+            <strong>—</strong>
+        </div>
+
+        <div class="summary-card">
+            <span>PICKUP ORDERS</span>
+            <strong>—</strong>
+        </div>
+
+        <div class="summary-card">
+            <span>DELIVERY ORDERS</span>
+            <strong>—</strong>
+        </div>
+
+        <div class="summary-card">
+            <span>PENDING PAYMENTS</span>
+            <strong id="pendingPayments">—</strong>
+        </div>
+
+        <div class="summary-card">
+            <span>MODIFIED ORDERS</span>
+            <strong>—</strong>
+        </div>
+
+        <div class="summary-card">
+            <span>CANCELLED ORDERS</span>
+            <strong>—</strong>
+        </div>
+
+        <div class="summary-card">
+            <span>ASSIGNED INQUIRIES</span>
+            <strong id="inquiryCount">—</strong>
+        </div>
+    </div>
+
+    <section class="panel">
+        <h2>Notifications and Updates</h2>
+        <div class="notice" role="status">
+            Live order notifications are currently unavailable.
+        </div>
+    </section>
+
+    <div class="section-heading">
+        <div>
+            <p>02 / QUICK ACCESS</p>
+            <h2>Manage Your Work.</h2>
+        </div>
+    </div>
+
+    <div class="quick-grid">
+
+        <article class="quick-card">
+            <h3>Order Management</h3>
+            <p>View customer orders, order details and current order statuses.</p>
+            <a class="primary-button" th:href="@{/order-taking/orders}">
+                MANAGE ORDERS →
+            </a>
+        </article>
+
+        <article class="quick-card">
+            <h3>Create Customer Order</h3>
+            <p>Assist registered and guest customers with placing new orders.</p>
+            <a class="primary-button" href="/order-taking/orders#create-order">
+                CREATE ORDER →
+            </a>
+        </article>
+
+        <article class="quick-card">
+            <h3>Changes and Cancellations</h3>
+            <p>Review order modifications, cancellation requests and applicable policies.</p>
+            <a class="primary-button" href="/order-taking/orders#changes">
+                VIEW REQUESTS →
+            </a>
+        </article>
+
+        <article class="quick-card">
+            <h3>Payment Status</h3>
+            <p>View payment and refund statuses for customer orders.</p>
+            <a class="primary-button" th:href="@{/order-taking/payment-status}">
+                VIEW PAYMENTS →
+            </a>
+        </article>
+
+        <article class="quick-card">
+            <h3>Pickup Management</h3>
+            <p>Verify pickup orders and coordinate customer collection.</p>
+            <a class="primary-button" href="/order-taking/payment-status#pickup">
+                MANAGE PICKUPS →
+            </a>
+        </article>
+
+        <article class="quick-card">
+            <h3>Product Availability</h3>
+            <p>Check product availability before assisting customers.</p>
+            <a class="primary-button" href="/order-taking/orders#products">
+                VIEW PRODUCTS →
+            </a>
+        </article>
+
+        <article class="quick-card">
+            <h3>Bulk Orders</h3>
+            <p>View bulk order information and customer requests.</p>
+            <a class="primary-button" href="/order-taking/orders#bulk-orders">
+                VIEW BULK ORDERS →
+            </a>
+        </article>
+
+        <article class="quick-card">
+            <h3>Assigned Inquiries</h3>
+            <p>Respond to assigned customer questions and follow-up requests.</p>
+            <a class="primary-button" th:href="@{/order-taking/inquiries}">
+                VIEW INQUIRIES →
+            </a>
+        </article>
+
+    </div>
+
+</main>
+
+<footer>
+    <strong>CookieGram</strong>
+    <span>ORDER-TAKING STAFF MANAGEMENT</span>
+</footer>
+
+<script>
+    async function loadSummary(url, elementId, filter) {
+        const element = document.getElementById(elementId);
+
+        try {
+            const response = await fetch(url, {
+                headers: {"Accept": "application/json"}
+            });
+
+            if (!response.ok) {
+                throw new Error("Unable to load records");
+            }
+
+            const records = await response.json();
+
+            if (!Array.isArray(records)) {
+                throw new Error("Invalid response");
+            }
+
+            element.textContent = records.filter(filter).length;
+
+        } catch (error) {
+            element.textContent = "—";
+        }
+    }
+
+    loadSummary(
+        "/staff/api/payment-status",
+        "pendingPayments",
+        record => String(record.paymentStatus).toLowerCase() === "payment pending"
+    );
+
+    loadSummary(
+        "/staff/api/inquiries",
+        "inquiryCount",
+        record => true
+    );
+</script>
+
+</body>
+</html>

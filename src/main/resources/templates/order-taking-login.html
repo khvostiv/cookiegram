@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order-Taking Staff Login | CookieGram</title>
+    <link rel="stylesheet" th:href="@{/css/baker-login.css}" href="/css/baker-login.css">
+</head>
+<body class="baker-login-page">
+
+<header class="baker-login-header">
+    <div class="header-inner">
+        <a class="logo" th:href="@{/}" href="/">CookieGram</a>
+        <span class="role">ORDER-TAKING STAFF PORTAL</span>
+        <a class="home-link" th:href="@{/}" href="/">HOME</a>
+    </div>
+</header>
+
+<main class="baker-login-main">
+
+    <section class="login-intro">
+
+        <p class="eyebrow">COOKIEGRAM TEAM</p>
+
+        <h1>
+            Order Staff
+            <span>Access.</span>
+        </h1>
+
+        <p class="intro-text">
+            Sign in to manage customer orders, monitor order changes
+            and cancellations, view payment statuses, coordinate pickups
+            and respond to assigned customer inquiries.
+        </p>
+
+        <div class="access-note">
+            <span>01</span>
+            <p>Authorized CookieGram Order-Taking Staff access only.</p>
+        </div>
+
+    </section>
+
+    <section class="login-card">
+
+        <div class="card-heading">
+            <p>ORDER-TAKING STAFF LOGIN</p>
+            <h2>Welcome back.</h2>
+            <span>Enter your Order-Taking Staff account information to continue.</span>
+        </div>
+
+        <div class="message success" th:if="${param.logout}">
+            You have been logged out successfully.
+        </div>
+
+        <div class="message error" th:if="${param.error}">
+            Invalid email or password, or inactive account. Please try again.
+        </div>
+
+        <form class="login-form"
+              th:action="@{/login}"
+              action="/login"
+              method="post">
+
+            <div class="field">
+
+                <label for="username">EMAIL / USERNAME</label>
+
+                <input id="username"
+                       name="username"
+                       type="text"
+                       placeholder="Enter Order-Taking Staff email"
+                       autocomplete="username"
+                       required>
+
+            </div>
+
+            <div class="field">
+
+                <div class="password-heading">
+
+                    <label for="password">PASSWORD</label>
+
+                    <a th:href="@{/forgot-password}"
+                       href="/forgot-password">
+                        FORGOT PASSWORD?
+                    </a>
+
+                </div>
+
+                <input id="password"
+                       name="password"
+                       type="password"
+                       placeholder="Enter password"
+                       autocomplete="current-password"
+                       required>
+
+            </div>
+
+            <button class="login-button" type="submit">
+                <span>LOGIN</span>
+                <span>→</span>
+            </button>
+
+        </form>
+
+        <div class="back-home">
+            <a th:href="@{/}" href="/">← BACK HOME</a>
+        </div>
+
+    </section>
+
+</main>
+
+<footer class="baker-login-footer">
+
+    <div>
+        <strong>CookieGram</strong>
+        <span>ORDER-TAKING STAFF PORTAL</span>
+    </div>
+
+    <p>CUSTOMER ORDER MANAGEMENT</p>
+
+</footer>
+
+</body>
+</html>

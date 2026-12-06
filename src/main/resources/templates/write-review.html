@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Write a Review | CookieGram</title>
+    <link rel="stylesheet" href="/css/customer.css">
+    <link rel="stylesheet" href="/css/customer-support.css">
+</head>
+<body class="customer-page support-page">
+
+<header class="site-header">
+    <div class="header-inner">
+        <a class="cookiegram-logo" href="/">CookieGram</a>
+        <nav class="main-navigation">
+            <a href="/">HOME</a>
+            <a href="/products">SHOP</a>
+            <a class="active" href="/reviews">REVIEWS</a>
+            <a href="/faq">FAQ</a>
+        </nav>
+    </div>
+</header>
+
+<section class="support-hero">
+    <p class="support-label">WE VALUE YOUR FEEDBACK</p>
+    <h1>Tell us about your <span>sweet moment.</span></h1>
+    <p>Share your experience and help us make every CookieGram even better.</p>
+</section>
+
+<main class="support-container">
+
+    <div class="support-form">
+
+        <section class="support-panel" id="reviewEditor">
+
+            <h2>Share Your Experience</h2>
+
+            <form id="reviewForm">
+
+                <div class="support-field">
+                    <label for="orderNumber">Order Number *</label>
+                    <input id="orderNumber" required
+                           placeholder="Enter your order number">
+                </div>
+
+                <div class="support-field">
+                    <label for="email">Order Email Address *</label>
+                    <input type="email" id="email" required
+                           autocomplete="email">
+                    <small>Your email will not appear in your public review.</small>
+                </div>
+
+                <div class="support-field">
+                    <label for="displayName">Public Display Name *</label>
+                    <input id="displayName" maxlength="50"
+                           placeholder="Name shown with your review" required>
+                </div>
+
+                <fieldset class="support-rating">
+                    <legend>How was your CookieGram? *</legend>
+
+                    <label><input type="radio" name="rating" value="1" required> 1 ★</label>
+                    <label><input type="radio" name="rating" value="2"> 2 ★</label>
+                    <label><input type="radio" name="rating" value="3"> 3 ★</label>
+                    <label><input type="radio" name="rating" value="4"> 4 ★</label>
+                    <label><input type="radio" name="rating" value="5"> 5 ★</label>
+                </fieldset>
+
+                <div class="support-field">
+                    <label for="feedback">Your Review *</label>
+                    <textarea id="feedback" maxlength="2000"
+                              placeholder="Tell us what you loved or how we can improve..."
+                              required></textarea>
+                    <small id="characterCount">0 / 2000 characters</small>
+                </div>
+
+                <div class="support-field">
+                    <label for="photos">Add Photos (Optional)</label>
+                    <input type="file" id="photos"
+                           accept="image/jpeg,image/png,image/webp"
+                           multiple>
+                    <small>Up to 3 photos, maximum 5 MB each.</small>
+                </div>
+
+                <div id="photoPreview" class="support-grid"></div>
+
+                <div id="formNotice" class="support-notice"
+                     role="alert" hidden></div>
+
+                <div class="support-actions">
+                    <button type="submit" class="support-button">
+                        PREVIEW REVIEW →
+                    </button>
+                    <a class="support-secondary" href="/reviews">CANCEL</a>
+                </div>
+
+            </form>
+
+        </section>
+
+        <section class="support-panel" id="reviewPreview" hidden>
+
+            <h2>Review Preview</h2>
+
+            <p class="support-stars" id="previewRating"></p>
+            <h3 id="previewName"></h3>
+            <p id="previewFeedback" style="white-space:pre-wrap"></p>
+
+            <div id="previewPhotos" class="support-grid"></div>
+
+            <div class="support-notice">
+                Your order must be verified before your review can be submitted.
+                Only eligible completed purchases can be reviewed.
+            </div>
+
+            <div class="support-actions">
+                <button class="support-secondary" id="editReview">
+                    ← EDIT REVIEW
+                </button>
+                <button class="support-button" id="submitReview" disabled>
+                    SUBMIT REVIEW
+                </button>
+            </div>
+
+        </section>
+
+    </div>
+
+</main>
+
+<footer class="customer-footer">
+    <div>
+        <strong>CookieGram</strong>
+        <span>Personalized cookies for special moments.</span>
+    </div>
+    <p>Your feedback makes us better.</p>
+</footer>
+
+<script>
+    const el = id => document.getElementById(id);
+    let photoUrls = [];
+
+    const params = new URLSearchParams(location.search);
+    el("orderNumber").value = params.get("orderNumber") || "";
+
+    if (params.has("reviewId")) {
+        el("reviewEditor").querySelector("h2").textContent =
+            "Edit Your Review";
+    }
+
+    function showNotice(message) {
+        el("formNotice").textContent = message;
+        el("formNotice").hidden = !message;
+    }
+
+    function renderPhotos(container) {
+        container.replaceChildren();
+
+        photoUrls.forEach(url => {
+            const image = document.createElement("img");
+            image.src = url;
+            image.alt = "Selected review photo";
+            image.className = "support-product-image";
+            container.appendChild(image);
+        });
+    }
+
+    el("feedback").addEventListener("input", () => {
+        el("characterCount").textContent =
+            el("feedback").value.length + " / 2000 characters";
+    });
+
+    el("photos").addEventListener("change", () => {
+        photoUrls.forEach(url => URL.revokeObjectURL(url));
+        photoUrls = [];
+
+        const files = [...el("photos").files];
+
+        const valid = files.length <= 3 &&
+            files.every(file =>
+                ["image/jpeg", "image/png", "image/webp"].includes(file.type)
+                && file.size <= 5 * 1024 * 1024
+            );
+
+        if (!valid) {
+            el("photos").value = "";
+            showNotice("Please select up to 3 supported photos under 5 MB each.");
+        } else {
+            photoUrls = files.map(file => URL.createObjectURL(file));
+            showNotice("");
+        }
+
+        renderPhotos(el("photoPreview"));
+    });
+
+    el("reviewForm").addEventListener("submit", event => {
+        event.preventDefault();
+
+        const rating =
+            document.querySelector('input[name="rating"]:checked');
+
+        if (!rating || !el("feedback").value.trim() ||
+            !el("displayName").value.trim() ||
+            !el("orderNumber").value.trim()) {
+
+            showNotice("Please complete all required fields.");
+            return;
+        }
+
+        el("previewRating").textContent =
+            "★".repeat(Number(rating.value)) +
+            "☆".repeat(5 - Number(rating.value));
+
+        el("previewName").textContent =
+            el("displayName").value.trim();
+
+        el("previewFeedback").textContent =
+            el("feedback").value.trim();
+
+        renderPhotos(el("previewPhotos"));
+
+        el("reviewEditor").hidden = true;
+        el("reviewPreview").hidden = false;
+        el("reviewPreview").scrollIntoView({behavior: "smooth"});
+    });
+
+    el("editReview").addEventListener("click", () => {
+        el("reviewPreview").hidden = true;
+        el("reviewEditor").hidden = false;
+        el("reviewEditor").scrollIntoView({behavior: "smooth"});
+    });
+</script>
+
+</body>
+</html>

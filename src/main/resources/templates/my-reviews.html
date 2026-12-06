@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Reviews | CookieGram</title>
+    <link rel="stylesheet" href="/css/customer.css">
+    <link rel="stylesheet" href="/css/customer-support.css">
+</head>
+<body class="customer-page support-page">
+
+<header class="site-header">
+    <div class="header-inner">
+        <a class="cookiegram-logo" href="/">CookieGram</a>
+        <nav class="main-navigation">
+            <a href="/">HOME</a>
+            <a href="/products">SHOP</a>
+            <a class="active" href="/reviews">REVIEWS</a>
+            <a href="/customer">MY COOKIEGRAM</a>
+            <a href="/faq">FAQ</a>
+        </nav>
+    </div>
+</header>
+
+<section class="support-hero">
+    <p class="support-label">YOUR COOKIEGRAM EXPERIENCES</p>
+    <h1>My <span>Reviews.</span></h1>
+    <p>Manage your feedback and stay connected with our team.</p>
+</section>
+
+<main class="support-container">
+
+    <section class="support-panel">
+
+        <h2>Your Reviews</h2>
+
+        <div class="support-actions">
+            <a class="support-button" href="/write-review">
+                WRITE A REVIEW →
+            </a>
+            <a class="support-secondary" href="/customer/orders">
+                MY ORDERS
+            </a>
+        </div>
+
+        <div class="support-notice" role="status">
+            Personal review records are currently unavailable.
+            Your reviews will appear here after account or guest verification.
+        </div>
+
+        <div id="myReviewList" class="support-grid"></div>
+
+        <template id="reviewTemplate">
+            <article class="support-card">
+                <p class="support-stars" data-field="rating"></p>
+                <h3 data-field="product"></h3>
+                <p data-field="feedback"></p>
+                <p data-field="date"></p>
+                <span class="support-status" data-field="status"></span>
+
+                <div class="support-notice" data-field="reply" hidden></div>
+
+                <div class="support-actions">
+                    <a class="support-secondary" data-action="edit">
+                        EDIT REVIEW
+                    </a>
+                    <button class="support-secondary"
+                            data-action="remove" type="button">
+                        REMOVE REVIEW
+                    </button>
+                </div>
+            </article>
+        </template>
+
+    </section>
+
+    <section class="support-highlight">
+        <h2>Need help with a previous experience?</h2>
+        <p>You can contact our team privately to discuss your order or follow up on a concern.</p>
+
+        <div class="support-actions">
+            <a class="support-button" href="/ask-question">
+                CONTACT OUR TEAM
+            </a>
+            <a class="support-secondary" href="/track-inquiry">
+                TRACK MY INQUIRY
+            </a>
+        </div>
+    </section>
+
+    <section class="support-panel">
+        <h2>Ordered as a Guest?</h2>
+        <p>Use your original order information to verify your purchase and access your feedback.</p>
+        <a class="support-secondary" href="/write-review">
+            FIND MY PURCHASE →
+        </a>
+    </section>
+
+</main>
+
+<dialog id="removeDialog"
+        style="border:2px solid #38284d;border-radius:12px;padding:30px;max-width:450px">
+
+    <h2>Remove Your Review?</h2>
+    <p>Are you sure you want to remove this review?</p>
+
+    <div class="support-actions">
+        <button class="support-secondary"
+                onclick="document.getElementById('removeDialog').close()">
+            KEEP REVIEW
+        </button>
+        <button class="support-button" disabled>
+            CONFIRM REMOVE
+        </button>
+    </div>
+
+</dialog>
+
+<footer class="customer-footer">
+    <div>
+        <strong>CookieGram</strong>
+        <span>Personalized cookies for special moments.</span>
+    </div>
+    <p>Every experience matters.</p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Order Management | CookieGram</title>
+    <link rel="stylesheet" th:href="@{/css/staff-dashboard.css}">
+</head>
+<body>
+
+<header class="baker-header">
+    <a class="logo" th:href="@{/order-taking}">CookieGram</a>
+    <span>ORDER-TAKING STAFF PORTAL</span>
+
+    <div class="header-actions">
+        <details class="staff-menu">
+            <summary>☰ MENU</summary>
+            <nav>
+                <a th:href="@{/order-taking}">Dashboard</a>
+                <a href="#orders">Order Management</a>
+                <a href="#create-order">Create Customer Order</a>
+                <a href="#changes">Changes and Cancellations</a>
+                <a th:href="@{/order-taking/payment-status}">Payment Status</a>
+                <a href="/order-taking/payment-status#pickup">Pickup Management</a>
+                <a href="#products">Product Availability</a>
+                <a href="#bulk-orders">Bulk Orders</a>
+                <a th:href="@{/order-taking/inquiries}">Assigned Inquiries</a>
+            </nav>
+        </details>
+
+        <form th:action="@{/logout}" method="post">
+            <button type="submit">LOGOUT</button>
+        </form>
+    </div>
+</header>
+
+<section class="hero">
+    <p>COOKIEGRAM ORDER-TAKING TEAM</p>
+    <h1>Manage<br><span>Orders.</span></h1>
+    <p class="hero-text">
+        View customer orders, assist customers with order requests
+        and coordinate order fulfilment.
+    </p>
+</section>
+
+<main class="orders">
+
+    <div class="actions" style="margin:0 0 30px">
+        <a class="secondary-button" th:href="@{/order-taking}">
+            ← BACK TO DASHBOARD
+        </a>
+    </div>
+
+    <section id="orders">
+
+        <div class="section-heading">
+            <div>
+                <p>01 / CUSTOMER ORDERS</p>
+                <h2>Order Management.</h2>
+            </div>
+            <div class="total-box">
+                <span>MATCHING ORDERS</span>
+                <strong>—</strong>
+            </div>
+        </div>
+
+        <form class="tools">
+
+            <div class="field">
+                <label for="search">SEARCH ORDERS</label>
+                <input id="search" type="search"
+                       placeholder="Order number, name or email" disabled>
+            </div>
+
+            <div class="field">
+                <label for="customerType">CUSTOMER TYPE</label>
+                <select id="customerType" disabled>
+                    <option>All Customers</option>
+                    <option>Registered</option>
+                    <option>Guest</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="orderType">ORDER TYPE</label>
+                <select id="orderType" disabled>
+                    <option>All Orders</option>
+                    <option>Standard</option>
+                    <option>Gift</option>
+                    <option>Bulk</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="method">ORDER METHOD</label>
+                <select id="method" disabled>
+                    <option>All Methods</option>
+                    <option>Pickup</option>
+                    <option>GTA Delivery</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="status">ORDER STATUS</label>
+                <select id="status" disabled>
+                    <option>All Statuses</option>
+                    <option>Order Placed</option>
+                    <option>Awaiting Payment</option>
+                    <option>Pending</option>
+                    <option>Preparing</option>
+                    <option>Ready</option>
+                    <option>Out for Delivery</option>
+                    <option>Completed</option>
+                    <option>Cancelled</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="requiredDate">REQUIRED DATE</label>
+                <input id="requiredDate" type="date" disabled>
+            </div>
+
+            <div class="field">
+                <label for="sort">SORT BY</label>
+                <select id="sort" disabled>
+                    <option>Newest Orders</option>
+                    <option>Oldest Orders</option>
+                    <option>Required Date</option>
+                    <option>Customer Name</option>
+                </select>
+            </div>
+
+            <button class="primary-button" type="button" disabled>
+                FILTER
+            </button>
+
+            <button class="secondary-button" type="reset">
+                CLEAR
+            </button>
+
+        </form>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ORDER #</th>
+                        <th>CUSTOMER</th>
+                        <th>ORDER TYPE</th>
+                        <th>METHOD</th>
+                        <th>REQUIRED DATE</th>
+                        <th>ORDER STATUS</th>
+                        <th>PAYMENT STATUS</th>
+                        <th>ACTION</th>
+                    </tr>
+                </thead>
+                <tbody id="orderTable">
+                    <tr>
+                        <td colspan="8" class="empty-state">
+                            Customer order records are currently unavailable.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+    <section class="panel" style="margin-top:35px" id="order-details">
+
+        <h2>Selected Order Details</h2>
+
+        <div class="notice">
+            Select an available customer order to view its details.
+        </div>
+
+        <div class="details-grid">
+            <div class="detail-item">
+                <span>ORDER NUMBER</span>
+                <strong id="detailOrderNumber">—</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>CUSTOMER NAME</span>
+                <strong id="detailCustomerName">—</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>CUSTOMER EMAIL</span>
+                <strong id="detailEmail">—</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>CONTACT NUMBER</span>
+                <strong id="detailPhone">—</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>CUSTOMER TYPE</span>
+                <strong id="detailCustomerType">—</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>RECIPIENT NAME</span>
+                <strong id="detailRecipient">—</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>RECIPIENT CONTACT</span>
+                <strong id="detailRecipientPhone">—</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>PRODUCT</span>
+                <strong id="detailProduct">—</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>QUANTITY</span>
+                <strong id="detailQuantity">—</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>ICING COLOUR</span>
+                <strong id="detailIcing">—</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>PERSONALIZED MESSAGE</span>
+                <strong id="detailMessage">—</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>ORDER METHOD</span>
+                <strong id="detailMethod">—</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>DELIVERY ADDRESS</span>
+                <strong id="detailAddress">—</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>ORDER PLACED DATE</span>
+                <strong id="detailPlacedDate">—</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>REQUIRED DATE AND TIME</span>
+                <strong id="detailRequiredDate">—</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>ORDER STATUS</span>
+                <strong id="detailStatus">—</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>PAYMENT STATUS</span>
+                <strong id="detailPayment">—</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>ORDER TOTAL</span>
+                <strong id="detailTotal">—</strong>
+            </div>
+        </div>
+
+        <div class="actions">
+            <a class="primary-button" th:href="@{/order-taking/payment-status}">
+                VIEW PAYMENT STATUS →
+            </a>
+
+            <button class="secondary-button" type="button" disabled>
+                REQUEST OWNER ASSISTANCE
+            </button>
+        </div>
+
+    </section>
+
+    <section class="panel" id="create-order">
+
+        <h2>Create Customer Order</h2>
+
+        <p>
+            Assist a customer with product selection, customization,
+            pickup or delivery information and payment.
+        </p>
+
+        <div class="details-grid">
+            <div class="detail-item">
+                <span>CUSTOMER TYPE</span>
+                <div class="field">
+                    <select id="newCustomerType">
+                        <option value="">Select customer type</option>
+                        <option>Registered Customer</option>
+                        <option>Guest Customer</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="detail-item">
+                <span>ORDER METHOD</span>
+                <div class="field">
+                    <select id="newOrderMethod">
+                        <option value="">Select order method</option>
+                        <option>Pickup</option>
+                        <option>GTA Delivery</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="detail-item">
+                <span>GIFT ORDER</span>
+                <div class="field">
+                    <select id="newGiftOrder">
+                        <option>No</option>
+                        <option>Yes</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button class="primary-button" type="button" disabled>
+                CONTINUE TO PRODUCT SELECTION →
+            </button>
+        </div>
+
+    </section>
+
+    <section class="panel" id="changes">
+
+        <h2>Order Changes and Cancellations</h2>
+
+        <div class="notice">
+            Order changes and cancellations must be requested at least
+            24 hours before the scheduled pickup or delivery.
+            Eligible cancellations receive a full refund, including
+            applicable taxes and delivery fees.
+        </div>
+
+        <div class="details-grid">
+            <div class="detail-item">
+                <span>CHANGE ELIGIBILITY</span>
+                <strong>—</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>CANCELLATION ELIGIBILITY</span>
+                <strong>—</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>CANCELLATION REASON</span>
+                <strong>—</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>CANCELLATION DATE</span>
+                <strong>—</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>REFUND STATUS</span>
+                <strong>—</strong>
+            </div>
+        </div>
+
+        <h3>Order Change History</h3>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>DATE</th>
+                        <th>CHANGED FIELD</th>
+                        <th>ORIGINAL VALUE</th>
+                        <th>UPDATED VALUE</th>
+                        <th>STATUS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="5" class="empty-state">
+                            Order change history is currently unavailable.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="actions">
+            <button class="primary-button" type="button" disabled>
+                ASSIST ORDER CHANGE
+            </button>
+
+            <button class="secondary-button" type="button" disabled>
+                ASSIST CANCELLATION
+            </button>
+
+            <button class="secondary-button" type="button" disabled>
+                REQUEST OWNER ASSISTANCE
+            </button>
+        </div>
+
+    </section>
+
+    <section class="panel" id="products">
+
+        <h2>Product Availability</h2>
+
+        <div class="tools">
+            <div class="field">
+                <label for="productSearch">SEARCH PRODUCTS</label>
+                <input id="productSearch" type="search" disabled>
+            </div>
+
+            <div class="field">
+                <label for="availability">AVAILABILITY</label>
+                <select id="availability" disabled>
+                    <option>All Products</option>
+                    <option>Available</option>
+                    <option>Unavailable</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>PRODUCT</th>
+                        <th>CATEGORY</th>
+                        <th>PRICE</th>
+                        <th>AVAILABILITY</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="4" class="empty-state">
+                            Product availability information is currently unavailable.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+    <section class="panel" id="bulk-orders">
+
+        <h2>Bulk Orders</h2>
+
+        <div class="tools">
+            <div class="field">
+                <label for="bulkSearch">SEARCH BULK ORDERS</label>
+                <input id="bulkSearch" type="search" disabled>
+            </div>
+
+            <div class="field">
+                <label for="bulkStatus">STATUS</label>
+                <select id="bulkStatus" disabled>
+                    <option>All Statuses</option>
+                    <option>Pending</option>
+                    <option>Under Review</option>
+                    <option>Adjustments Requested</option>
+                    <option>Confirmed</option>
+                    <option>Declined</option>
+                    <option>Cancelled</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ORDER #</th>
+                        <th>CUSTOMER</th>
+                        <th>QUANTITY</th>
+                        <th>REQUIRED DATE</th>
+                        <th>STATUS</th>
+                        <th>ACTION</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="6" class="empty-state">
+                            Bulk order information is currently unavailable.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    <strong>CookieGram</strong>
+    <span>ORDER-TAKING STAFF MANAGEMENT</span>
+</footer>
+
+</body>
+</html>

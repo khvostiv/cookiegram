@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track My Inquiry | CookieGram</title>
+    <link rel="stylesheet" href="/css/customer.css">
+    <link rel="stylesheet" href="/css/customer-support.css">
+</head>
+<body class="customer-page support-page">
+
+<header class="site-header">
+    <div class="header-inner">
+        <a class="cookiegram-logo" href="/">CookieGram</a>
+        <nav class="main-navigation">
+            <a href="/">HOME</a>
+            <a href="/products">SHOP</a>
+            <a href="/reviews">REVIEWS</a>
+            <a class="active" href="/faq">FAQ</a>
+        </nav>
+    </div>
+</header>
+
+<section class="support-hero">
+    <p class="support-label">STAY CONNECTED</p>
+    <h1>Track your <span>Inquiry.</span></h1>
+    <p>Check your inquiry status, view responses and stay connected with our team.</p>
+</section>
+
+<main class="support-container">
+
+    <div class="support-form">
+
+        <section class="support-panel">
+
+            <h2>Find Your Inquiry</h2>
+
+            <form id="trackingForm">
+
+                <div class="support-field">
+                    <label for="reference">Inquiry Reference Number *</label>
+                    <input id="reference"
+                           placeholder="Enter your inquiry reference"
+                           required>
+                </div>
+
+                <div class="support-field">
+                    <label for="email">Email Address *</label>
+                    <input id="email" type="email"
+                           autocomplete="email"
+                           placeholder="Email used for your inquiry"
+                           required>
+                </div>
+
+                <button class="support-button" type="submit">
+                    FIND MY INQUIRY →
+                </button>
+
+            </form>
+
+            <div class="support-notice" id="trackingNotice"
+                 role="status" hidden></div>
+
+            <p>For your privacy, verification is required before inquiry details can be displayed.</p>
+
+        </section>
+
+        <section class="support-panel">
+
+            <h2>My Inquiry History</h2>
+
+            <p>Registered customers can access their previous inquiries after signing in.</p>
+
+            <a class="support-secondary" href="/customer">
+                MY COOKIEGRAM →
+            </a>
+
+            <div id="inquiryHistory"></div>
+
+        </section>
+
+        <section class="support-panel" id="inquiryDetails" hidden>
+
+            <h2 id="inquirySubject">Inquiry Details</h2>
+
+            <span class="support-status" id="inquiryStatus"></span>
+
+            <p><strong>Reference:</strong> <span id="detailReference"></span></p>
+            <p><strong>Category:</strong> <span id="detailCategory"></span></p>
+            <p><strong>Submitted:</strong> <span id="detailDate"></span></p>
+
+            <h3>Your Original Message</h3>
+            <p id="originalMessage"></p>
+
+            <h3>Attachments</h3>
+            <div id="originalAttachments"></div>
+
+            <h3>Conversation</h3>
+            <div id="conversation"></div>
+
+            <form id="followUpForm">
+
+                <div class="support-field">
+                    <label for="followUp">Add a Follow-Up Message</label>
+                    <textarea id="followUp" maxlength="3000"
+                              placeholder="Write your reply..."
+                              required></textarea>
+                </div>
+
+                <div class="support-field">
+                    <label for="photos">Add Photos (Optional)</label>
+                    <input type="file" id="photos"
+                           accept="image/jpeg,image/png,image/webp"
+                           multiple>
+                </div>
+
+                <div class="support-actions">
+                    <button class="support-button" type="submit" disabled>
+                        SEND REPLY
+                    </button>
+                    <button class="support-secondary" type="button" disabled>
+                        MARK AS RESOLVED
+                    </button>
+                    <button class="support-secondary" type="button" disabled>
+                        REOPEN INQUIRY
+                    </button>
+                </div>
+
+            </form>
+
+        </section>
+
+        <section class="support-highlight">
+
+            <h2>Need something else?</h2>
+
+            <div class="support-actions">
+                <a class="support-button" href="/ask-question">
+                    ASK A NEW QUESTION
+                </a>
+                <a class="support-secondary" href="/faq">
+                    VIEW FAQs
+                </a>
+            </div>
+
+        </section>
+
+    </div>
+
+</main>
+
+<footer class="customer-footer">
+    <div>
+        <strong>CookieGram</strong>
+        <span>Personalized cookies for special moments.</span>
+    </div>
+    <p>Your experience matters to us.</p>
+</footer>
+
+<script>
+    const el = id => document.getElementById(id);
+
+    el("reference").value =
+        new URLSearchParams(location.search).get("reference") || "";
+
+    el("trackingForm").addEventListener("submit", event => {
+        event.preventDefault();
+
+        el("trackingNotice").hidden = false;
+
+        if (!el("reference").value.trim()) {
+            el("trackingNotice").textContent =
+                "Please enter your inquiry reference number.";
+            return;
+        }
+
+        el("trackingNotice").textContent =
+            "Inquiry verification is temporarily unavailable. Please try again later.";
+    });
+
+    el("followUpForm").addEventListener("submit", event => {
+        event.preventDefault();
+    });
+</script>
+
+</body>
+</html>

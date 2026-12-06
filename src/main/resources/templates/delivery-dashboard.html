@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delivery Dashboard | CookieGram</title>
+    <link rel="stylesheet" th:href="@{/css/staff-dashboard.css}">
+</head>
+<body>
+
+<header class="baker-header">
+    <a class="logo" th:href="@{/delivery}">CookieGram</a>
+    <span>DELIVERY STAFF PORTAL</span>
+
+    <div class="header-actions">
+        <details class="staff-menu">
+            <summary>☰ MENU</summary>
+            <nav>
+                <a th:href="@{/delivery}">Dashboard</a>
+                <a href="#assigned-orders">Assigned Deliveries</a>
+                <a href="#delivery-history">Delivery History</a>
+                <a th:href="@{/delivery/inquiries}">Assigned Inquiries</a>
+            </nav>
+        </details>
+
+        <form th:action="@{/logout}" method="post">
+            <button type="submit">LOGOUT</button>
+        </form>
+    </div>
+</header>
+
+<section class="hero">
+    <p>COOKIEGRAM DELIVERY TEAM</p>
+    <h1>Delivering<br><span>Happiness.</span></h1>
+    <p class="hero-text">
+        View your assigned deliveries, organize upcoming orders,
+        access recipient information and manage delivery progress.
+    </p>
+</section>
+
+<main class="orders">
+
+    <div class="section-heading">
+        <div>
+            <p>01 / DELIVERY DASHBOARD</p>
+            <h2>Welcome, Delivery Staff.</h2>
+        </div>
+    </div>
+
+    <div class="summary-grid">
+        <div class="summary-card">
+            <span>UPCOMING DELIVERIES</span>
+            <strong>—</strong>
+        </div>
+
+        <div class="summary-card">
+            <span>READY FOR DELIVERY</span>
+            <strong>—</strong>
+        </div>
+
+        <div class="summary-card">
+            <span>OUT FOR DELIVERY</span>
+            <strong>—</strong>
+        </div>
+
+        <div class="summary-card">
+            <span>DELIVERED</span>
+            <strong>—</strong>
+        </div>
+
+        <div class="summary-card">
+            <span>UNSUCCESSFUL</span>
+            <strong>—</strong>
+        </div>
+
+        <div class="summary-card">
+            <span>ASSIGNED INQUIRIES</span>
+            <strong id="inquiryCount">—</strong>
+        </div>
+    </div>
+
+    <div class="quick-grid">
+        <article class="quick-card">
+            <h3>Assigned Deliveries</h3>
+            <p>View upcoming deliveries assigned to your account.</p>
+            <a class="primary-button" href="#assigned-orders">
+                VIEW DELIVERIES →
+            </a>
+        </article>
+
+        <article class="quick-card">
+            <h3>Delivery History</h3>
+            <p>Review completed and unsuccessful deliveries.</p>
+            <a class="primary-button" href="#delivery-history">
+                VIEW HISTORY →
+            </a>
+        </article>
+
+        <article class="quick-card">
+            <h3>Assigned Inquiries</h3>
+            <p>View customer inquiries assigned to you.</p>
+            <a class="primary-button" th:href="@{/delivery/inquiries}">
+                VIEW INQUIRIES →
+            </a>
+        </article>
+    </div>
+
+    <section id="assigned-orders">
+
+        <div class="section-heading">
+            <div>
+                <p>02 / DELIVERY QUEUE</p>
+                <h2>Assigned Deliveries.</h2>
+            </div>
+        </div>
+
+        <div class="notice" role="status">
+            Assigned delivery information is currently unavailable.
+            Delivery records require backend integration.
+        </div>
+
+        <form class="tools" id="deliveryFilters">
+
+            <div class="field">
+                <label for="search">SEARCH DELIVERY</label>
+                <input id="search" type="search"
+                       placeholder="Order, recipient or postal code" disabled>
+            </div>
+
+            <div class="field">
+                <label for="city">CITY</label>
+                <select id="city" disabled>
+                    <option value="">All Cities</option>
+                    <option>Mississauga</option>
+                    <option>Toronto</option>
+                    <option>Oakville</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="date">DELIVERY DATE</label>
+                <input id="date" type="date" disabled>
+            </div>
+
+            <div class="field">
+                <label for="status">STATUS</label>
+                <select id="status" disabled>
+                    <option value="">All Statuses</option>
+                    <option>Upcoming</option>
+                    <option>Preparing</option>
+                    <option>Ready</option>
+                    <option>Out for Delivery</option>
+                    <option>Delivered</option>
+                    <option>Unsuccessful</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="sort">SORT BY</label>
+                <select id="sort" disabled>
+                    <option>City and Delivery Time</option>
+                    <option>Earliest Delivery</option>
+                    <option>Latest Delivery</option>
+                    <option>Postal Code</option>
+                </select>
+            </div>
+
+            <button class="primary-button" type="button" disabled>
+                FILTER
+            </button>
+
+            <button class="secondary-button" type="reset">
+                CLEAR
+            </button>
+
+        </form>
+
+        <h3 class="city-heading">Mississauga</h3>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ORDER #</th>
+                        <th>RECIPIENT</th>
+                        <th>DELIVERY ADDRESS</th>
+                        <th>DATE &amp; TIME</th>
+                        <th>STATUS</th>
+                        <th>ACTION</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="6" class="empty-state">
+                            Delivery information unavailable.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h3 class="city-heading">Toronto</h3>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ORDER #</th>
+                        <th>RECIPIENT</th>
+                        <th>DELIVERY ADDRESS</th>
+                        <th>DATE &amp; TIME</th>
+                        <th>STATUS</th>
+                        <th>ACTION</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="6" class="empty-state">
+                            Delivery information unavailable.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h3 class="city-heading">Oakville</h3>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ORDER #</th>
+                        <th>RECIPIENT</th>
+                        <th>DELIVERY ADDRESS</th>
+                        <th>DATE &amp; TIME</th>
+                        <th>STATUS</th>
+                        <th>ACTION</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="6" class="empty-state">
+                            Delivery information unavailable.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+    <section id="delivery-history" style="margin-top:60px">
+
+        <div class="section-heading">
+            <div>
+                <p>03 / DELIVERY RECORDS</p>
+                <h2>Delivery History.</h2>
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ORDER #</th>
+                        <th>RECIPIENT</th>
+                        <th>CITY</th>
+                        <th>DELIVERY DATE</th>
+                        <th>FINAL STATUS</th>
+                        <th>ACTION</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="6" class="empty-state">
+                            Delivery history is currently unavailable.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    <strong>CookieGram</strong>
+    <span>DELIVERY STAFF MANAGEMENT</span>
+</footer>
+
+<script>
+    async function loadInquiryCount() {
+        const count = document.getElementById("inquiryCount");
+
+        try {
+            const response = await fetch("/staff/api/inquiries", {
+                headers: {
+                    "Accept": "application/json"
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error("Unable to load inquiries");
+            }
+
+            const inquiries = await response.json();
+
+            count.textContent = Array.isArray(inquiries)
+                ? inquiries.length
+                : "—";
+
+        } catch (error) {
+            count.textContent = "—";
+        }
+    }
+
+    loadInquiryCount();
+</script>
+
+</body>
+</html>

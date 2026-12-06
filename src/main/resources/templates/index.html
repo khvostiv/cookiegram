@@ -1,98 +1,84 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>CookieGram</title>
-
-    <link rel="stylesheet"
-          th:href="@{/css/index.css}"
-          href="/css/index.css">
+    <link rel="stylesheet" th:href="@{/css/index.css}" href="/css/index.css">
 </head>
-
 <body>
 
 <header class="site-header">
     <div class="header-inner">
-
-        <a class="cookiegram-logo"
-           th:href="@{/}"
-           href="/">
-            CookieGram
-        </a>
+        <a class="cookiegram-logo" th:href="@{/}" href="/">CookieGram</a>
 
         <nav class="main-navigation" aria-label="Main navigation">
-
-            <a class="nav-link active"
-               th:href="@{/}"
-               href="/">
-                HOME
-            </a>
-
-            <a class="nav-link"
-               th:href="@{/login}"
-               href="/login">
-                LOGIN
-            </a>
-
-            <a class="cart-link"
-               th:href="@{/login}"
-               href="/login">
+            <a class="nav-link active" th:href="@{/}" href="/">HOME</a>
+            <a class="nav-link" th:href="@{/products}" href="/products">SHOP</a>
+            <a class="nav-link" th:href="@{/reviews}" href="/reviews">REVIEWS</a>
+            <a class="nav-link" th:href="@{/faq}" href="/faq">FAQ</a>
+            <a class="nav-link" th:href="@{/login}" href="/login">LOGIN</a>
+            <a class="cart-link" th:href="@{/cart}" href="/cart">
                 CART
                 <span class="cart-count">0</span>
             </a>
-
         </nav>
     </div>
 </header>
 
-
 <main>
 
-    <!-- HERO -->
     <section class="main-product-section">
-
         <div class="main-product-inner">
 
             <div class="product-information">
-
-                <p class="product-label">
-                    THE ORIGINAL COOKIEGRAM
-                </p>
+                <p class="product-label">THE ORIGINAL COOKIEGRAM</p>
 
                 <h1>
                     Pizza-Sized
                     <span>Chocolate Chip Cookie</span>
                 </h1>
 
-                <p class="product-price">
-                    $24.99
-                </p>
+                <p class="product-price">$24.99</p>
 
                 <p class="product-message">
                     Personalized with your own icing message.
                 </p>
 
-                <a class="order-button"
-                   th:href="@{/login}"
-                   href="/login">
-                    ORDER NOW
+                <a class="order-button" th:href="@{/products}" href="/products">
+                    BROWSE PRODUCTS
                     <span aria-hidden="true">→</span>
                 </a>
 
-            </div>
+                <p>
+                    <a href="/login" style="color:#38284d;font-weight:bold">
+                        Order the original CookieGram →
+                    </a>
+                </p>
 
+                <form action="/products" method="get"
+                      style="display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;align-items:center">
+
+                    <label for="product-search" style="font-weight:bold;width:100%">
+                        Find your CookieGram
+                    </label>
+
+                    <input id="product-search" name="search" type="search"
+                           placeholder="Search cookies or occasions"
+                           style="padding:12px;border:2px solid #38284d;border-radius:5px;max-width:100%">
+
+                    <button type="submit"
+                            style="padding:12px 18px;background:#38284d;color:white;border:0;border-radius:5px;cursor:pointer">
+                        SEARCH
+                    </button>
+                </form>
+            </div>
 
             <div class="product-photo-area">
 
-                <p class="hero-cookie-label">
-                    MADE FOR YOUR MESSAGE
-                </p>
+                <p class="hero-cookie-label">MADE FOR YOUR MESSAGE</p>
 
                 <div class="main-cookie">
-
                     <span class="chip chip-1"></span>
                     <span class="chip chip-2"></span>
                     <span class="chip chip-3"></span>
@@ -105,17 +91,13 @@
                         <strong>Happy</strong>
                         <strong>Birthday!</strong>
                     </div>
-
                 </div>
 
             </div>
 
         </div>
-
     </section>
 
-
-    <!-- SHOP BY OCCASION -->
     <section class="occasion-section" id="occasions">
 
         <div class="occasion-heading">
@@ -132,16 +114,12 @@
                 ‹
             </button>
 
-
             <div class="occasion-slides">
 
-                <!-- BIRTHDAY -->
                 <article class="occasion-slide birthday-slide active">
 
                     <div class="occasion-product">
-
                         <div class="occasion-cookie">
-
                             <span class="occasion-chip chip-a"></span>
                             <span class="occasion-chip chip-b"></span>
                             <span class="occasion-chip chip-c"></span>
@@ -151,16 +129,11 @@
                                 Happy
                                 <strong>Birthday!</strong>
                             </div>
-
                         </div>
-
                     </div>
 
                     <div class="occasion-copy">
-
-                        <p class="occasion-number">
-                            01 / BIRTHDAY
-                        </p>
+                        <p class="occasion-number">01 / BIRTHDAY</p>
 
                         <h3>
                             Make their birthday
@@ -173,24 +146,18 @@
                         </p>
 
                         <a class="occasion-explore"
-                           th:href="@{/login}"
-                           href="/login">
+                           href="/products?occasion=Birthday">
                             EXPLORE BIRTHDAY
                             <span>→</span>
                         </a>
-
                     </div>
 
                 </article>
 
-
-                <!-- WEDDING / ANNIVERSARY -->
                 <article class="occasion-slide wedding-slide">
 
                     <div class="occasion-product">
-
                         <div class="occasion-cookie">
-
                             <span class="occasion-chip chip-a"></span>
                             <span class="occasion-chip chip-b"></span>
                             <span class="occasion-chip chip-c"></span>
@@ -200,13 +167,10 @@
                                 With
                                 <strong>Love</strong>
                             </div>
-
                         </div>
-
                     </div>
 
                     <div class="occasion-copy">
-
                         <p class="occasion-number">
                             02 / WEDDING &amp; ANNIVERSARY
                         </p>
@@ -222,24 +186,18 @@
                         </p>
 
                         <a class="occasion-explore"
-                           th:href="@{/login}"
-                           href="/login">
+                           href="/products?occasion=Wedding%20%26%20Anniversary">
                             EXPLORE CELEBRATIONS
                             <span>→</span>
                         </a>
-
                     </div>
 
                 </article>
 
-
-                <!-- BUSINESS / EVENTS -->
                 <article class="occasion-slide corporate-slide">
 
                     <div class="occasion-product">
-
                         <div class="occasion-cookie">
-
                             <span class="occasion-chip chip-a"></span>
                             <span class="occasion-chip chip-b"></span>
                             <span class="occasion-chip chip-c"></span>
@@ -249,13 +207,10 @@
                                 Thank
                                 <strong>You!</strong>
                             </div>
-
                         </div>
-
                     </div>
 
                     <div class="occasion-copy">
-
                         <p class="occasion-number">
                             03 / BUSINESS &amp; EVENTS
                         </p>
@@ -271,24 +226,18 @@
                         </p>
 
                         <a class="occasion-explore"
-                           th:href="@{/login}"
-                           href="/login">
+                           href="/products?occasion=Business%20%26%20Events">
                             EXPLORE EVENTS
                             <span>→</span>
                         </a>
-
                     </div>
 
                 </article>
 
-
-                <!-- SPECIAL OCCASIONS -->
                 <article class="occasion-slide seasonal-slide">
 
                     <div class="occasion-product">
-
                         <div class="occasion-cookie">
-
                             <span class="occasion-chip chip-a"></span>
                             <span class="occasion-chip chip-b"></span>
                             <span class="occasion-chip chip-c"></span>
@@ -298,13 +247,10 @@
                                 Let's
                                 <strong>Celebrate!</strong>
                             </div>
-
                         </div>
-
                     </div>
 
                     <div class="occasion-copy">
-
                         <p class="occasion-number">
                             04 / SPECIAL OCCASIONS
                         </p>
@@ -320,18 +266,15 @@
                         </p>
 
                         <a class="occasion-explore"
-                           th:href="@{/login}"
-                           href="/login">
+                           href="/products?occasion=Special%20Events">
                             EXPLORE OCCASIONS
                             <span>→</span>
                         </a>
-
                     </div>
 
                 </article>
 
             </div>
-
 
             <button class="occasion-arrow occasion-arrow-right"
                     id="occasionNext"
@@ -341,7 +284,6 @@
             </button>
 
         </div>
-
 
         <div class="occasion-dots">
 
@@ -373,68 +315,47 @@
 
     </section>
 
-
-    <!-- INFORMATION STRIP -->
     <section class="bottom-information">
 
         <a href="#footer" class="bottom-item">
-
             <span class="bottom-icon">✦</span>
-
             <div>
                 <strong>AI ASSISTANT</strong>
                 <small>Need help?</small>
             </div>
-
         </a>
 
-
         <a href="#about" class="bottom-item">
-
             <span class="bottom-icon">C</span>
-
             <div>
                 <strong>ABOUT US</strong>
                 <small>Our CookieGram story</small>
             </div>
-
         </a>
 
-
-        <a href="#footer" class="bottom-item">
-
+        <a href="/reviews" class="bottom-item">
             <span class="bottom-icon">★</span>
-
             <div>
                 <strong>REVIEWS</strong>
                 <small>Customer experiences</small>
             </div>
-
         </a>
 
-
-        <a href="#contact" class="bottom-item">
-
+        <a href="/faq" class="bottom-item">
             <span class="bottom-icon">↗</span>
-
             <div>
                 <strong>CONTACT US</strong>
                 <small>Get in touch</small>
             </div>
-
         </a>
 
     </section>
 
-
-    <!-- FOOTER -->
     <footer class="cookiegram-footer" id="footer">
 
         <div class="footer-brand" id="about">
 
-            <a class="footer-cookiegram-logo"
-               th:href="@{/}"
-               href="/">
+            <a class="footer-cookiegram-logo" th:href="@{/}" href="/">
                 CookieGram
             </a>
 
@@ -445,43 +366,31 @@
 
         </div>
 
-
         <div class="footer-links">
 
             <div class="footer-column">
-
                 <h3>CookieGram</h3>
 
-                <a th:href="@{/}"
-                   href="/">
-                    Home
-                </a>
-
-                <a href="#occasions">
-                    Shop by Occasion
-                </a>
-
-                <a th:href="@{/login}"
-                   href="/login">
-                    Login
-                </a>
-
+                <a th:href="@{/}" href="/">Home</a>
+                <a href="#occasions">Shop by Occasion</a>
+                <a href="/products">Browse Products</a>
+                <a th:href="@{/login}" href="/login">Login</a>
             </div>
 
-
             <div class="footer-column" id="contact">
-
                 <h3>Customer Info</h3>
+
+                <a href="/faq">Frequently Asked Questions</a>
+                <a href="/ask-question">Contact Us</a>
+                <a href="/track-inquiry">Track My Inquiry</a>
+                <a href="/reviews">Customer Reviews</a>
 
                 <span>Pickup Available</span>
                 <span>GTA Delivery — $10</span>
                 <span>Open 7 Days</span>
-
             </div>
 
-
             <div class="footer-column">
-
                 <h3>Business Hours</h3>
 
                 <span>9:00 AM – 6:00 PM</span>
@@ -490,45 +399,28 @@
                     Business closures and vacation dates
                     will be displayed when applicable.
                 </small>
-
             </div>
 
         </div>
 
-
         <div class="footer-bottom">
-
             <span>© 2026 CookieGram</span>
-
-            <span>
-                Personalized cookies for special moments.
-            </span>
-
+            <span>Personalized cookies for special moments.</span>
         </div>
 
     </footer>
 
 </main>
 
-
 <script>
-
 document.addEventListener("DOMContentLoaded", function () {
 
-    const slides =
-        document.querySelectorAll(".occasion-slide");
-
-    const dots =
-        document.querySelectorAll(".occasion-dot");
-
-    const previousButton =
-        document.getElementById("occasionPrevious");
-
-    const nextButton =
-        document.getElementById("occasionNext");
+    const slides = document.querySelectorAll(".occasion-slide");
+    const dots = document.querySelectorAll(".occasion-dot");
+    const previousButton = document.getElementById("occasionPrevious");
+    const nextButton = document.getElementById("occasionNext");
 
     let currentSlide = 0;
-
 
     function showSlide(index) {
 
@@ -554,35 +446,24 @@ document.addEventListener("DOMContentLoaded", function () {
         currentSlide = index;
     }
 
-
     previousButton.addEventListener("click", function () {
         showSlide(currentSlide - 1);
     });
-
 
     nextButton.addEventListener("click", function () {
         showSlide(currentSlide + 1);
     });
 
-
     dots.forEach(function (dot) {
-
         dot.addEventListener("click", function () {
-
-            const slideIndex =
-                Number(dot.getAttribute("data-slide"));
-
+            const slideIndex = Number(dot.getAttribute("data-slide"));
             showSlide(slideIndex);
-
         });
-
     });
-
 
     showSlide(0);
 
 });
-
 </script>
 
 </body>
