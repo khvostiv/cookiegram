@@ -1,11 +1,15 @@
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
     <title>Staff Management | CookieGram</title>
     <link rel="stylesheet" href="/css/owner-staff.css">
 </head>
+
 <body>
 
 <header>
@@ -24,52 +28,64 @@
 <main>
 
     <div class="summary">
-        <article>Total Staff<strong>—</strong></article>
-        <article>Active Staff<strong>—</strong></article>
-        <article>Inactive Staff<strong>—</strong></article>
-        <article>Pending Assignments<strong>—</strong></article>
+        <article>Total Staff<strong id="totalStaff">—</strong></article>
+        <article>Active Staff<strong id="activeStaff">—</strong></article>
+        <article>Inactive Staff<strong id="inactiveStaff">—</strong></article>
+        <article>Pending Assignments<strong id="pendingAssignments">N/A</strong></article>
     </div>
 
     <section class="panel">
+
         <div class="heading">
             <h2>Staff Directory</h2>
-            <button onclick="staffDialog.showModal()">+ ADD STAFF</button>
+            <button type="button" onclick="openAddStaff()">+ ADD STAFF</button>
         </div>
 
-        <form class="grid" onsubmit="event.preventDefault()">
+        <form class="grid" id="filterForm">
+
             <label>Search Staff
-                <input type="search" placeholder="Name or email">
+                <input id="searchStaff" type="search" placeholder="Name or email">
             </label>
+
             <label>Role
-                <select>
-                    <option>All Roles</option>
-                    <option>Admin</option>
-                    <option>Baker</option>
-                    <option>Order-Taking Staff</option>
-                    <option>Delivery Staff</option>
+                <select id="filterRole">
+                    <option value="">All Roles</option>
+                    <option value="OWNER">Owner</option>
+                    <option value="ADMIN">Admin</option>
+                    <option value="BAKER">Baker</option>
+                    <option value="ORDER_TAKING">Order-Taking Staff</option>
+                    <option value="DELIVERY">Delivery Staff</option>
                 </select>
             </label>
+
             <label>Status
-                <select>
-                    <option>All Statuses</option>
-                    <option>Active</option>
-                    <option>Inactive</option>
+                <select id="filterStatus">
+                    <option value="">All Statuses</option>
+                    <option value="true">Active</option>
+                    <option value="false">Inactive</option>
                 </select>
             </label>
+
             <label>Sort By
-                <select>
-                    <option>Name: A–Z</option>
-                    <option>Name: Z–A</option>
-                    <option>Newest First</option>
-                    <option>Oldest First</option>
+                <select id="sortStaff">
+                    <option value="nameAsc">Name: A–Z</option>
+                    <option value="nameDesc">Name: Z–A</option>
+                    <option value="newest">Newest ID First</option>
+                    <option value="oldest">Oldest ID First</option>
                 </select>
             </label>
+
             <button type="submit">SEARCH</button>
             <button type="reset" class="secondary">CLEAR FILTERS</button>
+
         </form>
 
+        <p id="directoryMessage" role="status"></p>
+
         <div class="table-wrapper">
+
             <table>
+
                 <thead>
                     <tr>
                         <th>Staff ID</th>
@@ -81,105 +97,958 @@
                         <th>Actions</th>
                     </tr>
                 </thead>
-                <tbody>
-                    <tr><td colspan="7">Staff records are not connected yet.</td></tr>
+
+                <tbody id="staffTable">
+                    <tr>
+                        <td colspan="7">Loading staff records...</td>
+                    </tr>
                 </tbody>
+
             </table>
+
         </div>
+
     </section>
 
     <section class="panel">
+
         <h2>Staff Account Management</h2>
 
         <div class="grid">
+
             <label>Select Staff Member
-                <select>
-                    <option>Select Staff</option>
+                <select id="selectedStaff" onchange="updateSelectedStaff()">
+                    <option value="">Select Staff</option>
                 </select>
             </label>
+
             <label>Current Account Status
-                <input readonly value="Unavailable">
+                <input id="currentStatus" readonly value="Unavailable">
             </label>
+
         </div>
 
         <div class="actions">
-            <button disabled>VIEW DETAILS</button>
-            <button disabled>EDIT STAFF</button>
-            <button disabled>ACTIVATE</button>
-            <button disabled>DEACTIVATE</button>
-            <button disabled>REMOVE STAFF</button>
+
+            <button id="viewButton" onclick="viewStaff()" disabled>
+                VIEW DETAILS
+            </button>
+
+            <button id="editButton" onclick="openEditStaff()" disabled>
+                EDIT STAFF
+            </button>
+
+            <button id="activateButton" onclick="reviewActivation(true)" disabled>
+                ACTIVATE
+            </button>
+
+            <button id="deactivateButton" onclick="reviewActivation(false)" disabled>
+                DEACTIVATE
+            </button>
+
+            <button id="removeButton" onclick="reviewRemoval()" disabled>
+                REMOVE STAFF
+            </button>
+
         </div>
+
+        <p id="accountMessage" role="status"></p>
 
         <div class="notice">
             Existing assignments must be reviewed before deactivating
             or removing staff. Historical order records must be preserved.
+            Removing staff disables account access without deleting historical records.
         </div>
+
     </section>
 
 </main>
 
 <dialog id="staffDialog">
-    <h2>Add Staff Member</h2>
 
-    <form onsubmit="reviewStaff(event)">
+    <h2 id="staffDialogTitle">Add Staff Member</h2>
+
+    <form id="staffForm">
+
         <div class="grid">
+
             <label>First Name
-                <input required>
+                <input id="firstName" maxlength="100" required>
             </label>
+
             <label>Last Name
-                <input required>
+                <input id="lastName" maxlength="100" required>
             </label>
+
             <label>Email
-                <input type="email" required>
+                <input id="staffEmail" type="email" maxlength="254" required>
             </label>
+
             <label>Phone Number
-                <input type="tel" pattern="[0-9]{10}" required>
+                <input id="staffPhone" type="tel" pattern="[0-9]{10}" required>
             </label>
+
             <label>Staff Role
-                <select required>
+                <select id="staffRole" required onchange="updateRolePermissions()">
                     <option value="">Select Role</option>
-                    <option>Admin</option>
-                    <option>Baker</option>
-                    <option>Order-Taking Staff</option>
-                    <option>Delivery Staff</option>
+                    <option value="ADMIN">Admin</option>
+                    <option value="BAKER">Baker</option>
+                    <option value="ORDER_TAKING">Order-Taking Staff</option>
+                    <option value="DELIVERY">Delivery Staff</option>
                 </select>
             </label>
+
             <label>Account Status
-                <select>
-                    <option>Active</option>
-                    <option>Inactive</option>
-                </select>
+                <input id="staffStatus" readonly value="Active">
             </label>
+
+            <label>Employment Start Date
+                <input id="employmentStartDate" type="date">
+            </label>
+
+            <label id="passwordLabel">Temporary Password
+                <input id="staffPassword" type="password"
+                       minlength="12" maxlength="72"
+                       autocomplete="new-password" required>
+            </label>
+
         </div>
+
+        <label>Additional Notes
+            <textarea id="staffNotes" rows="3" maxlength="2000"
+                      placeholder="Staff responsibilities or additional information"></textarea>
+        </label>
 
         <h3>Role Permissions</h3>
 
         <div class="permissions">
-            <label><input type="checkbox"> Manage Orders</label>
-            <label><input type="checkbox"> Manage Preparation</label>
-            <label><input type="checkbox"> Manage Delivery</label>
-            <label><input type="checkbox"> Respond to Customer Inquiries</label>
-            <label><input type="checkbox"> Manage Authorized Business Settings</label>
+
+            <label>
+                <input id="permissionOrders" type="checkbox" disabled>
+                Manage Orders
+            </label>
+
+            <label>
+                <input id="permissionPreparation" type="checkbox" disabled>
+                Manage Preparation
+            </label>
+
+            <label>
+                <input id="permissionDelivery" type="checkbox" disabled>
+                Manage Delivery
+            </label>
+
+            <label>
+                <input id="permissionInquiries" type="checkbox" disabled>
+                Respond to Customer Inquiries
+            </label>
+
+            <label>
+                <input id="permissionSettings" type="checkbox" disabled>
+                Manage Authorized Business Settings
+            </label>
+
         </div>
 
+        <p id="permissionMessage">
+            Access is controlled by the assigned role and server security rules.
+            Custom permissions cannot be configured here.
+        </p>
+
         <div class="actions">
-            <button type="submit">REVIEW STAFF ACCOUNT</button>
+
+            <button type="submit" id="reviewStaffButton">
+                REVIEW STAFF ACCOUNT
+            </button>
+
             <button type="button" class="secondary"
-                    onclick="staffDialog.close()">CANCEL</button>
+                    onclick="document.getElementById('staffDialog').close()">
+                CANCEL
+            </button>
+
         </div>
 
         <p id="staffMessage" role="status"></p>
+
     </form>
+
+</dialog>
+
+<dialog id="detailsDialog">
+
+    <h2>Staff Member Details</h2>
+
+    <div class="grid">
+
+        <label>Staff ID
+            <input id="detailId" readonly>
+        </label>
+
+        <label>Full Name
+            <input id="detailName" readonly>
+        </label>
+
+        <label>Email
+            <input id="detailEmail" readonly>
+        </label>
+
+        <label>Phone Number
+            <input id="detailPhone" readonly>
+        </label>
+
+        <label>Staff Role
+            <input id="detailRole" readonly>
+        </label>
+
+        <label>Account Status
+            <input id="detailStatus" readonly>
+        </label>
+
+        <label>Employment Start Date
+            <input id="detailDate" readonly>
+        </label>
+
+        <label>Assignments
+            <input readonly value="Not available">
+        </label>
+
+    </div>
+
+    <label>Additional Notes
+        <textarea id="detailNotes" rows="3" readonly></textarea>
+    </label>
+
+    <div class="actions">
+
+        <button type="button" class="secondary"
+                onclick="document.getElementById('detailsDialog').close()">
+            CLOSE
+        </button>
+
+    </div>
+
+</dialog>
+
+<dialog id="reviewDialog">
+
+    <h2 id="reviewTitle">Review Staff Account</h2>
+
+    <div id="reviewContent"></div>
+
+    <div class="actions">
+
+        <button id="confirmButton" type="button" onclick="confirmAction()">
+            CONFIRM
+        </button>
+
+        <button id="reviewBackButton" type="button" class="secondary"
+                onclick="closeReview()">
+            GO BACK
+        </button>
+
+    </div>
+
+    <p id="reviewMessage" role="status"></p>
+
 </dialog>
 
 <footer>CookieGram — Staff Management</footer>
 
 <script>
-    function reviewStaff(event) {
-        event.preventDefault();
-        document.getElementById("staffMessage").textContent =
-            "Account details are ready for review. Account creation and permissions require server verification.";
+
+    const API = "/owner/api/staff";
+
+    let staffRecords = [];
+    let selectedId = null;
+    let editingId = null;
+    let pendingAction = null;
+    let pendingData = null;
+    let saving = false;
+
+    const element = id => document.getElementById(id);
+
+    const roleNames = {
+        OWNER: "Owner",
+        ADMIN: "Admin",
+        BAKER: "Baker",
+        ORDER_TAKING: "Order-Taking Staff",
+        DELIVERY: "Delivery Staff"
+    };
+
+    function roleName(role) {
+        return roleNames[role] || role;
     }
+
+    function fullName(staff) {
+        return `${staff.firstName || ""} ${staff.lastName || ""}`.trim();
+    }
+
+    async function request(url, method = "GET", body = null) {
+
+        const headers = {
+            "Accept": "application/json"
+        };
+
+        if (method !== "GET") {
+
+            headers["Content-Type"] = "application/json";
+
+            const token = document.querySelector('meta[name="_csrf"]')?.content;
+            const header = document.querySelector('meta[name="_csrf_header"]')?.content;
+
+            if (!token || !header) {
+                throw new Error("Security token unavailable. Refresh the page.");
+            }
+
+            headers[header] = token;
+        }
+
+        const options = {
+            method,
+            headers,
+            credentials: "same-origin"
+        };
+
+        if (body !== null) {
+            options.body = JSON.stringify(body);
+        }
+
+        const response = await fetch(url, options);
+
+        if (response.redirected) {
+            throw new Error("Your session may have expired. Please log in again.");
+        }
+
+        const contentType = response.headers.get("content-type") || "";
+
+        const data = contentType.includes("application/json")
+            ? await response.json()
+            : null;
+
+        if (!response.ok) {
+
+            if (data?.message) {
+                throw new Error(data.message);
+            }
+
+            if (response.status === 403) {
+                throw new Error("Access denied. Please verify your owner login.");
+            }
+
+            throw new Error(`Request failed (${response.status}).`);
+        }
+
+        if (data === null) {
+            throw new Error("Unexpected server response.");
+        }
+
+        return data;
+    }
+
+    async function loadSummary() {
+
+        const summary = await request(`${API}/summary`);
+
+        element("totalStaff").textContent = summary.total;
+        element("activeStaff").textContent = summary.active;
+        element("inactiveStaff").textContent = summary.inactive;
+    }
+
+    async function loadStaff() {
+
+        const parameters = new URLSearchParams();
+
+        const search = element("searchStaff").value.trim();
+        const role = element("filterRole").value;
+        const active = element("filterStatus").value;
+
+        if (search) parameters.set("search", search);
+        if (role) parameters.set("role", role);
+        if (active !== "") parameters.set("active", active);
+
+        const query = parameters.toString();
+
+        staffRecords = await request(
+            query ? `${API}?${query}` : API
+        );
+
+        sortRecords();
+        renderStaffTable();
+        populateStaffDropdown();
+    }
+
+    function sortRecords() {
+
+        const sort = element("sortStaff").value;
+
+        staffRecords.sort((a, b) => {
+
+            if (sort === "nameDesc") {
+                return fullName(b).localeCompare(fullName(a));
+            }
+
+            if (sort === "newest") {
+                return b.id - a.id;
+            }
+
+            if (sort === "oldest") {
+                return a.id - b.id;
+            }
+
+            return fullName(a).localeCompare(fullName(b));
+        });
+    }
+
+    function addCell(row, value) {
+
+        const cell = document.createElement("td");
+        cell.textContent = value;
+        row.appendChild(cell);
+
+        return cell;
+    }
+
+    function renderStaffTable() {
+
+        const table = element("staffTable");
+        table.replaceChildren();
+
+        if (staffRecords.length === 0) {
+
+            const row = document.createElement("tr");
+            const cell = addCell(row, "No staff records found.");
+
+            cell.colSpan = 7;
+            table.appendChild(row);
+
+            return;
+        }
+
+        staffRecords.forEach(staff => {
+
+            const row = document.createElement("tr");
+
+            addCell(row, staff.id);
+            addCell(row, fullName(staff));
+            addCell(row, staff.email);
+            addCell(row, roleName(staff.role));
+            addCell(row, staff.active ? "Active" : "Inactive");
+            addCell(row, "N/A");
+
+            const actionCell = document.createElement("td");
+            const button = document.createElement("button");
+
+            button.type = "button";
+            button.textContent = "SELECT";
+
+            button.addEventListener("click", () => {
+
+                element("selectedStaff").value = String(staff.id);
+
+                updateSelectedStaff();
+
+                element("selectedStaff").scrollIntoView({
+                    behavior: "smooth",
+                    block: "center"
+                });
+            });
+
+            actionCell.appendChild(button);
+            row.appendChild(actionCell);
+
+            table.appendChild(row);
+        });
+    }
+
+    function populateStaffDropdown() {
+
+        const dropdown = element("selectedStaff");
+        const previous = selectedId;
+
+        dropdown.replaceChildren(new Option("Select Staff", ""));
+
+        staffRecords.forEach(staff => {
+
+            dropdown.add(new Option(
+                `${fullName(staff)} — ${roleName(staff.role)}`,
+                staff.id
+            ));
+        });
+
+        if (staffRecords.some(staff => staff.id === previous)) {
+            dropdown.value = String(previous);
+        }
+
+        updateSelectedStaff();
+    }
+
+    function getSelectedStaff() {
+
+        return staffRecords.find(staff => staff.id === selectedId);
+    }
+
+    function updateSelectedStaff() {
+
+        const value = element("selectedStaff").value;
+
+        selectedId = value ? Number(value) : null;
+
+        const staff = getSelectedStaff();
+
+        const manageable = Boolean(staff && staff.role !== "OWNER");
+
+        element("currentStatus").value = staff
+            ? staff.active ? "Active" : "Inactive"
+            : "Unavailable";
+
+        element("viewButton").disabled = !staff;
+        element("editButton").disabled = !manageable;
+        element("activateButton").disabled = !manageable || staff.active;
+        element("deactivateButton").disabled = !manageable || !staff.active;
+        element("removeButton").disabled = !manageable || !staff.active;
+
+        element("accountMessage").textContent =
+            staff?.role === "OWNER"
+                ? "Owner accounts are protected. Use Account Settings to manage your own account."
+                : "";
+    }
+
+    function updateRolePermissions() {
+
+        const role = element("staffRole").value;
+
+        element("permissionOrders").checked = false;
+        element("permissionPreparation").checked = false;
+        element("permissionDelivery").checked = false;
+        element("permissionInquiries").checked = [
+            "ADMIN", "BAKER", "ORDER_TAKING", "DELIVERY"
+        ].includes(role);
+
+        element("permissionSettings").checked = false;
+
+        element("permissionMessage").textContent =
+            "Customer inquiry access is role-based. Other permissions depend on server security rules. Custom permissions cannot be configured here.";
+    }
+
+    function openAddStaff() {
+
+        editingId = null;
+
+        element("staffForm").reset();
+        element("staffDialogTitle").textContent = "Add Staff Member";
+        element("staffEmail").readOnly = false;
+        element("staffStatus").value = "Active";
+        element("passwordLabel").hidden = false;
+        element("staffPassword").disabled = false;
+        element("staffPassword").required = true;
+        element("staffMessage").textContent = "";
+
+        updateRolePermissions();
+
+        element("staffDialog").showModal();
+    }
+
+    async function openEditStaff() {
+
+        const selected = getSelectedStaff();
+
+        if (!selected || selected.role === "OWNER") return;
+
+        try {
+
+            const staff = await request(`${API}/${selected.id}`);
+
+            editingId = staff.id;
+
+            element("staffForm").reset();
+            element("staffDialogTitle").textContent = "Edit Staff Member";
+
+            element("firstName").value = staff.firstName || "";
+            element("lastName").value = staff.lastName || "";
+            element("staffEmail").value = staff.email || "";
+            element("staffEmail").readOnly = true;
+            element("staffPhone").value = staff.phone || "";
+            element("staffRole").value = staff.role;
+            element("staffStatus").value = staff.active ? "Active" : "Inactive";
+            element("employmentStartDate").value = staff.employmentStartDate || "";
+            element("staffNotes").value = staff.notes || "";
+
+            element("passwordLabel").hidden = true;
+            element("staffPassword").disabled = true;
+            element("staffPassword").required = false;
+
+            element("staffMessage").textContent = "";
+
+            updateRolePermissions();
+
+            element("staffDialog").showModal();
+
+        } catch (error) {
+
+            element("accountMessage").textContent = error.message;
+        }
+    }
+
+    async function viewStaff() {
+
+        if (!selectedId) return;
+
+        try {
+
+            const staff = await request(`${API}/${selectedId}`);
+
+            element("detailId").value = staff.id;
+            element("detailName").value = fullName(staff);
+            element("detailEmail").value = staff.email;
+            element("detailPhone").value = staff.phone || "Not provided";
+            element("detailRole").value = roleName(staff.role);
+            element("detailStatus").value = staff.active ? "Active" : "Inactive";
+            element("detailDate").value = staff.employmentStartDate || "Not provided";
+            element("detailNotes").value = staff.notes || "No notes";
+
+            element("detailsDialog").showModal();
+
+        } catch (error) {
+
+            element("accountMessage").textContent = error.message;
+        }
+    }
+
+    function addReviewLine(label, value) {
+
+        const paragraph = document.createElement("p");
+        const heading = document.createElement("strong");
+
+        heading.textContent = `${label}: `;
+
+        paragraph.appendChild(heading);
+        paragraph.appendChild(document.createTextNode(String(value)));
+
+        element("reviewContent").appendChild(paragraph);
+    }
+
+    function openReview(title, action, data) {
+
+        pendingAction = action;
+        pendingData = data;
+
+        element("reviewTitle").textContent = title;
+        element("reviewContent").replaceChildren();
+        element("reviewMessage").textContent = "";
+
+        element("confirmButton").disabled = false;
+        element("reviewBackButton").disabled = false;
+
+        element("reviewDialog").showModal();
+    }
+
+    function reviewStaff(event) {
+
+        event.preventDefault();
+
+        const password = element("staffPassword").value;
+
+        if (editingId === null) {
+
+            if (password.length < 12 ||
+                new TextEncoder().encode(password).length > 72) {
+
+                element("staffMessage").textContent =
+                    "Password must contain at least 12 characters and no more than 72 UTF-8 bytes.";
+
+                return;
+            }
+        }
+
+        const data = {
+            firstName: element("firstName").value.trim(),
+            lastName: element("lastName").value.trim(),
+            email: element("staffEmail").value.trim(),
+            phone: element("staffPhone").value.trim(),
+            employmentStartDate: element("employmentStartDate").value || null,
+            notes: element("staffNotes").value.trim(),
+            role: element("staffRole").value,
+            password: editingId === null ? password : null
+        };
+
+        if (!data.firstName || !data.lastName) {
+
+            element("staffMessage").textContent =
+                "First name and last name are required.";
+
+            return;
+        }
+
+        const action = editingId === null ? "add" : "edit";
+
+        element("staffDialog").close();
+
+        openReview(
+            action === "add" ? "Review New Staff Account" : "Review Staff Changes",
+            action,
+            {
+                id: editingId,
+                staff: data
+            }
+        );
+
+        addReviewLine("Name", `${data.firstName} ${data.lastName}`);
+        addReviewLine("Email", data.email);
+        addReviewLine("Phone", data.phone || "Not provided");
+        addReviewLine("Role", roleName(data.role));
+        addReviewLine("Account Status", element("staffStatus").value);
+        addReviewLine("Employment Start Date", data.employmentStartDate || "Not provided");
+        addReviewLine("Notes", data.notes || "None");
+
+        if (action === "add") {
+            addReviewLine("Temporary Password", "Provided");
+        }
+    }
+
+    function reviewActivation(active) {
+
+        const staff = getSelectedStaff();
+
+        if (!staff || staff.role === "OWNER") return;
+
+        openReview(
+            active ? "Activate Staff Account" : "Deactivate Staff Account",
+            "activation",
+            {
+                id: staff.id,
+                active
+            }
+        );
+
+        addReviewLine("Staff Member", fullName(staff));
+        addReviewLine("Email", staff.email);
+        addReviewLine("Current Status", staff.active ? "Active" : "Inactive");
+        addReviewLine("New Status", active ? "Active" : "Inactive");
+
+        if (!active) {
+
+            addReviewLine(
+                "Important",
+                "Unresolved customer inquiries must be reassigned before deactivation."
+            );
+        }
+    }
+
+    function reviewRemoval() {
+
+        const staff = getSelectedStaff();
+
+        if (!staff || staff.role === "OWNER") return;
+
+        openReview(
+            "Remove Staff Member",
+            "remove",
+            {
+                id: staff.id
+            }
+        );
+
+        addReviewLine("Staff Member", fullName(staff));
+        addReviewLine("Email", staff.email);
+        addReviewLine("Role", roleName(staff.role));
+
+        addReviewLine(
+            "Important",
+            "The staff account will be deactivated. Historical records will be preserved."
+        );
+    }
+
+    function closeReview() {
+
+        if (saving) return;
+
+        const returnToForm =
+            pendingAction === "add" || pendingAction === "edit";
+
+        element("reviewDialog").close();
+
+        pendingAction = null;
+        pendingData = null;
+
+        if (returnToForm) {
+            element("staffDialog").showModal();
+        }
+    }
+
+    async function confirmAction() {
+
+        if (!pendingAction || saving) return;
+
+        saving = true;
+
+        element("confirmButton").disabled = true;
+        element("reviewBackButton").disabled = true;
+        element("reviewMessage").textContent = "Processing request...";
+
+        let message = "";
+
+        try {
+
+            if (pendingAction === "add") {
+
+                const created = await request(
+                    API,
+                    "POST",
+                    pendingData.staff
+                );
+
+                selectedId = created.id;
+                message = "Staff account created successfully.";
+            }
+
+            if (pendingAction === "edit") {
+
+                await request(
+                    `${API}/${pendingData.id}`,
+                    "PUT",
+                    pendingData.staff
+                );
+
+                message = "Staff account updated successfully.";
+            }
+
+            if (pendingAction === "activation") {
+
+                await request(
+                    `${API}/${pendingData.id}/activation`,
+                    "PATCH",
+                    {
+                        active: pendingData.active
+                    }
+                );
+
+                message = pendingData.active
+                    ? "Staff account activated successfully."
+                    : "Staff account deactivated successfully.";
+            }
+
+            if (pendingAction === "remove") {
+
+                await request(
+                    `${API}/${pendingData.id}`,
+                    "DELETE"
+                );
+
+                message = "Staff account removed from active access successfully.";
+            }
+
+        } catch (error) {
+
+            element("reviewMessage").textContent = error.message;
+            element("confirmButton").disabled = false;
+            element("reviewBackButton").disabled = false;
+
+            saving = false;
+
+            return;
+        }
+
+        pendingAction = null;
+        pendingData = null;
+        editingId = null;
+
+        element("staffPassword").value = "";
+        element("staffForm").reset();
+        element("reviewDialog").close();
+
+        saving = false;
+
+        element("filterForm").reset();
+
+        try {
+
+            await refreshPage();
+
+            element("directoryMessage").textContent = message;
+
+        } catch (error) {
+
+            element("directoryMessage").textContent =
+                `${message} Refresh the page to reload staff records.`;
+        }
+    }
+
+    async function refreshPage() {
+
+        await Promise.all([
+            loadSummary(),
+            loadStaff()
+        ]);
+    }
+
+    async function applyFilters() {
+
+        try {
+
+            element("directoryMessage").textContent = "";
+
+            await loadStaff();
+
+        } catch (error) {
+
+            element("directoryMessage").textContent = error.message;
+        }
+    }
+
+    element("filterForm").addEventListener("submit", event => {
+
+        event.preventDefault();
+
+        applyFilters();
+    });
+
+    element("filterForm").addEventListener("reset", () => {
+
+        setTimeout(applyFilters, 0);
+    });
+
+    element("sortStaff").addEventListener("change", () => {
+
+        sortRecords();
+        renderStaffTable();
+        populateStaffDropdown();
+    });
+
+    element("staffForm").addEventListener("submit", reviewStaff);
+
+    element("reviewDialog").addEventListener("cancel", event => {
+
+        event.preventDefault();
+
+        closeReview();
+    });
+
+    element("staffDialog").addEventListener("cancel", () => {
+
+        element("staffPassword").value = "";
+    });
+
+    document.addEventListener("DOMContentLoaded", async () => {
+
+        try {
+
+            await refreshPage();
+
+        } catch (error) {
+
+            element("directoryMessage").textContent = error.message;
+
+            const table = element("staffTable");
+            table.replaceChildren();
+
+            const row = document.createElement("tr");
+            const cell = addCell(row, "Unable to load staff records.");
+
+            cell.colSpan = 7;
+            table.appendChild(row);
+        }
+    });
+
 </script>
 
 </body>
