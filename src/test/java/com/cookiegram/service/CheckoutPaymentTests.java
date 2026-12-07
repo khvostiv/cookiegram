@@ -1,5 +1,7 @@
 package com.cookiegram.service;
 
+import com.cookiegram.support.CookieGramTestData;
+import org.springframework.context.annotation.Import;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -17,6 +19,7 @@ import com.cookiegram.repository.OrderRepository;
 		"spring.jpa.hibernate.ddl-auto=create-drop"
 })
 @Transactional
+@Import(CookieGramTestData.class)
 class CheckoutPaymentTests {
 
 	@Autowired
