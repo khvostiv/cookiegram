@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.List;
+import java.time.LocalDate;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -41,7 +42,7 @@ class GuestOrderTests {
 
 		mockMvc.perform(post("/guest/order").with(csrf()).param("icingColor", "Blue")
 				.param("cookieMessage", "Happy Birthday!").param("quantity", "2").param("orderMethod", "Pickup")
-				.param("requiredDate", "2026-12-01").param("firstName", "Test").param("lastName", "Customer")
+				.param("requiredDate", LocalDate.now().plusDays(7).toString()).param("firstName", "Test").param("lastName", "Customer")
 				.param("requiredTime", "12:00")
 				.param("paymentMethod", "PAY_AT_PICKUP")
 				.param("email", "guesttest@cookiegram.com").param("phone", "1234567890"))
@@ -56,7 +57,7 @@ class GuestOrderTests {
 
 		mockMvc.perform(post("/guest/order").with(csrf()).param("icingColor", "Blue")
 				.param("cookieMessage", "Congratulations!").param("quantity", "3").param("orderMethod", "Pickup")
-				.param("requiredDate", "2026-12-01").param("firstName", "Test").param("lastName", "Customer")
+				.param("requiredDate", LocalDate.now().plusDays(7).toString()).param("firstName", "Test").param("lastName", "Customer")
 				.param("requiredTime", "12:00")
 				.param("paymentMethod", "PAY_AT_PICKUP")
 				.param("email", "personalization@cookiegram.com").param("phone", "1234567890"))
@@ -79,7 +80,7 @@ class GuestOrderTests {
 
 		mockMvc.perform(post("/guest/order").with(csrf()).param("icingColor", "Pink")
 				.param("cookieMessage", "Best Wishes!").param("quantity", "1").param("orderMethod", "GTA Delivery")
-				.param("requiredDate", "2026-12-01").param("firstName", "Test").param("lastName", "Customer")
+				.param("requiredDate", LocalDate.now().plusDays(7).toString()).param("firstName", "Test").param("lastName", "Customer")
 				.param("requiredTime", "12:00")
 				.param("paymentMethod", "ONLINE_CARD")
 				.param("deliveryStreet", "123 King Street West")
