@@ -1,5 +1,7 @@
 package com.cookiegram.controller;
 
+import com.cookiegram.support.CookieGramTestData;
+import org.springframework.context.annotation.Import;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -22,6 +24,7 @@ import com.cookiegram.repository.OrderRepository;
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional
+@Import(CookieGramTestData.class)
 class GuestOrderTests {
 
 	@Autowired
