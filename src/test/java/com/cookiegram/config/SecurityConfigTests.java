@@ -7,7 +7,6 @@ import com.cookiegram.repository.StaffRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import com.cookiegram.model.Customer;
 import com.cookiegram.repository.CustomerRepository;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.unauthenticated;
@@ -68,16 +67,7 @@ class SecurityConfigTests {
 	@Test
 	void ownerLoginShouldWork() throws Exception {
 
-		Staff owner = new Staff();
-
-		owner.setFirstName("Test");
-		owner.setLastName("Owner");
-		owner.setEmail("test-owner@cookiegram.test");
-		owner.setPassword(passwordEncoder.encode("TestOwner123!"));
-		owner.setRole("OWNER");
-		owner.setActive(true);
-
-		staffRepository.save(owner);
+		createTestOwner();
 
 		mockMvc.perform(formLogin().user("test-owner@cookiegram.test").password("TestOwner123!"))
 				.andExpect(authenticated().withRoles("OWNER")).andExpect(redirectedUrl("/owner"));
@@ -103,7 +93,11 @@ class SecurityConfigTests {
 	@Test
 	void ownerShouldAccessOwnerPage() throws Exception {
 
-		mockMvc.perform(get("/owner").with(user("owner@cookiegram.com").roles("OWNER"))).andExpect(status().isOk());
+		Staff owner = createTestOwner();
+		mockMvc.perform(get("/owner")
+				.with(user(owner.getEmail()).roles("OWNER"))
+				.sessionAttr(StaffAccessFilter.SESSION_STAMP, StaffAccessFilter.securityStamp(owner)))
+				.andExpect(status().isOk());
 	}
 
 	// Guest should be able to access the cookie ordering flow
@@ -118,5 +112,17 @@ class SecurityConfigTests {
 	void guestShouldAccessCart() throws Exception {
 
 		mockMvc.perform(get("/cart")).andExpect(status().isOk());
+	}
+
+	private Staff createTestOwner() {
+		Staff owner = staffRepository.findByEmailIgnoreCase("test-owner@cookiegram.test")
+				.orElseGet(Staff::new);
+		owner.setFirstName("Test");
+		owner.setLastName("Owner");
+		owner.setEmail("test-owner@cookiegram.test");
+		owner.setPassword(passwordEncoder.encode("TestOwner123!"));
+		owner.setRole("OWNER");
+		owner.setActive(true);
+		return staffRepository.saveAndFlush(owner);
 	}
 }
