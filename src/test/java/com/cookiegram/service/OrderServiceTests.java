@@ -26,7 +26,7 @@ class OrderServiceTests {
 	void pickupOrderShouldHaveNoDeliveryFee() {
 		Order order = createTestOrder("Pickup");
 		Order savedOrder = orderService.createGuestOrder(order);
-		assertEquals(BigDecimal.ZERO, savedOrder.getDeliveryFee());
+		assertEquals(0, savedOrder.getDeliveryFee().compareTo(BigDecimal.ZERO));
 	}
 
 	// GTA delivery should add a $10 delivery fee
