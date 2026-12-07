@@ -7,10 +7,10 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
- * Represents an inventory item used by Cookiegram.
+ * Represents an inventory item used by CookieGram.
  *
- * Supports ingredients, packaging materials, and other
- * business supplies with configurable stock thresholds.
+ * Supports ingredients, packaging materials, descriptions,
+ * stock quantities and configurable low-stock thresholds.
  *
  */
 @Entity
@@ -22,10 +22,9 @@ public class InventoryItem {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    
+
     /**
-     * Version used for optimistic locking to prevent
-     * conflicting inventory updates.
+     * Prevents conflicting simultaneous inventory updates.
      */
     @Version
     @Column(nullable = false,
@@ -34,6 +33,9 @@ public class InventoryItem {
 
     @Column(nullable = false)
     private String name;
+
+    @Column(length = 1000)
+    private String description;
 
     @Column(nullable = false)
     private String category;
@@ -56,10 +58,9 @@ public class InventoryItem {
     private boolean archived = false;
 
     /**
-     * Calculates the current stock status based on
-     * quantity and the configured low-stock threshold.
+     * Calculates the current inventory stock status.
      *
-     * @return the current inventory stock status
+     * @return current stock status
      */
     @Transient
     public String getStockStatus() {

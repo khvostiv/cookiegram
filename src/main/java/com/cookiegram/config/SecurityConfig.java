@@ -32,18 +32,18 @@ import com.cookiegram.model.Staff;
 import com.cookiegram.repository.StaffRepository;
 
 /**
- * Configures authentication, authorization, login, logout,
- * password encoding, and role-based access for CookieGram.
+ * Configures authentication, authorization, login, logout, password encoding,
+ * and role-based access for CookieGram.
  *
- * Customer and staff accounts are loaded from the database,
- * while protected pages are restricted according to user roles.
+ * Customer and staff accounts are loaded from the database, while protected
+ * pages are restricted according to user roles.
  */
 @Configuration
 public class SecurityConfig {
 
 	/**
-	 * Provides the password encoder used to securely store
-	 * and verify account passwords.
+	 * Provides the password encoder used to securely store and verify account
+	 * passwords.
 	 *
 	 * @return configured password encoder
 	 */
@@ -90,9 +90,8 @@ public class SecurityConfig {
 	/**
 	 * Configures application security rules.
 	 *
-	 * Defines public pages, role-based access for Owner,
-	 * Baker, and Customer pages, login handling, logout handling,
-	 * and H2 console access.
+	 * Defines public pages, role-based access for Owner, Baker, and Customer pages,
+	 * login handling, logout handling, and H2 console access.
 	 *
 	 * @param http Spring Security HTTP configuration
 	 * @return configured security filter chain
@@ -101,73 +100,181 @@ public class SecurityConfig {
 	@Bean
 	SecurityFilterChain securityFilterChain(HttpSecurity http, StaffRepository staffRepository) throws Exception {
 
-		http
-                .addFilterBefore(new StaffAccessFilter(staffRepository), org.springframework.security.web.access.intercept.AuthorizationFilter.class)
-				.authorizeHttpRequests(auth -> auth
+		http.addFilterBefore(new StaffAccessFilter(staffRepository),
+				org.springframework.security.web.access.intercept.AuthorizationFilter.class)
+		.authorizeHttpRequests(auth -> auth
 
-						//
-						// PUBLIC PAGES
-						//
+			    // Public pages and guest ordering
+			    .requestMatchers(
+			        "/", "/login", "/owner-login", "/baker-login",
+			        "/order-taking-login", "/delivery-login",
+			        "/register", "/forgot-password",
+			        "/cookie-details", "/cart", "/pickup-delivery",
+			        "/customer-information", "/order-review",
+			        "/payment/**", "/error",
+			        "/order-confirmation",
+			        "/guest/order", "/gift-recipient",
+			        "/css/**", "/js/**", "/images/**",
+			        "/cookie-details.js",
+			        "/api/business/status",
+			        "/api/business/hours",
+			        "/api/business/fulfilment-availability",
+			        "/api/business/information",
+			        "/api/promotions",
+			        "/api/promotions/price/**")
+			    .permitAll()
 
-						.requestMatchers("/", "/login", "/owner-login", "/baker-login", "/register", "/forgot-password",
+			    // Public read-only APIs and catalogue pages
+			    .requestMatchers(
+			        org.springframework.http.HttpMethod.GET,
+			        "/products", "/faq", "/reviews",
+			        "/api/faqs", "/api/reviews",
+			        "/customer/api/products",
+			        "/guest/api/csrf",
+			        "/guest/api/orders/details")
+			    .permitAll()
 
-								// CUSTOMER / GUEST ORDER FLOW
-								"/cookie-details", "/cart", "/pickup-delivery", "/customer-information",
-								"/order-review",
+			    // Guest order management
+			    .requestMatchers(
+			        org.springframework.http.HttpMethod.POST,
+			        "/guest/api/orders/cancel",
+			        "/guest/api/orders/change")
+			    .permitAll()
 
-								// NEW PAYMENT PAGE
-								"/payment/**", "/error",
+			    // Order changes and cancellation pages
+			    .requestMatchers(
+			        org.springframework.http.HttpMethod.GET,
+			        "/change-order",
+			        "/cancellation-reason",
+			        "/refund-details",
+			        "/cancellation-confirmation")
+			    .permitAll()
 
-								"/order-confirmation",
+			    .requestMatchers(
+			        org.springframework.http.HttpMethod.POST,
+			        "/review-order-changes",
+			        "/confirm-order-changes",
+			        "/refund-details",
+			        "/review-cancellation",
+			        "/confirm-cancellation")
+			    .permitAll()
 
-								// ALLOW GUEST ORDER SUBMISSION
-								"/guest/order", "/gift-recipient",
+			    // CSRF tokens for authenticated staff
+			    .requestMatchers(
+			        org.springframework.http.HttpMethod.GET,
+			        "/owner/api/csrf")
+			    .hasAnyRole(
+			        "OWNER", "ADMIN", "BAKER",
+			        "ORDER_TAKING", "DELIVERY")
 
-								// STATIC FILES
-								"/css/**", "/js/**", "/images/**", "/cookie-details.js",
+			    // Authorized non-financial business settings
+			    .requestMatchers(
+			        "/owner/business-information",
+			        "/owner/business-hours",
+			        "/owner/about",
+			        "/owner/branding",
+			        "/owner/api/business",
+			        "/owner/api/business/contact",
+			        "/owner/api/business/about",
+			        "/owner/api/business/branding",
+			        "/owner/api/business/about/photo",
+			        "/owner/api/business/branding/defaults",
+			        "/owner/api/business/logo",
+			        "/owner/api/business/hours",
+			        "/owner/api/business/hours/*",
+			        "/owner/api/business/closures",
+			        "/owner/api/business/closures/*",
+			        "/owner/api/business/ordering-status",
+			        "/owner/api/business/status",
+			        "/owner/api/business/fulfilment-availability")
+			    .access(permissionAccess(
+			        staffRepository,
+			        "MANAGE_BUSINESS_SETTINGS",
+			        "OWNER", "ADMIN", "BAKER",
+			        "ORDER_TAKING", "DELIVERY"))
 
-								// DATABASE
-								
-						
-								// Public business information
-								"/api/business/status",
-								"/api/business/hours",
-								"/api/business/fulfilment-availability",
-								"/api/business/information",
-								
-								// Public promotions
-								"/api/promotions",
-								"/api/promotions/price/**")
-								.permitAll()
+			    // Owner-only pages and APIs
+			    .requestMatchers(
+			        "/h2-console/**",
+			        "/owner", "/owner/**")
+			    .hasRole("OWNER")
 
-						//
-						// OWNER ONLY
-						//
+			    // Assigned customer inquiries
+			    .requestMatchers(
+			        "/staff/api/inquiries",
+			        "/staff/api/inquiries/**")
+			    .access(permissionAccess(
+			        staffRepository,
+			        "RESPOND_INQUIRIES",
+			        "BAKER", "ORDER_TAKING",
+			        "DELIVERY", "ADMIN"))
 
-						.requestMatchers(org.springframework.http.HttpMethod.GET, "/api/faqs", "/api/reviews", "/guest/api/csrf", "/guest/api/orders/details").permitAll()
+			    // Baker inquiries
+			    .requestMatchers("/baker/inquiries")
+			    .access(permissionAccess(
+			        staffRepository,
+			        "RESPOND_INQUIRIES", "BAKER"))
 
-                        .requestMatchers(org.springframework.http.HttpMethod.POST, "/guest/api/orders/cancel", "/guest/api/orders/change").permitAll()
-                        .requestMatchers("/h2-console/**", "/owner", "/owner/**").hasRole("OWNER")
+			    // Baker preparation management
+			    .requestMatchers("/baker", "/baker/**")
+			    .access(permissionAccess(
+			        staffRepository,
+			        "MANAGE_PREPARATION", "BAKER"))
 
-						//
-						// BAKER ONLY
-						//
+			    // Order-taking payment status
+			    .requestMatchers("/staff/api/payment-status")
+			    .access(permissionAccess(
+			        staffRepository,
+			        "MANAGE_ORDERS", "ORDER_TAKING"))
 
-						.requestMatchers("/baker", "/baker/**").hasRole("BAKER")
+			    // Order-taking inquiries
+			    .requestMatchers("/order-taking/inquiries")
+			    .access(permissionAccess(
+			        staffRepository,
+			        "RESPOND_INQUIRIES", "ORDER_TAKING"))
 
-						//
-						// CUSTOMER ONLY
-						//
+			    // Order-taking dashboard
+			    .requestMatchers(
+			        org.springframework.http.HttpMethod.GET,
+			        "/order-taking")
+			    .hasRole("ORDER_TAKING")
 
-						 .requestMatchers("/staff/api/payment-status").hasRole("ORDER_TAKING")
-                        .requestMatchers("/staff/api/inquiries", "/staff/api/inquiries/**").hasAnyRole("BAKER", "ORDER_TAKING", "DELIVERY", "ADMIN")
-                        .requestMatchers("/customer", "/customer/**").hasRole("CUSTOMER")
+			    // Order-taking management
+			    .requestMatchers("/order-taking/**")
+			    .access(permissionAccess(
+			        staffRepository,
+			        "MANAGE_ORDERS", "ORDER_TAKING"))
 
-						//
-						// EVERYTHING ELSE
-						//
+			    // Delivery inquiries
+			    .requestMatchers("/delivery/inquiries")
+			    .access(permissionAccess(
+			        staffRepository,
+			        "RESPOND_INQUIRIES", "DELIVERY"))
 
-						.anyRequest().authenticated())
+			    // Delivery dashboard
+			    .requestMatchers(
+			        org.springframework.http.HttpMethod.GET,
+			        "/delivery")
+			    .hasRole("DELIVERY")
+
+			    // Delivery management
+			    .requestMatchers("/delivery/**")
+			    .access(permissionAccess(
+			        staffRepository,
+			        "MANAGE_DELIVERY", "DELIVERY"))
+
+			    // Registered customer pages and APIs
+			    .requestMatchers(
+			            "/customer",
+			            "/customer/**",
+			            "/write-review",
+			            "/my-reviews",
+			            "/ask-question",
+			            "/track-inquiry")
+			    .hasRole("CUSTOMER")
+
+			    // All remaining requests require authentication
+			    .anyRequest().authenticated())
 
 				// H2 CONSOLE
 				.csrf(csrf -> csrf.ignoringRequestMatchers("/h2-console/**"))
@@ -182,11 +289,27 @@ public class SecurityConfig {
 
 						.loginPage("/login")
 
-						.successHandler(roleBasedSuccessHandler())
+						.successHandler(roleBasedSuccessHandler(staffRepository))
 
 						.failureHandler((request, response, exception) -> {
 
 							String referer = request.getHeader("Referer");
+							
+							if (referer != null
+							        && referer.contains("/order-taking-login")) {
+
+							    response.sendRedirect("/order-taking-login?error");
+
+							    return;
+							}
+
+							if (referer != null
+							        && referer.contains("/delivery-login")) {
+
+							    response.sendRedirect("/delivery-login?error");
+
+							    return;
+							}
 
 							// BAKER LOGIN FAILURE
 							if (referer != null && referer.contains("/baker-login")) {
@@ -237,6 +360,28 @@ public class SecurityConfig {
 
 								return;
 							}
+							
+							if (authentication != null
+							        && authentication.getAuthorities().stream()
+							            .anyMatch(authority ->
+							                authority.getAuthority()
+							                    .equals("ROLE_ORDER_TAKING"))) {
+
+							    response.sendRedirect("/order-taking-login?logout");
+
+							    return;
+							}
+
+							if (authentication != null
+							        && authentication.getAuthorities().stream()
+							            .anyMatch(authority ->
+							                authority.getAuthority()
+							                    .equals("ROLE_DELIVERY"))) {
+
+							    response.sendRedirect("/delivery-login?logout");
+
+							    return;
+							}
 
 							// CUSTOMER LOGOUT
 							response.sendRedirect("/login?logout");
@@ -248,13 +393,14 @@ public class SecurityConfig {
 	}
 
 	/**
-	 * Redirects an authenticated user to the correct dashboard
-	 * according to their assigned role.
+	 * Redirects an authenticated user to the correct dashboard according to their
+	 * assigned role.
 	 *
 	 * @return authentication success handler
 	 */
 	@Bean
-	AuthenticationSuccessHandler roleBasedSuccessHandler() {
+	AuthenticationSuccessHandler roleBasedSuccessHandler(
+	        StaffRepository staffRepository) {
 
 		return new AuthenticationSuccessHandler() {
 
@@ -263,6 +409,17 @@ public class SecurityConfig {
 					Authentication authentication) throws IOException, ServletException {
 
 				var roles = AuthorityUtils.authorityListToSet(authentication.getAuthorities());
+				
+				if (!roles.contains("ROLE_CUSTOMER")) {
+
+				    staffRepository.findByEmailIgnoreCase(
+				                authentication.getName())
+				            .filter(Staff::isActive)
+				            .ifPresent(member ->
+				                request.getSession(true).setAttribute(
+				                    StaffAccessFilter.SESSION_STAMP,
+				                    StaffAccessFilter.securityStamp(member)));
+				}
 
 				// OWNER
 				if (roles.contains("ROLE_OWNER")) {
@@ -279,6 +436,22 @@ public class SecurityConfig {
 
 					return;
 				}
+				
+				// ORDER-TAKING STAFF
+				if (roles.contains("ROLE_ORDER_TAKING")) {
+
+				    response.sendRedirect("/order-taking");
+
+				    return;
+				}
+
+				// DELIVERY STAFF
+				if (roles.contains("ROLE_DELIVERY")) {
+
+				    response.sendRedirect("/delivery");
+
+				    return;
+				}
 
 				// CUSTOMER
 				if (roles.contains("ROLE_CUSTOMER")) {
@@ -291,6 +464,44 @@ public class SecurityConfig {
 				// FALLBACK
 				response.sendRedirect("/");
 			}
+		};
+	}
+
+	/**
+	 * Creates an authorization rule that checks the staff member's current role,
+	 * activation and assigned permission.
+	 *
+	 * Permissions are retrieved from the database to ensure changes are enforced on
+	 * subsequent protected requests.
+	 *
+	 * @param repository staff repository
+	 * @param permission required permission
+	 * @param roles      permitted staff roles
+	 * @return permission-based authorization manager
+	 */
+	private org.springframework.security.authorization.AuthorizationManager<org.springframework.security.web.access.intercept.RequestAuthorizationContext> permissionAccess(
+			StaffRepository repository, String permission, String... roles) {
+
+		java.util.Set<String> permittedRoles = java.util.Set.of(roles);
+
+		return (authentication, context) -> {
+
+			Authentication auth = authentication.get();
+
+			if (auth == null || !auth.isAuthenticated()) {
+
+				return new org.springframework.security.authorization.AuthorizationDecision(false);
+			}
+
+			boolean allowed = repository.findByEmailIgnoreCase(auth.getName()).filter(Staff::isActive)
+					.filter(member -> member.getRole() != null
+							&& permittedRoles.contains(member.getRole().toUpperCase(java.util.Locale.ROOT)))
+					.filter(member -> auth.getAuthorities().stream()
+							.anyMatch(authority -> authority.getAuthority()
+									.equals("ROLE_" + member.getRole().toUpperCase(java.util.Locale.ROOT))))
+					.filter(member -> member.hasPermission(permission)).isPresent();
+
+			return new org.springframework.security.authorization.AuthorizationDecision(allowed);
 		};
 	}
 }

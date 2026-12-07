@@ -65,6 +65,91 @@ public class BusinessSettings {
     private String facebookUrl;
 
     private String websiteUrl;
+    
+    /**
+     * Indicates whether new online card payments are accepted.
+     */
+    @Column(nullable = false,
+            columnDefinition = "boolean default true")
+    private boolean onlineCardEnabled = true;
+
+    /**
+     * Indicates whether customers can pay at pickup.
+     */
+    @Column(nullable = false,
+            columnDefinition = "boolean default true")
+    private boolean payAtPickupEnabled = true;
+    
+ // Public owner introduction
+
+    @Column(length = 100)
+    private String ownerName;
+
+    @Column(length = 150)
+    private String ownerTitle;
+
+    @Column(length = 3000)
+    private String ownerIntroduction;
+
+    private String ownerPhotoUrl;
+
+    @Column(length = 200)
+    private String ownerAlt;
+
+
+    // Public business story
+
+    @Column(length = 150)
+    private String aboutHeading;
+
+    @Column(length = 3000)
+    private String businessHistory;
+
+    @Column(length = 4)
+    private String establishedYear;
+
+    @Column(length = 150)
+    private String tagline;
+
+    @Column(length = 2000)
+    private String mission;
+
+    @Column(length = 2000)
+    private String vision;
+
+    @Column(name = "values_text", length = 2000)
+    private String values;
+
+    @Column(length = 1000)
+    private String customerMessage;
+
+    private String businessPhotoUrl;
+
+    @Column(length = 200)
+    private String businessAlt;
+
+    // Website branding
+
+    @Column(length = 200)
+    private String logoAlt;
+
+    @Column(length = 7)
+    private String primaryColour = "#f7df4f";
+
+    @Column(length = 7)
+    private String secondaryColour = "#c72f4d";
+
+    @Column(length = 7)
+    private String backgroundColour = "#eee5d1";
+
+    @Column(length = 7)
+    private String headingColour = "#38284d";
+
+    @Column(length = 7)
+    private String textColour = "#4a2c25";
+
+    @Column(length = 7)
+    private String accentColour = "#d9c8eb";
 
     /**
      * Constructs business settings using the original

@@ -15,20 +15,25 @@ import com.cookiegram.repository.ProductRepository;
  * Supports product creation, retrieval, modification,
  * soft deletion, and manual availability management.
  *
- * @author Harleen Kaur
  */
 @Service
 public class ProductService {
 
     private final ProductRepository productRepository;
+    private final ProductIngredientService productIngredientService;
 
     /**
      * Constructs the product service.
      *
      * @param productRepository repository for product records
+     * @param productIngredientService inventory verification service
      */
-    public ProductService(ProductRepository productRepository) {
+    public ProductService(
+            ProductRepository productRepository,
+            ProductIngredientService productIngredientService) {
+
         this.productRepository = productRepository;
+        this.productIngredientService = productIngredientService;
     }
 
     /**
@@ -141,21 +146,43 @@ public class ProductService {
     }
 
     /**
-     * Updates the manual availability status of a product.
+     * Updates manual product availability after validating
+     * the required inventory.
      *
-     * Inventory validation will be integrated through
-     * Inventory Management.
+     * Restocking does not override manual unavailability.
+     * Existing confirmed orders remain unchanged.
      *
-     * @param id the product identifier
-     * @param available the requested availability status
-     * @return the updated product
+     * @param id product identifier
+     * @param available requested manual availability
+     * @param reason optional reason for the availability change
+     * @return updated product
+     * @throws IllegalArgumentException if inventory is insufficient
+     *         or the reason is invalid
      */
     @Transactional
-    public Product updateAvailability(Long id, boolean available) {
+    public Product updateAvailability(
+            Long id, boolean available, String reason) {
 
         Product product = getProductById(id);
 
+        if (reason != null && reason.trim().length() > 500) {
+            throw new IllegalArgumentException(
+                    "Availability reason cannot exceed 500 characters.");
+        }
+
+        if (available &&
+                !productIngredientService.hasSufficientStock(id, 1)) {
+
+            throw new IllegalArgumentException(
+                    "Product cannot be activated because "
+                    + "required inventory is insufficient.");
+        }
+
         product.setAvailable(available);
+
+        product.setAvailabilityReason(
+                reason == null || reason.isBlank()
+                        ? null : reason.trim());
 
         return productRepository.save(product);
     }
@@ -209,5 +236,95 @@ public class ProductService {
             throw new IllegalArgumentException(
                     "Invalid product price.");
         }
+    }
+    
+    /**
+     * Represents manual and inventory-based product availability.
+     *
+     * @param productId product identifier
+     * @param name product name
+     * @param manualAvailable owner's manual availability setting
+     * @param sufficientStock whether required stock is available
+     * @param inventoryRestricted whether inventory prevents ordering
+     * @param orderable effective product availability
+     * @param availabilityReason latest manual availability reason
+     */
+    public record ProductAvailabilityStatus(
+            Long productId,
+            String name,
+            boolean manualAvailable,
+            boolean sufficientStock,
+            boolean inventoryRestricted,
+            boolean orderable,
+            String availabilityReason) {
+    }
+
+    /**
+     * Represents product availability summary information.
+     *
+     * @param totalProducts total non-archived products
+     * @param availableProducts effectively available products
+     * @param unavailableProducts effectively unavailable products
+     * @param inventoryRestrictedProducts products with insufficient stock
+     * @param manuallyDisabledProducts manually disabled products
+     * @param products individual product availability details
+     */
+    public record AvailabilitySummary(
+            long totalProducts,
+            long availableProducts,
+            long unavailableProducts,
+            long inventoryRestrictedProducts,
+            long manuallyDisabledProducts,
+            List<ProductAvailabilityStatus> products) {
+    }
+
+    /**
+     * Retrieves current product availability and restriction counts.
+     *
+     * @return product availability summary
+     */
+    @Transactional(readOnly = true)
+    public AvailabilitySummary getAvailabilitySummary() {
+
+        List<ProductAvailabilityStatus> products =
+                getAllProducts().stream()
+                        .map(product -> {
+
+                            boolean sufficientStock =
+                                    productIngredientService
+                                        .hasSufficientStock(
+                                            product.getId(), 1);
+
+                            return new ProductAvailabilityStatus(
+                                    product.getId(),
+                                    product.getName(),
+                                    product.isAvailable(),
+                                    sufficientStock,
+                                    !sufficientStock,
+                                    product.isAvailable()
+                                        && sufficientStock,
+                                    product.getAvailabilityReason());
+                        })
+                        .toList();
+
+        long availableProducts = products.stream()
+                .filter(ProductAvailabilityStatus::orderable)
+                .count();
+
+        long restrictedProducts = products.stream()
+                .filter(ProductAvailabilityStatus::inventoryRestricted)
+                .count();
+
+        long manuallyDisabledProducts = products.stream()
+                .filter(product -> !product.manualAvailable())
+                .count();
+
+        return new AvailabilitySummary(
+                products.size(),
+                availableProducts,
+                products.size() - availableProducts,
+                restrictedProducts,
+                manuallyDisabledProducts,
+                products);
     }
 }

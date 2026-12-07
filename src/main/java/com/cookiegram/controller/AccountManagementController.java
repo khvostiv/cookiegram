@@ -8,6 +8,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import com.cookiegram.service.AccountManagementService;
 import com.cookiegram.service.AccountManagementService.*;
+import jakarta.servlet.http.HttpSession;
 
 /**
  * Exposes staff and account operations through existing role-protected
@@ -85,11 +86,31 @@ public class AccountManagementController {
 		return service.ownerProfile(p.getName(), input);
 	}
 
+	/**
+	 * Changes the owner's password and ends the current session.
+	 *
+	 * @param p authenticated owner
+	 * @param input password change request
+	 * @param session current login session
+	 * @return password change confirmation
+	 */
 	@PostMapping("/owner/api/account/password")
 	@ResponseBody
-	public Map<String, String> ownerPassword(Principal p, @RequestBody PasswordInput input) {
-		service.ownerPassword(p.getName(), input);
-		return Map.of("message", "Password updated.");
+	public Map<String, String> ownerPassword(
+	        Principal p,
+	        @RequestBody PasswordInput input,
+	        HttpSession session) {
+
+	    service.ownerPassword(p.getName(), input);
+
+	    org.springframework.security.core.context
+	            .SecurityContextHolder.clearContext();
+
+	    session.invalidate();
+
+	    return Map.of(
+	            "message",
+	            "Password updated. Please sign in again.");
 	}
 
 	@GetMapping("/customer/api/account")
@@ -123,12 +144,91 @@ public class AccountManagementController {
 		return ResponseEntity.status(403).body(Map.of("message", e.getMessage()));
 	}
 
+	/**
+	 * Retrieves staff account and active assignment counts.
+	 *
+	 * Assignment counts currently cover unresolved
+	 * customer inquiries.
+	 *
+	 * @return staff management summary
+	 */
 	@GetMapping("/owner/api/staff/summary")
 	@ResponseBody
 	public Map<String, Object> staffSummary() {
-		var list = service.list(null, null, null);
-		long active = list.stream().filter(StaffView::active).count();
-		return Map.of("total", list.size(), "active", active, "inactive", list.size() - active);
+
+	    var list = service.list(null, null, null);
+
+	    long active = list.stream()
+	            .filter(StaffView::active)
+	            .count();
+
+	    long pendingAssignments = list.stream()
+	            .mapToLong(StaffView::activeAssignmentCount)
+	            .sum();
+
+	    return Map.of(
+	            "total", list.size(),
+	            "active", active,
+	            "inactive", list.size() - active,
+	            "pendingAssignments", pendingAssignments);
 	}
 
+	
+	/**
+	 * Starts secure login email verification.
+	 *
+	 * @param p authenticated owner
+	 * @param input email change request
+	 * @param session current session
+	 * @return verification confirmation
+	 */
+	@PostMapping("/owner/api/account/email/start")
+	@ResponseBody
+	public ResponseEntity<Map<String, String>> startEmailChange(
+	        Principal p,
+	        @RequestBody EmailChangeInput input,
+	        HttpSession session) {
+
+	    try {
+
+	        service.startOwnerEmailChange(
+	                p.getName(), input, session);
+
+	        return ResponseEntity.ok(
+	                Map.of("message",
+	                    "Verification codes sent to both email addresses."));
+
+	    } catch (IllegalStateException ex) {
+
+	        return ResponseEntity.status(503).body(
+	                Map.of("message", ex.getMessage()));
+	    }
+	}
+
+	/**
+	 * Confirms a verified login email change.
+	 *
+	 * @param p authenticated owner
+	 * @param input verification codes
+	 * @param session current session
+	 * @return updated account
+	 */
+	@PostMapping("/owner/api/account/email/confirm")
+	@ResponseBody
+	public AccountView confirmEmailChange(
+	        Principal p,
+	        @RequestBody EmailConfirmationInput input,
+	        HttpSession session) {
+
+	    AccountView updated =
+	            service.confirmOwnerEmailChange(
+	                    p.getName(), input, session);
+
+	    org.springframework.security.core.context
+	            .SecurityContextHolder.clearContext();
+
+	    session.invalidate();
+
+	    return updated;
+	}
 }

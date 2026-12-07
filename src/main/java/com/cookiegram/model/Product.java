@@ -15,7 +15,6 @@ import lombok.NoArgsConstructor;
  *
  * Supports soft deletion to preserve historical order records.
  *
- * @author Harleen Kaur
  */
 @Entity
 @Table(name = "products")
@@ -39,6 +38,13 @@ public class Product {
 
     @Column(nullable = false)
     private boolean available = true;
+    
+    /**
+     * Stores the reason for the most recent manual
+     * product availability change.
+     */
+    @Column(length = 500)
+    private String availabilityReason;
 
     private String category;
 

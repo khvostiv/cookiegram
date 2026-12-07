@@ -31,6 +31,15 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.security.web.csrf.CsrfToken;
 import java.math.BigDecimal;
 
+import jakarta.servlet.http.HttpSession;
+import java.time.Instant;
+import java.util.Objects;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.http.HttpStatus;
+
+import org.springframework.web.bind.annotation.PutMapping;
+import com.cookiegram.service.BusinessSettingsService;
+
 /**
  * Handles CookieGram order-related web requests.
  *
@@ -43,6 +52,7 @@ public class OrderController {
 	private final OrderService orderService;
 	private final CustomerService customerService;
 	private final PaymentService paymentService;
+	private final BusinessSettingsService businessSettingsService;
 
 	/**
 	 * Creates the order controller with its required services.
@@ -51,11 +61,12 @@ public class OrderController {
 	 * @param customerService service for customer account operations
 	 * @param paymentService  service for payment and Stripe operations
 	 */
-	public OrderController(OrderService orderService, CustomerService customerService, PaymentService paymentService) {
+	public OrderController(OrderService orderService, CustomerService customerService, PaymentService paymentService, BusinessSettingsService businessSettingsService) {
 
 		this.orderService = orderService;
 		this.customerService = customerService;
 		this.paymentService = paymentService;
+		this.businessSettingsService = businessSettingsService;
 	}
 
 	/**
@@ -626,6 +637,30 @@ public class OrderController {
 		result.put("totalAmount", order.getTotalAmount());
 		result.put("refundAmount", order.getRefundAmount());
 		result.put("refundStatus", order.getRefundStatus());
+		
+		result.put("customerName",
+		        java.util.Objects.toString(
+		                order.getFirstName(), "")
+		        + " "
+		        + java.util.Objects.toString(
+		                order.getLastName(), ""));
+
+		result.put("orderType",
+		        order.getQuantity() > 12
+		            ? "Bulk"
+		            : order.isGiftOrder() ? "Gift" : "Standard");
+
+		result.put("orderMethod", order.getOrderMethod());
+
+		result.put("paymentDate",
+		        order.getPaymentRecordedAt());
+
+		boolean paid =
+		        "Paid".equalsIgnoreCase(order.getPaymentStatus())
+		        || "Refunded".equalsIgnoreCase(order.getPaymentStatus());
+
+		result.put("actualAmountPaid",
+		        paid ? order.getTotalAmount() : BigDecimal.ZERO);
 
 		return result;
 	}
@@ -684,7 +719,7 @@ public class OrderController {
 	/**
 	 * Records payment collected by the Owner at pickup.
 	 *
-	 * @param id      order identifier
+	 * @param id order identifier
 	 * @param request collected payment information
 	 * @return updated payment details
 	 */
@@ -944,6 +979,794 @@ public class OrderController {
 			m.put("refundStatus", o.getRefundStatus());
 			return m;
 		}).toList();
+	}
+	
+	/**
+	 * Stores reviewed order changes temporarily on the server.
+	 *
+	 */
+	private record ChangeDraft(
+	        String token,
+	        OrderService.OrderChangeRequest input,
+	        List<Object> snapshot,
+	        BigDecimal total,
+	        Instant expiresAt) {
+	}
+
+	/**
+	 * Stores reviewed cancellation information temporarily.
+	 *
+	 */
+	private record CancellationDraft(
+	        String token,
+	        String reason,
+	        String comments,
+	        List<Object> snapshot,
+	        BigDecimal refundAmount,
+	        Instant expiresAt) {
+	}
+
+	/**
+	 * Retrieves an order only when the requesting customer
+	 * has registered ownership or a verified guest session.
+	 *
+	 */
+	private Order requireManagedOrder(
+	        String orderNumber,
+	        Principal principal,
+	        HttpSession session) {
+
+	    return orderService.getOrderByOrderNumber(orderNumber)
+	            .filter(order ->
+	                    canAccessOrder(order, principal, session))
+	            .orElseThrow(() ->
+	                    new ResponseStatusException(
+	                            HttpStatus.NOT_FOUND,
+	                            "Order unavailable."));
+	}
+
+	/**
+	 * Displays the existing change-order page.
+	 *
+	 */
+	@GetMapping("/change-order")
+	public String changeOrderPage(
+	        @RequestParam("orderNumber") String orderNumber,
+	        Principal principal,
+	        HttpSession session,
+	        Model model) {
+
+	    Order order = requireManagedOrder(
+	            orderNumber, principal, session);
+
+	    model.addAttribute("order", order);
+
+	    boolean eligible =
+	            orderService.isOrderChangeEligible(order);
+
+	    model.addAttribute("eligible", eligible);
+
+	    if (!eligible) {
+
+	        model.addAttribute(
+	                "errorMessage",
+	                "This order is no longer eligible for changes.");
+	    }
+
+	    return "change-order";
+	}
+
+	/**
+	 * Prevents unsupported changes to the fulfilment type,
+	 * delivery address or original payment method.
+	 *
+	 */
+	private void requireUnchanged(
+	        Map<String, String> fields,
+	        String field,
+	        String originalValue) {
+
+	    if (!fields.containsKey(field)) {
+	        return;
+	    }
+
+	    String submitted = fields.get(field);
+
+	    String original = originalValue == null
+	            ? "" : originalValue.trim();
+
+	    submitted = submitted == null
+	            ? "" : submitted.trim();
+
+	    if (!original.equalsIgnoreCase(submitted)) {
+
+	        throw new IllegalArgumentException(
+	                "Changing " + field
+	                + " requires separate order review.");
+	    }
+	}
+
+	/**
+	 * Displays a validated review of order changes without
+	 * saving them or modifying inventory.
+	 *
+	 */
+	@PostMapping("/review-order-changes")
+	public String reviewOrderChanges(
+	        @RequestParam("orderNumber") String orderNumber,
+	        @RequestParam Map<String, String> fields,
+	        Principal principal,
+	        HttpSession session,
+	        Model model) {
+
+	    Order order = requireManagedOrder(
+	            orderNumber, principal, session);
+
+	    session.removeAttribute("changeDraft." + order.getId());
+
+	    try {
+
+	        requireUnchanged(
+	                fields, "orderMethod", order.getOrderMethod());
+
+	        requireUnchanged(
+	                fields, "deliveryStreet", order.getDeliveryStreet());
+
+	        requireUnchanged(
+	                fields, "deliveryUnit", order.getDeliveryUnit());
+
+	        requireUnchanged(
+	                fields, "deliveryCity", order.getDeliveryCity());
+
+	        requireUnchanged(
+	                fields, "deliveryProvince", order.getDeliveryProvince());
+
+	        requireUnchanged(
+	                fields, "deliveryPostalCode",
+	                order.getDeliveryPostalCode());
+
+	        String selectedPayment = fields.get("paymentMethod");
+
+	        if (selectedPayment != null
+	                && !selectedPayment.replace('_', ' ')
+	                        .equalsIgnoreCase(order.getPaymentMethod())) {
+
+	            throw new IllegalArgumentException(
+	                    "Changing payment methods requires "
+	                    + "separate payment review.");
+	        }
+
+	        OrderService.OrderChangeRequest input =
+	                new OrderService.OrderChangeRequest(
+	                        fields.get("icingColor"),
+	                        fields.get("cookieMessage"),
+	                        LocalDate.parse(fields.get("requiredDate")),
+	                        fields.get("requiredTime"),
+	                        fields.get("firstName"),
+	                        fields.get("lastName"),
+	                        fields.get("phone"),
+	                        fields.get("email"),
+	                        Integer.valueOf(fields.get("quantity")),
+	                        "true".equalsIgnoreCase(
+	                                fields.get("giftOrder")),
+	                        fields.get("recipientName"),
+	                        fields.get("recipientPhone"),
+	                        fields.get("giftMessage"),
+	                        fields.get("giftInstructions"));
+
+	        Order preview = orderService.previewOrderChange(
+	                order, input);
+
+	        String token = UUID.randomUUID().toString();
+
+	        ChangeDraft draft = new ChangeDraft(
+	                token,
+	                input,
+	                orderService.orderSnapshot(order),
+	                preview.getTotalAmount(),
+	                Instant.now().plusSeconds(1800));
+
+	        session.setAttribute(
+	                "changeDraft." + order.getId(), draft);
+
+	        model.addAttribute("order", order);
+
+	        model.addAttribute("updatedOrder", preview);
+
+	        model.addAttribute("reviewToken", token);
+
+	        model.addAttribute("confirmationEnabled", true);
+
+	        return "review-order-changes";
+
+	    } catch (DateTimeParseException ex) {
+
+	        model.addAttribute(
+	                "errorMessage", "Please select a valid date.");
+
+	    } catch (IllegalArgumentException ex) {
+
+	        model.addAttribute("errorMessage", ex.getMessage());
+
+	    } catch (IllegalStateException ex) {
+
+	        model.addAttribute(
+	                "errorMessage",
+	                "Order changes could not be verified.");
+	    }
+
+	    model.addAttribute("order", order);
+
+	    model.addAttribute(
+	            "eligible",
+	            orderService.isOrderChangeEligible(order));
+
+	    return "change-order";
+	}
+
+	/**
+	 * Confirms a reviewed order change and redirects to the
+	 * existing customer order confirmation page.
+	 *
+	 */
+	@PostMapping("/confirm-order-changes")
+	public String confirmOrderChanges(
+	        @RequestParam("orderNumber") String orderNumber,
+	        @RequestParam(
+	                name = "reviewToken",
+	                required = false) String reviewToken,
+	        Principal principal,
+	        HttpSession session,
+	        RedirectAttributes redirect) {
+
+	    Order order = requireManagedOrder(
+	            orderNumber, principal, session);
+
+	    String key = "changeDraft." + order.getId();
+
+	    redirect.addAttribute("orderNumber", orderNumber);
+
+	    ChangeDraft draft =
+	            (ChangeDraft) session.getAttribute(key);
+
+	    if (draft == null
+	            || Instant.now().isAfter(draft.expiresAt())
+	            || !Objects.equals(draft.token(), reviewToken)) {
+
+	        redirect.addFlashAttribute(
+	                "errorMessage",
+	                "Your review has expired. Please review again.");
+
+	        return "redirect:/change-order";
+	    }
+
+	    try {
+
+	        orderService.confirmReviewedChange(
+	                order.getId(),
+	                draft.input(),
+	                draft.snapshot(),
+	                draft.total(),
+	                order.getCustomer() == null);
+
+	        session.removeAttribute(key);
+
+	        redirect.addFlashAttribute(
+	                "successMessage",
+	                "Order changes saved successfully.");
+
+	        return "redirect:/order-confirmation";
+
+	    } catch (IllegalArgumentException | IllegalStateException ex) {
+
+	        session.removeAttribute(key);
+
+	        redirect.addFlashAttribute(
+	                "errorMessage",
+	                "Changes could not be saved. Please review "
+	                + "your order and availability again.");
+
+	        return "redirect:/change-order";
+	    }
+	}
+
+	/**
+	 * Displays the cancellation reason form.
+	 *
+	 */
+	@GetMapping("/cancellation-reason")
+	public String cancellationReasonPage(
+	        @RequestParam("orderNumber") String orderNumber,
+	        Principal principal,
+	        HttpSession session,
+	        Model model) {
+
+	    Order order = requireManagedOrder(
+	            orderNumber, principal, session);
+
+	    model.addAttribute("order", order);
+
+	    model.addAttribute(
+	            "eligible",
+	            orderService.isOrderChangeEligible(order));
+
+	    return "cancellation-reason";
+	}
+
+	/**
+	 * Returns the appropriate refund method description.
+	 *
+	 */
+	private String refundMethod(
+	        Order order, BigDecimal amount) {
+
+	    if (amount == null) {
+	        return null;
+	    }
+
+	    if (amount.signum() == 0) {
+	        return "No refund required";
+	    }
+
+	    return order.getPaymentMethod();
+	}
+
+	/**
+	 * Validates the cancellation reason and prepares
+	 * a temporary refund review.
+	 *
+	 */
+	@PostMapping("/refund-details")
+	public String prepareRefundDetails(
+	        @RequestParam("orderNumber") String orderNumber,
+	        @RequestParam("cancellationReason") String reason,
+	        @RequestParam(
+	                name = "cancellationComments",
+	                required = false) String comments,
+	        Principal principal,
+	        HttpSession session,
+	        RedirectAttributes redirect) {
+
+	    Order order = requireManagedOrder(
+	            orderNumber, principal, session);
+
+	    String key = "cancelDraft." + order.getId();
+
+	    session.removeAttribute(key);
+
+	    redirect.addAttribute("orderNumber", orderNumber);
+
+	    try {
+
+	        BigDecimal amount =
+	                orderService.previewCancellation(
+	                        order, reason, comments);
+
+	        CancellationDraft draft = new CancellationDraft(
+	                UUID.randomUUID().toString(),
+	                reason,
+	                comments,
+	                orderService.orderSnapshot(order),
+	                amount,
+	                Instant.now().plusSeconds(1800));
+
+	        session.setAttribute(key, draft);
+
+	        return "redirect:/refund-details";
+
+	    } catch (IllegalArgumentException | IllegalStateException ex) {
+
+	        redirect.addFlashAttribute(
+	                "errorMessage",
+	                "Cancellation or refund information "
+	                + "could not be verified.");
+
+	        return "redirect:/cancellation-reason";
+	    }
+	}
+
+	/**
+	 * Retrieves the current unexpired cancellation draft.
+	 *
+	 */
+	private CancellationDraft getCancellationDraft(
+	        Order order, HttpSession session) {
+
+	    CancellationDraft draft =
+	            (CancellationDraft) session.getAttribute(
+	                    "cancelDraft." + order.getId());
+
+	    if (draft == null
+	            || Instant.now().isAfter(draft.expiresAt())
+	            || !orderService.orderSnapshot(order)
+	                    .equals(draft.snapshot())) {
+
+	        return null;
+	    }
+
+	    return draft;
+	}
+
+	/**
+	 * Adds reviewed cancellation information to the page.
+	 *
+	 */
+	private void addCancellationReview(
+	        Model model,
+	        Order order,
+	        CancellationDraft draft) {
+
+	    model.addAttribute("order", order);
+	    model.addAttribute("reviewToken", draft.token());
+	    model.addAttribute("cancellationReason", draft.reason());
+	    model.addAttribute("cancellationComments", draft.comments());
+	    model.addAttribute("refundAmount", draft.refundAmount());
+
+	    model.addAttribute(
+	            "refundMethod",
+	            refundMethod(order, draft.refundAmount()));
+	}
+
+	/**
+	 * Displays the prepared refund details.
+	 *
+	 */
+	@GetMapping("/refund-details")
+	public String refundDetailsPage(
+	        @RequestParam("orderNumber") String orderNumber,
+	        Principal principal,
+	        HttpSession session,
+	        Model model,
+	        RedirectAttributes redirect) {
+
+	    Order order = requireManagedOrder(
+	            orderNumber, principal, session);
+
+	    CancellationDraft draft =
+	            getCancellationDraft(order, session);
+
+	    if (draft == null) {
+
+	        redirect.addAttribute("orderNumber", orderNumber);
+
+	        redirect.addFlashAttribute(
+	                "errorMessage", "Please review cancellation again.");
+
+	        return "redirect:/cancellation-reason";
+	    }
+
+	    addCancellationReview(model, order, draft);
+
+	    return "refund-details";
+	}
+
+	/**
+	 * Displays final cancellation confirmation.
+	 *
+	 */
+	@PostMapping("/review-cancellation")
+	public String reviewCancellation(
+	        @RequestParam("orderNumber") String orderNumber,
+	        @RequestParam(
+	                name = "reviewToken",
+	                required = false) String reviewToken,
+	        Principal principal,
+	        HttpSession session,
+	        Model model,
+	        RedirectAttributes redirect) {
+
+	    Order order = requireManagedOrder(
+	            orderNumber, principal, session);
+
+	    CancellationDraft draft =
+	            getCancellationDraft(order, session);
+
+	    if (draft == null
+	            || !Objects.equals(draft.token(), reviewToken)) {
+
+	        redirect.addAttribute("orderNumber", orderNumber);
+
+	        redirect.addFlashAttribute(
+	                "errorMessage", "Please review cancellation again.");
+
+	        return "redirect:/cancellation-reason";
+	    }
+
+	    addCancellationReview(model, order, draft);
+
+	    return "confirm-cancellation";
+	}
+
+	/**
+	 * Confirms cancellation and processes an applicable
+	 * refund only after the cancellation has been saved.
+	 *
+	 */
+	@PostMapping("/confirm-cancellation")
+	public String confirmCancellation(
+	        @RequestParam("orderNumber") String orderNumber,
+	        @RequestParam(
+	                name = "reviewToken",
+	                required = false) String reviewToken,
+	        Principal principal,
+	        HttpSession session,
+	        RedirectAttributes redirect) {
+
+	    Order order = requireManagedOrder(
+	            orderNumber, principal, session);
+
+	    redirect.addAttribute("orderNumber", orderNumber);
+
+	    String key = "cancelDraft." + order.getId();
+
+	    CancellationDraft draft =
+	            getCancellationDraft(order, session);
+
+	    if (draft == null
+	            || !Objects.equals(draft.token(), reviewToken)) {
+
+	        redirect.addFlashAttribute(
+	                "errorMessage", "Please review cancellation again.");
+
+	        return "redirect:/cancellation-reason";
+	    }
+
+	    boolean guest = order.getCustomer() == null;
+
+	    Order cancelled;
+
+	    try {
+
+	        cancelled = orderService.confirmReviewedCancellation(
+	                order.getId(),
+	                draft.reason(),
+	                draft.comments(),
+	                draft.snapshot(),
+	                draft.refundAmount(),
+	                guest);
+
+	    } catch (IllegalArgumentException | IllegalStateException ex) {
+
+	        session.removeAttribute(key);
+
+	        redirect.addFlashAttribute(
+	                "errorMessage",
+	                "Cancellation could not be completed. "
+	                + "Please review the order again.");
+
+	        return "redirect:/cancellation-reason";
+	    }
+
+	    session.removeAttribute(key);
+
+	    if (cancelled.getRefundAmount() != null
+	            && cancelled.getRefundAmount().signum() > 0) {
+
+	        try {
+
+	            if (guest) {
+
+	                orderService.processGuestCancellationRefund(
+	                        cancelled.getId());
+
+	            } else {
+
+	                orderService.processCustomerCancellationRefund(
+	                        cancelled.getId());
+	            }
+
+	        } catch (IllegalArgumentException | IllegalStateException ex) {
+
+	            redirect.addFlashAttribute(
+	                    "errorMessage",
+	                    "The order is cancelled, but the refund "
+	                    + "requires further review.");
+	        }
+	    }
+
+	    return "redirect:/cancellation-confirmation";
+	}
+
+	/**
+	 * Displays the actual saved cancellation and refund
+	 * information without reporting an unverified refund
+	 * as successful.
+	 *
+	 */
+	@GetMapping("/cancellation-confirmation")
+	public String cancellationConfirmationPage(
+	        @RequestParam("orderNumber") String orderNumber,
+	        Principal principal,
+	        HttpSession session,
+	        Model model) {
+
+	    Order order = requireManagedOrder(
+	            orderNumber, principal, session);
+
+	    model.addAttribute("order", order);
+
+	    model.addAttribute(
+	            "cancellationReason", order.getCancellationReason());
+
+	    model.addAttribute(
+	            "cancellationComments", order.getCancellationComments());
+
+	    model.addAttribute(
+	            "refundAmount", order.getRefundAmount());
+
+	    model.addAttribute(
+	            "refundStatus", order.getRefundStatus());
+
+	    model.addAttribute(
+	            "refundMethod",
+	            refundMethod(order, order.getRefundAmount()));
+
+	    return "cancellation-confirmation";
+	}
+	
+	/**
+	 * Retrieves verified Stripe business account information.
+	 *
+	 * @return connection and payout information
+	 */
+	@GetMapping("/owner/api/payments/stripe/account")
+	@ResponseBody
+	public ResponseEntity<Map<String, Object>> stripeAccount() {
+
+	    try {
+
+	        return ResponseEntity.ok(
+	                paymentService.getStripeAccountInfo());
+
+	    } catch (StripeException | IllegalStateException ex) {
+
+	        return ResponseEntity.status(503).body(
+	                Map.of(
+	                    "connected", false,
+	                    "message", "Stripe verification unavailable."));
+	    }
+	}
+
+	/**
+	 * Retrieves currently accepted payment methods.
+	 *
+	 * @return business payment method configuration
+	 */
+	@GetMapping({
+	    "/owner/api/payments/methods",
+	    "/payment/methods"
+	})
+	@ResponseBody
+	public Map<String, Object> acceptedPaymentMethods() {
+
+	    return paymentService.getAcceptedPaymentMethods();
+	}
+
+	/**
+	 * Represents payment method settings submitted by the owner.
+	 */
+	public record PaymentMethodsRequest(
+	        Boolean onlineCardEnabled,
+	        Boolean payAtPickupEnabled) {
+	}
+
+	/**
+	 * Updates accepted payment methods for future orders.
+	 *
+	 * @param request updated settings
+	 * @return current payment settings
+	 */
+	@PutMapping("/owner/api/payments/methods")
+	@ResponseBody
+	public ResponseEntity<Map<String, Object>> updatePaymentMethods(
+	        @RequestBody PaymentMethodsRequest request) {
+
+	    try {
+
+	        businessSettingsService.updatePaymentMethods(
+	                request.onlineCardEnabled(),
+	                request.payAtPickupEnabled());
+
+	        return ResponseEntity.ok(
+	                paymentService.getAcceptedPaymentMethods());
+
+	    } catch (IllegalArgumentException ex) {
+
+	        return ResponseEntity.badRequest().body(
+	                Map.of("message", ex.getMessage()));
+	    }
+	}
+
+	/**
+	 * Retrieves verified amounts and refund history.
+	 *
+	 * @param id order identifier
+	 * @return verified transaction details
+	 */
+	@GetMapping("/owner/api/payments/details/verified")
+	@ResponseBody
+	public ResponseEntity<Map<String, Object>> verifiedPaymentDetails(
+	        @RequestParam Long id) {
+
+	    try {
+
+	        Order order = orderService.getOrderById(id)
+	                .orElseThrow(() ->
+	                    new IllegalArgumentException(
+	                        "Order not found."));
+
+	        return ResponseEntity.ok(
+	                paymentService.getVerifiedPaymentDetails(order));
+
+	    } catch (IllegalArgumentException ex) {
+
+	        return ResponseEntity.badRequest().body(
+	                Map.of("message", ex.getMessage()));
+
+	    } catch (StripeException | IllegalStateException ex) {
+
+	        return ResponseEntity.status(503).body(
+	                Map.of("message",
+	                    "Verified payment information unavailable."));
+	    }
+	}
+
+	/**
+	 * Processes a confirmed full or partial refund.
+	 *
+	 * @param id order identifier
+	 * @param input confirmed refund details
+	 * @return verified refund history
+	 */
+	@PostMapping("/owner/api/payments/refund")
+	@ResponseBody
+	public ResponseEntity<Map<String, Object>> additionalRefund(
+	        @RequestParam Long id,
+	        @RequestBody OrderService.OwnerRefundRequest input) {
+
+	    try {
+
+	        return ResponseEntity.ok(
+	                orderService.processAdditionalRefund(id, input));
+
+	    } catch (IllegalArgumentException ex) {
+
+	        return ResponseEntity.badRequest().body(
+	                Map.of("message", ex.getMessage()));
+
+	    } catch (IllegalStateException ex) {
+
+	        return ResponseEntity.status(409).body(
+	                Map.of("message", ex.getMessage()));
+	    }
+	}
+
+	/**
+	 * Refreshes provider-verified refund aggregates.
+	 *
+	 * @param id order identifier
+	 * @return latest payment and refund information
+	 */
+	@PostMapping("/owner/api/payments/refund-history/refresh")
+	@ResponseBody
+	public ResponseEntity<Map<String, Object>> refreshAdditionalRefund(
+	        @RequestParam Long id) {
+
+	    try {
+
+	        return ResponseEntity.ok(
+	                orderService.refreshAdditionalRefund(id));
+
+	    } catch (IllegalArgumentException ex) {
+
+	        return ResponseEntity.badRequest().body(
+	                Map.of("message", ex.getMessage()));
+
+	    } catch (IllegalStateException ex) {
+
+	        return ResponseEntity.status(409).body(
+	                Map.of("message", ex.getMessage()));
+	    }
 	}
 
 }

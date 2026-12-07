@@ -103,4 +103,36 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
      */
     List<Order> findByPaymentMethodIgnoreCase(
             String paymentMethod);
+    
+    /**
+     * Retrieves delivery orders assigned to a staff member.
+     *
+     * @param deliveryStaffId assigned delivery staff identifier
+     * @return assigned orders
+     */
+    List<Order>
+        findByDeliveryStaffIdOrderByRequiredDateAscRequiredTimeAsc(
+                Long deliveryStaffId);
+
+    /**
+     * Counts nonterminal orders assigned to a staff member.
+     *
+     * @param staffId staff identifier
+     * @return number of active assigned orders
+     */
+    @Query("""
+        SELECT COUNT(o)
+        FROM Order o
+        WHERE (
+            o.bakerStaffId = :staffId
+            OR o.orderTakingStaffId = :staffId
+            OR o.deliveryStaffId = :staffId
+        )
+        AND LOWER(COALESCE(o.status, '')) NOT IN
+            ('completed', 'cancelled', 'payment cancelled')
+        AND LOWER(COALESCE(o.paymentStatus, '')) <> 'payment cancelled'
+        """)
+    long countActiveAssignedOrders(
+            @Param("staffId") Long staffId);
+    
 }

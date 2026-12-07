@@ -11,7 +11,7 @@ import com.cookiegram.model.*;
 import com.cookiegram.repository.*;
 
 /**
- * FAQ, inquiry, verified purchase review and complaint operations. 
+ * FAQ, inquiry, verified purchase review and complaint operations.
  */
 @Service
 @RequiredArgsConstructor
@@ -36,7 +36,15 @@ public class CustomerSupportService {
 	public record ReplyInput(String message) {
 	}
 
-	public record ReviewInput(Long orderId, Integer rating, String comments) {
+	/**
+	 * Represents a customer review submission.
+	 */
+	public record ReviewInput(Long orderId, Integer rating, String comments, String displayName) {
+
+		public ReviewInput(Long orderId, Integer rating, String comments) {
+
+			this(orderId, rating, comments, null);
+		}
 	}
 
 	public record ReviewView(Long id, String displayName, String productName, int rating, String comments,
@@ -123,9 +131,17 @@ public class CustomerSupportService {
 		String priority = required(i.priority(), 20);
 		if (!Set.of("Low", "Normal", "High", "Urgent").contains(priority))
 			throw new IllegalArgumentException("Invalid priority.");
-		if (i.assignedStaffId() != null)
-			staff.findById(i.assignedStaffId()).filter(Staff::isActive)
-					.orElseThrow(() -> new IllegalArgumentException("Active staff member not found."));
+		if (i.assignedStaffId() != null) {
+
+		    staff.findByIdForUpdate(i.assignedStaffId())
+		            .filter(Staff::isActive)
+		            .filter(member ->
+		                member.hasPermission("RESPOND_INQUIRIES"))
+		            .orElseThrow(() ->
+		                new IllegalArgumentException(
+		                    "Select an active staff member "
+		                    + "with inquiry permissions."));
+		}
 		if ("Assigned".equals(status) && i.assignedStaffId() == null)
 			throw new IllegalArgumentException("An assigned inquiry needs a staff member.");
 		q.setStatus(status);
@@ -141,6 +157,11 @@ public class CustomerSupportService {
 		CustomerInquiry q = inquiry(id);
 		if (email != null)
 			checkOwner(q, email);
+		if ("Resolved".equalsIgnoreCase(q.getStatus())) {
+
+		    throw new IllegalArgumentException(
+		            "Reopen the inquiry before sending a reply.");
+		}
 		InquiryReply r = new InquiryReply();
 		r.setInquiryId(id);
 		r.setAuthorRole(email == null ? "OWNER" : "CUSTOMER");
@@ -167,7 +188,7 @@ public class CustomerSupportService {
 		CustomerReview r = new CustomerReview();
 		r.setOrderId(o.getId());
 		r.setCustomerId(c.getId());
-		r.setDisplayName(required(c.getFirstName(), 100));
+		r.setDisplayName(i.displayName() == null ? required(c.getFirstName(), 100) : required(i.displayName(), 50));
 		r.setProductName(required(o.getProductName(), 255));
 		r.setRating(i.rating());
 		r.setComments(required(i.comments(), 2000));
@@ -206,6 +227,11 @@ public class CustomerSupportService {
 	@Transactional
 	public CustomerReview moderate(Long id, ReviewModeration i) {
 		CustomerReview r = review(id);
+		if (r.isWithdrawn()) {
+
+		    throw new IllegalArgumentException(
+		            "A withdrawn customer review cannot be restored.");
+		}
 		if (i.hidden() == null)
 			throw new IllegalArgumentException("Moderation action required.");
 		String reason = required(i.reason(), 500);
@@ -288,6 +314,11 @@ public class CustomerSupportService {
 	@Transactional
 	public InquiryReply assignedReply(Long id, String email, ReplyInput input) {
 		CustomerInquiry q = checkAssignment(id, email);
+		if ("Resolved".equalsIgnoreCase(q.getStatus())) {
+
+		    throw new IllegalArgumentException(
+		            "Reopen the inquiry before sending a reply.");
+		}
 		InquiryReply r = new InquiryReply();
 		r.setInquiryId(id);
 		r.setAuthorRole("STAFF");
@@ -297,9 +328,17 @@ public class CustomerSupportService {
 		return replies.save(r);
 	}
 
+	/**
+	 * Retrieves an active staff member authorized to respond to customer inquiries.
+	 *
+	 * @param email authenticated staff email
+	 * @return authorized staff identifier
+	 */
 	private Long activeStaffId(String email) {
+
 		return staff.findByEmailIgnoreCase(email).filter(Staff::isActive)
-				.orElseThrow(() -> new SecurityException("Staff unavailable.")).getId();
+				.filter(member -> member.hasPermission("RESPOND_INQUIRIES"))
+				.orElseThrow(() -> new SecurityException("Staff inquiry access unavailable.")).getId();
 	}
 
 	private CustomerInquiry checkAssignment(Long id, String email) {
@@ -344,6 +383,272 @@ public class CustomerSupportService {
 		for (String status : List.of("New", "Assigned", "In Progress", "Awaiting Customer Response", "Resolved"))
 			result.put(status, q.stream().filter(x -> status.equals(x.getStatus())).count());
 		return result;
+	}
+	
+	/**
+	 * Represents a completed order eligible for review.
+	 */
+	public record EligibleReviewOrder(
+	        Long id,
+	        String orderNumber,
+	        String productName,
+	        LocalDate requiredDate) {
+	}
+
+	/**
+	 * Represents the customer's own review information
+	 * without exposing private moderation notes.
+	 */
+	public record OwnReviewView(
+	        Long id,
+	        Long orderId,
+	        String displayName,
+	        String productName,
+	        int rating,
+	        String comments,
+	        String businessReply,
+	        Instant createdAt,
+	        String status) {
+	}
+
+	/**
+	 * Represents changes submitted for an existing review.
+	 */
+	public record ReviewEditInput(
+	        Integer rating,
+	        String comments,
+	        String displayName) {
+	}
+
+	/**
+	 * Represents a customer inquiry status request.
+	 */
+	public record CustomerInquiryStatusInput(
+	        String status) {
+	}
+
+	/**
+	 * Retrieves completed orders that have not already
+	 * received a customer review.
+	 *
+	 * @param email authenticated customer email
+	 * @return eligible completed orders
+	 * @author Harleen Kaur
+	 */
+	@Transactional(readOnly = true)
+	public List<EligibleReviewOrder> eligibleReviewOrders(
+	        String email) {
+
+	    customerId(email);
+
+	    return orders
+	            .findByCustomer_EmailIgnoreCaseOrderByRequiredDateDesc(
+	                    email)
+	            .stream()
+	            .filter(o ->
+	                "Completed".equalsIgnoreCase(o.getStatus()))
+	            .filter(o ->
+	                !reviews.existsByOrderId(o.getId()))
+	            .map(o -> new EligibleReviewOrder(
+	                    o.getId(),
+	                    o.getOrderNumber(),
+	                    o.getProductName(),
+	                    o.getRequiredDate()))
+	            .toList();
+	}
+
+	/**
+	 * Retrieves reviews belonging to the authenticated
+	 * registered customer.
+	 *
+	 * @param email authenticated customer email
+	 * @return customer's review history
+	 * @author Harleen Kaur
+	 */
+	@Transactional(readOnly = true)
+	public List<OwnReviewView> customerReviews(String email) {
+
+	    Long id = customerId(email);
+
+	    return reviews.findByCustomerIdOrderByIdDesc(id)
+	            .stream()
+	            .filter(r -> !r.isWithdrawn())
+	            .map(this::ownReviewView)
+	            .toList();
+	}
+
+	/**
+	 * Updates an existing review owned by the customer.
+	 *
+	 * Existing moderation restrictions remain unchanged.
+	 *
+	 * @param email authenticated customer email
+	 * @param id review identifier
+	 * @param input updated review information
+	 * @return updated review
+	 * @author Harleen Kaur
+	 */
+	@Transactional
+	public OwnReviewView editCustomerReview(
+	        String email,
+	        Long id,
+	        ReviewEditInput input) {
+
+	    CustomerReview r = ownedReview(email, id);
+
+	    if (input.rating() == null
+	            || input.rating() < 1
+	            || input.rating() > 5) {
+
+	        throw new IllegalArgumentException(
+	                "Rating must be between 1 and 5.");
+	    }
+
+	    r.setRating(input.rating());
+
+	    r.setComments(
+	            required(input.comments(), 2000));
+
+	    if (input.displayName() != null) {
+
+	        r.setDisplayName(
+	                required(input.displayName(), 50));
+	    }
+
+	    return ownReviewView(reviews.save(r));
+	}
+
+	/**
+	 * Withdraws a customer's own review without deleting
+	 * historical records or permitting duplicate reviews.
+	 *
+	 * @param email authenticated customer email
+	 * @param id review identifier
+	 * @author Harleen Kaur
+	 */
+	@Transactional
+	public void removeCustomerReview(
+	        String email,
+	        Long id) {
+
+	    CustomerReview r = ownedReview(email, id);
+
+	    r.setWithdrawn(true);
+	    r.setHidden(true);
+
+	    reviews.save(r);
+	}
+
+	/**
+	 * Verifies ownership before allowing access to a review.
+	 *
+	 * @param email authenticated customer email
+	 * @param id review identifier
+	 * @return customer's existing review
+	 */
+	private CustomerReview ownedReview(
+	        String email,
+	        Long id) {
+
+	    Long customer = customerId(email);
+
+	    CustomerReview r = reviews.findById(id)
+	            .orElseThrow(() ->
+	                new SecurityException(
+	                    "Review unavailable."));
+
+	    if (!customer.equals(r.getCustomerId())
+	            || r.isWithdrawn()) {
+
+	        throw new SecurityException(
+	                "Review unavailable.");
+	    }
+
+	    return r;
+	}
+
+	/**
+	 * Creates a customer-facing review response.
+	 *
+	 * @param r customer review
+	 * @return restricted review information
+	 */
+	private OwnReviewView ownReviewView(CustomerReview r) {
+
+	    return new OwnReviewView(
+	            r.getId(),
+	            r.getOrderId(),
+	            r.getDisplayName(),
+	            r.getProductName(),
+	            r.getRating(),
+	            r.getComments(),
+	            r.getBusinessReply(),
+	            r.getCreatedAt(),
+	            r.isHidden() ? "Hidden" : "Published");
+	}
+
+	/**
+	 * Retrieves an inquiry belonging to the authenticated
+	 * registered customer.
+	 *
+	 * @param email authenticated customer email
+	 * @param id inquiry identifier
+	 * @return customer's inquiry
+	 */
+	@Transactional(readOnly = true)
+	public CustomerInquiry customerInquiry(
+	        String email,
+	        Long id) {
+
+	    CustomerInquiry q = inquiry(id);
+
+	    checkOwner(q, email);
+
+	    return q;
+	}
+
+	/**
+	 * Allows a customer to resolve or reopen their
+	 * own inquiry.
+	 *
+	 * @param email authenticated customer email
+	 * @param id inquiry identifier
+	 * @param input requested status
+	 * @return updated inquiry
+	 */
+	@Transactional
+	public CustomerInquiry customerInquiryStatus(
+	        String email,
+	        Long id,
+	        CustomerInquiryStatusInput input) {
+
+	    CustomerInquiry q = inquiry(id);
+
+	    checkOwner(q, email);
+
+	    if ("Resolved".equalsIgnoreCase(input.status())) {
+
+	        q.setStatus("Resolved");
+
+	    } else if ("Reopen".equalsIgnoreCase(input.status())) {
+
+	        if (!"Resolved".equalsIgnoreCase(q.getStatus())) {
+
+	            throw new IllegalArgumentException(
+	                    "Only resolved inquiries can be reopened.");
+	        }
+
+	        q.setStatus("New");
+	        q.setAssignedStaffId(null);
+	        q.setResponseDeadline(null);
+
+	    } else {
+
+	        throw new IllegalArgumentException(
+	                "Unsupported inquiry status.");
+	    }
+
+	    return inquiries.save(q);
 	}
 
 }

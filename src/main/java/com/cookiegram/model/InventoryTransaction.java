@@ -2,6 +2,7 @@ package com.cookiegram.model;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 
 import jakarta.persistence.*;
 import lombok.Data;
@@ -10,8 +11,8 @@ import lombok.NoArgsConstructor;
 /**
  * Represents a historical inventory quantity change.
  *
- * Records stock changes, previous and updated quantities,
- * reasons, timestamps, and the responsible user.
+ * Records quantities, reasons, notes, supplier information,
+ * restock dates and the responsible user.
  *
  */
 @Entity
@@ -48,21 +49,35 @@ public class InventoryTransaction {
     @Column(nullable = false, length = 1000)
     private String reason;
 
+    @Column(length = 1000)
+    private String notes;
+
+    @Column(length = 255)
+    private String supplier;
+
+    /**
+     * Actual date on which stock was received.
+     */
+    private LocalDate restockDate;
+
     @Column(nullable = false)
     private String performedBy;
 
+    /**
+     * Actual system timestamp of the recorded transaction.
+     */
     @Column(nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
 
     /**
      * Constructs an inventory transaction record.
      *
-     * @param item the affected inventory item
-     * @param transactionType the type of inventory change
+     * @param item affected inventory item
+     * @param transactionType type of stock change
      * @param previousQuantity quantity before the change
      * @param newQuantity quantity after the change
-     * @param reason reason for the inventory change
-     * @param performedBy user responsible for the change
+     * @param reason reason for the change
+     * @param performedBy responsible user
      */
     public InventoryTransaction(
             InventoryItem item,

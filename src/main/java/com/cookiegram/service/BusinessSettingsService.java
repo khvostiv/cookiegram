@@ -551,6 +551,9 @@ public class BusinessSettingsService {
 	
 	    information.put(
 	            "websiteUrl", settings.getWebsiteUrl());
+	    
+	    information.putAll(
+	            presentationInformation(settings));
 	
 	    return information;
 	}
@@ -660,6 +663,467 @@ public class BusinessSettingsService {
 	    settings.setLogoUrl(null);
 	
 	    return settingsRepository.save(settings);
+	}
+	
+	/**
+	 * Updates payment methods accepted for new orders.
+	 *
+	 * @param onlineCard whether online card payments are enabled
+	 * @param payAtPickup whether pickup payments are enabled
+	 * @return updated business settings
+	 * @author Harleen Kaur
+	 */
+	@Transactional
+	public BusinessSettings updatePaymentMethods(
+	        Boolean onlineCard,
+	        Boolean payAtPickup) {
+
+	    if (onlineCard == null || payAtPickup == null) {
+
+	        throw new IllegalArgumentException(
+	                "Both payment method settings are required.");
+	    }
+
+	    if (!onlineCard && !payAtPickup) {
+
+	        throw new IllegalArgumentException(
+	                "At least one payment method must remain enabled.");
+	    }
+
+	    BusinessSettings settings = getSettings();
+
+	    settings.setOnlineCardEnabled(onlineCard);
+	    settings.setPayAtPickupEnabled(payAtPickup);
+
+	    return settingsRepository.save(settings);
+	}
+	
+	/**
+	 * Updates public About Cookiegram content.
+	 *
+	 * Preserves existing fields when they are omitted
+	 * from the submitted request.
+	 *
+	 * @param input submitted public business content
+	 * @return updated business settings
+	 * @author Harleen Kaur
+	 */
+	@Transactional
+	public BusinessSettings updateAboutContent(
+	        Map<String, String> input) {
+
+	    BusinessSettings s = getSettings();
+
+	    if (input.containsKey("ownerName")) {
+
+	        s.setOwnerName(validateText(
+	                input.get("ownerName"), 100, "Owner name"));
+	    }
+
+	    if (input.containsKey("ownerTitle")) {
+
+	        s.setOwnerTitle(validateText(
+	                input.get("ownerTitle"), 150, "Owner title"));
+	    }
+
+	    if (input.containsKey("ownerIntroduction")) {
+
+	        s.setOwnerIntroduction(validateText(
+	                input.get("ownerIntroduction"),
+	                3000, "Owner introduction"));
+	    }
+
+	    if (input.containsKey("aboutHeading")) {
+
+	        s.setAboutHeading(validateText(
+	                input.get("aboutHeading"),
+	                150, "About heading"));
+	    }
+
+	    if (input.containsKey("businessDescription")) {
+
+	        s.setAboutBusiness(validateText(
+	                input.get("businessDescription"),
+	                3000, "Business description"));
+
+	    } else if (input.containsKey("aboutBusiness")) {
+
+	        s.setAboutBusiness(validateText(
+	                input.get("aboutBusiness"),
+	                5000, "About business"));
+	    }
+
+	    if (input.containsKey("businessHistory")) {
+
+	        s.setBusinessHistory(validateText(
+	                input.get("businessHistory"),
+	                3000, "Business history"));
+	    }
+
+	    if (input.containsKey("establishedYear")) {
+
+	        String year = validateText(
+	                input.get("establishedYear"),
+	                4, "Established year");
+
+	        if (year != null
+	                && (!year.matches("\\d{4}")
+	                    || Integer.parseInt(year) < 1900
+	                    || Integer.parseInt(year)
+	                        > java.time.Year.now().getValue())) {
+
+	            throw new IllegalArgumentException(
+	                    "Invalid established year.");
+	        }
+
+	        s.setEstablishedYear(year);
+	    }
+
+	    if (input.containsKey("tagline")) {
+
+	        s.setTagline(validateText(
+	                input.get("tagline"), 150, "Tagline"));
+	    }
+
+	    if (input.containsKey("mission")) {
+
+	        s.setMission(validateText(
+	                input.get("mission"), 2000, "Mission"));
+	    }
+
+	    if (input.containsKey("vision")) {
+
+	        s.setVision(validateText(
+	                input.get("vision"), 2000, "Vision"));
+	    }
+
+	    if (input.containsKey("values")) {
+
+	        s.setValues(validateText(
+	                input.get("values"), 2000, "Values"));
+	    }
+
+	    if (input.containsKey("customerMessage")) {
+
+	        s.setCustomerMessage(validateText(
+	                input.get("customerMessage"),
+	                1000, "Customer message"));
+	    }
+
+	    if (input.containsKey("ownerPhotoUrl")) {
+
+	        s.setOwnerPhotoUrl(
+	                validatePublicPhoto(
+	                    input.get("ownerPhotoUrl")));
+	    }
+
+	    if (input.containsKey("ownerAlt")) {
+
+	        s.setOwnerAlt(validateText(
+	                input.get("ownerAlt"),
+	                200, "Owner alternative text"));
+	    }
+
+	    if (input.containsKey("businessPhotoUrl")) {
+
+	        s.setBusinessPhotoUrl(
+	                validatePublicPhoto(
+	                    input.get("businessPhotoUrl")));
+	    }
+
+	    if (input.containsKey("businessAlt")) {
+
+	        s.setBusinessAlt(validateText(
+	                input.get("businessAlt"),
+	                200, "Business alternative text"));
+	    }
+
+	    return settingsRepository.save(s);
+	}
+
+	/**
+	 * Validates a previously uploaded public image URL.
+	 *
+	 * @param value submitted image URL
+	 * @return validated image URL or null
+	 */
+	private String validatePublicPhoto(String value) {
+
+	    if (value == null || value.isBlank()) {
+
+	        return null;
+	    }
+
+	    if (!value.matches(
+	            "^/images/products/[a-fA-F0-9-]+\\.png$")) {
+
+	        throw new IllegalArgumentException(
+	                "Invalid uploaded image URL.");
+	    }
+
+	    String fileName = value.substring(
+	            "/images/products/".length());
+
+	    java.nio.file.Path file =
+	            java.nio.file.Paths.get(
+	                "uploads", "products", fileName);
+
+	    if (!java.nio.file.Files.isRegularFile(file)) {
+
+	        throw new IllegalArgumentException(
+	                "Uploaded image could not be found.");
+	    }
+
+	    return value;
+	}
+
+	/**
+	 * Updates supported business branding settings.
+	 *
+	 * Validates colour values and accessibility contrast
+	 * before saving.
+	 *
+	 * @param input submitted branding settings
+	 * @return updated branding settings
+	 * @author Harleen Kaur
+	 */
+	@Transactional
+	public BusinessSettings updateBrandingSettings(
+	        Map<String, String> input) {
+
+	    BusinessSettings s = getSettings();
+
+	    String primary = validatedColour(
+	            input.getOrDefault(
+	                "primaryColour", s.getPrimaryColour()),
+	            "#f7df4f");
+
+	    String secondary = validatedColour(
+	            input.getOrDefault(
+	                "secondaryColour", s.getSecondaryColour()),
+	            "#c72f4d");
+
+	    String background = validatedColour(
+	            input.getOrDefault(
+	                "backgroundColour", s.getBackgroundColour()),
+	            "#eee5d1");
+
+	    String heading = validatedColour(
+	            input.getOrDefault(
+	                "headingColour", s.getHeadingColour()),
+	            "#38284d");
+
+	    String text = validatedColour(
+	            input.getOrDefault(
+	                "textColour", s.getTextColour()),
+	            "#4a2c25");
+
+	    String accent = validatedColour(
+	            input.getOrDefault(
+	                "accentColour", s.getAccentColour()),
+	            "#d9c8eb");
+
+	    if (contrastRatio(text, background) < 4.5
+	            || contrastRatio("#ffffff", secondary) < 4.5
+	            || contrastRatio(heading, primary) < 3.0
+	            || contrastRatio(text, primary) < 4.5
+	            || contrastRatio(text, accent) < 4.5
+	            || contrastRatio(heading, background) < 3.0
+	            || contrastRatio(heading, accent) < 3.0) {
+
+	        throw new IllegalArgumentException(
+	                "Selected brand colours do not meet "
+	                + "the required readability and contrast.");
+	    }
+
+	    if (input.containsKey("businessName")) {
+
+	        String name = validateText(
+	                input.get("businessName"),
+	                255, "Business name");
+
+	        if (name == null) {
+
+	            throw new IllegalArgumentException(
+	                    "Business name is required.");
+	        }
+
+	        s.setBusinessName(name);
+	    }
+
+	    if (input.containsKey("logoAlt")) {
+
+	        s.setLogoAlt(validateText(
+	                input.get("logoAlt"),
+	                200, "Logo alternative text"));
+	    }
+
+	    s.setPrimaryColour(primary);
+	    s.setSecondaryColour(secondary);
+	    s.setBackgroundColour(background);
+	    s.setHeadingColour(heading);
+	    s.setTextColour(text);
+	    s.setAccentColour(accent);
+
+	    return settingsRepository.save(s);
+	}
+
+	/**
+	 * Validates a hexadecimal website colour.
+	 *
+	 * @param colour submitted colour
+	 * @param fallback default colour
+	 * @return validated hexadecimal value
+	 */
+	private String validatedColour(
+	        String colour,
+	        String fallback) {
+
+	    if (colour == null) {
+
+	        return fallback;
+	    }
+
+	    if (!colour.matches("#[0-9a-fA-F]{6}")) {
+
+	        throw new IllegalArgumentException(
+	                "Invalid hexadecimal colour.");
+	    }
+
+	    return colour.toLowerCase(java.util.Locale.ROOT);
+	}
+
+	/**
+	 * Calculates the contrast ratio between two colours.
+	 *
+	 * @param first first colour
+	 * @param second second colour
+	 * @return contrast ratio
+	 */
+	private double contrastRatio(
+	        String first,
+	        String second) {
+
+	    double a = relativeLuminance(first);
+	    double b = relativeLuminance(second);
+
+	    return (Math.max(a, b) + 0.05)
+	            / (Math.min(a, b) + 0.05);
+	}
+
+	/**
+	 * Calculates a colour's relative luminance.
+	 *
+	 * @param colour hexadecimal colour
+	 * @return relative luminance
+	 */
+	private double relativeLuminance(String colour) {
+
+	    int rgb = Integer.parseInt(
+	            colour.substring(1), 16);
+
+	    double red = linearColour(
+	            (rgb >> 16) & 255);
+
+	    double green = linearColour(
+	            (rgb >> 8) & 255);
+
+	    double blue = linearColour(rgb & 255);
+
+	    return 0.2126 * red
+	            + 0.7152 * green
+	            + 0.0722 * blue;
+	}
+
+	/**
+	 * Converts an RGB channel to linear colour.
+	 *
+	 * @param channel RGB channel
+	 * @return linear colour value
+	 */
+	private double linearColour(int channel) {
+
+	    double value = channel / 255.0;
+
+	    return value <= 0.04045
+	            ? value / 12.92
+	            : Math.pow(
+	                (value + 0.055) / 1.055, 2.4);
+	}
+
+	/**
+	 * Restores Cookiegram's default brand colour palette.
+	 *
+	 * Existing logo and business information are preserved.
+	 *
+	 * @return restored colour settings
+	 * @author Harleen Kaur
+	 */
+	@Transactional
+	public BusinessSettings restoreDefaultBranding() {
+
+	    BusinessSettings s = getSettings();
+
+	    s.setPrimaryColour("#f7df4f");
+	    s.setSecondaryColour("#c72f4d");
+	    s.setBackgroundColour("#eee5d1");
+	    s.setHeadingColour("#38284d");
+	    s.setTextColour("#4a2c25");
+	    s.setAccentColour("#d9c8eb");
+
+	    return settingsRepository.save(s);
+	}
+
+	/**
+	 * Retrieves additional public About and branding information.
+	 *
+	 * @param s saved business settings
+	 * @return customer-facing presentation settings
+	 */
+	private Map<String, Object> presentationInformation(
+	        BusinessSettings s) {
+
+	    Map<String, Object> result = new LinkedHashMap<>();
+
+	    result.put("ownerName", s.getOwnerName());
+	    result.put("ownerTitle", s.getOwnerTitle());
+	    result.put("ownerIntroduction", s.getOwnerIntroduction());
+	    result.put("ownerPhotoUrl", s.getOwnerPhotoUrl());
+	    result.put("ownerAlt", s.getOwnerAlt());
+
+	    result.put("aboutHeading", s.getAboutHeading());
+	    result.put("businessDescription", s.getAboutBusiness());
+	    result.put("businessHistory", s.getBusinessHistory());
+	    result.put("establishedYear", s.getEstablishedYear());
+	    result.put("tagline", s.getTagline());
+	    result.put("mission", s.getMission());
+	    result.put("vision", s.getVision());
+	    result.put("values", s.getValues());
+	    result.put("customerMessage", s.getCustomerMessage());
+	    result.put("businessPhotoUrl", s.getBusinessPhotoUrl());
+	    result.put("businessAlt", s.getBusinessAlt());
+
+	    result.put("logoAlt", s.getLogoAlt());
+
+	    result.put("primaryColour",
+	            validatedColour(s.getPrimaryColour(), "#f7df4f"));
+
+	    result.put("secondaryColour",
+	            validatedColour(s.getSecondaryColour(), "#c72f4d"));
+
+	    result.put("backgroundColour",
+	            validatedColour(s.getBackgroundColour(), "#eee5d1"));
+
+	    result.put("headingColour",
+	            validatedColour(s.getHeadingColour(), "#38284d"));
+
+	    result.put("textColour",
+	            validatedColour(s.getTextColour(), "#4a2c25"));
+
+	    result.put("accentColour",
+	            validatedColour(s.getAccentColour(), "#d9c8eb"));
+
+	    return result;
 	}
 
 }

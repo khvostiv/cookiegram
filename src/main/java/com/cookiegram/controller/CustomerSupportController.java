@@ -189,5 +189,152 @@ public class CustomerSupportController {
 	public Map<String, Object> supportSummary() {
 		return service.supportSummary();
 	}
+	
+	/**
+	 * Displays the customer review submission page.
+	 *
+	 * @return review template
+	 */
+	@GetMapping("/write-review")
+	public String writeReviewPage() {
+
+	    return "write-review";
+	}
+
+	/**
+	 * Displays the customer's review history page.
+	 *
+	 * @return review history template
+	 */
+	@GetMapping("/my-reviews")
+	public String myReviewsPage() {
+
+	    return "my-reviews";
+	}
+
+	/**
+	 * Displays the customer inquiry submission page.
+	 *
+	 * @return inquiry template
+	 */
+	@GetMapping("/ask-question")
+	public String askQuestionPage() {
+
+	    return "ask-question";
+	}
+
+	/**
+	 * Displays the customer inquiry tracking page.
+	 *
+	 * @return tracking template
+	 */
+	@GetMapping("/track-inquiry")
+	public String trackInquiryPage() {
+
+	    return "track-inquiry";
+	}
+
+	/**
+	 * Retrieves orders eligible for customer reviews.
+	 *
+	 * @param p authenticated customer
+	 * @return eligible orders
+	 */
+	@GetMapping("/customer/api/reviews/eligible-orders")
+	@ResponseBody
+	public List<EligibleReviewOrder> eligibleReviewOrders(
+	        Principal p) {
+
+	    return service.eligibleReviewOrders(p.getName());
+	}
+
+	/**
+	 * Retrieves the authenticated customer's reviews.
+	 *
+	 * @param p authenticated customer
+	 * @return customer review history
+	 */
+	@GetMapping("/customer/api/reviews")
+	@ResponseBody
+	public List<OwnReviewView> customerReviews(
+	        Principal p) {
+
+	    return service.customerReviews(p.getName());
+	}
+
+	/**
+	 * Updates a review owned by the authenticated customer.
+	 *
+	 * @param p authenticated customer
+	 * @param id review identifier
+	 * @param input updated review
+	 * @return saved review
+	 */
+	@PutMapping("/customer/api/reviews/{id}")
+	@ResponseBody
+	public OwnReviewView editCustomerReview(
+	        Principal p,
+	        @PathVariable Long id,
+	        @RequestBody ReviewEditInput input) {
+
+	    return service.editCustomerReview(
+	            p.getName(), id, input);
+	}
+
+	/**
+	 * Withdraws a review owned by the authenticated customer.
+	 *
+	 * @param p authenticated customer
+	 * @param id review identifier
+	 * @return successful removal response
+	 */
+	@DeleteMapping("/customer/api/reviews/{id}")
+	@ResponseBody
+	public ResponseEntity<Void> removeCustomerReview(
+	        Principal p,
+	        @PathVariable Long id) {
+
+	    service.removeCustomerReview(
+	            p.getName(), id);
+
+	    return ResponseEntity.noContent().build();
+	}
+
+	/**
+	 * Retrieves details of an authenticated customer's inquiry.
+	 *
+	 * @param p authenticated customer
+	 * @param id inquiry identifier
+	 * @return inquiry details
+	 */
+	@GetMapping("/customer/api/inquiries/{id}")
+	@ResponseBody
+	public CustomerInquiry customerInquiry(
+	        Principal p,
+	        @PathVariable Long id) {
+
+	    return service.customerInquiry(
+	            p.getName(), id);
+	}
+
+	/**
+	 * Resolves or reopens an inquiry belonging to
+	 * the authenticated customer.
+	 *
+	 * @param p authenticated customer
+	 * @param id inquiry identifier
+	 * @param input requested status
+	 * @return updated inquiry
+	 */
+	@PatchMapping("/customer/api/inquiries/{id}/status")
+	@ResponseBody
+	public CustomerInquiry customerInquiryStatus(
+	        Principal p,
+	        @PathVariable Long id,
+	        @RequestBody CustomerInquiryStatusInput input) {
+
+	    return service.customerInquiryStatus(
+	            p.getName(), id, input);
+	}
 
 }

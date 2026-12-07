@@ -30,6 +30,14 @@ public class CustomerReview {
 	@Column(length = 2000)
 	private String businessReply;
 	private boolean hidden;
+	
+	/**
+	 * Indicates whether the customer has withdrawn
+	 * their review from public display.
+	 */
+	@Column(nullable = false)
+	private boolean withdrawn = false;
+	
 	@Column(length = 500)
 	private String moderationReason;
 	@Column(nullable = false, length = 40)

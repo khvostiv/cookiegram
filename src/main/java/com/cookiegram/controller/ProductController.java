@@ -122,23 +122,39 @@ public class ProductController {
 	}
 
 	/**
-	 * Updates manual product availability.
+	 * Represents a manual product availability update.
 	 *
-	 * @param id      the product identifier
-	 * @param request requested availability information
-	 * @return the updated product
+	 * @param available requested availability status
+	 * @param reason optional reason for the update
+	 */
+	public record AvailabilityRequest(
+	        Boolean available,
+	        String reason) {
+	}
+
+	/**
+	 * Updates manual product availability after inventory validation.
+	 *
+	 * @param id product identifier
+	 * @param request requested availability and optional reason
+	 * @return updated product
 	 */
 	@PatchMapping("/api/products/{id}/availability")
 	@ResponseBody
-	public Product updateAvailability(@PathVariable Long id, @RequestBody Map<String, Boolean> request) {
+	public Product updateAvailability(
+	        @PathVariable Long id,
+	        @RequestBody AvailabilityRequest request) {
 
-		Boolean available = request.get("available");
+	    if (request.available() == null) {
 
-		if (available == null) {
-			throw new IllegalArgumentException("Availability status is required.");
-		}
+	        throw new IllegalArgumentException(
+	                "Availability status is required.");
+	    }
 
-		return productService.updateAvailability(id, available);
+	    return productService.updateAvailability(
+	            id,
+	            request.available(),
+	            request.reason());
 	}
 
 	/**
@@ -188,6 +204,19 @@ public class ProductController {
 								.contains(search.trim().toLowerCase(java.util.Locale.ROOT)))
 				.filter(p -> category == null || category.isBlank() || category.equalsIgnoreCase(p.getCategory()))
 				.filter(p -> available == null || available == p.isAvailable()).sorted(comparator).toList();
+	}
+	
+	/**
+	 * Retrieves product availability and inventory restriction counts.
+	 *
+	 * @return current product availability summary
+	 */
+	@GetMapping("/api/products/availability-summary")
+	@ResponseBody
+	public ProductService.AvailabilitySummary
+	        getAvailabilitySummary() {
+
+	    return productService.getAvailabilitySummary();
 	}
 
 }

@@ -1,6 +1,7 @@
 package com.cookiegram.controller;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
@@ -8,215 +9,282 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
-
-import com.cookiegram.model.InventoryItem;
-import com.cookiegram.service.InventoryService;
 import org.springframework.dao.OptimisticLockingFailureException;
 
+import com.cookiegram.model.InventoryItem;
 import com.cookiegram.model.InventoryTransaction;
+import com.cookiegram.service.InventoryService;
 
 /**
- * Handles owner-side inventory management requests.
+ * Handles owner-side CookieGram inventory management requests.
  *
- * Provides endpoints for inventory management, restocking, stock adjustments,
- * and stock alerts.
+ * Supports inventory items, restocking, adjustments,
+ * supplier information, alerts and transaction history.
  *
  */
 @Controller
 @RequestMapping("/owner")
 public class InventoryController {
 
-	private final InventoryService inventoryService;
+    private final InventoryService inventoryService;
 
-	/**
-	 * Constructs the inventory controller.
-	 *
-	 * @param inventoryService service for inventory business logic
-	 */
-	public InventoryController(InventoryService inventoryService) {
+    /**
+     * Constructs the inventory controller.
+     *
+     * @param inventoryService inventory business service
+     */
+    public InventoryController(
+            InventoryService inventoryService) {
 
-		this.inventoryService = inventoryService;
-	}
+        this.inventoryService = inventoryService;
+    }
 
-	/**
-	 * Opens the Inventory Management page.
-	 *
-	 * @return inventory management template
-	 */
-	@GetMapping("/inventory")
-	public String inventoryManagement() {
-		return "owner-inventory";
-	}
+    /**
+     * Represents a restocking request.
+     *
+     * @param quantity additional stock quantity
+     * @param supplier optional supplier
+     * @param restockDate optional stock receipt date
+     * @param reason optional restock reason
+     * @param notes optional notes
+     * @param unit optional measurement unit
+     */
+    public record RestockRequest(
+            BigDecimal quantity,
+            String supplier,
+            LocalDate restockDate,
+            String reason,
+            String notes,
+            String unit) {
+    }
 
-	/**
-	 * Retrieves all active inventory items.
-	 *
-	 * @return list of inventory items
-	 */
-	@GetMapping("/api/inventory")
-	@ResponseBody
-	public List<InventoryItem> getAllItems() {
+    /**
+     * Represents a stock adjustment request.
+     *
+     * @param adjustment positive or negative adjustment
+     * @param reason optional adjustment reason
+     * @param notes optional notes
+     * @param unit optional measurement unit
+     */
+    public record AdjustmentRequest(
+            BigDecimal adjustment,
+            String reason,
+            String notes,
+            String unit) {
+    }
 
-		return inventoryService.getAllItems();
-	}
+    /**
+     * Opens the Inventory Management page.
+     *
+     * @return inventory management template
+     */
+    @GetMapping("/inventory")
+    public String inventoryManagement() {
 
-	/**
-	 * Retrieves an individual inventory item.
-	 *
-	 * @param id the inventory item identifier
-	 * @return the requested inventory item
-	 */
-	@GetMapping("/api/inventory/{id}")
-	@ResponseBody
-	public InventoryItem getItem(@PathVariable Long id) {
+        return "owner-inventory";
+    }
 
-		return inventoryService.getItemById(id);
-	}
+    /**
+     * Retrieves all active inventory items.
+     *
+     * @return inventory items
+     */
+    @GetMapping("/api/inventory")
+    @ResponseBody
+    public List<InventoryItem> getAllItems() {
 
-	/**
-	 * Creates a new inventory item.
-	 *
-	 * @param item submitted inventory information
-	 * @return the newly created inventory item
-	 */
-	@PostMapping("/api/inventory")
-	@ResponseBody
-	public ResponseEntity<InventoryItem> addItem(@RequestBody InventoryItem item) {
+        return inventoryService.getAllItems();
+    }
 
-		return ResponseEntity.status(HttpStatus.CREATED).body(inventoryService.addItem(item));
-	}
+    /**
+     * Retrieves an individual inventory item.
+     *
+     * @param id inventory item identifier
+     * @return matching inventory item
+     */
+    @GetMapping("/api/inventory/{id}")
+    @ResponseBody
+    public InventoryItem getItem(@PathVariable Long id) {
 
-	/**
-	 * Updates an existing inventory item.
-	 *
-	 * @param id   the inventory item identifier
-	 * @param item updated inventory information
-	 * @return the updated inventory item
-	 */
-	@PutMapping("/api/inventory/{id}")
-	@ResponseBody
-	public InventoryItem updateItem(@PathVariable Long id, @RequestBody InventoryItem item) {
+        return inventoryService.getItemById(id);
+    }
 
-		return inventoryService.updateItem(id, item);
-	}
+    /**
+     * Creates a new inventory item.
+     *
+     * @param item submitted inventory information
+     * @return newly created inventory item
+     */
+    @PostMapping("/api/inventory")
+    @ResponseBody
+    public ResponseEntity<InventoryItem> addItem(
+            @RequestBody InventoryItem item) {
 
-	/**
-	 * Adds stock to an inventory item.
-	 *
-	 * @param id      the inventory item identifier
-	 * @param request the additional stock quantity
-	 * @return the updated inventory item
-	 */
-	@PatchMapping("/api/inventory/{id}/restock")
-	@ResponseBody
-	public InventoryItem restockItem(@PathVariable Long id, @RequestBody Map<String, BigDecimal> request) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(inventoryService.addItem(item));
+    }
 
-		return inventoryService.restockItem(id, request.get("quantity"));
-	}
+    /**
+     * Updates existing inventory information.
+     *
+     * @param id inventory item identifier
+     * @param item updated inventory information
+     * @return updated inventory item
+     */
+    @PutMapping("/api/inventory/{id}")
+    @ResponseBody
+    public InventoryItem updateItem(
+            @PathVariable Long id,
+            @RequestBody InventoryItem item) {
 
-	/**
-	 * Adjusts an inventory item's stock quantity.
-	 *
-	 * @param id      the inventory item identifier
-	 * @param request the positive or negative stock adjustment
-	 * @return the updated inventory item
-	 */
-	@PatchMapping("/api/inventory/{id}/adjust")
-	@ResponseBody
-	public InventoryItem adjustStock(@PathVariable Long id, @RequestBody Map<String, BigDecimal> request) {
+        return inventoryService.updateItem(id, item);
+    }
 
-		return inventoryService.adjustStock(id, request.get("adjustment"));
-	}
+    /**
+     * Restocks an inventory item and records transaction metadata.
+     *
+     * @param id inventory item identifier
+     * @param request submitted restocking information
+     * @return updated inventory item
+     */
+    @PatchMapping("/api/inventory/{id}/restock")
+    @ResponseBody
+    public InventoryItem restockItem(
+            @PathVariable Long id,
+            @RequestBody RestockRequest request) {
 
-	/**
-	 * Archives an inventory item.
-	 *
-	 * @param id the inventory item identifier
-	 * @return confirmation of removal
-	 */
-	@DeleteMapping("/api/inventory/{id}")
-	@ResponseBody
-	public ResponseEntity<Map<String, String>> removeItem(@PathVariable Long id) {
+        return inventoryService.restockItem(
+                id,
+                request.quantity(),
+                request.supplier(),
+                request.restockDate(),
+                request.reason(),
+                request.notes(),
+                request.unit());
+    }
 
-		inventoryService.removeItem(id);
+    /**
+     * Adjusts stock and records adjustment reasons and notes.
+     *
+     * @param id inventory item identifier
+     * @param request submitted adjustment information
+     * @return updated inventory item
+     */
+    @PatchMapping("/api/inventory/{id}/adjust")
+    @ResponseBody
+    public InventoryItem adjustStock(
+            @PathVariable Long id,
+            @RequestBody AdjustmentRequest request) {
 
-		return ResponseEntity.ok(Map.of("message", "Inventory item removed successfully."));
-	}
+        return inventoryService.adjustStock(
+                id,
+                request.adjustment(),
+                request.reason(),
+                request.notes(),
+                request.unit());
+    }
 
-	/**
-	 * Retrieves low-stock and out-of-stock alerts.
-	 *
-	 * @return list of inventory items requiring attention
-	 */
-	@GetMapping("/api/inventory/alerts")
-	@ResponseBody
-	public List<InventoryItem> getStockAlerts() {
+    /**
+     * Archives an inventory item.
+     *
+     * @param id inventory item identifier
+     * @return removal confirmation
+     */
+    @DeleteMapping("/api/inventory/{id}")
+    @ResponseBody
+    public ResponseEntity<Map<String, String>> removeItem(
+            @PathVariable Long id) {
 
-		return inventoryService.getStockAlerts();
-	}
+        inventoryService.removeItem(id);
 
-	/**
-	 * Retrieves inventory summary information.
-	 *
-	 * @return inventory item counts by stock status
-	 */
-	@GetMapping("/api/inventory/summary")
-	@ResponseBody
-	public Map<String, Long> getInventorySummary() {
+        return ResponseEntity.ok(
+                Map.of("message",
+                    "Inventory item removed successfully."));
+    }
 
-		return inventoryService.getInventorySummary();
-	}
+    /**
+     * Retrieves low-stock and out-of-stock alerts.
+     *
+     * @return inventory items requiring attention
+     */
+    @GetMapping("/api/inventory/alerts")
+    @ResponseBody
+    public List<InventoryItem> getStockAlerts() {
 
-	/**
-	 * Handles invalid inventory management requests.
-	 *
-	 * @param exception the validation exception
-	 * @return an appropriate error response
-	 */
-	@ExceptionHandler(IllegalArgumentException.class)
-	@ResponseBody
-	public ResponseEntity<Map<String, String>> handleValidationError(IllegalArgumentException exception) {
+        return inventoryService.getStockAlerts();
+    }
 
-		return ResponseEntity.badRequest().body(Map.of("message", exception.getMessage()));
-	}
+    /**
+     * Retrieves inventory summary counts.
+     *
+     * @return inventory summary
+     */
+    @GetMapping("/api/inventory/summary")
+    @ResponseBody
+    public Map<String, Long> getInventorySummary() {
 
-	/**
-	 * Handles conflicting simultaneous inventory updates.
-	 *
-	 * @param exception the optimistic locking exception
-	 * @return HTTP 409 response requesting the user to retry
-	 */
-	@ExceptionHandler(OptimisticLockingFailureException.class)
-	@ResponseBody
-	public ResponseEntity<Map<String, String>> handleStockConflict(OptimisticLockingFailureException exception) {
+        return inventoryService.getInventorySummary();
+    }
 
-		return ResponseEntity.status(HttpStatus.CONFLICT).body(
-				Map.of("message", "Inventory was updated by another request. " + "Please refresh and try again."));
-	}
+    /**
+     * Retrieves complete inventory transaction history.
+     *
+     * @return historical inventory transactions
+     */
+    @GetMapping("/api/inventory/history")
+    @ResponseBody
+    public List<InventoryTransaction> getTransactionHistory() {
 
-	/**
-	 * Retrieves complete inventory transaction history.
-	 *
-	 * @return list of historical inventory transactions
-	 */
-	@GetMapping("/api/inventory/history")
-	@ResponseBody
-	public List<InventoryTransaction> getTransactionHistory() {
+        return inventoryService.getTransactionHistory();
+    }
 
-		return inventoryService.getTransactionHistory();
-	}
+    /**
+     * Retrieves inventory history for an individual item.
+     *
+     * @param id inventory item identifier
+     * @return matching transaction history
+     */
+    @GetMapping("/api/inventory/{id}/history")
+    @ResponseBody
+    public List<InventoryTransaction> getItemHistory(
+            @PathVariable Long id) {
 
-	/**
-	 * Retrieves transaction history for a specific inventory item.
-	 *
-	 * @param id the inventory item identifier
-	 * @return transaction history for the specified item
-	 */
-	@GetMapping("/api/inventory/{id}/history")
-	@ResponseBody
-	public List<InventoryTransaction> getItemHistory(@PathVariable Long id) {
+        return inventoryService.getItemHistory(id);
+    }
 
-		return inventoryService.getItemHistory(id);
-	}
+    /**
+     * Handles invalid inventory requests.
+     *
+     * @param exception validation exception
+     * @return HTTP 400 error response
+     */
+    @ExceptionHandler(IllegalArgumentException.class)
+    @ResponseBody
+    public ResponseEntity<Map<String, String>>
+            handleValidationError(
+                    IllegalArgumentException exception) {
 
+        return ResponseEntity.badRequest()
+                .body(Map.of("message",
+                        exception.getMessage()));
+    }
+
+    /**
+     * Handles conflicting simultaneous inventory updates.
+     *
+     * @param exception optimistic locking exception
+     * @return HTTP 409 conflict response
+     */
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    @ResponseBody
+    public ResponseEntity<Map<String, String>>
+            handleStockConflict(
+                    OptimisticLockingFailureException exception) {
+
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(Map.of(
+                    "message",
+                    "Inventory was updated by another request. "
+                    + "Please refresh and try again."));
+    }
 }

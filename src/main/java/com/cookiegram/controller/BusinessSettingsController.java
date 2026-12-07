@@ -15,6 +15,10 @@ import com.cookiegram.model.BusinessHours;
 import com.cookiegram.model.BusinessClosure;
 import com.cookiegram.service.BusinessSettingsService;
 
+import com.cookiegram.service.ProductPhotoService;
+import org.springframework.web.multipart.MultipartFile;
+import java.io.IOException;
+
 /**
  * Handles owner-side business settings management.
  *
@@ -27,16 +31,20 @@ import com.cookiegram.service.BusinessSettingsService;
 public class BusinessSettingsController {
 
     private final BusinessSettingsService settingsService;
+    private final ProductPhotoService photoService;
 
     /**
      * Constructs the business settings controller.
      *
      * @param settingsService business settings service
+     * @param photoService public image storage service
      */
     public BusinessSettingsController(
-            BusinessSettingsService settingsService) {
+            BusinessSettingsService settingsService,
+            ProductPhotoService photoService) {
 
         this.settingsService = settingsService;
+        this.photoService = photoService;
     }
 
     /**
@@ -239,31 +247,75 @@ public class BusinessSettingsController {
 	}
 	
 	/**
-	 * Updates the About Business description.
+	 * Saves the owner introduction, business story,
+	 * mission, values and public image information.
 	 *
-	 * @param request submitted business description
+	 * @param request submitted About content
 	 * @return updated business settings
 	 */
 	@PutMapping("/about")
 	public BusinessSettings updateAboutBusiness(
 	        @RequestBody Map<String, String> request) {
-	
-	    return settingsService.updateAboutBusiness(
-	            request.get("aboutBusiness"));
+
+	    return settingsService.updateAboutContent(request);
 	}
 	
 	/**
-	 * Updates the public business name.
+	 * Updates supported business branding settings.
 	 *
-	 * @param request submitted business name
-	 * @return updated business settings
+	 * @param request submitted branding settings
+	 * @return updated branding information
 	 */
 	@PutMapping("/branding")
 	public BusinessSettings updateBranding(
 	        @RequestBody Map<String, String> request) {
+
+	    return settingsService.updateBrandingSettings(request);
+	}
 	
-	    return settingsService.updateBusinessName(
-	            request.get("businessName"));
+	/**
+	 * Uploads a validated public owner or business image.
+	 *
+	 * The returned URL can be saved with About Cookiegram.
+	 *
+	 * @param file selected image file
+	 * @return uploaded image URL
+	 */
+	@PostMapping("/about/photo")
+	public ResponseEntity<Map<String, String>> uploadAboutPhoto(
+	        @RequestParam("file") MultipartFile file) {
+
+	    try {
+
+	        String photoUrl = photoService.savePhoto(file);
+
+	        return ResponseEntity.status(201).body(
+	                Map.of(
+	                    "photoUrl", photoUrl,
+	                    "message", "Photo uploaded successfully."));
+
+	    } catch (IllegalArgumentException ex) {
+
+	        return ResponseEntity.badRequest().body(
+	                Map.of("message", ex.getMessage()));
+
+	    } catch (IOException ex) {
+
+	        return ResponseEntity.status(500).body(
+	                Map.of("message",
+	                    "Unable to upload the photo."));
+	    }
+	}
+
+	/**
+	 * Restores the default Cookiegram brand colours.
+	 *
+	 * @return restored branding settings
+	 */
+	@PostMapping("/branding/defaults")
+	public BusinessSettings restoreDefaultBranding() {
+
+	    return settingsService.restoreDefaultBranding();
 	}
 	
 	}

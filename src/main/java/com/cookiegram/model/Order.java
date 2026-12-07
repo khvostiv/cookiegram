@@ -52,6 +52,10 @@ public class Order {
     private BigDecimal totalAmount;
 
     private String stripeSessionId;
+    /**
+     * Records when payment was confirmed by CookieGram.
+     */
+    private Instant paymentRecordedAt;
 
     @Column(unique = true)
     private String checkoutToken;
@@ -105,6 +109,24 @@ public class Order {
     @JoinColumn(name = "customer_id")
     private Customer customer;
 
+    // Staff assignments
+
+    private Long bakerStaffId;
+
+    private Long orderTakingStaffId;
+
+    private Long deliveryStaffId;
+
+    // Delivery tracking
+
+    @Column(length = 100)
+    private String deliveryIssueReason;
+
+    @Column(length = 1000)
+    private String deliveryIssueNotes;
+
+    private Instant deliveredAt;
+    
     // Getters and Setters
 
     public Long getId() {
