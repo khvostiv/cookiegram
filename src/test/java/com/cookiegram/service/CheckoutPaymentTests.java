@@ -124,15 +124,16 @@ class CheckoutPaymentTests {
 				() -> orderService.createCheckoutOrder(order, "ONLINE_CARD", "invalid-gift-phone-token"));
 	}
 
-	// Cancelling an unpaid online payment should update both statuses.
+	// Unverified online checkouts must not be marked as cancelled without
+	// a verified expired Stripe session.
 	@Test
-	void cancelledPaymentShouldUpdateOrderStatus() {
+	void unpaidCheckoutWithoutStripeSessionShouldRemainPending() {
 		Order order = createValidOrder("Pickup");
 
 		Order saved = orderService.createCheckoutOrder(order, "ONLINE_CARD", "cancel-payment-token");
-		Order cancelled = orderService.cancelPayment(saved.getOrderNumber()).orElseThrow();
-		assertEquals("Payment Cancelled", cancelled.getPaymentStatus());
-		assertEquals("Payment Cancelled", cancelled.getStatus());
+		Order unchanged = orderService.cancelPayment(saved.getOrderNumber()).orElseThrow();
+		assertEquals("Payment Pending", unchanged.getPaymentStatus());
+		assertEquals("Awaiting Payment", unchanged.getStatus());
 	}
 
 	private Order createValidOrder(String orderMethod) {
