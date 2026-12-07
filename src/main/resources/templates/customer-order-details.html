@@ -266,7 +266,7 @@
 
                             <span>Unit Price</span>
 
-                            <strong th:text="${'$' + #numbers.formatDecimal(order.unitPrice != null ? order.unitPrice.doubleValue() : 0, 1, 2)}">
+                            <strong th:text="${order.unitPrice != null ? '$' + #numbers.formatDecimal(order.unitPrice, 1, 2) : 'Not available'}">
                                 $24.99
                             </strong>
 
@@ -276,7 +276,7 @@
 
                             <span>Cookie Subtotal</span>
 
-                            <strong th:text="${'$' + #numbers.formatDecimal((order.unitPrice != null ? order.unitPrice.doubleValue() : 0) * order.quantity, 1, 2)}">
+                            <strong th:text="${order.subtotal != null ? '$' + #numbers.formatDecimal(order.subtotal, 1, 2) : 'Not available'}">
                                 $24.99
                             </strong>
 
@@ -286,7 +286,7 @@
 
                             <span>Delivery Fee</span>
 
-                            <strong th:text="${'$' + #numbers.formatDecimal(order.deliveryFee != null ? order.deliveryFee.doubleValue() : 0, 1, 2)}">
+                            <strong th:text="${order.deliveryFee != null ? '$' + #numbers.formatDecimal(order.deliveryFee, 1, 2) : 'Not available'}">
                                 $0.00
                             </strong>
 
@@ -294,9 +294,9 @@
 
                         <div class="account-detail-item">
 
-                            <span>HST (13%)</span>
+                            <span>HST</span>
 
-                            <strong th:text="${'$' + #numbers.formatDecimal(((order.unitPrice != null ? order.unitPrice.doubleValue() : 0) * order.quantity + (order.deliveryFee != null ? order.deliveryFee.doubleValue() : 0)) * 0.13, 1, 2)}">
+                            <strong th:text="${order.hstAmount != null ? '$' + #numbers.formatDecimal(order.hstAmount, 1, 2) : 'Not available'}">
                                 $3.25
                             </strong>
 
@@ -306,13 +306,18 @@
 
                             <span>Order Total</span>
 
-                            <strong th:text="${'$' + #numbers.formatDecimal(((order.unitPrice != null ? order.unitPrice.doubleValue() : 0) * order.quantity + (order.deliveryFee != null ? order.deliveryFee.doubleValue() : 0)) * 1.13, 1, 2)}">
+                            <strong th:text="${order.totalAmount != null ? '$' + #numbers.formatDecimal(order.totalAmount, 1, 2) : 'Not available'}">
                                 $28.24
                             </strong>
 
                         </div>
 
                     </div>
+
+                    <p class="account-panel-description" style="margin-top:16px;">
+                        Prices shown reflect the amounts saved for this order.
+                        Current prices and promotions will apply when placing a new order.
+                    </p>
 
                     <div class="account-detail-actions">
 
@@ -558,7 +563,14 @@ document.addEventListener("DOMContentLoaded", function () {
         Number(sessionStorage.getItem("cookiegramQuantity"));
 
     if (cartCount) {
-        cartCount.textContent = storedQuantity > 0 ? storedQuantity : "0";
+
+        cartCount.textContent =
+            Number.isInteger(storedQuantity) &&
+            storedQuantity > 0 &&
+            storedQuantity <= 12
+                ? storedQuantity
+                : "0";
+
     }
 
 });

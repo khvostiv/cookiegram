@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -32,6 +31,7 @@
         <p id="catalogueMessage" role="status"></p>
 
         <form class="grid" id="filterForm">
+
             <label>Search Product
                 <input id="searchProduct" type="search" placeholder="Product name">
             </label>
@@ -64,6 +64,7 @@
 
             <button type="submit">SEARCH</button>
             <button type="reset" class="secondary">CLEAR FILTERS</button>
+
         </form>
 
         <div class="table-wrapper">
@@ -78,8 +79,11 @@
                         <th>Actions</th>
                     </tr>
                 </thead>
+
                 <tbody id="productRows">
-                    <tr><td colspan="6">Loading products...</td></tr>
+                    <tr>
+                        <td colspan="6">Loading products...</td>
+                    </tr>
                 </tbody>
             </table>
         </div>
@@ -95,21 +99,35 @@
         </label>
 
         <div class="actions">
-            <button id="viewButton" disabled onclick="viewProduct()">VIEW PRODUCT</button>
-            <button id="editButton" disabled onclick="openEditProduct()">EDIT PRODUCT</button>
-            <button id="removeButton" disabled onclick="openRemoveProduct()">REMOVE PRODUCT</button>
-            <a class="button" href="/owner/product-availability">MANAGE AVAILABILITY</a>
+            <button id="viewButton" disabled onclick="viewProduct()">
+                VIEW PRODUCT
+            </button>
+
+            <button id="editButton" disabled onclick="openEditProduct()">
+                EDIT PRODUCT
+            </button>
+
+            <button id="removeButton" disabled onclick="openRemoveProduct()">
+                REMOVE PRODUCT
+            </button>
+
+            <a class="button" href="/owner/product-availability">
+                MANAGE AVAILABILITY
+            </a>
         </div>
     </section>
 </main>
 
 <dialog id="productDialog">
+
     <h2 id="dialogTitle">Add Product</h2>
 
     <p id="formMessage" role="alert"></p>
 
     <form id="productForm">
+
         <div class="grid">
+
             <label>Product Name
                 <input id="name" required maxlength="100">
             </label>
@@ -119,8 +137,12 @@
             </label>
 
             <label>Price ($)
-                <input id="price" type="number" min="0.01"
-                       max="99999999.99" step="0.01" required>
+                <input id="price"
+                       type="number"
+                       min="0.01"
+                       max="99999999.99"
+                       step="0.01"
+                       required>
             </label>
 
             <label>Availability
@@ -135,513 +157,1336 @@
             </label>
 
             <label class="full">Product Photo
-                <input id="photo" type="file" accept="image/*" disabled>
+                <input id="photo"
+                       type="file"
+                       accept="image/jpeg,image/png">
             </label>
 
-            <p class="full">Photo uploads are awaiting backend integration.</p>
+            <p class="full">
+                Upload a JPG or PNG image up to 5 MB.
+            </p>
 
             <label class="full">Photo Alternative Text
-                <input id="altText" maxlength="255">
+                <input id="altText"
+                       maxlength="255"
+                       placeholder="Describe the product photo">
             </label>
+
         </div>
 
-        <img id="photoPreview" hidden alt="Product photo preview"
+        <img id="photoPreview"
+             hidden
+             alt="Product photo preview"
              style="max-width:100%;max-height:220px;object-fit:contain">
 
         <div class="actions">
-            <button type="button" class="secondary" id="removePhotoButton"
-                    onclick="removePhoto()">REMOVE PHOTO</button>
-            <button type="submit">PREVIEW PRODUCT</button>
-            <button type="button" class="secondary"
-                    onclick="productDialog.close()">CANCEL</button>
+
+            <button type="button"
+                    class="secondary"
+                    id="removePhotoButton"
+                    onclick="removePhoto()">
+                REMOVE PHOTO
+            </button>
+
+            <button type="submit" id="previewButton">
+                PREVIEW PRODUCT
+            </button>
+
+            <button type="button"
+                    class="secondary"
+                    onclick="closeProductDialog()">
+                CANCEL
+            </button>
+
         </div>
+
     </form>
 
     <section id="preview" class="preview" hidden>
+
+        <img id="previewProductPhoto"
+             hidden
+             alt="Product photo"
+             style="max-width:100%;max-height:220px;object-fit:contain">
+
         <h2 id="previewName"></h2>
+
         <p id="previewCategory"></p>
+
         <p id="previewDescription"></p>
+
         <strong id="previewPrice"></strong>
+
         <p id="previewAvailability"></p>
 
-        <button id="saveButton" type="button" onclick="saveProduct()">SAVE PRODUCT</button>
-        <button type="button" class="secondary" onclick="backToEdit()">BACK TO EDIT</button>
+        <p id="previewAltText"></p>
+
+        <button id="saveButton"
+                type="button"
+                onclick="saveProduct()">
+            SAVE PRODUCT
+        </button>
+
+        <button id="backToEditButton"
+                type="button"
+                class="secondary"
+                onclick="backToEdit()">
+            BACK TO EDIT
+        </button>
+
     </section>
+
 </dialog>
 
 <dialog id="viewDialog">
+
     <h2>Product Details</h2>
 
-    <img id="viewPhoto" hidden alt=""
+    <img id="viewPhoto"
+         hidden
+         alt=""
          style="max-width:100%;max-height:220px;object-fit:contain">
 
     <p><strong>Product Name:</strong> <span id="viewName"></span></p>
+
     <p><strong>Category:</strong> <span id="viewCategory"></span></p>
+
     <p><strong>Description:</strong> <span id="viewDescription"></span></p>
+
     <p><strong>Price:</strong> <span id="viewPrice"></span></p>
+
     <p><strong>Availability:</strong> <span id="viewAvailability"></span></p>
+
     <p><strong>Photo Alternative Text:</strong> <span id="viewAltText"></span></p>
 
-    <button type="button" class="secondary" onclick="viewDialog.close()">CLOSE</button>
+    <button type="button"
+            class="secondary"
+            onclick="document.getElementById('viewDialog').close()">
+        CLOSE
+    </button>
+
 </dialog>
 
 <dialog id="removeDialog">
+
     <h2>Remove Product</h2>
 
     <p id="removeMessage"></p>
-    <p>The product will be removed from the catalogue. Historical order records will be preserved.</p>
+
+    <p>
+        The product will be removed from the catalogue.
+        Historical order records will be preserved.
+    </p>
+
     <p id="removeError" role="alert"></p>
 
     <div class="actions">
-        <button id="confirmRemoveButton" type="button" onclick="confirmRemove()">CONFIRM REMOVE</button>
-        <button type="button" class="secondary" onclick="removeDialog.close()">CANCEL</button>
+
+        <button id="confirmRemoveButton"
+                type="button"
+                onclick="confirmRemove()">
+            CONFIRM REMOVE
+        </button>
+
+        <button type="button"
+                class="secondary"
+                onclick="document.getElementById('removeDialog').close()">
+            CANCEL
+        </button>
+
     </div>
+
 </dialog>
 
 <footer>CookieGram — Product Management</footer>
 
 <script>
+
     const el = id => document.getElementById(id);
+
     const api = "/owner/api/products";
 
     let products = [];
+
     let editingId = null;
+
     let removingId = null;
+
     let currentPhotoUrl = null;
+
+    let selectedPhotoFile = null;
+
+    let localPreviewUrl = null;
+
     let pendingProduct = null;
 
+    let saving = false;
+
+    let removing = false;
+
+    let photoValidationPending = false;
+
+    let photoSelectionVersion = 0;
+
     async function request(url, method = "GET", data = null) {
+
         const headers = {
             "Accept": "application/json"
         };
 
         if (method !== "GET") {
+
             const csrfResponse = await fetch("/owner/api/csrf", {
+
                 credentials: "same-origin",
-                headers: { "Accept": "application/json" }
+
+                headers: {
+                    "Accept": "application/json"
+                }
+
             });
 
-            if (!csrfResponse.ok) {
+            if (!csrfResponse.ok || csrfResponse.redirected) {
+
                 throw new Error("Unable to verify your session.");
+
             }
 
             const csrf = await csrfResponse.json();
+
             headers[csrf.headerName] = csrf.token;
+
         }
 
         const options = {
+
             method,
+
             headers,
+
             credentials: "same-origin"
+
         };
 
-        if (data !== null) {
+        if (data instanceof FormData) {
+
+            options.body = data;
+
+        } else if (data !== null) {
+
             headers["Content-Type"] = "application/json";
+
             options.body = JSON.stringify(data);
+
         }
 
         const response = await fetch(url, options);
+
         const contentType = response.headers.get("content-type") || "";
 
-        if (response.redirected || !contentType.includes("application/json")) {
-            throw new Error("Unexpected server response. Please check your login session.");
+        if (response.redirected) {
+
+            throw new Error("Your session has expired. Please log in again.");
+
         }
 
-        const result = await response.json();
+        if (response.status === 413) {
+
+            throw new Error("Photo size must not exceed 5 MB.");
+
+        }
+
+        const result = contentType.includes("application/json")
+            ? await response.json()
+            : null;
 
         if (!response.ok) {
-            throw new Error(result.message || "Request failed.");
+
+            throw new Error(
+                result?.message ||
+                "Request failed. Please try again."
+            );
+
+        }
+
+        if (response.status === 204) {
+
+            return null;
+
+        }
+
+        if (result === null) {
+
+            throw new Error("Unexpected server response.");
+
         }
 
         return result;
+
     }
 
     function money(value) {
+
         return "$" + Number(value).toFixed(2);
+
     }
 
     function statusText(available) {
+
         return available ? "Available" : "Unavailable";
+
     }
 
     function safePhotoUrl(value) {
+
         if (!value) return "";
 
         try {
+
             const url = new URL(value, window.location.origin);
 
-            if (url.protocol === "http:" || url.protocol === "https:") {
+            if (url.protocol === "http:" ||
+                url.protocol === "https:") {
+
                 return url.href;
+
             }
+
+            if (url.protocol === "blob:" &&
+                value === localPreviewUrl) {
+
+                return value;
+
+            }
+
         } catch (error) {
+
             return "";
+
         }
 
         return "";
+
     }
 
     function displayPhoto(image, url, alt) {
+
         const source = safePhotoUrl(url);
+
         image.hidden = !source;
+
         image.alt = alt || "Product photo";
 
+        image.onerror = () => {
+
+            image.hidden = true;
+
+        };
+
         if (source) {
+
             image.src = source;
+
         } else {
+
             image.removeAttribute("src");
+
         }
+
+    }
+
+    function clearLocalPreview() {
+
+        if (localPreviewUrl) {
+
+            URL.revokeObjectURL(localPreviewUrl);
+
+            localPreviewUrl = null;
+
+        }
+
     }
 
     function selectedId() {
+
         return el("selectedProduct").value;
+
     }
 
     function updateButtons() {
+
         const disabled = !selectedId();
 
         el("viewButton").disabled = disabled;
+
         el("editButton").disabled = disabled;
+
         el("removeButton").disabled = disabled;
+
     }
 
     function addCell(row, value) {
+
         const cell = document.createElement("td");
+
         cell.textContent = value;
+
         row.appendChild(cell);
+
         return cell;
+
     }
 
     function renderProducts(items) {
+
         const tbody = el("productRows");
+
         tbody.replaceChildren();
 
         if (!items.length) {
+
             const row = document.createElement("tr");
+
             const cell = addCell(row, "No products found.");
+
             cell.colSpan = 6;
+
             tbody.appendChild(row);
+
             return;
+
         }
 
         items.forEach(product => {
+
             const row = document.createElement("tr");
+
             const photoCell = document.createElement("td");
+
             const source = safePhotoUrl(product.photoUrl);
 
             if (source) {
+
                 const image = document.createElement("img");
+
                 image.src = source;
+
                 image.alt = product.altText || product.name;
+
                 image.style.width = "70px";
+
                 image.style.height = "70px";
+
                 image.style.objectFit = "contain";
+
+                image.onerror = () => {
+
+                    photoCell.textContent = "Photo unavailable";
+
+                };
+
                 photoCell.appendChild(image);
+
             } else {
+
                 photoCell.textContent = "No photo";
+
             }
 
             row.appendChild(photoCell);
 
             addCell(row, product.name);
+
             addCell(row, product.category || "Uncategorized");
+
             addCell(row, money(product.price));
+
             addCell(row, statusText(product.available));
 
             const actionCell = document.createElement("td");
+
             const button = document.createElement("button");
 
             button.type = "button";
+
             button.textContent = "SELECT";
 
             button.addEventListener("click", () => {
+
                 el("selectedProduct").value = String(product.id);
+
                 updateButtons();
-                el("manageSection").scrollIntoView({ behavior: "smooth" });
+
+                el("manageSection").scrollIntoView({
+
+                    behavior: "smooth"
+
+                });
+
             });
 
             actionCell.appendChild(button);
+
             row.appendChild(actionCell);
+
             tbody.appendChild(row);
+
         });
+
     }
 
     function populateSelectors() {
+
         const selected = selectedId();
+
         const currentCategory = el("categoryFilter").value;
 
         el("selectedProduct").replaceChildren(
+
             new Option("Select Product", "")
+
         );
 
         products.forEach(product => {
+
             el("selectedProduct").add(
+
                 new Option(product.name, product.id)
+
             );
+
         });
 
         const categories = new Set([
+
             "Cookie Pizza",
+
             "Cookies",
+
             "Gift Products"
+
         ]);
 
         products.forEach(product => {
+
             if (product.category) {
+
                 categories.add(product.category);
+
             }
+
         });
 
         el("categoryFilter").replaceChildren(
+
             new Option("All Categories", "")
+
         );
 
         [...categories].sort().forEach(category => {
-            el("categoryFilter").add(new Option(category, category));
+
+            el("categoryFilter").add(
+
+                new Option(category, category)
+
+            );
+
         });
 
         el("selectedProduct").value = selected;
+
         el("categoryFilter").value = currentCategory;
 
         if (!el("categoryFilter").value) {
+
             el("categoryFilter").value = "";
+
         }
 
         updateButtons();
+
     }
 
     async function loadProducts() {
+
         try {
+
             products = await request(api);
+
             populateSelectors();
+
             await searchProducts();
+
         } catch (error) {
+
             el("catalogueMessage").textContent = error.message;
+
+            const tbody = el("productRows");
+
+            tbody.replaceChildren();
+
+            const row = document.createElement("tr");
+
+            const cell = addCell(row, "Unable to load products.");
+
+            cell.colSpan = 6;
+
+            tbody.appendChild(row);
+
         }
+
     }
 
     async function searchProducts() {
+
         const params = new URLSearchParams();
 
         const search = el("searchProduct").value.trim();
+
         const category = el("categoryFilter").value;
+
         const available = el("availabilityFilter").value;
 
         if (search) params.set("search", search);
+
         if (category) params.set("category", category);
-        if (available) params.set("available", available);
+
+        if (available !== "") params.set("available", available);
 
         params.set("sort", el("sortFilter").value);
 
         try {
-            const result = await request(api + "/search?" + params.toString());
+
+            const result = await request(
+
+                api + "/search?" + params.toString()
+
+            );
+
             renderProducts(result);
+
         } catch (error) {
+
             el("catalogueMessage").textContent = error.message;
+
         }
+
     }
 
     el("filterForm").addEventListener("submit", event => {
+
         event.preventDefault();
+
+        el("catalogueMessage").textContent = "";
+
         searchProducts();
+
     });
 
     el("filterForm").addEventListener("reset", () => {
+
+        el("catalogueMessage").textContent = "";
+
         setTimeout(searchProducts, 0);
+
     });
 
     el("selectedProduct").addEventListener("change", updateButtons);
 
     function resetProductForm() {
+
+        photoSelectionVersion++;
+
+        clearLocalPreview();
+
         el("productForm").reset();
+
         el("productForm").hidden = false;
+
         el("preview").hidden = true;
+
         el("formMessage").textContent = "";
+
         el("saveButton").disabled = false;
 
+        el("backToEditButton").disabled = false;
+
+        el("previewButton").disabled = false;
+
         editingId = null;
+
         currentPhotoUrl = null;
+
+        selectedPhotoFile = null;
+
         pendingProduct = null;
 
+        photoValidationPending = false;
+
         displayPhoto(el("photoPreview"), null, "");
+
+        displayPhoto(el("previewProductPhoto"), null, "");
+
         el("removePhotoButton").disabled = true;
+
         el("availability").disabled = false;
+
     }
 
     function openAddProduct() {
+
         resetProductForm();
+
         el("dialogTitle").textContent = "Add Product";
+
         el("productDialog").showModal();
+
     }
 
     async function openEditProduct() {
+
         if (!selectedId()) return;
 
         try {
+
             const product = await request(api + "/" + selectedId());
 
             resetProductForm();
 
             editingId = product.id;
+
             currentPhotoUrl = product.photoUrl || null;
 
             el("dialogTitle").textContent = "Edit Product";
+
             el("name").value = product.name;
+
             el("category").value = product.category || "";
+
             el("price").value = product.price;
+
             el("description").value = product.description;
+
             el("availability").value = String(product.available);
+
             el("availability").disabled = true;
+
             el("altText").value = product.altText || "";
 
             displayPhoto(
+
                 el("photoPreview"),
+
                 currentPhotoUrl,
+
                 product.altText
+
             );
 
             el("removePhotoButton").disabled = !currentPhotoUrl;
+
             el("productDialog").showModal();
+
         } catch (error) {
+
             el("catalogueMessage").textContent = error.message;
+
         }
+
     }
+
+    el("photo").addEventListener("change", async event => {
+
+        const version = ++photoSelectionVersion;
+
+        const file = event.target.files[0];
+
+        el("formMessage").textContent = "";
+
+        photoValidationPending = false;
+
+        el("previewButton").disabled = false;
+
+        selectedPhotoFile = null;
+
+        clearLocalPreview();
+
+        displayPhoto(
+
+            el("photoPreview"),
+
+            currentPhotoUrl,
+
+            el("altText").value
+
+        );
+
+        el("removePhotoButton").disabled = !currentPhotoUrl;
+
+        if (!file) return;
+
+        if (!["image/jpeg", "image/png"].includes(file.type)) {
+
+            el("formMessage").textContent =
+                "Only JPG and PNG images are supported.";
+
+            el("photo").value = "";
+
+            return;
+
+        }
+
+        if (file.size === 0 || file.size > 5 * 1024 * 1024) {
+
+            el("formMessage").textContent =
+                "Select a valid photo no larger than 5 MB.";
+
+            el("photo").value = "";
+
+            return;
+
+        }
+
+        photoValidationPending = true;
+
+        el("previewButton").disabled = true;
+
+        const temporaryUrl = URL.createObjectURL(file);
+
+        try {
+
+            const image = new Image();
+
+            image.src = temporaryUrl;
+
+            await image.decode();
+
+            if (version !== photoSelectionVersion) {
+
+                URL.revokeObjectURL(temporaryUrl);
+
+                return;
+
+            }
+
+            if (image.naturalWidth > 6000 ||
+                image.naturalHeight > 6000) {
+
+                throw new Error(
+                    "Image dimensions exceed the allowed limit."
+                );
+
+            }
+
+            selectedPhotoFile = file;
+
+            localPreviewUrl = temporaryUrl;
+
+            displayPhoto(
+
+                el("photoPreview"),
+
+                localPreviewUrl,
+
+                el("altText").value || el("name").value
+
+            );
+
+            el("removePhotoButton").disabled = false;
+
+        } catch (error) {
+
+            URL.revokeObjectURL(temporaryUrl);
+
+            if (version !== photoSelectionVersion) return;
+
+            selectedPhotoFile = null;
+
+            el("photo").value = "";
+
+            el("formMessage").textContent =
+                error.message || "Invalid or corrupted image.";
+
+        } finally {
+
+            if (version === photoSelectionVersion) {
+
+                photoValidationPending = false;
+
+                el("previewButton").disabled = false;
+
+            }
+
+        }
+
+    });
 
     function removePhoto() {
+
+        photoSelectionVersion++;
+
+        photoValidationPending = false;
+
+        el("previewButton").disabled = false;
+
         currentPhotoUrl = null;
+
+        selectedPhotoFile = null;
+
+        clearLocalPreview();
+
+        el("photo").value = "";
+
         el("altText").value = "";
+
         displayPhoto(el("photoPreview"), null, "");
+
         el("removePhotoButton").disabled = true;
+
+        el("formMessage").textContent = "";
+
     }
 
+    el("altText").addEventListener("input", () => {
+
+        el("photoPreview").alt =
+            el("altText").value.trim() ||
+            el("name").value.trim() ||
+            "Product photo";
+
+    });
+
     el("productForm").addEventListener("submit", event => {
+
         event.preventDefault();
 
+        if (saving || photoValidationPending) return;
+
         const name = el("name").value.trim();
+
         const category = el("category").value.trim();
+
         const description = el("description").value.trim();
+
         const price = Number(el("price").value);
 
-        if (!name || !category || !description || !Number.isFinite(price) || price <= 0) {
-            el("formMessage").textContent = "Please enter valid product information.";
+        const altText = el("altText").value.trim();
+
+        if (!name ||
+            !category ||
+            !description ||
+            !Number.isFinite(price) ||
+            price <= 0 ||
+            price > 99999999.99) {
+
+            el("formMessage").textContent =
+                "Please enter valid product information.";
+
             return;
+
+        }
+
+        if ((selectedPhotoFile || currentPhotoUrl) && !altText) {
+
+            el("formMessage").textContent =
+                "Please provide alternative text describing the product photo.";
+
+            el("altText").focus();
+
+            return;
+
         }
 
         pendingProduct = {
+
             name,
+
             category,
+
             description,
+
             price,
+
             available: el("availability").value === "true",
+
             photoUrl: currentPhotoUrl,
-            altText: el("altText").value.trim()
+
+            altText: selectedPhotoFile || currentPhotoUrl
+                ? altText
+                : ""
+
         };
 
         el("previewName").textContent = pendingProduct.name;
+
         el("previewCategory").textContent = pendingProduct.category;
-        el("previewDescription").textContent = pendingProduct.description;
-        el("previewPrice").textContent = money(pendingProduct.price);
-        el("previewAvailability").textContent = statusText(pendingProduct.available);
+
+        el("previewDescription").textContent =
+            pendingProduct.description;
+
+        el("previewPrice").textContent =
+            money(pendingProduct.price);
+
+        el("previewAvailability").textContent =
+            statusText(pendingProduct.available);
+
+        el("previewAltText").textContent =
+            pendingProduct.altText
+                ? "Photo description: " + pendingProduct.altText
+                : "No product photo selected.";
+
+        displayPhoto(
+
+            el("previewProductPhoto"),
+
+            localPreviewUrl || currentPhotoUrl,
+
+            pendingProduct.altText || pendingProduct.name
+
+        );
 
         el("formMessage").textContent = "";
+
         el("productForm").hidden = true;
+
         el("preview").hidden = false;
+
     });
 
     function backToEdit() {
+
+        if (saving) return;
+
         el("preview").hidden = true;
+
         el("productForm").hidden = false;
+
         el("formMessage").textContent = "";
+
+    }
+
+    function closeProductDialog() {
+
+        if (saving) return;
+
+        el("productDialog").close();
+
+        resetProductForm();
+
+    }
+
+    async function uploadSelectedPhoto() {
+
+        if (!selectedPhotoFile) {
+
+            return currentPhotoUrl;
+
+        }
+
+        const formData = new FormData();
+
+        formData.append("file", selectedPhotoFile);
+
+        const result = await request(
+
+            api + "/upload-photo",
+
+            "POST",
+
+            formData
+
+        );
+
+        if (!result?.photoUrl ||
+            !result.photoUrl.startsWith("/images/products/")) {
+
+            throw new Error("Invalid photo upload response.");
+
+        }
+
+        currentPhotoUrl = result.photoUrl;
+
+        selectedPhotoFile = null;
+
+        el("photo").value = "";
+
+        clearLocalPreview();
+
+        displayPhoto(
+
+            el("photoPreview"),
+
+            currentPhotoUrl,
+
+            el("altText").value
+
+        );
+
+        displayPhoto(
+
+            el("previewProductPhoto"),
+
+            currentPhotoUrl,
+
+            pendingProduct.altText
+
+        );
+
+        return currentPhotoUrl;
+
     }
 
     async function saveProduct() {
-        if (!pendingProduct) return;
+
+        if (!pendingProduct || saving) return;
+
+        saving = true;
 
         el("saveButton").disabled = true;
-        el("formMessage").textContent = "";
+
+        el("backToEditButton").disabled = true;
+
+        el("formMessage").textContent = "Saving product...";
 
         try {
-            if (editingId === null) {
-                await request(api, "POST", pendingProduct);
-                el("catalogueMessage").textContent = "Product added successfully.";
+
+            if (selectedPhotoFile) {
+
+                el("formMessage").textContent =
+                    "Uploading product photo...";
+
+                pendingProduct.photoUrl =
+                    await uploadSelectedPhoto();
+
             } else {
-                await request(api + "/" + editingId, "PUT", pendingProduct);
-                el("catalogueMessage").textContent = "Product updated successfully.";
+
+                pendingProduct.photoUrl = currentPhotoUrl;
+
+            }
+
+            el("formMessage").textContent = "Saving product details...";
+
+            let savedProduct;
+
+            let successMessage;
+
+            if (editingId === null) {
+
+                savedProduct = await request(
+
+                    api,
+
+                    "POST",
+
+                    pendingProduct
+
+                );
+
+                successMessage = "Product added successfully.";
+
+            } else {
+
+                savedProduct = await request(
+
+                    api + "/" + editingId,
+
+                    "PUT",
+
+                    pendingProduct
+
+                );
+
+                successMessage = "Product updated successfully.";
+
             }
 
             el("productDialog").close();
+
+            resetProductForm();
+
+            el("searchProduct").value = "";
+
+            el("categoryFilter").value = "";
+
+            el("availabilityFilter").value = "";
+
             await loadProducts();
+
+            if (savedProduct?.id) {
+
+                el("selectedProduct").value =
+                    String(savedProduct.id);
+
+                updateButtons();
+
+            }
+
+            el("catalogueMessage").textContent = successMessage;
+
         } catch (error) {
+
             el("formMessage").textContent = error.message;
+
         } finally {
+
+            saving = false;
+
             el("saveButton").disabled = false;
+
+            el("backToEditButton").disabled = false;
+
         }
+
     }
 
     async function viewProduct() {
+
         if (!selectedId()) return;
 
         try {
-            const product = await request(api + "/" + selectedId());
+
+            const product = await request(
+
+                api + "/" + selectedId()
+
+            );
 
             el("viewName").textContent = product.name;
-            el("viewCategory").textContent = product.category || "Uncategorized";
-            el("viewDescription").textContent = product.description;
-            el("viewPrice").textContent = money(product.price);
-            el("viewAvailability").textContent = statusText(product.available);
-            el("viewAltText").textContent = product.altText || "Not provided";
+
+            el("viewCategory").textContent =
+                product.category || "Uncategorized";
+
+            el("viewDescription").textContent =
+                product.description;
+
+            el("viewPrice").textContent =
+                money(product.price);
+
+            el("viewAvailability").textContent =
+                statusText(product.available);
+
+            el("viewAltText").textContent =
+                product.altText || "Not provided";
 
             displayPhoto(
+
                 el("viewPhoto"),
+
                 product.photoUrl,
+
                 product.altText || product.name
+
             );
 
             el("viewDialog").showModal();
+
         } catch (error) {
+
             el("catalogueMessage").textContent = error.message;
+
         }
+
     }
 
     async function openRemoveProduct() {
+
         if (!selectedId()) return;
 
         try {
-            const product = await request(api + "/" + selectedId());
+
+            const product = await request(
+
+                api + "/" + selectedId()
+
+            );
 
             removingId = product.id;
+
             el("removeMessage").textContent =
-                "Are you sure you want to remove " + product.name + "?";
+
+                "Are you sure you want to remove " +
+
+                product.name + "?";
 
             el("removeError").textContent = "";
+
             el("confirmRemoveButton").disabled = false;
+
             el("removeDialog").showModal();
+
         } catch (error) {
+
             el("catalogueMessage").textContent = error.message;
+
         }
+
     }
 
     async function confirmRemove() {
-        if (removingId === null) return;
+
+        if (removingId === null || removing) return;
+
+        removing = true;
 
         el("confirmRemoveButton").disabled = true;
 
+        el("removeError").textContent = "";
+
         try {
-            await request(api + "/" + removingId, "DELETE");
+
+            await request(
+
+                api + "/" + removingId,
+
+                "DELETE"
+
+            );
 
             el("removeDialog").close();
+
             el("selectedProduct").value = "";
+
             removingId = null;
 
-            el("catalogueMessage").textContent = "Product removed successfully.";
             await loadProducts();
+
+            el("catalogueMessage").textContent =
+                "Product removed successfully.";
+
         } catch (error) {
+
             el("removeError").textContent = error.message;
+
         } finally {
+
+            removing = false;
+
             el("confirmRemoveButton").disabled = false;
+
         }
+
     }
 
+    el("productDialog").addEventListener("cancel", event => {
+
+        event.preventDefault();
+
+        closeProductDialog();
+
+    });
+
+    el("removeDialog").addEventListener("cancel", event => {
+
+        if (removing) {
+
+            event.preventDefault();
+
+        }
+
+    });
+
     loadProducts();
+
 </script>
 
 </body>

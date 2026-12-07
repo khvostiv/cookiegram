@@ -23,6 +23,8 @@
 
 <main>
 
+    <p id="pageMessage" role="status" aria-live="polite"></p>
+
     <form id="businessForm">
 
         <section class="panel">
@@ -33,23 +35,24 @@
             <div class="grid">
 
                 <label>Business Name
-                    <input id="businessName" value="CookieGram"
-                           maxlength="100" required>
+                    <input id="businessName" maxlength="100" required>
                 </label>
 
                 <label>Business Email
                     <input type="email" id="businessEmail"
+                           maxlength="255"
                            placeholder="Enter business email" required>
                 </label>
 
                 <label>Business Phone Number
                     <input type="tel" id="businessPhone"
-                           placeholder="Enter business phone number"
-                           pattern="[0-9()+ .-]{10,20}" required>
+                           maxlength="50"
+                           placeholder="Enter business phone number" required>
                 </label>
 
                 <label>Business Website
                     <input type="url" id="website"
+                           maxlength="255"
                            placeholder="https://">
                 </label>
 
@@ -63,16 +66,20 @@
 
             <div class="grid">
 
+                <label class="full">Current Business Address
+                    <textarea id="currentAddress" readonly></textarea>
+                </label>
+
                 <label>Street Address
-                    <input id="street" required>
+                    <input id="street" maxlength="255">
                 </label>
 
                 <label>Unit or Suite Number
-                    <input id="unit">
+                    <input id="unit" maxlength="50">
                 </label>
 
                 <label>City
-                    <input id="city" required>
+                    <input id="city" maxlength="100">
                 </label>
 
                 <label>Province
@@ -96,8 +103,7 @@
                 <label>Postal Code
                     <input id="postalCode"
                            placeholder="A1A 1A1"
-                           pattern="[A-Za-z][0-9][A-Za-z] ?[0-9][A-Za-z][0-9]"
-                           maxlength="7" required>
+                           maxlength="7">
                 </label>
 
                 <label>Country
@@ -106,6 +112,7 @@
 
                 <label class="full">Google Maps Location Link
                     <input type="url" id="mapLink"
+                           maxlength="255"
                            placeholder="https://maps.google.com/">
                 </label>
 
@@ -117,33 +124,41 @@
 
             </div>
 
+            <div class="notice">
+                Leave the address fields unchanged to retain your saved
+                business address.
+            </div>
+
         </section>
 
         <section class="panel">
 
             <h2>Social Media Links</h2>
-
             <p>Manage the official social media accounts displayed to customers.</p>
 
             <div class="grid">
 
                 <label>Instagram
                     <input type="url" id="instagram"
+                           maxlength="255"
                            placeholder="https://www.instagram.com/">
                 </label>
 
                 <label>Facebook
                     <input type="url" id="facebook"
+                           maxlength="255"
                            placeholder="https://www.facebook.com/">
                 </label>
 
                 <label>TikTok
                     <input type="url" id="tiktok"
+                           maxlength="255"
                            placeholder="https://www.tiktok.com/">
                 </label>
 
                 <label>Other Social Media
                     <input type="url" id="otherSocial"
+                           maxlength="255"
                            placeholder="https://">
                 </label>
 
@@ -158,12 +173,13 @@
             <div class="grid">
 
                 <label>Customer Support Email
-                    <input type="email" id="supportEmail">
+                    <input type="email" id="supportEmail"
+                           maxlength="255">
                 </label>
 
                 <label>Customer Support Phone
                     <input type="tel" id="supportPhone"
-                           pattern="[0-9()+ .-]{10,20}">
+                           maxlength="50">
                 </label>
 
                 <label class="full">Customer Contact Message
@@ -180,11 +196,17 @@
                 in Account Settings.
             </div>
 
+            <p id="formError" role="alert" style="color:#a51f3b;"></p>
+
             <div class="actions">
 
-                <button type="submit">PREVIEW BUSINESS INFORMATION</button>
+                <button type="submit" id="previewButton" disabled>
+                    PREVIEW BUSINESS INFORMATION
+                </button>
 
-                <button type="reset" class="secondary">RESET CHANGES</button>
+                <button type="reset" class="secondary" id="resetButton" disabled>
+                    RESET CHANGES
+                </button>
 
                 <a href="/owner" class="button secondary">CANCEL</a>
 
@@ -244,15 +266,21 @@
     </div>
 
     <div class="notice">
-        Preview only. Business information has not been saved
-        or published to the customer website.
+        Review your business information before saving.
+        This information is intended for public display.
     </div>
+
+    <p id="saveError" role="alert" style="color:#a51f3b;"></p>
 
     <div class="actions">
 
-        <button disabled>SAVE BUSINESS INFORMATION</button>
+        <button type="button" id="saveButton">
+            SAVE BUSINESS INFORMATION
+        </button>
 
-        <button class="secondary" id="closePreview">BACK TO EDIT</button>
+        <button type="button" class="secondary" id="closePreview">
+            BACK TO EDIT
+        </button>
 
     </div>
 
@@ -261,87 +289,518 @@
 <footer>CookieGram — Contact and Business Information</footer>
 
 <script>
+
+    const API = "/owner/api/business";
+
     const form = document.getElementById("businessForm");
     const dialog = document.getElementById("previewDialog");
+    const saveButton = document.getElementById("saveButton");
+    const previewButton = document.getElementById("previewButton");
+    const resetButton = document.getElementById("resetButton");
+    const closePreview = document.getElementById("closePreview");
+
+    let savedSettings = null;
+    let pendingSettings = null;
+    let saving = false;
+    let addressChanged = false;
+
+    const fieldMap = {
+        businessName: "businessName",
+        businessEmail: "email",
+        businessPhone: "phone",
+        website: "websiteUrl",
+        street: "street",
+        unit: "unit",
+        city: "city",
+        province: "province",
+        postalCode: "postalCode",
+        country: "country",
+        mapLink: "mapUrl",
+        pickupInstructions: "pickupInstructions",
+        instagram: "instagramUrl",
+        facebook: "facebookUrl",
+        tiktok: "tiktokUrl",
+        otherSocial: "otherSocialUrl",
+        supportEmail: "supportEmail",
+        supportPhone: "supportPhone",
+        contactMessage: "contactMessage"
+    };
+
+    function element(id) {
+        return document.getElementById(id);
+    }
 
     function value(id) {
-        return document.getElementById(id).value.trim();
+        return element(id).value.trim();
     }
 
     function display(id, text) {
-        document.getElementById(id).textContent = text;
+        element(id).textContent = text ?? "";
     }
 
-    function addLink(container, label, address) {
+    function showMessage(message, error = false) {
+
+        display("pageMessage", message);
+
+        element("pageMessage").style.color =
+            error ? "#a51f3b" : "#23643b";
+
+        element("pageMessage").style.fontWeight = "600";
+    }
+
+    async function request(url, method = "GET", body = null) {
+
+        const options = {
+            method,
+            credentials: "same-origin",
+            cache: "no-store",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        if (method !== "GET") {
+
+            const csrfResponse = await fetch("/owner/api/csrf", {
+                credentials: "same-origin",
+                cache: "no-store"
+            });
+
+            if (!csrfResponse.ok || csrfResponse.redirected) {
+                throw new Error("Please sign in again.");
+            }
+
+            const csrf = await csrfResponse.json();
+
+            if (!csrf.token || !csrf.headerName) {
+                throw new Error("Security token is unavailable.");
+            }
+
+            options.headers[csrf.headerName] = csrf.token;
+            options.headers["Content-Type"] = "application/json";
+
+            if (body !== null) {
+                options.body = JSON.stringify(body);
+            }
+        }
+
+        const response = await fetch(url, options);
+
+        if (response.redirected) {
+            throw new Error("Please sign in again.");
+        }
+
+        const contentType =
+            response.headers.get("content-type") || "";
+
+        let data = {};
+
+        if (contentType.includes("application/json")) {
+            data = await response.json();
+        }
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.message ||
+                "Unable to complete the request. Please try again."
+            );
+        }
+
+        if (!contentType.includes("application/json")) {
+            throw new Error("Unexpected server response.");
+        }
+
+        return data;
+    }
+
+    function populateForm(settings) {
+
+        Object.entries(fieldMap).forEach(([id, property]) => {
+
+            element(id).value = settings[property] ?? "";
+        });
+
+        element("province").value =
+            settings.province || "Ontario";
+
+        element("country").value = "Canada";
+
+        element("currentAddress").value =
+            settings.address || "";
+
+        addressChanged = false;
+        pendingSettings = null;
+
+        display("formError", "");
+        display("saveError", "");
+    }
+
+    async function loadSettings() {
+
+        previewButton.disabled = true;
+        resetButton.disabled = true;
+
+        try {
+
+            showMessage("Loading business information...");
+
+            savedSettings = await request(API);
+
+            populateForm(savedSettings);
+
+            previewButton.disabled = false;
+            resetButton.disabled = false;
+
+            showMessage("Business information loaded.");
+
+        } catch (error) {
+
+            showMessage(error.message, true);
+        }
+    }
+
+    function validUrl(address) {
 
         if (!address) {
-            return;
+            return true;
         }
 
         try {
 
             const url = new URL(address);
 
-            if (!["https:", "http:"].includes(url.protocol)) {
-                return;
-            }
-
-            const link = document.createElement("a");
-
-            link.textContent = label;
-            link.href = url.href;
-            link.target = "_blank";
-            link.rel = "noopener noreferrer";
-
-            container.appendChild(link);
+            return ["http:", "https:"].includes(url.protocol)
+                && Boolean(url.hostname)
+                && !url.username
+                && !url.password;
 
         } catch (error) {
-            return;
+
+            return false;
         }
     }
+
+    function validPhone(phone) {
+
+        if (!phone) {
+            return true;
+        }
+
+        const digits = phone.replace(/\D/g, "");
+
+        return /^[+0-9() .-]{7,50}$/.test(phone)
+            && digits.length >= 10
+            && digits.length <= 15;
+    }
+
+    function normalizePostalCode(postalCode) {
+
+        const normalized = postalCode
+            .replace(/\s/g, "")
+            .toUpperCase();
+
+        if (normalized.length !== 6) {
+            return normalized;
+        }
+
+        return normalized.substring(0, 3)
+            + " "
+            + normalized.substring(3);
+    }
+
+    function buildAddress() {
+
+        if (!addressChanged && savedSettings.address) {
+            return savedSettings.address;
+        }
+
+        return [
+            value("street"),
+            value("unit") ? "Unit " + value("unit") : "",
+            value("city"),
+            value("province"),
+            normalizePostalCode(value("postalCode")),
+            "Canada"
+        ].filter(Boolean).join(", ");
+    }
+
+    function validateForm() {
+
+        if (!value("businessName")) {
+            return "Business name is required.";
+        }
+
+        if (!value("businessEmail")) {
+            return "Business email is required.";
+        }
+
+        if (!value("businessPhone")
+                || !validPhone(value("businessPhone"))) {
+
+            return "Enter a valid business phone number.";
+        }
+
+        if (!validPhone(value("supportPhone"))) {
+
+            return "Enter a valid customer support phone number.";
+        }
+
+        if (addressChanged || !savedSettings.address) {
+
+            if (!value("street")
+                    || !value("city")
+                    || !value("province")
+                    || !value("postalCode")) {
+
+                return "Enter the complete business address.";
+            }
+
+            const postalCode =
+                normalizePostalCode(value("postalCode"));
+
+            if (!/^[ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTV-Z] \d[ABCEGHJ-NPRSTV-Z]\d$/
+                    .test(postalCode)) {
+
+                return "Enter a valid Canadian postal code.";
+            }
+        }
+
+        const urls = [
+            ["website", "Business website"],
+            ["mapLink", "Google Maps link"],
+            ["instagram", "Instagram link"],
+            ["facebook", "Facebook link"],
+            ["tiktok", "TikTok link"],
+            ["otherSocial", "Other social media link"]
+        ];
+
+        for (const [id, label] of urls) {
+
+            if (!validUrl(value(id))) {
+
+                return label + " must be a valid HTTP or HTTPS URL.";
+            }
+        }
+
+        if (buildAddress().length > 1000) {
+
+            return "Business address cannot exceed 1000 characters.";
+        }
+
+        return "";
+    }
+
+    function collectSettings() {
+
+        const settings = {};
+
+        Object.entries(fieldMap).forEach(([id, property]) => {
+
+            settings[property] = value(id) || null;
+        });
+
+        settings.address = buildAddress();
+        settings.country = "Canada";
+
+        if (addressChanged) {
+
+            settings.postalCode =
+                normalizePostalCode(value("postalCode"));
+
+        } else {
+
+            ["street", "unit", "city", "province", "postalCode"]
+                .forEach(property => {
+
+                    settings[property] =
+                        savedSettings[property] ?? null;
+                });
+        }
+
+        return settings;
+    }
+
+    function addLink(container, label, address) {
+
+        if (!address || !validUrl(address)) {
+            return;
+        }
+
+        const link = document.createElement("a");
+
+        link.textContent = label;
+        link.href = address;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+
+        container.appendChild(link);
+    }
+
+    function renderPreview(settings) {
+
+        display("previewName", settings.businessName);
+        display("previewAddress", settings.address);
+        display("previewPickup", settings.pickupInstructions);
+        display("previewEmail", settings.email);
+        display("previewPhone", settings.phone);
+
+        display(
+            "previewSupportEmail",
+            settings.supportEmail || settings.email
+        );
+
+        display(
+            "previewSupportPhone",
+            settings.supportPhone || settings.phone
+        );
+
+        display("previewMessage", settings.contactMessage);
+
+        const links = element("previewLinks");
+
+        links.replaceChildren();
+
+        addLink(links, "Website", settings.websiteUrl);
+        addLink(links, "View Location", settings.mapUrl);
+        addLink(links, "Instagram", settings.instagramUrl);
+        addLink(links, "Facebook", settings.facebookUrl);
+        addLink(links, "TikTok", settings.tiktokUrl);
+        addLink(links, "Other Social Media", settings.otherSocialUrl);
+    }
+
+    ["street", "unit", "city", "province", "postalCode"]
+        .forEach(id => {
+
+            element(id).addEventListener("input", function () {
+
+                addressChanged = true;
+            });
+
+            element(id).addEventListener("change", function () {
+
+                addressChanged = true;
+            });
+        });
+
+    element("postalCode").addEventListener("blur", function () {
+
+        this.value = normalizePostalCode(this.value);
+    });
 
     form.addEventListener("submit", function (event) {
 
         event.preventDefault();
 
-        display("previewName", value("businessName"));
+        if (!savedSettings || saving) {
+            return;
+        }
 
-        display("previewAddress", [
-            value("street"),
-            value("unit"),
-            value("city"),
-            value("province"),
-            value("postalCode").toUpperCase(),
-            value("country")
-        ].filter(Boolean).join(", "));
+        display("formError", "");
 
-        display("previewPickup", value("pickupInstructions"));
-        display("previewEmail", value("businessEmail"));
-        display("previewPhone", value("businessPhone"));
+        if (!savedSettings.address) {
+            addressChanged = true;
+        }
 
-        display("previewSupportEmail", value("supportEmail"));
-        display("previewSupportPhone", value("supportPhone"));
-        display("previewMessage", value("contactMessage"));
+        const error = validateForm();
 
-        const links = document.getElementById("previewLinks");
+        if (error) {
 
-        links.replaceChildren();
+            display("formError", error);
+            return;
+        }
 
-        addLink(links, "Website", value("website"));
-        addLink(links, "View Location", value("mapLink"));
-        addLink(links, "Instagram", value("instagram"));
-        addLink(links, "Facebook", value("facebook"));
-        addLink(links, "TikTok", value("tiktok"));
-        addLink(links, "Other Social Media", value("otherSocial"));
+        pendingSettings = collectSettings();
+
+        renderPreview(pendingSettings);
+
+        display("saveError", "");
 
         dialog.showModal();
-
     });
 
-    document.getElementById("closePreview")
-        .addEventListener("click", function () {
+    saveButton.addEventListener("click", async function () {
+
+        if (!pendingSettings || saving) {
+            return;
+        }
+
+        saving = true;
+
+        saveButton.disabled = true;
+        closePreview.disabled = true;
+        previewButton.disabled = true;
+        resetButton.disabled = true;
+
+        saveButton.textContent = "SAVING...";
+
+        display("saveError", "");
+
+        try {
+
+            const updated = await request(
+                API + "/contact",
+                "PUT",
+                pendingSettings
+            );
+
+            savedSettings = updated;
+
+            populateForm(updated);
+
             dialog.close();
-        });
+
+            showMessage(
+                "Business information saved successfully."
+            );
+
+        } catch (error) {
+
+            display("saveError", error.message);
+
+        } finally {
+
+            saving = false;
+
+            saveButton.disabled = false;
+            closePreview.disabled = false;
+            previewButton.disabled = false;
+            resetButton.disabled = false;
+
+            saveButton.textContent =
+                "SAVE BUSINESS INFORMATION";
+        }
+    });
+
+    closePreview.addEventListener("click", function () {
+
+        if (!saving) {
+            dialog.close();
+        }
+    });
+
+    dialog.addEventListener("cancel", function (event) {
+
+        if (saving) {
+            event.preventDefault();
+        }
+    });
+
+    form.addEventListener("reset", function (event) {
+
+        event.preventDefault();
+
+        if (saving || !savedSettings) {
+            return;
+        }
+
+        populateForm(savedSettings);
+
+        showMessage("Unsaved changes discarded.");
+    });
+
+    loadSettings();
+
 </script>
 
 </body>

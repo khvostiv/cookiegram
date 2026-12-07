@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -14,259 +13,442 @@
 
 <header class="pickup-delivery-header">
     <div class="pickup-delivery-header-inner">
+
         <a th:href="@{/}" href="/" class="pickup-delivery-logo">
             CookieGram
         </a>
+
         <div class="pickup-delivery-header-center">
             ONLINE ORDER
         </div>
+
         <nav class="pickup-delivery-navigation">
+
             <a th:href="@{/}" href="/">HOME</a>
+
             <a th:href="@{/cart}" href="/cart"
                class="pickup-delivery-cart-link">
                 CART
-                <span id="pickup-cart-count">1</span>
+                <span id="pickup-cart-count">0</span>
             </a>
+
         </nav>
+
     </div>
 </header>
 
 <section class="pickup-delivery-welcome">
+
     <div class="pickup-delivery-welcome-inner">
+
         <div>
+
             <p class="pickup-delivery-eyebrow">CHECKOUT</p>
+
             <h1>
                 How will you receive
                 <span>your CookieGram?</span>
             </h1>
+
             <p>
                 Choose pickup or GTA delivery and select
                 the date you need your order.
             </p>
+
         </div>
 
         <div class="pickup-delivery-customer">
+
             <span>YOUR ORDER</span>
             <strong>Hi, Cookie Lover!</strong>
             <small>or Shopping as Guest</small>
+
         </div>
+
     </div>
+
 </section>
 
 <section class="pickup-delivery-progress">
+
     <div class="pickup-delivery-progress-inner">
+
         <div class="pickup-progress-step completed">
+
             <span>01</span>
+
             <div>
                 <small>COMPLETED</small>
                 <strong>Cookie Details</strong>
             </div>
+
         </div>
 
         <div class="pickup-progress-line"></div>
 
         <div class="pickup-progress-step completed">
+
             <span>02</span>
+
             <div>
                 <small>COMPLETED</small>
                 <strong>Cart Review</strong>
             </div>
+
         </div>
 
         <div class="pickup-progress-line"></div>
 
         <div class="pickup-progress-step active">
+
             <span>03</span>
+
             <div>
                 <small>CURRENT STEP</small>
                 <strong>Pickup / Delivery</strong>
             </div>
+
         </div>
 
         <div class="pickup-progress-line"></div>
 
         <div class="pickup-progress-step">
+
             <span>04</span>
+
             <div>
                 <small>NEXT</small>
                 <strong>Your Information</strong>
             </div>
+
         </div>
+
     </div>
+
 </section>
 
 <main class="pickup-delivery-main">
+
     <div class="pickup-delivery-container">
 
         <section class="pickup-delivery-form-card">
+
             <div class="pickup-delivery-section-heading">
+
                 <p>01 / RECEIVE YOUR ORDER</p>
+
                 <h2>Pickup or <span>Delivery?</span></h2>
+
                 <p>Select one option below.</p>
+
             </div>
+
+            <p id="pickup-product-error"
+               role="alert"
+               hidden
+               style="padding:14px;background:#fff1f3;color:#c72f4d;border-radius:8px;margin-bottom:18px;">
+            </p>
+
+            <p id="business-availability-message"
+               role="status"
+               aria-live="polite"
+               hidden
+               style="padding:14px;background:#fff1f3;color:#c72f4d;border-radius:8px;margin-bottom:18px;">
+            </p>
 
             <form id="pickup-delivery-form" novalidate>
 
                 <div class="pickup-delivery-field">
+
                     <div class="pickup-delivery-field-heading">
+
                         <span>01</span>
+
                         <div>
+
                             <label>ORDER METHOD</label>
+
                             <p>
                                 Choose how you would like to receive
                                 your CookieGram.
                             </p>
+
                         </div>
+
                     </div>
 
                     <div class="pickup-delivery-options">
 
                         <label class="pickup-delivery-option">
+
                             <input type="radio"
                                    name="orderMethod"
                                    value="Pickup"
-                                   id="pickup-option">
+                                   id="pickup-option"
+                                   disabled>
 
                             <div class="pickup-delivery-option-icon">
                                 P
                             </div>
 
                             <div class="pickup-delivery-option-copy">
+
                                 <strong>PICKUP</strong>
-                                <span>
+
+                                <span id="pickup-option-description">
                                     Pick up your CookieGram directly
                                     from CookieGram.
                                 </span>
-                                <small>NO DELIVERY FEE</small>
+
+                                <small id="pickup-option-status">
+                                    CHECKING AVAILABILITY
+                                </small>
+
                             </div>
 
                             <div class="pickup-delivery-radio-mark"></div>
+
                         </label>
 
                         <label class="pickup-delivery-option">
+
                             <input type="radio"
                                    name="orderMethod"
                                    value="GTA Delivery"
-                                   id="delivery-option">
+                                   id="delivery-option"
+                                   disabled>
 
                             <div class="pickup-delivery-option-icon">
                                 D
                             </div>
 
                             <div class="pickup-delivery-option-copy">
+
                                 <strong>GTA DELIVERY</strong>
-                                <span>
+
+                                <span id="delivery-option-description">
                                     Have your CookieGram delivered
                                     within the GTA.
                                 </span>
-                                <small>DELIVERY FEE: $10.00</small>
+
+                                <small id="delivery-option-status">
+                                    CHECKING AVAILABILITY
+                                </small>
+
                             </div>
 
                             <div class="pickup-delivery-radio-mark"></div>
+
                         </label>
+
                     </div>
 
                     <p class="pickup-delivery-error"
                        id="method-error"
-                       role="alert">
-                        Please select Pickup or Delivery before continuing.
+                       role="alert"
+                       style="display:none;">
+                        Please select an available order method.
                     </p>
+
+                    <div class="pickup-delivery-date-area"
+                         id="gift-delivery-phone-section"
+                         style="display:none;margin-top:18px;">
+
+                        <label for="gift-delivery-phone">
+                            RECIPIENT PHONE NUMBER *
+                        </label>
+
+                        <input type="tel"
+                               id="gift-delivery-phone"
+                               name="recipientPhone"
+                               maxlength="25"
+                               inputmode="tel"
+                               autocomplete="tel"
+                               placeholder="Enter recipient's phone number"
+                               aria-describedby="gift-phone-help gift-phone-error"
+                               disabled
+                               style="width:100%;padding:16px 17px;box-sizing:border-box;background:#ffffff;color:#4a2c25;border:2px solid #e0cfc6;border-radius:8px;outline:none;font-family:Arial,Helvetica,sans-serif;font-size:14px;">
+
+                        <small id="gift-phone-help">
+                            Required so our delivery team can contact
+                            the gift recipient if necessary.
+                        </small>
+
+                        <p class="pickup-delivery-error"
+                           id="gift-phone-error"
+                           role="alert"
+                           style="display:none;">
+                            Please enter a valid 10-digit recipient phone number.
+                        </p>
+
+                    </div>
+
                 </div>
 
                 <div class="pickup-delivery-field">
+
                     <div class="pickup-delivery-field-heading">
+
                         <span>02</span>
+
                         <div>
+
                             <label for="required-date">
                                 REQUIRED DATE
                             </label>
+
                             <p>
                                 Select the date you would like to
                                 receive your order.
                             </p>
+
                         </div>
+
                     </div>
 
                     <div class="pickup-delivery-date-area">
-                        <label for="required-date">SELECT DATE</label>
+
+                        <label for="required-date">
+                            SELECT DATE
+                        </label>
+
                         <input type="date"
                                id="required-date"
-                               name="requiredDate">
+                               name="requiredDate"
+                               disabled>
+
                         <small>
                             Available dates are subject to CookieGram
-                            capacity and availability.
+                            business hours and scheduled closures.
                         </small>
+
                     </div>
 
                     <p class="pickup-delivery-error"
                        id="date-error"
-                       role="alert">
+                       role="alert"
+                       style="display:none;">
                         Please select a required date before continuing.
                     </p>
 
                     <div class="pickup-delivery-date-area"
                          style="margin-top:18px;">
-                        <label for="required-time">SELECT TIME</label>
+
+                        <label for="required-time">
+                            SELECT TIME
+                        </label>
+
                         <select id="required-time"
                                 name="requiredTime"
                                 aria-describedby="time-help time-error"
+                                disabled
                                 style="width:100%;padding:16px 17px;box-sizing:border-box;background:#ffffff;color:#4a2c25;border:2px solid #e0cfc6;border-radius:8px;outline:none;font-family:Arial,Helvetica,sans-serif;font-size:14px;cursor:pointer;">
-                            <option value="">Select a date first</option>
+
+                            <option value="">
+                                Select an order method and date first
+                            </option>
+
                         </select>
+
                         <small id="time-help">
-                            Available every 30 minutes, 9 AM – 6 PM.
-                            Same-day orders require 2 hours of preparation.
+                            Available times will be displayed according
+                            to the current business schedule.
                         </small>
+
                     </div>
 
                     <p class="pickup-delivery-error"
                        id="time-error"
                        role="alert"
                        style="display:none;">
-                        Please select a valid time before continuing.
+                        Please select an available time before continuing.
                     </p>
+
                 </div>
 
                 <div class="pickup-delivery-delivery-note"
-                     id="delivery-information">
+                     id="delivery-information"
+                     style="display:none;">
+
                     <div class="pickup-delivery-note-number">
                         $
                     </div>
+
                     <div>
+
                         <strong>GTA DELIVERY</strong>
-                        <p>
-                            A $10.00 delivery fee applies when
-                            Delivery is selected.
+
+                        <p id="delivery-fee-message">
+                            Delivery fees apply when Delivery is selected.
                         </p>
+
                     </div>
+
+                </div>
+
+                <div class="pickup-delivery-delivery-note"
+                     id="scheduling-instructions"
+                     style="display:none;">
+
+                    <div class="pickup-delivery-note-number">
+                        i
+                    </div>
+
+                    <div>
+
+                        <strong id="scheduling-instructions-title">
+                            ORDER INFORMATION
+                        </strong>
+
+                        <p id="scheduling-instructions-text"></p>
+
+                    </div>
+
                 </div>
 
                 <div class="pickup-delivery-actions">
+
                     <a th:href="@{/cart}"
                        href="/cart"
                        class="pickup-delivery-back-button">
+
                         <span>←</span>
+
                         BACK TO CART
+
                     </a>
 
                     <button type="submit"
-                            class="pickup-delivery-continue-button">
+                            id="pickup-continue-button"
+                            class="pickup-delivery-continue-button"
+                            disabled>
+
                         CONTINUE
+
                         <span>→</span>
+
                     </button>
+
                 </div>
 
             </form>
+
         </section>
 
         <aside class="pickup-delivery-summary-card">
+
             <div class="pickup-delivery-summary-heading">
+
                 <p>YOUR ORDER</p>
+
                 <h2>Order <span>Summary</span></h2>
+
             </div>
 
             <div class="pickup-summary-cookie-area">
+
                 <div class="pickup-summary-cookie">
+
                     <span class="pickup-summary-chip chip-one"></span>
                     <span class="pickup-summary-chip chip-two"></span>
                     <span class="pickup-summary-chip chip-three"></span>
@@ -275,499 +457,1929 @@
 
                     <div class="pickup-summary-cookie-message"
                          id="pickup-summary-cookie-message">
-                        Happy Birthday!
                     </div>
+
                 </div>
+
             </div>
 
             <div class="pickup-summary-product">
-                <small>COOKIEGRAM</small>
-                <strong>Chocolate Chip Cookie Pizza</strong>
+
+                <small id="pickup-product-category">
+                    COOKIEGRAM
+                </small>
+
+                <strong id="pickup-product-name">
+                    CookieGram
+                </strong>
+
                 <span id="pickup-summary-quantity">
-                    Quantity: 1
+                    Quantity: 0
                 </span>
+
             </div>
 
             <div class="pickup-summary-details">
+
                 <div>
+
                     <span>ICING COLOUR</span>
-                    <strong id="pickup-summary-icing">
-                        Pink
-                    </strong>
+
+                    <strong id="pickup-summary-icing">—</strong>
+
                 </div>
 
                 <div>
+
                     <span>MESSAGE</span>
-                    <strong id="pickup-summary-message">
-                        “Happy Birthday!”
-                    </strong>
+
+                    <strong id="pickup-summary-message">—</strong>
+
                 </div>
+
             </div>
 
             <div class="pickup-summary-price-row">
-                <span>CookieGram</span>
-                <strong id="pickup-product-total">
-                    $24.99
+
+                <span>Unit Price</span>
+
+                <strong id="pickup-unit-price">—</strong>
+
+            </div>
+
+            <div class="pickup-summary-price-row">
+
+                <span>Subtotal</span>
+
+                <strong id="pickup-product-total">—</strong>
+
+            </div>
+
+            <div class="pickup-summary-price-row"
+                 id="pickup-promotion-row"
+                 style="display:none;">
+
+                <span>Promotion Savings</span>
+
+                <strong id="pickup-promotion-savings"
+                        style="color:#c72f4d;">
+                    $0.00
                 </strong>
+
             </div>
 
             <div class="pickup-summary-price-row delivery-fee-row"
-                 id="delivery-fee-row">
+                 id="delivery-fee-row"
+                 style="display:none;">
+
                 <span>GTA Delivery</span>
-                <strong>$10.00</strong>
+
+                <strong id="delivery-fee-amount">—</strong>
+
             </div>
 
             <div class="pickup-summary-total">
+
                 <span>CURRENT TOTAL</span>
-                <strong id="pickup-delivery-total">
-                    $24.99
-                </strong>
+
+                <strong id="pickup-delivery-total">—</strong>
+
             </div>
 
             <p class="pickup-summary-note">
-                Your final order information can be reviewed
-                before checkout.
+                Your final order information and applicable taxes
+                can be reviewed before checkout.
             </p>
+
         </aside>
 
     </div>
+
 </main>
 
 <section class="pickup-delivery-information-strip">
+
     <div>
+
         <span>01</span>
+
         <div>
             <strong>PICKUP</strong>
-            <small>Available from CookieGram</small>
+            <small id="pickup-strip-status">
+                Checking availability
+            </small>
         </div>
+
     </div>
 
     <div>
+
         <span>02</span>
+
         <div>
             <strong>GTA DELIVERY</strong>
-            <small>$10.00 delivery fee</small>
+            <small id="delivery-strip-status">
+                Checking availability
+            </small>
         </div>
+
     </div>
 
     <div>
+
         <span>03</span>
+
         <div>
             <strong>BUSINESS HOURS</strong>
-            <small>Open 7 days • 9 AM – 6 PM</small>
+            <small id="business-hours-strip">
+                Select a date to view available times
+            </small>
         </div>
+
     </div>
 
     <div>
+
         <span>04</span>
+
         <div>
             <strong>ORDER CHANGES</strong>
-            <small>Up to 24 hours before production</small>
+            <small>Up to 24 hours before pickup or delivery</small>
         </div>
+
     </div>
+
 </section>
 
 <section class="pickup-delivery-bottom-navigation">
+
     <a href="#" class="pickup-delivery-bottom-link">
+
         <span>i</span>
+
         <div>
             <small>COOKIEGRAM</small>
             <strong>ABOUT US</strong>
         </div>
+
     </a>
 
-    <a href="#" class="pickup-delivery-bottom-link">
+    <a th:href="@{/reviews}"
+       href="/reviews"
+       class="pickup-delivery-bottom-link">
+
         <span>★</span>
+
         <div>
             <small>CUSTOMERS</small>
             <strong>REVIEWS</strong>
         </div>
+
     </a>
 
-    <a href="#" class="pickup-delivery-bottom-link">
+    <a th:href="@{/faq}"
+       href="/faq"
+       class="pickup-delivery-bottom-link">
+
         <span>@</span>
+
         <div>
             <small>NEED HELP?</small>
             <strong>CONTACT US</strong>
         </div>
+
     </a>
+
 </section>
 
 <footer class="pickup-delivery-footer">
+
     <div>
+
         <strong>CookieGram</strong>
+
         <span>
             A family-owned cookie tradition for more than 50 years.
         </span>
+
     </div>
+
     <p>
         Chocolate chip CookieGrams personalized
         with your special message.
     </p>
+
 </footer>
 
 <script>
 document.addEventListener("DOMContentLoaded", function () {
 
-    const COOKIE_PRICE = 24.99;
-    const DELIVERY_FEE = 10.00;
+    const storage = sessionStorage;
 
-    const form = document.getElementById("pickup-delivery-form");
-    const pickupOption = document.getElementById("pickup-option");
-    const deliveryOption = document.getElementById("delivery-option");
-    const requiredDate = document.getElementById("required-date");
-    const requiredTime = document.getElementById("required-time");
-    const timeError = document.getElementById("time-error");
-    const methodError = document.getElementById("method-error");
-    const dateError = document.getElementById("date-error");
-    const deliveryFeeRow = document.getElementById("delivery-fee-row");
-    const deliveryInformation = document.getElementById("delivery-information");
-    const total = document.getElementById("pickup-delivery-total");
-    const productTotal = document.getElementById("pickup-product-total");
-    const summaryQuantity = document.getElementById("pickup-summary-quantity");
-    const summaryIcing = document.getElementById("pickup-summary-icing");
-    const summaryMessage = document.getElementById("pickup-summary-message");
-    const cookieMessage = document.getElementById("pickup-summary-cookie-message");
-    const cartCount = document.getElementById("pickup-cart-count");
+    const $ = id => document.getElementById(id);
 
-    let quantity = Number(
-        sessionStorage.getItem("cookiegramQuantity")
+    const form = $("pickup-delivery-form");
+
+    const pickupOption = $("pickup-option");
+    const deliveryOption = $("delivery-option");
+
+    const requiredDate = $("required-date");
+    const requiredTime = $("required-time");
+
+    const timeError = $("time-error");
+    const methodError = $("method-error");
+    const dateError = $("date-error");
+
+    const giftPhoneSection = $("gift-delivery-phone-section");
+    const giftPhone = $("gift-delivery-phone");
+    const giftPhoneError = $("gift-phone-error");
+
+    const productError = $("pickup-product-error");
+    const businessMessage = $("business-availability-message");
+
+    const continueButton = $("pickup-continue-button");
+
+    const deliveryFeeRow = $("delivery-fee-row");
+    const deliveryInformation = $("delivery-information");
+
+    const summaryQuantity = $("pickup-summary-quantity");
+    const summaryIcing = $("pickup-summary-icing");
+    const summaryMessage = $("pickup-summary-message");
+    const cookieMessage = $("pickup-summary-cookie-message");
+
+    const productName = $("pickup-product-name");
+    const productCategory = $("pickup-product-category");
+
+    const unitPriceElement = $("pickup-unit-price");
+    const productTotal = $("pickup-product-total");
+    const total = $("pickup-delivery-total");
+
+    const promotionRow = $("pickup-promotion-row");
+    const promotionSavings = $("pickup-promotion-savings");
+
+    const cartCount = $("pickup-cart-count");
+
+    const quantity = Number(
+        storage.getItem("cookiegramQuantity")
     );
 
-    if (!quantity || quantity < 1) {
-        quantity = 1;
-    }
+    const productId =
+        storage.getItem("cookiegramProductId");
 
     const icing =
-        sessionStorage.getItem("cookiegramIcing") || "Pink";
+        storage.getItem("cookiegramIcing");
 
     const message =
-        sessionStorage.getItem("cookiegramMessage") || "Happy Birthday!";
+        storage.getItem("cookiegramMessage");
 
-    const subtotal = COOKIE_PRICE * quantity;
+    giftPhone.value =
+        storage.getItem("cookiegramRecipientPhone") || "";
 
-    summaryQuantity.textContent = "Quantity: " + quantity;
-    summaryIcing.textContent = icing;
-    summaryMessage.textContent = "“" + message + "”";
-    cookieMessage.textContent = message;
-    cartCount.textContent = quantity;
-    productTotal.textContent = "$" + subtotal.toFixed(2);
+    let unitPrice = null;
+    let subtotal = null;
+    let deliveryFee = null;
 
-    const icingColors = {
-        white: "#FFFFFF",
-        red: "#E53935",
-        blue: "#2563EB",
-        pink: "#EC4899",
-        yellow: "#FACC15",
-        green: "#16A34A"
-    };
+    let productAvailable = false;
+    let businessAvailable = false;
 
-    const selectedIcing = icing.trim().toLowerCase();
+    let loadingProduct = false;
+    let loadingBusiness = false;
+    let loadingSlots = false;
+    let submitting = false;
 
-    if (Object.prototype.hasOwnProperty.call(icingColors, selectedIcing)) {
-        cookieMessage.style.setProperty(
-            "color",
-            icingColors[selectedIcing],
-            "important"
-        );
+    let settings = null;
+
+    let availableTimes = new Set();
+
+    let verifiedDate = "";
+    let verifiedMethod = "";
+
+    let slotRequestId = 0;
+
+    let slotController = null;
+
+    function formatMoney(amount) {
+
+        return "$" + Number(amount).toFixed(2);
     }
 
-    methodError.style.display = "none";
-    dateError.style.display = "none";
-    deliveryFeeRow.style.display = "none";
-    deliveryInformation.style.display = "none";
+    async function getJson(url, signal = undefined) {
 
-    // Current scheduling defaults.
-    const OPEN_MINUTES = 9 * 60;
-    const CLOSE_MINUTES = 18 * 60;
-    const SLOT_MINUTES = 30;
-    const PREPARATION_MS = 2 * 60 * 60 * 1000;
+        const response = await fetch(url, {
 
-    function localDateString(date) {
-        return date.getFullYear() + "-" +
-            String(date.getMonth() + 1).padStart(2, "0") + "-" +
-            String(date.getDate()).padStart(2, "0");
-    }
+            headers: {
+                "Accept": "application/json"
+            },
 
-    function selectedDateObject(value) {
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-            return null;
+            credentials: "same-origin",
+            cache: "no-store",
+            signal
+        });
+
+        if (!response.ok || response.redirected) {
+
+            throw new Error(
+                "Unable to verify current availability. Please try again."
+            );
         }
 
-        const [year, month, day] = value.split("-").map(Number);
-        const date = new Date(year, month - 1, day);
+        return response.json();
+    }
 
-        return localDateString(date) === value ? date : null;
+    function showProductError(text) {
+
+        productError.textContent = text;
+        productError.hidden = false;
+    }
+
+    function clearProductError() {
+
+        productError.textContent = "";
+        productError.hidden = true;
+    }
+
+    function showBusinessMessage(text) {
+
+        businessMessage.textContent = text || "";
+        businessMessage.hidden = !text;
+    }
+
+    function selectedMethod() {
+
+        if (pickupOption.checked && !pickupOption.disabled) {
+
+            return "Pickup";
+        }
+
+        if (deliveryOption.checked && !deliveryOption.disabled) {
+
+            return "GTA Delivery";
+        }
+
+        return "";
+    }
+
+    function requiresGiftPhone(method = selectedMethod()) {
+
+        return storage.getItem("cookiegramIsGift") === "true" &&
+            method === "GTA Delivery";
+    }
+
+    function updateGiftPhoneField() {
+
+        const required = requiresGiftPhone();
+
+        giftPhoneSection.style.display =
+            required ? "block" : "none";
+
+        giftPhone.required = required;
+
+        giftPhone.disabled = !required || submitting;
+
+        if (!required) {
+
+            giftPhoneError.style.display = "none";
+
+            giftPhone.removeAttribute("aria-invalid");
+        }
+    }
+
+    function validateGiftPhone(method = selectedMethod()) {
+
+        if (!requiresGiftPhone(method)) {
+
+            giftPhoneError.style.display = "none";
+
+            giftPhone.removeAttribute("aria-invalid");
+
+            return true;
+        }
+
+        const value = giftPhone.value.trim();
+
+        const digits = value.replace(/\D/g, "");
+
+        if (
+            !/^[0-9()\s.-]+$/.test(value) ||
+            digits.length !== 10
+        ) {
+
+            giftPhoneError.textContent =
+                "Please enter a valid 10-digit recipient phone number.";
+
+            giftPhoneError.style.display = "block";
+
+            giftPhone.setAttribute("aria-invalid", "true");
+
+            if (!giftPhone.disabled) {
+
+                giftPhone.focus();
+            }
+
+            return false;
+        }
+
+        giftPhoneError.style.display = "none";
+
+        giftPhone.removeAttribute("aria-invalid");
+
+        storage.setItem(
+            "cookiegramRecipientPhone",
+            digits
+        );
+
+        return true;
+    }
+
+    giftPhone.addEventListener("input", function () {
+
+        storage.setItem(
+            "cookiegramRecipientPhone",
+            giftPhone.value.trim()
+        );
+
+        giftPhoneError.style.display = "none";
+
+        giftPhone.removeAttribute("aria-invalid");
+    });
+
+    function updateContinueButton() {
+
+        continueButton.disabled =
+            loadingProduct ||
+            loadingBusiness ||
+            loadingSlots ||
+            submitting ||
+            !productAvailable ||
+            !businessAvailable ||
+            !selectedMethod() ||
+            !validDate(requiredDate.value) ||
+            !validTime(requiredDate.value, requiredTime.value);
+    }
+
+    function businessToday() {
+
+        const parts = new Intl.DateTimeFormat("en-CA", {
+
+            timeZone: settings?.timeZone || "America/Toronto",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit"
+
+        }).formatToParts(new Date());
+
+        const values = Object.fromEntries(
+            parts.map(part => [part.type, part.value])
+        );
+
+        return `${values.year}-${values.month}-${values.day}`;
     }
 
     function validDate(value) {
-        return selectedDateObject(value) !== null &&
-            value >= localDateString(new Date());
+
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+
+            return false;
+        }
+
+        const date = new Date(value + "T00:00:00Z");
+
+        if (Number.isNaN(date.getTime())) {
+
+            return false;
+        }
+
+        return date.toISOString().substring(0, 10) === value &&
+            value >= businessToday();
     }
 
     function validTime(dateValue, timeValue) {
-        if (!validDate(dateValue) ||
-            !/^\d{2}:\d{2}$/.test(timeValue)) {
-            return false;
-        }
 
-        const [hour, minute] = timeValue.split(":").map(Number);
-        const minutes = hour * 60 + minute;
-
-        if (minutes < OPEN_MINUTES ||
-            minutes > CLOSE_MINUTES ||
-            minutes % SLOT_MINUTES !== 0) {
-            return false;
-        }
-
-        const date = selectedDateObject(dateValue);
-        date.setHours(hour, minute, 0, 0);
-
-        return date.getTime() >= Date.now() + PREPARATION_MS;
+        return businessAvailable &&
+            validDate(dateValue) &&
+            dateValue === verifiedDate &&
+            selectedMethod() === verifiedMethod &&
+            availableTimes.has(timeValue);
     }
 
     function displayTime(hour, minute) {
+
         return (hour % 12 || 12) + ":" +
             String(minute).padStart(2, "0") +
             (hour >= 12 ? " PM" : " AM");
     }
 
-    function updateTimeSlots(preferredTime = requiredTime.value) {
-        requiredDate.min = localDateString(new Date());
-        requiredTime.replaceChildren();
+    function timeToMinutes(value) {
 
-        const placeholder = document.createElement("option");
-        placeholder.value = "";
-        placeholder.textContent = "Select a time";
-        requiredTime.appendChild(placeholder);
+        if (!value) {
 
-        if (!validDate(requiredDate.value)) {
-            placeholder.textContent = "Select a valid date first";
-            requiredTime.disabled = true;
-            requiredTime.value = "";
-            sessionStorage.removeItem("cookiegramRequiredTime");
-            return;
+            return NaN;
         }
 
-        let count = 0;
+        const parts = String(value).split(":");
 
-        for (let minutes = OPEN_MINUTES;
-             minutes <= CLOSE_MINUTES;
-             minutes += SLOT_MINUTES) {
+        const hour = Number(parts[0]);
+        const minute = Number(parts[1]);
 
-            const hour = Math.floor(minutes / 60);
-            const minute = minutes % 60;
+        if (!Number.isInteger(hour) ||
+            !Number.isInteger(minute) ||
+            hour < 0 || hour > 23 ||
+            minute < 0 || minute > 59) {
 
-            const value =
-                String(hour).padStart(2, "0") + ":" +
-                String(minute).padStart(2, "0");
-
-            if (!validTime(requiredDate.value, value)) {
-                continue;
-            }
-
-            const option = document.createElement("option");
-            option.value = value;
-            option.textContent = displayTime(hour, minute);
-
-            requiredTime.appendChild(option);
-            count++;
+            return NaN;
         }
 
-        requiredTime.disabled = count === 0;
-
-        if (count === 0) {
-            placeholder.textContent =
-                "No times available – choose another date";
-        }
-
-        if (preferredTime &&
-            validTime(requiredDate.value, preferredTime)) {
-            requiredTime.value = preferredTime;
-        } else {
-            requiredTime.value = "";
-            sessionStorage.removeItem("cookiegramRequiredTime");
-        }
+        return hour * 60 + minute;
     }
 
-    // Restore saved order method, date and time.
-    const savedMethod =
-        sessionStorage.getItem("cookiegramOrderMethod");
+    function displayScheduleTime(value) {
 
-    const savedDate =
-        sessionStorage.getItem("cookiegramRequiredDate");
+        const minutes = timeToMinutes(value);
 
-    if (savedMethod === "Pickup") {
-        pickupOption.checked = true;
-    } else if (savedMethod === "GTA Delivery") {
-        deliveryOption.checked = true;
+        if (!Number.isFinite(minutes)) {
+
+            return "Unavailable";
+        }
+
+        return displayTime(
+            Math.floor(minutes / 60),
+            minutes % 60
+        );
     }
 
-    if (savedDate) {
-        requiredDate.value = savedDate;
+    function displayPreparationTime(minutes) {
+
+        if (minutes === 0) {
+
+            return "No minimum preparation time.";
+        }
+
+        const hours = Math.floor(minutes / 60);
+        const remainder = minutes % 60;
+
+        const parts = [];
+
+        if (hours) {
+
+            parts.push(
+                hours + (hours === 1 ? " hour" : " hours")
+            );
+        }
+
+        if (remainder) {
+
+            parts.push(
+                remainder +
+                (remainder === 1 ? " minute" : " minutes")
+            );
+        }
+
+        return "Minimum preparation time: " +
+            parts.join(" ") + ".";
     }
 
-    const savedTime =
-        sessionStorage.getItem("cookiegramRequiredTime");
+    function getSchedule(method) {
 
-    updateTimeSlots(savedTime);
+        if (!settings) {
+
+            return null;
+        }
+
+        if (method === "Pickup") {
+
+            return {
+
+                enabled: settings.pickupEnabled === true,
+
+                start: settings.pickupStartTime,
+
+                end: settings.pickupEndTime,
+
+                interval: Number(settings.pickupSlotMinutes),
+
+                instructions: settings.pickupInstructions || ""
+            };
+        }
+
+        if (method === "GTA Delivery") {
+
+            return {
+
+                enabled: settings.deliveryEnabled === true,
+
+                start: settings.deliveryStartTime,
+
+                end: settings.deliveryEndTime,
+
+                interval: Number(settings.deliverySlotMinutes),
+
+                instructions: settings.deliveryInstructions || ""
+            };
+        }
+
+        return null;
+    }
 
     function updateOrderMethod() {
+
         methodError.style.display = "none";
 
-        if (deliveryOption.checked) {
-            deliveryFeeRow.style.display = "flex";
-            deliveryInformation.style.display = "flex";
+        const method = selectedMethod();
+
+        const isDelivery = method === "GTA Delivery";
+
+        updateGiftPhoneField();
+
+        deliveryFeeRow.style.display =
+            isDelivery ? "flex" : "none";
+
+        deliveryInformation.style.display =
+            isDelivery ? "flex" : "none";
+
+        $("delivery-fee-amount").textContent =
+            deliveryFee === null
+                ? "—"
+                : formatMoney(deliveryFee);
+
+        if (subtotal === null ||
+            (isDelivery && deliveryFee === null)) {
+
+            total.textContent = "—";
+
+        } else {
+
+            const fee = isDelivery ? deliveryFee : 0;
 
             total.textContent =
-                "$" + (subtotal + DELIVERY_FEE).toFixed(2);
-        } else {
-            deliveryFeeRow.style.display = "none";
-            deliveryInformation.style.display = "none";
+                formatMoney(subtotal + fee);
+        }
 
-            total.textContent = "$" + subtotal.toFixed(2);
+        const schedule = getSchedule(method);
+
+        if (schedule && schedule.instructions.trim()) {
+
+            $("scheduling-instructions").style.display = "flex";
+
+            $("scheduling-instructions-title").textContent =
+                isDelivery
+                    ? "DELIVERY INSTRUCTIONS"
+                    : "PICKUP INSTRUCTIONS";
+
+            $("scheduling-instructions-text").textContent =
+                schedule.instructions;
+
+        } else {
+
+            $("scheduling-instructions").style.display = "none";
+        }
+
+        if (schedule && schedule.enabled) {
+
+            $("time-help").textContent =
+                "Available every " + schedule.interval +
+                " minutes between " +
+                displayScheduleTime(schedule.start) + " and " +
+                displayScheduleTime(schedule.end) + ". " +
+                displayPreparationTime(
+                    Number(settings.preparationMinutes)
+                ) +
+                " All times are in Toronto local time.";
+
+        } else {
+
+            $("time-help").textContent =
+                "Select an available order method to view times.";
+        }
+
+        requiredDate.disabled =
+            !businessAvailable || !method || submitting;
+
+        updateContinueButton();
+    }
+
+    function displayCustomization() {
+
+        summaryQuantity.textContent =
+            "Quantity: " + quantity;
+
+        summaryIcing.textContent = icing;
+
+        summaryMessage.textContent =
+            "“" + message + "”";
+
+        cookieMessage.textContent = message;
+
+        cartCount.textContent = String(quantity);
+
+        productName.textContent =
+            storage.getItem("cookiegramProductName") ||
+            "CookieGram";
+
+        productCategory.textContent =
+            (
+                storage.getItem("cookiegramProductCategory") ||
+                "CookieGram"
+            ).toUpperCase();
+
+        const icingColors = {
+
+            white: "#FFFFFF",
+            red: "#E53935",
+            blue: "#2563EB",
+            pink: "#EC4899",
+            yellow: "#FACC15",
+            green: "#16A34A"
+        };
+
+        const selectedIcing =
+            icing.trim().toLowerCase();
+
+        if (
+            Object.prototype.hasOwnProperty.call(
+                icingColors,
+                selectedIcing
+            )
+        ) {
+
+            cookieMessage.style.setProperty(
+                "color",
+                icingColors[selectedIcing],
+                "important"
+            );
         }
     }
 
-    pickupOption.addEventListener("change", updateOrderMethod);
-    deliveryOption.addEventListener("change", updateOrderMethod);
+    function validCart() {
 
-    if (pickupOption.checked || deliveryOption.checked) {
-        updateOrderMethod();
-    } else {
-        total.textContent = "$" + subtotal.toFixed(2);
+        return Boolean(
+            productId &&
+            Number.isInteger(quantity) &&
+            quantity >= 1 &&
+            quantity <= 12 &&
+            icing &&
+            message &&
+            message.trim() &&
+            message.length <= 40
+        );
     }
 
-    requiredDate.addEventListener("change", function () {
-        updateTimeSlots();
+    async function refreshProduct() {
 
-        const dateIsValid = validDate(requiredDate.value);
-        dateError.style.display = dateIsValid ? "none" : "block";
+        if (loadingProduct) {
 
-        if (dateIsValid) {
-            sessionStorage.setItem(
-                "cookiegramRequiredDate",
-                requiredDate.value
-            );
-        } else {
-            sessionStorage.removeItem("cookiegramRequiredDate");
+            return false;
         }
-    });
 
-    requiredTime.addEventListener("change", function () {
-        const valid = validTime(
-            requiredDate.value,
-            requiredTime.value
+        loadingProduct = true;
+        productAvailable = false;
+
+        updateContinueButton();
+        clearProductError();
+
+        try {
+
+            if (!validCart()) {
+
+                throw new Error(
+                    "Your cart is incomplete. Please return to your cart before continuing."
+                );
+            }
+
+            const products = await getJson(
+                "/customer/api/products"
+            );
+
+            if (!Array.isArray(products)) {
+
+                throw new Error(
+                    "Product information is currently unavailable."
+                );
+            }
+
+            const product = products.find(function (item) {
+
+                return String(item.id) === String(productId);
+            });
+
+            if (!product || product.available !== true) {
+
+                throw new Error(
+                    "Your selected product is no longer available. Please return to your cart."
+                );
+            }
+
+            const price = Number(product.price);
+
+            if (
+                product.price === null ||
+                product.price === undefined ||
+                !Number.isFinite(price) ||
+                price < 0
+            ) {
+
+                throw new Error(
+                    "Your selected product price is currently unavailable."
+                );
+            }
+
+            unitPrice = price;
+
+            subtotal =
+                Math.round(unitPrice * 100) *
+                quantity / 100;
+
+            productName.textContent = product.name;
+
+            productCategory.textContent =
+                (product.category || "CookieGram")
+                    .toUpperCase();
+
+            unitPriceElement.textContent =
+                formatMoney(unitPrice);
+
+            productTotal.textContent =
+                formatMoney(subtotal);
+
+            const originalPrice =
+                Number(product.originalPrice ?? price);
+
+            const savings =
+                Number.isFinite(originalPrice) &&
+                originalPrice > unitPrice
+                    ? (
+                        Math.round(originalPrice * 100) -
+                        Math.round(unitPrice * 100)
+                    ) * quantity / 100
+                    : 0;
+
+            promotionRow.style.display =
+                savings > 0 ? "flex" : "none";
+
+            promotionSavings.textContent =
+                formatMoney(savings);
+
+            storage.setItem(
+                "cookiegramProductName",
+                product.name
+            );
+
+            storage.setItem(
+                "cookiegramProductCategory",
+                product.category || "CookieGram"
+            );
+
+            storage.setItem(
+                "cookiegramUnitPrice",
+                unitPrice.toFixed(2)
+            );
+
+            storage.setItem(
+                "cookiegramProductTotal",
+                subtotal.toFixed(2)
+            );
+
+            storage.setItem(
+                "cookiegramOriginalUnitPrice",
+                Number.isFinite(originalPrice)
+                    ? originalPrice.toFixed(2)
+                    : unitPrice.toFixed(2)
+            );
+
+            storage.setItem(
+                "cookiegramPromotionName",
+                product.promotionName || ""
+            );
+
+            productAvailable = true;
+
+            updateOrderMethod();
+
+            return true;
+
+        } catch (error) {
+
+            productAvailable = false;
+
+            unitPrice = null;
+            subtotal = null;
+
+            unitPriceElement.textContent = "—";
+            productTotal.textContent = "—";
+            total.textContent = "—";
+
+            promotionRow.style.display = "none";
+
+            showProductError(
+                error.message ||
+                "Unable to verify your order."
+            );
+
+            return false;
+
+        } finally {
+
+            loadingProduct = false;
+
+            updateContinueButton();
+        }
+    }
+
+    function setMethodAvailability(input, enabled) {
+
+        input.disabled = !enabled;
+
+        if (!enabled) {
+
+            input.checked = false;
+        }
+
+        const label = input.closest(
+            ".pickup-delivery-option"
         );
 
-        timeError.style.display = valid ? "none" : "block";
+        if (label) {
 
-        if (valid) {
-            sessionStorage.setItem(
-                "cookiegramRequiredTime",
-                requiredTime.value
+            label.style.opacity = enabled ? "1" : "0.55";
+
+            label.style.cursor =
+                enabled ? "pointer" : "not-allowed";
+        }
+    }
+
+    async function refreshBusiness() {
+
+        if (loadingBusiness) {
+
+            return false;
+        }
+
+        loadingBusiness = true;
+        businessAvailable = false;
+
+        updateContinueButton();
+
+        try {
+
+            const [information, status] = await Promise.all([
+
+                getJson("/api/business/information"),
+
+                getJson("/api/business/status")
+            ]);
+
+            if (!information || !status) {
+
+                throw new Error(
+                    "Business information is currently unavailable."
+                );
+            }
+
+            const fee = Number(information.deliveryFee);
+
+            if (
+                information.deliveryFee === null ||
+                information.deliveryFee === undefined ||
+                !Number.isFinite(fee) ||
+                fee < 0
+            ) {
+
+                throw new Error(
+                    "Current delivery fees could not be verified."
+                );
+            }
+
+            if (
+                typeof information.pickupEnabled !== "boolean" ||
+                typeof information.deliveryEnabled !== "boolean"
+            ) {
+
+                throw new Error(
+                    "Current order methods could not be verified."
+                );
+            }
+
+            const preparation =
+                Number(information.preparationMinutes);
+
+            if (
+                information.preparationMinutes === null ||
+                information.preparationMinutes === undefined ||
+                !Number.isInteger(preparation) ||
+                preparation < 0
+            ) {
+
+                throw new Error(
+                    "Current preparation requirements could not be verified."
+                );
+            }
+
+            settings = information;
+
+            deliveryFee = fee;
+
+            businessAvailable =
+                status.acceptingOrders === true &&
+                (
+                    settings.pickupEnabled === true ||
+                    settings.deliveryEnabled === true
+                );
+
+            setMethodAvailability(
+                pickupOption,
+                businessAvailable &&
+                settings.pickupEnabled === true
             );
-        } else {
-            sessionStorage.removeItem("cookiegramRequiredTime");
+
+            setMethodAvailability(
+                deliveryOption,
+                businessAvailable &&
+                settings.deliveryEnabled === true
+            );
+
+            $("pickup-option-status").textContent =
+                settings.pickupEnabled && businessAvailable
+                    ? "NO DELIVERY FEE"
+                    : "CURRENTLY UNAVAILABLE";
+
+            $("delivery-option-status").textContent =
+                settings.deliveryEnabled && businessAvailable
+                    ? "DELIVERY FEE: " + formatMoney(deliveryFee)
+                    : "CURRENTLY UNAVAILABLE";
+
+            $("pickup-strip-status").textContent =
+                settings.pickupEnabled && businessAvailable
+                    ? "Available from CookieGram"
+                    : "Currently unavailable";
+
+            $("delivery-strip-status").textContent =
+                settings.deliveryEnabled && businessAvailable
+                    ? formatMoney(deliveryFee) + " delivery fee"
+                    : "Currently unavailable";
+
+            $("delivery-fee-message").textContent =
+                "A " + formatMoney(deliveryFee) +
+                " delivery fee applies when Delivery is selected.";
+
+            $("business-hours-strip").textContent =
+                status.currentlyOpen
+                    ? "Open now • Toronto time"
+                    : "Currently closed • Toronto time";
+
+            requiredDate.min = businessToday();
+
+            if (!businessAvailable) {
+
+                showBusinessMessage(
+                    status.message ||
+                    "CookieGram is currently not accepting new orders. Please try again later."
+                );
+
+            } else {
+
+                showBusinessMessage("");
+            }
+
+            updateOrderMethod();
+
+            return businessAvailable;
+
+        } catch (error) {
+
+            businessAvailable = false;
+
+            settings = null;
+            deliveryFee = null;
+
+            setMethodAvailability(pickupOption, false);
+            setMethodAvailability(deliveryOption, false);
+
+            requiredDate.disabled = true;
+            requiredTime.disabled = true;
+
+            $("pickup-option-status").textContent =
+                "AVAILABILITY UNAVAILABLE";
+
+            $("delivery-option-status").textContent =
+                "AVAILABILITY UNAVAILABLE";
+
+            $("pickup-strip-status").textContent =
+                "Unable to verify availability";
+
+            $("delivery-strip-status").textContent =
+                "Unable to verify availability";
+
+            $("business-hours-strip").textContent =
+                "Business hours unavailable";
+
+            showBusinessMessage(
+                error.message ||
+                "Unable to verify business availability."
+            );
+
+            updateOrderMethod();
+
+            return false;
+
+        } finally {
+
+            loadingBusiness = false;
+
+            updateContinueButton();
         }
-    });
+    }
 
-    // Refresh expired time slots when returning to the page.
-    window.addEventListener("focus", function () {
-        updateTimeSlots();
-    });
+    function resetTimeOptions(text) {
 
-    window.addEventListener("pageshow", function () {
-        updateTimeSlots();
-    });
+        requiredTime.replaceChildren();
 
-    form.addEventListener("submit", function (event) {
-        event.preventDefault();
+        const placeholder =
+            document.createElement("option");
 
-        let valid = true;
+        placeholder.value = "";
+        placeholder.textContent = text;
 
-        if (!pickupOption.checked && !deliveryOption.checked) {
-            methodError.style.display = "block";
-            valid = false;
-        } else {
-            methodError.style.display = "none";
-        }
+        requiredTime.appendChild(placeholder);
 
-        // Revalidate the date and time before continuing.
-        const selectedTime = requiredTime.value;
-        const dateValid = validDate(requiredDate.value);
-        const timeValid = validTime(
-            requiredDate.value,
-            selectedTime
+        requiredTime.value = "";
+        requiredTime.disabled = true;
+    }
+
+    async function checkAvailability(
+        date,
+        time,
+        method,
+        signal = undefined
+    ) {
+
+        const params = new URLSearchParams({
+
+            date: date,
+
+            time: time,
+
+            orderMethod: method
+        });
+
+        const result = await getJson(
+            "/api/business/fulfilment-availability?" +
+            params.toString(),
+            signal
         );
 
-        updateTimeSlots(selectedTime);
+        if (typeof result === "boolean") {
 
-        if (!dateValid) {
-            dateError.textContent =
-                "Please select a valid date. Past dates are not allowed.";
-            dateError.style.display = "block";
-            valid = false;
-        } else {
-            dateError.style.display = "none";
+            return result;
         }
 
-        if (!timeValid) {
+        if (result &&
+            typeof result.available === "boolean") {
+
+            return result.available;
+        }
+
+        throw new Error(
+            "The selected schedule could not be verified."
+        );
+    }
+
+    async function updateTimeSlots(
+        preferredTime = requiredTime.value
+    ) {
+
+        const requestId = ++slotRequestId;
+
+        if (slotController) {
+
+            slotController.abort();
+        }
+
+        slotController = new AbortController();
+
+        const signal = slotController.signal;
+
+        availableTimes = new Set();
+
+        verifiedDate = "";
+        verifiedMethod = "";
+
+        loadingSlots = false;
+
+        requiredDate.min = businessToday();
+
+        timeError.style.display = "none";
+
+        const method = selectedMethod();
+
+        const date = requiredDate.value;
+
+        if (!businessAvailable) {
+
+            resetTimeOptions("Ordering currently unavailable");
+
+            updateContinueButton();
+
+            return false;
+        }
+
+        if (!method) {
+
+            resetTimeOptions("Select an order method first");
+
+            updateContinueButton();
+
+            return false;
+        }
+
+        if (!validDate(date)) {
+
+            resetTimeOptions("Select a valid date first");
+
+            storage.removeItem("cookiegramRequiredTime");
+
+            updateContinueButton();
+
+            return false;
+        }
+
+        const schedule = getSchedule(method);
+
+        if (!schedule || !schedule.enabled) {
+
+            resetTimeOptions("Order method unavailable");
+
+            updateContinueButton();
+
+            return false;
+        }
+
+        const start = timeToMinutes(schedule.start);
+        const end = timeToMinutes(schedule.end);
+        const interval = schedule.interval;
+
+        if (
+            !Number.isFinite(start) ||
+            !Number.isFinite(end) ||
+            end <= start ||
+            !Number.isInteger(interval) ||
+            interval < 5 ||
+            interval > 120
+        ) {
+
+            resetTimeOptions("Schedule unavailable");
+
             timeError.textContent =
-                "Please select an available time between 9 AM and 6 PM. " +
-                "Same-day orders require 2 hours of preparation.";
+                "The current business schedule could not be verified.";
+
             timeError.style.display = "block";
-            valid = false;
-        } else {
-            timeError.style.display = "none";
+
+            updateContinueButton();
+
+            return false;
         }
 
-        if (!valid) {
+        loadingSlots = true;
+
+        resetTimeOptions("Checking available times...");
+
+        updateContinueButton();
+
+        try {
+
+            const candidates = [];
+
+            for (
+                let minutes = start;
+                minutes <= end;
+                minutes += interval
+            ) {
+
+                const hour = Math.floor(minutes / 60);
+
+                const minute = minutes % 60;
+
+                const value =
+                    String(hour).padStart(2, "0") + ":" +
+                    String(minute).padStart(2, "0");
+
+                candidates.push({
+
+                    value,
+
+                    label: displayTime(hour, minute)
+                });
+            }
+
+            const confirmed = [];
+
+            for (
+                let index = 0;
+                index < candidates.length;
+                index += 8
+            ) {
+
+                if (signal.aborted ||
+                    requestId !== slotRequestId) {
+
+                    return false;
+                }
+
+                const batch = candidates.slice(
+                    index,
+                    index + 8
+                );
+
+                const results = await Promise.all(
+                    batch.map(async function (candidate) {
+
+                        const available =
+                            await checkAvailability(
+                                date,
+                                candidate.value,
+                                method,
+                                signal
+                            );
+
+                        return {
+
+                            ...candidate,
+
+                            available
+                        };
+                    })
+                );
+
+                confirmed.push(
+                    ...results.filter(
+                        item => item.available
+                    )
+                );
+            }
+
+            if (
+                signal.aborted ||
+                requestId !== slotRequestId ||
+                date !== requiredDate.value ||
+                method !== selectedMethod()
+            ) {
+
+                return false;
+            }
+
+            resetTimeOptions(
+                confirmed.length
+                    ? "Select a time"
+                    : "No times available — choose another date"
+            );
+
+            for (const candidate of confirmed) {
+
+                availableTimes.add(candidate.value);
+
+                const option =
+                    document.createElement("option");
+
+                option.value = candidate.value;
+
+                option.textContent = candidate.label;
+
+                requiredTime.appendChild(option);
+            }
+
+            verifiedDate = date;
+            verifiedMethod = method;
+
+            requiredTime.disabled =
+                confirmed.length === 0 || submitting;
+
+            if (
+                preferredTime &&
+                availableTimes.has(preferredTime)
+            ) {
+
+                requiredTime.value = preferredTime;
+
+                storage.setItem(
+                    "cookiegramRequiredTime",
+                    preferredTime
+                );
+
+            } else {
+
+                requiredTime.value = "";
+
+                storage.removeItem(
+                    "cookiegramRequiredTime"
+                );
+            }
+
+            if (!confirmed.length) {
+
+                timeError.textContent =
+                    "No available times for this date. Please choose another date or order method.";
+
+                timeError.style.display = "block";
+            }
+
+            return confirmed.length > 0;
+
+        } catch (error) {
+
+            if (
+                error.name === "AbortError" ||
+                requestId !== slotRequestId
+            ) {
+
+                return false;
+            }
+
+            availableTimes.clear();
+
+            resetTimeOptions("Unable to verify available times");
+
+            timeError.textContent =
+                "Unable to load available times. Please select your date again.";
+
+            timeError.style.display = "block";
+
+            storage.removeItem(
+                "cookiegramRequiredTime"
+            );
+
+            return false;
+
+        } finally {
+
+            if (requestId === slotRequestId) {
+
+                loadingSlots = false;
+
+                updateContinueButton();
+            }
+        }
+    }
+
+    async function restoreOrderMethod() {
+
+        const savedMethod =
+            storage.getItem("cookiegramOrderMethod");
+
+        const savedDate =
+            storage.getItem("cookiegramRequiredDate");
+
+        const savedTime =
+            storage.getItem("cookiegramRequiredTime");
+
+        if (
+            savedMethod === "Pickup" &&
+            !pickupOption.disabled
+        ) {
+
+            pickupOption.checked = true;
+
+        } else if (
+            savedMethod === "GTA Delivery" &&
+            !deliveryOption.disabled
+        ) {
+
+            deliveryOption.checked = true;
+        }
+
+        if (savedDate && validDate(savedDate)) {
+
+            requiredDate.value = savedDate;
+        }
+
+        giftPhone.value =
+            storage.getItem("cookiegramRecipientPhone") || "";
+
+        updateOrderMethod();
+
+        await updateTimeSlots(savedTime);
+    }
+
+    async function handleMethodChange() {
+
+        if (submitting) {
+
             return;
         }
 
-        const selectedMethod = deliveryOption.checked
-            ? "GTA Delivery"
-            : "Pickup";
+        const method = selectedMethod();
 
-        const deliveryFee = deliveryOption.checked
-            ? DELIVERY_FEE
-            : 0;
+        if (method) {
 
-        const orderTotal = subtotal + deliveryFee;
+            storage.setItem(
+                "cookiegramOrderMethod",
+                method
+            );
 
-        sessionStorage.setItem(
-            "cookiegramOrderMethod",
-            selectedMethod
+        } else {
+
+            storage.removeItem(
+                "cookiegramOrderMethod"
+            );
+        }
+
+        storage.removeItem(
+            "cookiegramRequiredTime"
         );
 
-        sessionStorage.setItem(
-            "cookiegramRequiredDate",
-            requiredDate.value
-        );
+        updateOrderMethod();
 
-        sessionStorage.setItem(
-            "cookiegramRequiredTime",
-            requiredTime.value
-        );
+        await updateTimeSlots("");
+    }
 
-        sessionStorage.setItem(
-            "cookiegramProductTotal",
-            subtotal.toFixed(2)
-        );
+    pickupOption.addEventListener(
+        "change",
+        handleMethodChange
+    );
 
-        sessionStorage.setItem(
-            "cookiegramDeliveryFee",
-            deliveryFee.toFixed(2)
-        );
+    deliveryOption.addEventListener(
+        "change",
+        handleMethodChange
+    );
 
-        sessionStorage.setItem(
-            "cookiegramOrderTotal",
-            orderTotal.toFixed(2)
-        );
+    requiredDate.addEventListener(
+        "change",
+        async function () {
 
-        window.location.href = "/customer-information";
-    });
+            if (submitting) {
+
+                return;
+            }
+
+            const dateIsValid =
+                validDate(requiredDate.value);
+
+            dateError.style.display =
+                dateIsValid ? "none" : "block";
+
+            timeError.style.display = "none";
+
+            if (dateIsValid) {
+
+                storage.setItem(
+                    "cookiegramRequiredDate",
+                    requiredDate.value
+                );
+
+            } else {
+
+                storage.removeItem(
+                    "cookiegramRequiredDate"
+                );
+            }
+
+            storage.removeItem(
+                "cookiegramRequiredTime"
+            );
+
+            await updateTimeSlots("");
+        }
+    );
+
+    requiredTime.addEventListener(
+        "change",
+        function () {
+
+            const valid = validTime(
+                requiredDate.value,
+                requiredTime.value
+            );
+
+            timeError.style.display =
+                valid ? "none" : "block";
+
+            if (valid) {
+
+                storage.setItem(
+                    "cookiegramRequiredTime",
+                    requiredTime.value
+                );
+
+            } else {
+
+                storage.removeItem(
+                    "cookiegramRequiredTime"
+                );
+            }
+
+            updateContinueButton();
+        }
+    );
+
+    async function refreshAvailability() {
+
+        if (
+            submitting ||
+            loadingBusiness ||
+            loadingProduct
+        ) {
+
+            return;
+        }
+
+        const preferredTime = requiredTime.value;
+
+        await refreshBusiness();
+
+        await updateTimeSlots(preferredTime);
+    }
+
+    window.addEventListener(
+        "focus",
+        refreshAvailability
+    );
+
+    window.addEventListener(
+        "pageshow",
+        function (event) {
+
+            if (event.persisted) {
+
+                giftPhone.value =
+                    storage.getItem("cookiegramRecipientPhone") || "";
+
+                updateGiftPhoneField();
+
+                refreshAvailability();
+            }
+        }
+    );
+
+    form.addEventListener(
+        "submit",
+        async function (event) {
+
+            event.preventDefault();
+
+            if (
+                submitting ||
+                loadingProduct ||
+                loadingBusiness ||
+                loadingSlots ||
+                !productAvailable ||
+                !businessAvailable
+            ) {
+
+                return;
+            }
+
+            const method = selectedMethod();
+
+            const date = requiredDate.value;
+
+            const time = requiredTime.value;
+
+            let valid = true;
+
+            if (!method) {
+
+                methodError.style.display = "block";
+
+                valid = false;
+
+            } else {
+
+                methodError.style.display = "none";
+            }
+
+            if (!validDate(date)) {
+
+                dateError.textContent =
+                    "Please select a valid date. Past dates are not allowed.";
+
+                dateError.style.display = "block";
+
+                valid = false;
+
+            } else {
+
+                dateError.style.display = "none";
+            }
+
+            if (!validTime(date, time)) {
+
+                timeError.textContent =
+                    "Please select an available time before continuing.";
+
+                timeError.style.display = "block";
+
+                valid = false;
+
+            } else {
+
+                timeError.style.display = "none";
+            }
+
+            if (!validateGiftPhone(method)) {
+
+                valid = false;
+            }
+
+            if (!valid) {
+
+                return;
+            }
+
+            submitting = true;
+
+            updateGiftPhoneField();
+
+            updateContinueButton();
+
+            const previousPrice = unitPrice;
+
+            const previousDeliveryFee = deliveryFee;
+
+            try {
+
+                const businessReady =
+                    await refreshBusiness();
+
+                if (!businessReady) {
+
+                    await updateTimeSlots("");
+
+                    return;
+                }
+
+                if (
+                    selectedMethod() !== method ||
+                    requiredDate.value !== date
+                ) {
+
+                    await updateTimeSlots("");
+
+                    methodError.textContent =
+                        "Your selected order method has changed or is no longer available.";
+
+                    methodError.style.display = "block";
+
+                    return;
+                }
+
+                const productReady =
+                    await refreshProduct();
+
+                if (!productReady) {
+
+                    return;
+                }
+
+                if (
+                    previousPrice !== unitPrice ||
+                    (
+                        method === "GTA Delivery" &&
+                        previousDeliveryFee !== deliveryFee
+                    )
+                ) {
+
+                    showProductError(
+                        "Your order price has changed. Please review the updated total before continuing."
+                    );
+
+                    await updateTimeSlots(time);
+
+                    return;
+                }
+
+                const stillAvailable =
+                    await checkAvailability(
+                        date,
+                        time,
+                        method
+                    );
+
+                if (!stillAvailable) {
+
+                    await updateTimeSlots("");
+
+                    timeError.textContent =
+                        "Your selected time is no longer available. Please choose another time.";
+
+                    timeError.style.display = "block";
+
+                    return;
+                }
+
+                if (
+                    selectedMethod() !== method ||
+                    requiredDate.value !== date ||
+                    requiredTime.value !== time
+                ) {
+
+                    await updateTimeSlots("");
+
+                    timeError.textContent =
+                        "Your selection has changed. Please review your order schedule.";
+
+                    timeError.style.display = "block";
+
+                    return;
+                }
+
+                if (!validateGiftPhone(method)) {
+
+                    return;
+                }
+
+                const selectedDeliveryFee =
+                    method === "GTA Delivery"
+                        ? deliveryFee
+                        : 0;
+
+                const orderTotal =
+                    subtotal + selectedDeliveryFee;
+
+                storage.setItem(
+                    "cookiegramOrderMethod",
+                    method
+                );
+
+                storage.setItem(
+                    "cookiegramRequiredDate",
+                    date
+                );
+
+                storage.setItem(
+                    "cookiegramRequiredTime",
+                    time
+                );
+
+                storage.setItem(
+                    "cookiegramProductTotal",
+                    subtotal.toFixed(2)
+                );
+
+                storage.setItem(
+                    "cookiegramDeliveryFee",
+                    selectedDeliveryFee.toFixed(2)
+                );
+
+                storage.setItem(
+                    "cookiegramOrderTotal",
+                    orderTotal.toFixed(2)
+                );
+
+                window.location.href =
+                    "/customer-information";
+
+            } catch (error) {
+
+                timeError.textContent =
+                    error.message ||
+                    "Unable to verify your order schedule. Please try again.";
+
+                timeError.style.display = "block";
+
+            } finally {
+
+                submitting = false;
+
+                requiredDate.disabled =
+                    !businessAvailable ||
+                    !selectedMethod();
+
+                requiredTime.disabled =
+                    !businessAvailable ||
+                    availableTimes.size === 0;
+
+                updateGiftPhoneField();
+
+                updateContinueButton();
+            }
+        }
+    );
+
+    async function initialize() {
+
+        updateContinueButton();
+
+        if (!validCart()) {
+
+            showProductError(
+                "Your cart is incomplete. Please return to your cart before continuing."
+            );
+
+            return;
+        }
+
+        displayCustomization();
+
+        await Promise.all([
+
+            refreshBusiness(),
+
+            refreshProduct()
+        ]);
+
+        await restoreOrderMethod();
+
+        updateContinueButton();
+    }
+
+    initialize();
 
 });
 </script>

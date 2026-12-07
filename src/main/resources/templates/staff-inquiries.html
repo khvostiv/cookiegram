@@ -3,9 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
     <title>Assigned Customer Inquiries | CookieGram</title>
     <link rel="stylesheet" th:href="@{/css/staff-dashboard.css}">
 </head>
+
 <body>
 
 <header class="baker-header">
@@ -66,8 +69,13 @@
             </div>
 
             <div class="summary-card">
-                <span>SUBMITTED</span>
+                <span>NEW</span>
                 <strong id="submittedInquiries">—</strong>
+            </div>
+
+            <div class="summary-card">
+                <span>ASSIGNED</span>
+                <strong id="assignedInquiries">—</strong>
             </div>
 
             <div class="summary-card">
@@ -78,11 +86,6 @@
             <div class="summary-card">
                 <span>AWAITING CUSTOMER</span>
                 <strong id="awaitingInquiries">—</strong>
-            </div>
-
-            <div class="summary-card">
-                <span>ANSWERED</span>
-                <strong id="answeredInquiries">—</strong>
             </div>
 
             <div class="summary-card">
@@ -115,10 +118,10 @@
                 <label for="status">STATUS</label>
                 <select id="status">
                     <option value="">All Statuses</option>
-                    <option>Submitted</option>
+                    <option>New</option>
+                    <option>Assigned</option>
                     <option>In Progress</option>
                     <option>Awaiting Customer Response</option>
-                    <option>Answered</option>
                     <option>Resolved</option>
                 </select>
             </div>
@@ -147,7 +150,9 @@
         </form>
 
         <div class="table-wrapper">
+
             <table>
+
                 <thead>
                     <tr>
                         <th>REFERENCE #</th>
@@ -159,8 +164,11 @@
                         <th>ACTION</th>
                     </tr>
                 </thead>
+
                 <tbody id="inquiryTable"></tbody>
+
             </table>
+
         </div>
 
     </section>
@@ -168,6 +176,10 @@
     <section class="panel" id="inquiry-details" style="margin-top:35px">
 
         <h2>Inquiry Details</h2>
+
+        <div class="notice" id="detailNotice" role="status">
+            Select an assigned inquiry to view its details.
+        </div>
 
         <div class="details-grid">
 
@@ -177,7 +189,7 @@
             </div>
 
             <div class="detail-item">
-                <span>CUSTOMER NAME</span>
+                <span>CUSTOMER</span>
                 <strong id="detailName">—</strong>
             </div>
 
@@ -216,24 +228,35 @@
                 <strong id="detailStatus">—</strong>
             </div>
 
+            <div class="detail-item">
+                <span>PRIORITY</span>
+                <strong id="detailPriority">—</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>RESPONSE DEADLINE</span>
+                <strong id="detailDeadline">—</strong>
+            </div>
+
         </div>
 
         <h3>Original Customer Question</h3>
 
         <div class="detail-item">
-            <p id="detailQuestion" style="white-space:pre-wrap">—</p>
+            <p id="detailQuestion"
+               style="white-space:pre-wrap;overflow-wrap:anywhere">—</p>
         </div>
 
         <h3>Customer Attachments</h3>
 
         <div class="detail-item" id="attachmentList">
-            Attachment information unavailable.
+            Select an inquiry.
         </div>
 
         <h3>Conversation History</h3>
 
         <div id="conversationHistory" class="detail-item">
-            Conversation information unavailable.
+            Select an inquiry to view its conversation.
         </div>
 
     </section>
@@ -245,40 +268,53 @@
         <form id="replyForm">
 
             <div class="field">
+
                 <label for="reply">YOUR RESPONSE *</label>
+
                 <textarea id="reply"
                           maxlength="3000"
-                          placeholder="Write your response to the customer..."
-                          required></textarea>
+                          placeholder="Select an inquiry before writing your response..."
+                          required disabled></textarea>
+
+                <small id="characterCount">0 / 3000 characters</small>
+
             </div>
 
             <div class="field" style="margin-top:20px">
-                <label for="replyStatus">UPDATE INQUIRY STATUS</label>
-                <select id="replyStatus">
-                    <option>In Progress</option>
+
+                <label for="replyStatus">STATUS AFTER RESPONSE</label>
+
+                <select id="replyStatus" disabled>
                     <option>Awaiting Customer Response</option>
-                    <option>Answered</option>
-                    <option>Resolved</option>
                 </select>
+
             </div>
 
+            <div class="notice" id="replyNotice" role="status" hidden></div>
+
             <div class="actions">
-                <button class="primary-button" type="submit" disabled>
+
+                <button class="primary-button"
+                        type="submit"
+                        id="sendResponse"
+                        disabled>
                     SEND RESPONSE
                 </button>
 
-                <button class="secondary-button" type="reset">
+                <button class="secondary-button"
+                        type="reset"
+                        id="clearResponse"
+                        disabled>
                     CLEAR RESPONSE
                 </button>
 
-                <button class="secondary-button" type="button" disabled>
-                    REQUEST OWNER ASSISTANCE
-                </button>
-
-                <button class="secondary-button" type="button" disabled>
-                    MARK AS RESOLVED
-                </button>
             </div>
+
+            <p style="margin-top:15px">
+                Your response will appear in the customer's inquiry history
+                and will also be available to the owner.
+                Contact the owner if further assistance or resolution is required.
+            </p>
 
         </form>
 
@@ -292,9 +328,20 @@
 </footer>
 
 <script>
+
     let inquiries = [];
+    let selectedId = null;
+    let busy = false;
 
     const element = id => document.getElementById(id);
+
+    const csrfToken =
+        document.querySelector('meta[name="_csrf"]').content;
+
+    const csrfHeader =
+        document.querySelector('meta[name="_csrf_header"]').content;
+
+    const base = "/staff/api/inquiries";
 
     const path = window.location.pathname;
 
@@ -315,7 +362,9 @@
     element("portalName").textContent = portal;
 
     function display(value) {
-        return value == null || value === "" ? "—" : String(value);
+        return value == null || value === ""
+            ? "—"
+            : String(value);
     }
 
     function normalize(value) {
@@ -330,17 +379,108 @@
     }
 
     function customerName(item) {
-        return item.customerName
-            ?? item.name
-            ?? [item.firstName, item.lastName].filter(Boolean).join(" ");
+
+        const name = item.customerName
+            || item.name
+            || [item.firstName, item.lastName]
+                .filter(Boolean).join(" ");
+
+        return name || (
+            item.customerId != null
+                ? "Customer #" + item.customerId
+                : "Customer"
+        );
     }
 
     function inquiryDate(item) {
-        return item.createdAt ?? item.submittedAt ?? item.date;
+        return item.createdAt
+            ?? item.submittedAt
+            ?? item.date;
+    }
+
+    function formatDate(value) {
+
+        if (!value) return "—";
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) {
+            return display(value);
+        }
+
+        return date.toLocaleString("en-CA");
+    }
+
+    function relatedOrder(item) {
+
+        if (item.orderNumber) {
+            return item.orderNumber;
+        }
+
+        const message = String(item.message || "");
+
+        const match = message.match(
+            /^Order Number:\s*([^\r\n]+)/i
+        );
+
+        return match ? match[1].trim() : "Not provided";
+    }
+
+    function notice(id, message) {
+
+        element(id).textContent = message;
+        element(id).hidden = !message;
+    }
+
+    async function request(url, method = "GET", body = null) {
+
+        const options = {
+            method: method,
+            credentials: "same-origin",
+            cache: "no-store",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        if (method !== "GET") {
+
+            options.headers["Content-Type"] = "application/json";
+            options.headers[csrfHeader] = csrfToken;
+
+            if (body !== null) {
+                options.body = JSON.stringify(body);
+            }
+        }
+
+        const response = await fetch(url, options);
+
+        if (response.redirected || response.status === 401) {
+
+            throw new Error(
+                "Your session has expired. Please sign in again."
+            );
+        }
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.message ||
+                (response.status === 403
+                    ? "You do not have permission to perform this action."
+                    : "Unable to complete your request. Please try again.")
+            );
+        }
+
+        return data;
     }
 
     function showEmpty(message) {
+
         const table = element("inquiryTable");
+
         table.replaceChildren();
 
         const row = table.insertRow();
@@ -352,24 +492,215 @@
     }
 
     function updateSummary() {
-        element("totalInquiries").textContent = inquiries.length;
+
+        element("totalInquiries").textContent =
+            inquiries.length;
 
         const statuses = {
-            submittedInquiries: "submitted",
+            submittedInquiries: "new",
+            assignedInquiries: "assigned",
             progressInquiries: "in progress",
             awaitingInquiries: "awaiting customer response",
-            answeredInquiries: "answered",
             resolvedInquiries: "resolved"
         };
 
         Object.entries(statuses).forEach(([id, status]) => {
+
             element(id).textContent = inquiries.filter(
                 item => normalize(item.status) === status
             ).length;
+
         });
     }
 
-    function showDetails(item) {
+    function updateCharacterCount() {
+
+        element("characterCount").textContent =
+            element("reply").value.length +
+            " / 3000 characters";
+    }
+
+    function updateReplyControls() {
+
+        const selected = inquiries.find(
+            item => String(item.id) === String(selectedId)
+        );
+
+        const available = selected
+            && normalize(selected.status) !== "resolved"
+            && !busy;
+
+        element("reply").disabled = !available;
+        element("sendResponse").disabled = !available;
+        element("clearResponse").disabled = !available;
+
+        element("reply").placeholder = available
+            ? "Write your response to the customer..."
+            : "Select an active inquiry to send a response.";
+    }
+
+    function setBusy(value) {
+
+        busy = value;
+
+        element("refresh").disabled = value;
+
+        document.querySelectorAll(
+            "#inquiryTable button"
+        ).forEach(button => {
+            button.disabled = value;
+        });
+
+        updateReplyControls();
+    }
+
+    function clearDetails() {
+
+        selectedId = null;
+
+        [
+            "detailReference",
+            "detailName",
+            "detailEmail",
+            "detailPhone",
+            "detailCategory",
+            "detailSubject",
+            "detailOrder",
+            "detailDate",
+            "detailStatus",
+            "detailPriority",
+            "detailDeadline",
+            "detailQuestion"
+        ].forEach(id => {
+
+            element(id).textContent = "—";
+
+        });
+
+        element("attachmentList").textContent =
+            "Select an inquiry.";
+
+        element("conversationHistory").textContent =
+            "Select an inquiry to view its conversation.";
+
+        element("replyForm").reset();
+
+        updateCharacterCount();
+        updateReplyControls();
+
+        notice("replyNotice", "");
+
+        notice(
+            "detailNotice",
+            "Select an assigned inquiry to view its details."
+        );
+    }
+
+    function renderAttachments(item) {
+
+        const container = element("attachmentList");
+
+        container.replaceChildren();
+
+        if (!Array.isArray(item.attachments)) {
+
+            container.textContent =
+                "Attachment information is not available.";
+
+            return;
+        }
+
+        if (!item.attachments.length) {
+
+            container.textContent = "No attachments.";
+
+            return;
+        }
+
+        item.attachments.forEach(attachment => {
+
+            const paragraph = document.createElement("p");
+
+            paragraph.textContent =
+                attachment.fileName
+                ?? attachment.filename
+                ?? attachment.name
+                ?? "Attached file";
+
+            container.appendChild(paragraph);
+
+        });
+    }
+
+    function renderConversation(replies) {
+
+        const history = element("conversationHistory");
+
+        history.replaceChildren();
+
+        if (!Array.isArray(replies)) {
+
+            history.textContent =
+                "Conversation information unavailable.";
+
+            return;
+        }
+
+        if (!replies.length) {
+
+            history.textContent = "No replies recorded.";
+
+            return;
+        }
+
+        replies.forEach(reply => {
+
+            const article = document.createElement("article");
+
+            article.style.padding = "15px 0";
+            article.style.borderBottom = "1px solid #eeeeee";
+
+            const heading = document.createElement("strong");
+
+            const role = String(
+                reply.authorRole || ""
+            ).toUpperCase();
+
+            heading.textContent =
+                role === "CUSTOMER"
+                    ? "Customer"
+                    : role === "OWNER"
+                        ? "CookieGram Owner"
+                        : role === "STAFF"
+                            ? "CookieGram Staff"
+                            : display(reply.authorName);
+
+            const date = document.createElement("p");
+
+            date.textContent = formatDate(
+                reply.createdAt ?? reply.date
+            );
+
+            const message = document.createElement("p");
+
+            message.textContent = display(
+                reply.message ?? reply.response
+            );
+
+            message.style.whiteSpace = "pre-wrap";
+            message.style.overflowWrap = "anywhere";
+
+            article.append(heading, date, message);
+
+            history.appendChild(article);
+
+        });
+    }
+
+    async function showDetails(item, scroll = true) {
+
+        selectedId = String(item.id);
+
         const fields = {
             detailReference: reference(item),
             detailName: customerName(item),
@@ -377,122 +708,131 @@
             detailPhone: item.phone ?? item.customerPhone,
             detailCategory: item.category,
             detailSubject: item.subject,
-            detailOrder: item.orderNumber,
-            detailDate: inquiryDate(item),
+            detailOrder: relatedOrder(item),
+            detailDate: formatDate(inquiryDate(item)),
             detailStatus: item.status,
+            detailPriority: item.priority,
+            detailDeadline: item.responseDeadline,
             detailQuestion: item.question ?? item.message
         };
 
         Object.entries(fields).forEach(([id, value]) => {
+
             element(id).textContent = display(value);
+
         });
 
-        const attachments = element("attachmentList");
-        attachments.replaceChildren();
+        renderAttachments(item);
 
-        if (Array.isArray(item.attachments)) {
-            if (!item.attachments.length) {
-                attachments.textContent = "No attachments.";
-            } else {
-                item.attachments.forEach(attachment => {
-                    const paragraph = document.createElement("p");
-
-                    paragraph.textContent =
-                        attachment.fileName
-                        ?? attachment.filename
-                        ?? attachment.name
-                        ?? "Attached file";
-
-                    attachments.appendChild(paragraph);
-                });
-            }
-        } else {
-            attachments.textContent = "Attachment information unavailable.";
-        }
-
-        const history = element("conversationHistory");
-        history.replaceChildren();
-
-        const replies = item.replies ?? item.responses;
-
-        if (Array.isArray(replies)) {
-            if (!replies.length) {
-                history.textContent = "No replies recorded.";
-            } else {
-                replies.forEach(reply => {
-                    const article = document.createElement("article");
-                    const heading = document.createElement("strong");
-                    const date = document.createElement("p");
-                    const message = document.createElement("p");
-
-                    heading.textContent =
-                        display(reply.authorName ?? reply.responderName);
-
-                    date.textContent =
-                        display(reply.createdAt ?? reply.date);
-
-                    message.textContent =
-                        display(reply.message ?? reply.response);
-
-                    message.style.whiteSpace = "pre-wrap";
-
-                    article.append(heading, date, message);
-                    history.appendChild(article);
-                });
-            }
-        } else {
-            history.textContent = "Conversation information unavailable.";
-        }
+        element("conversationHistory").textContent =
+            "Loading conversation...";
 
         element("replyForm").reset();
 
-        element("inquiry-details").scrollIntoView({
-            behavior: "smooth"
-        });
+        updateCharacterCount();
+
+        notice("replyNotice", "");
+
+        notice("detailNotice", "");
+
+        try {
+
+            const replies = await request(
+                base + "/" +
+                encodeURIComponent(item.id) +
+                "/replies"
+            );
+
+            if (!Array.isArray(replies)) {
+                throw new Error("Invalid conversation response.");
+            }
+
+            renderConversation(replies);
+
+        } catch (error) {
+
+            selectedId = null;
+
+            element("conversationHistory").textContent =
+                error.message;
+
+            notice("detailNotice", error.message);
+        }
+
+        updateReplyControls();
+
+        if (scroll) {
+
+            element("inquiry-details").scrollIntoView({
+                behavior: "smooth"
+            });
+
+        }
     }
 
     function renderInquiries() {
+
         const search = normalize(element("search").value);
+
         const category = element("category").value;
+
         const status = element("status").value;
+
         const sort = element("sort").value;
 
         const filtered = inquiries.filter(item => {
+
             const searchable = [
                 reference(item),
                 customerName(item),
                 item.subject,
-                item.orderNumber
+                item.category,
+                relatedOrder(item)
             ].map(normalize).join(" ");
 
             return searchable.includes(search)
                 && (!category || item.category === category)
-                && (!status || normalize(item.status) === normalize(status));
+                && (!status ||
+                    normalize(item.status) === normalize(status));
+
         });
 
         filtered.sort((a, b) => {
+
             if (sort === "subject") {
+
                 return String(a.subject || "")
                     .localeCompare(String(b.subject || ""));
+
             }
 
             const first = Date.parse(inquiryDate(a)) || 0;
+
             const second = Date.parse(inquiryDate(b)) || 0;
 
             return sort === "oldest"
                 ? first - second
                 : second - first;
+
         });
 
         const table = element("inquiryTable");
+
         table.replaceChildren();
 
         if (!filtered.length) {
-            showEmpty("No matching assigned inquiries.");
+
+            showEmpty(
+                inquiries.length
+                    ? "No matching assigned inquiries."
+                    : "You do not have any assigned inquiries."
+            );
+
             return;
         }
 
         filtered.forEach(item => {
+
             const row = table.insertRow();
 
             [
@@ -500,128 +840,316 @@
                 customerName(item),
                 item.subject,
                 item.category,
-                inquiryDate(item),
+                formatDate(inquiryDate(item)),
                 item.status
             ].forEach(value => {
+
                 row.insertCell().textContent = display(value);
+
             });
 
             const cell = row.insertCell();
+
             const button = document.createElement("button");
 
             button.type = "button";
             button.className = "secondary-button";
             button.textContent = "VIEW →";
+            button.disabled = busy;
 
-            button.addEventListener("click", () => showDetails(item));
+            button.addEventListener("click", async () => {
+
+                if (busy) return;
+
+                setBusy(true);
+
+                try {
+
+                    await showDetails(item);
+
+                } finally {
+
+                    setBusy(false);
+
+                }
+            });
 
             cell.appendChild(button);
+
         });
     }
 
-    async function loadInquiries() {
-        element("inquiryNotice").textContent =
-            "Loading assigned inquiries...";
+    async function loadInquiries(preferredId = selectedId) {
+
+        notice(
+            "inquiryNotice",
+            "Loading assigned inquiries..."
+        );
 
         try {
-            const response = await fetch("/staff/api/inquiries", {
-                headers: {"Accept": "application/json"},
-                cache: "no-store"
-            });
 
-            if (!response.ok) {
-                throw new Error("Unable to load inquiries");
-            }
-
-            const data = await response.json();
+            const data = await request(base);
 
             if (!Array.isArray(data)) {
-                throw new Error("Invalid inquiry response");
+
+                throw new Error("Invalid inquiry response.");
+
             }
 
             inquiries = data;
 
             const category = element("category");
+
             const previousCategory = category.value;
 
-            category.replaceChildren(new Option("All Categories", ""));
+            category.replaceChildren(
+                new Option("All Categories", "")
+            );
 
-            [...new Set(inquiries.map(item => item.category).filter(Boolean))]
-                .sort()
-                .forEach(value => {
-                    category.add(new Option(value, value));
-                });
+            [...new Set(
+                inquiries.map(item => item.category).filter(Boolean)
+            )].sort().forEach(value => {
 
-            if ([...category.options].some(option =>
-                option.value === previousCategory)) {
+                category.add(new Option(value, value));
+
+            });
+
+            if ([...category.options].some(
+                option => option.value === previousCategory
+            )) {
+
                 category.value = previousCategory;
+
             }
 
             updateSummary();
+
             renderInquiries();
 
-            element("inquiryNotice").textContent =
-                inquiries.length + " assigned inquiries available.";
+            notice(
+                "inquiryNotice",
+                inquiries.length + " assigned inquiries available."
+            );
+
+            const selected = inquiries.find(
+                item => String(item.id) === String(preferredId)
+            );
+
+            if (selected) {
+
+                await showDetails(selected, false);
+
+            } else {
+
+                clearDetails();
+
+            }
+
+            return true;
 
         } catch (error) {
+
             inquiries = [];
+
+            clearDetails();
 
             [
                 "totalInquiries",
                 "submittedInquiries",
+                "assignedInquiries",
                 "progressInquiries",
                 "awaitingInquiries",
-                "answeredInquiries",
                 "resolvedInquiries"
             ].forEach(id => {
+
                 element(id).textContent = "—";
+
             });
 
-            [
-                "detailReference",
-                "detailName",
-                "detailEmail",
-                "detailPhone",
-                "detailCategory",
-                "detailSubject",
-                "detailOrder",
-                "detailDate",
-                "detailStatus",
-                "detailQuestion"
-            ].forEach(id => {
-                element(id).textContent = "—";
-            });
-
-            element("attachmentList").textContent =
-                "Attachment information unavailable.";
-
-            element("conversationHistory").textContent =
-                "Conversation information unavailable.";
-
-            element("inquiryNotice").textContent =
-                "Unable to load assigned inquiries. Please try again.";
+            notice("inquiryNotice", error.message);
 
             showEmpty("Inquiry information unavailable.");
+
+            return false;
         }
     }
 
-    element("inquiryFilters").addEventListener("submit", event => {
-        event.preventDefault();
-        renderInquiries();
-    });
+    element("inquiryFilters").addEventListener(
+        "submit",
+        event => {
 
-    element("inquiryFilters").addEventListener("reset", () => {
-        setTimeout(renderInquiries, 0);
-    });
+            event.preventDefault();
 
-    element("search").addEventListener("input", renderInquiries);
-    element("refresh").addEventListener("click", loadInquiries);
+            renderInquiries();
 
-    element("replyForm").addEventListener("submit", event => {
-        event.preventDefault();
-    });
+        }
+    );
 
-    loadInquiries();
+    element("inquiryFilters").addEventListener(
+        "reset",
+        () => {
+
+            setTimeout(renderInquiries, 0);
+
+        }
+    );
+
+    element("search").addEventListener(
+        "input",
+        renderInquiries
+    );
+
+    element("category").addEventListener(
+        "change",
+        renderInquiries
+    );
+
+    element("status").addEventListener(
+        "change",
+        renderInquiries
+    );
+
+    element("sort").addEventListener(
+        "change",
+        renderInquiries
+    );
+
+    element("refresh").addEventListener(
+        "click",
+        async () => {
+
+            if (busy) return;
+
+            setBusy(true);
+
+            try {
+
+                await loadInquiries();
+
+            } finally {
+
+                setBusy(false);
+
+            }
+        }
+    );
+
+    element("reply").addEventListener(
+        "input",
+        updateCharacterCount
+    );
+
+    element("replyForm").addEventListener(
+        "reset",
+        () => {
+
+            setTimeout(updateCharacterCount, 0);
+
+            notice("replyNotice", "");
+
+        }
+    );
+
+    element("replyForm").addEventListener(
+        "submit",
+        async event => {
+
+            event.preventDefault();
+
+            if (busy || !selectedId) return;
+
+            const selected = inquiries.find(
+                item => String(item.id) === String(selectedId)
+            );
+
+            if (!selected ||
+                normalize(selected.status) === "resolved") {
+
+                notice(
+                    "replyNotice",
+                    "Select an active inquiry before sending a response."
+                );
+
+                return;
+            }
+
+            const message = element("reply").value.trim();
+
+            if (!message) {
+
+                notice(
+                    "replyNotice",
+                    "Please enter your response."
+                );
+
+                return;
+            }
+
+            const currentId = selectedId;
+
+            setBusy(true);
+
+            element("sendResponse").textContent =
+                "SENDING...";
+
+            notice("replyNotice", "");
+
+            try {
+
+                await request(
+                    base + "/" +
+                    encodeURIComponent(currentId) +
+                    "/replies",
+                    "POST",
+                    {message: message}
+                );
+
+                element("reply").value = "";
+
+                updateCharacterCount();
+
+                const refreshed =
+                    await loadInquiries(currentId);
+
+                notice(
+                    "replyNotice",
+                    refreshed && selectedId
+                        ? "Response sent successfully. The customer and owner can view your response."
+                        : "Response saved successfully. Refresh to view the latest inquiry details."
+                );
+
+            } catch (error) {
+
+                notice("replyNotice", error.message);
+
+            } finally {
+
+                element("sendResponse").textContent =
+                    "SEND RESPONSE";
+
+                setBusy(false);
+
+            }
+        }
+    );
+
+    async function initialize() {
+
+        setBusy(true);
+
+        try {
+
+            await loadInquiries();
+
+        } finally {
+
+            setBusy(false);
+
+        }
+    }
+
+    initialize();
+
 </script>
 
 </body>

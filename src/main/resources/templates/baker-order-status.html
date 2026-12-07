@@ -1,113 +1,321 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Update Preparation Status | CookieGram</title>
-
-<link rel="stylesheet" th:href="@{/css/baker-order-status.css}"
-	href="/css/baker-order-status.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Update Preparation Status | CookieGram</title>
+    <link rel="stylesheet"
+          th:href="@{/css/baker-order-status.css}"
+          href="/css/baker-order-status.css">
 </head>
 
 <body>
 
-	<header>
+<header>
 
-		<a class="logo" th:href="@{/baker}" href="/baker"> CookieGram </a> <span>
-			BAKER / STATUS UPDATE </span>
+    <a class="logo" th:href="@{/baker}" href="/baker">
+        CookieGram
+    </a>
 
-		<form th:action="@{/logout}" action="/logout" method="post">
+    <span>BAKER / STATUS UPDATE</span>
 
-			<button type="submit">LOGOUT</button>
+    <form th:action="@{/logout}" action="/logout" method="post">
+        <button type="submit">LOGOUT</button>
+    </form>
 
-		</form>
+</header>
 
-	</header>
+<section class="hero">
 
+    <p th:text="'ORDER ' + ${order.orderNumber}"></p>
 
-	<section class="hero">
+    <h1>
+        Update Preparation<br>
+        <span>Status.</span>
+    </h1>
 
-		<p th:text="'ORDER ' + ${order.orderNumber}">ORDER CG-1000</p>
+</section>
 
-		<h1>
-			Update Preparation<br> <span>Status.</span>
-		</h1>
+<main>
 
-	</section>
+    <div th:if="${successMessage}"
+         class="success-message"
+         role="status"
+         th:text="${successMessage}">
+    </div>
 
+    <div th:if="${errorMessage}"
+         class="error-message"
+         role="alert"
+         th:text="${errorMessage}">
+    </div>
 
-	<main>
+    <section class="status-card">
 
-		<div th:if="${successMessage}" class="success-message"
-			th:text="${successMessage}">Order status updated successfully.
-		</div>
+        <div class="current-status">
 
-		<div th:if="${errorMessage}" class="error-message"
-			th:text="${errorMessage}">Unable to update order status.</div>
+            <span>CURRENT STATUS</span>
 
-		<section class="status-card">
+            <strong th:text="${#strings.toUpperCase(order.status)}">
+            </strong>
 
-			<div class="current-status">
+        </div>
 
-				<span> CURRENT STATUS </span> <strong
-					th:text="${#strings.toUpperCase(order.status)}"> PENDING </strong>
+        <div class="current-status">
 
-			</div>
+            <span>PRODUCT</span>
 
+            <strong th:text="${order.productName}"></strong>
 
-			<div class="status-form">
+        </div>
 
-				<p>PREPARATION PROGRESS</p>
+        <div class="current-status">
 
-				<h2>Select new status.</h2>
+            <span>QUANTITY</span>
 
+            <strong th:text="${order.quantity}"></strong>
 
-				<form th:action="@{/baker/order/status(id=${order.id})}"
-					method="post">
+        </div>
 
-					<label for="newStatus"> NEW STATUS </label> <select id="newStatus"
-						name="orderStatus" required>
+        <div class="current-status">
 
-						<option value="Pending" th:selected="${order.status == 'Pending'}">
-							Pending</option>
+            <span>REQUIRED DATE</span>
 
-						<option value="Preparing"
-							th:selected="${order.status == 'Preparing'}">Preparing</option>
+            <strong th:text="${order.requiredDate}"></strong>
 
-						<option value="Ready" th:selected="${order.status == 'Ready'}">
-							Ready</option>
+        </div>
 
-					</select>
+        <div class="current-status">
 
+            <span>REQUIRED TIME</span>
 
-					<button type="submit">SAVE STATUS →</button>
+            <strong th:text="${order.requiredTime}"></strong>
 
-				</form>
+        </div>
 
-			</div>
+        <div class="current-status">
 
+            <span>PAYMENT STATUS</span>
 
-			<div class="actions">
+            <strong th:text="${order.paymentStatus}"></strong>
 
-				<a th:href="@{/baker/order(id=${order.id})}" href="/baker/order">
-					← BACK TO ORDER DETAILS </a> <a th:href="@{/baker}" href="/baker">
-					ORDERS </a>
+        </div>
 
-			</div>
+        <div class="status-form"
+             id="preparationFormCard"
+             th:attr="data-status=${order.status},
+                      data-payment=${order.paymentStatus},
+                      data-payment-method=${order.paymentMethod},
+                      data-method=${order.orderMethod}">
 
-		</section>
+            <p>PREPARATION PROGRESS</p>
 
-	</main>
+            <h2>Select new status.</h2>
 
+            <p id="statusMessage" role="status"></p>
 
-	<footer>
+            <form th:action="@{/baker/order/status(id=${order.id})}"
+                  method="post"
+                  id="preparationForm">
 
-		<strong> CookieGram </strong> <span> BAKER STATUS MANAGEMENT </span>
+                <label for="newStatus">NEW STATUS</label>
 
-	</footer>
+                <select id="newStatus"
+                        name="orderStatus"
+                        required
+                        disabled>
+
+                    <option value="">Select new status</option>
+
+                </select>
+
+                <p th:if="${order.quantity > 12}">
+                    This is a bulk order. All required cookies must
+                    be prepared before marking the order Ready.
+                </p>
+
+                <div id="readyConfirmation" hidden>
+
+                    <label>
+                        <input type="checkbox"
+                               id="preparationComplete">
+
+                        I confirm that the complete order quantity,
+                        icing colour and personalized message have
+                        been prepared correctly.
+                    </label>
+
+                </div>
+
+                <button type="submit"
+                        id="saveStatus"
+                        disabled>
+                    SAVE STATUS →
+                </button>
+
+            </form>
+
+        </div>
+
+        <div class="actions">
+
+            <a th:href="@{/baker/order(id=${order.id})}"
+               href="/baker/order">
+                ← BACK TO ORDER DETAILS
+            </a>
+
+            <a th:href="@{/baker}" href="/baker">
+                ORDERS
+            </a>
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+
+    <strong>CookieGram</strong>
+
+    <span>BAKER STATUS MANAGEMENT</span>
+
+</footer>
+
+<script>
+    const card = document.getElementById('preparationFormCard');
+    const form = document.getElementById('preparationForm');
+    const select = document.getElementById('newStatus');
+    const saveButton = document.getElementById('saveStatus');
+    const message = document.getElementById('statusMessage');
+    const confirmation = document.getElementById('readyConfirmation');
+    const completed = document.getElementById('preparationComplete');
+
+    function normalize(value) {
+        return String(value || '').trim().toLowerCase();
+    }
+
+    const status = normalize(card.dataset.status);
+    const payment = normalize(card.dataset.payment);
+    const paymentMethod = normalize(card.dataset.paymentMethod);
+    const method = normalize(card.dataset.method);
+
+    function configureStatuses() {
+        select.disabled = true;
+        saveButton.disabled = true;
+
+        if (['cancelled', 'payment cancelled'].includes(status) ||
+            payment === 'payment cancelled') {
+
+            message.textContent =
+                'This order has been cancelled and cannot be prepared.';
+            return;
+        }
+
+        if ([
+            'ready',
+            'completed',
+            'delivered',
+            'out for delivery',
+            'delivery unsuccessful'
+        ].includes(status)) {
+
+            message.textContent =
+                'Preparation is already complete. No further baker updates are required.';
+            return;
+        }
+
+        const pickupPayment =
+            method === 'pickup' &&
+            ['pay at pickup', 'pay_at_pickup'].includes(paymentMethod);
+
+        if (payment !== 'paid' && !pickupPayment) {
+
+            message.textContent =
+                'Payment must be completed before preparation can begin.';
+            return;
+        }
+
+        if (['pending', 'order placed', 'awaiting payment'].includes(status)) {
+
+            select.add(new Option('Preparing', 'Preparing'));
+
+            message.textContent =
+                'Select Preparing when you begin preparing this order.';
+
+        } else if (status === 'preparing') {
+
+            select.add(new Option('Ready', 'Ready'));
+
+            message.textContent =
+                'Select Ready only when the entire order is prepared.';
+
+        } else {
+
+            message.textContent =
+                'This order requires review by the owner.';
+            return;
+        }
+
+        select.disabled = false;
+    }
+
+    function updateConfirmation() {
+        const ready = select.value === 'Ready';
+
+        confirmation.hidden = !ready;
+        confirmation.style.display = ready ? '' : 'none';
+
+        completed.required = ready;
+
+        if (!ready) {
+            completed.checked = false;
+        }
+
+        saveButton.disabled =
+            select.disabled ||
+            !select.value ||
+            (ready && !completed.checked);
+    }
+
+    select.addEventListener('change', updateConfirmation);
+    completed.addEventListener('change', updateConfirmation);
+
+    form.addEventListener('submit', event => {
+
+        if (select.disabled || !select.value) {
+            event.preventDefault();
+            return;
+        }
+
+        if (select.value === 'Ready' && !completed.checked) {
+            event.preventDefault();
+
+            message.textContent =
+                'Confirm that the complete order has been prepared.';
+            return;
+        }
+
+        if (!window.confirm(
+            'Confirm preparation status: ' + select.value + '?'
+        )) {
+            event.preventDefault();
+            return;
+        }
+
+        saveButton.disabled = true;
+        saveButton.textContent = 'SAVING...';
+    });
+
+    window.addEventListener('pageshow', event => {
+        if (event.persisted) {
+            window.location.reload();
+        }
+    });
+
+    configureStatuses();
+    updateConfirmation();
+</script>
 
 </body>
-
 </html>

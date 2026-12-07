@@ -1,10 +1,9 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Review & Checkout | CookieGram</title>
+    <title>Review &amp; Checkout | CookieGram</title>
     <link rel="stylesheet" th:href="@{/css/order-review.css}" href="/css/order-review.css">
 </head>
 
@@ -49,18 +48,23 @@
             <div class="order-review-main">
 
                 <article class="order-review-card">
+
                     <div class="order-review-card-heading">
                         <div>
                             <span>01</span>
                             <h2>Cookie Details</h2>
                         </div>
-                        <a th:href="@{/cookie-details}" href="/cookie-details">EDIT</a>
+
+                        <a th:href="@{/cookie-details}"
+                           href="/cookie-details"
+                           id="review-edit-product">EDIT</a>
                     </div>
 
                     <div class="order-review-details-grid">
+
                         <div class="order-review-detail">
                             <small>PRODUCT</small>
-                            <strong>Pizza-Sized Chocolate Chip Cookie</strong>
+                            <strong id="review-product-name">—</strong>
                         </div>
 
                         <div class="order-review-detail">
@@ -82,19 +86,25 @@
                             <small>ICING MESSAGE</small>
                             <strong id="review-message">—</strong>
                         </div>
+
                     </div>
+
                 </article>
 
                 <article class="order-review-card">
+
                     <div class="order-review-card-heading">
                         <div>
                             <span>02</span>
                             <h2>Pickup / Delivery</h2>
                         </div>
-                        <a th:href="@{/pickup-delivery}" href="/pickup-delivery">EDIT</a>
+
+                        <a th:href="@{/pickup-delivery}"
+                           href="/pickup-delivery">EDIT</a>
                     </div>
 
                     <div class="order-review-details-grid">
+
                         <div class="order-review-detail">
                             <small>ORDER METHOD</small>
                             <strong id="review-method">—</strong>
@@ -115,20 +125,25 @@
                             <small>DELIVERY ADDRESS</small>
                             <strong id="review-address">—</strong>
                         </div>
+
                     </div>
+
                 </article>
 
                 <article class="order-review-card">
+
                     <div class="order-review-card-heading">
                         <div>
                             <span>03</span>
                             <h2>Customer Information</h2>
                         </div>
+
                         <a th:href="@{/customer-information}"
                            href="/customer-information">EDIT</a>
                     </div>
 
                     <div class="order-review-details-grid">
+
                         <div class="order-review-detail">
                             <small>CUSTOMER</small>
                             <strong id="review-customer-name">—</strong>
@@ -143,10 +158,52 @@
                             <small>EMAIL</small>
                             <strong id="review-email">—</strong>
                         </div>
+
                     </div>
+
+                </article>
+
+                <article class="order-review-card"
+                         id="review-gift-section" hidden>
+
+                    <div class="order-review-card-heading">
+                        <div>
+                            <span>G</span>
+                            <h2>Gift Recipient</h2>
+                        </div>
+
+                        <a th:href="@{/gift-recipient}"
+                           href="/gift-recipient">EDIT</a>
+                    </div>
+
+                    <div class="order-review-details-grid">
+
+                        <div class="order-review-detail">
+                            <small>RECIPIENT NAME</small>
+                            <strong id="review-recipient-name">—</strong>
+                        </div>
+
+                        <div class="order-review-detail">
+                            <small>RECIPIENT PHONE</small>
+                            <strong id="review-recipient-phone">—</strong>
+                        </div>
+
+                        <div class="order-review-detail full-width">
+                            <small>GIFT MESSAGE</small>
+                            <strong id="review-gift-message">—</strong>
+                        </div>
+
+                        <div class="order-review-detail full-width">
+                            <small>GIFT INSTRUCTIONS</small>
+                            <strong id="review-gift-instructions">—</strong>
+                        </div>
+
+                    </div>
+
                 </article>
 
                 <article class="order-review-card" id="payment-section">
+
                     <div class="order-review-card-heading">
                         <div>
                             <span>04</span>
@@ -169,6 +226,7 @@
                                th:name="${_csrf.parameterName}"
                                th:value="${_csrf.token}">
 
+                        <input type="hidden" name="productName" id="form-product-name">
                         <input type="hidden" name="icingColor" id="form-icing">
                         <input type="hidden" name="cookieMessage" id="form-message">
                         <input type="hidden" name="quantity" id="form-quantity">
@@ -179,87 +237,99 @@
                         <input type="hidden" name="email" id="form-email">
                         <input type="hidden" name="phone" id="form-phone">
                         <input type="hidden" name="requiredTime" id="form-time">
-						<input type="hidden" name="checkoutToken" id="form-checkout-token">
+                        <input type="hidden" name="checkoutToken" id="form-checkout-token">
 
-						<input type="hidden" name="deliveryStreet" id="form-delivery-street">
-						<input type="hidden" name="deliveryUnit" id="form-delivery-unit">
-						<input type="hidden" name="deliveryCity" id="form-delivery-city">
-						<input type="hidden" name="deliveryProvince" id="form-delivery-province">
-						<input type="hidden" name="deliveryPostalCode" id="form-delivery-postal">
+                        <input type="hidden" name="deliveryStreet" id="form-delivery-street">
+                        <input type="hidden" name="deliveryUnit" id="form-delivery-unit">
+                        <input type="hidden" name="deliveryCity" id="form-delivery-city">
+                        <input type="hidden" name="deliveryProvince" id="form-delivery-province">
+                        <input type="hidden" name="deliveryPostalCode" id="form-delivery-postal">
 
-						<input type="hidden" name="giftOrder" id="form-gift-order">
-						<input type="hidden" name="recipientName" id="form-recipient-name">
-						<input type="hidden" name="recipientPhone" id="form-recipient-phone">
-						<input type="hidden" name="giftMessage" id="form-gift-message">
-						<input type="hidden" name="giftInstructions" id="form-gift-instructions">
+                        <input type="hidden" name="giftOrder" id="form-gift-order">
+                        <input type="hidden" name="recipientName" id="form-recipient-name">
+                        <input type="hidden" name="recipientPhone" id="form-recipient-phone">
+                        <input type="hidden" name="giftMessage" id="form-gift-message">
+                        <input type="hidden" name="giftInstructions" id="form-gift-instructions">
 
                         <div class="checkout-payment-options">
 
                             <label class="checkout-payment-option"
+                                   id="online-payment-option"
                                    for="payment-online">
+
                                 <input type="radio"
                                        id="payment-online"
                                        name="paymentMethod"
-                                       value="ONLINE_CARD">
+                                       value="ONLINE_CARD"
+                                       disabled>
 
                                 <span class="checkout-payment-text">
                                     <strong>Online Credit / Debit Card</strong>
-                                    <small>
-                                        Secure card payment through
-                                        Stripe Test Mode.
+                                    <small id="online-payment-description">
+                                        Checking online payment availability.
                                     </small>
                                 </span>
+
                             </label>
 
                             <label class="checkout-payment-option"
                                    id="pay-at-pickup-option"
                                    for="payment-pickup">
+
                                 <input type="radio"
                                        id="payment-pickup"
                                        name="paymentMethod"
-                                       value="PAY_AT_PICKUP">
+                                       value="PAY_AT_PICKUP"
+                                       disabled>
 
                                 <span class="checkout-payment-text">
                                     <strong>Pay at Pickup</strong>
-                                    <small>
-                                        Pay when collecting your order.
-                                        Available for pickup only.
+                                    <small id="pickup-payment-description">
+                                        Checking payment availability.
                                     </small>
                                 </span>
+
                             </label>
 
                         </div>
 
                         <div id="online-payment-info"
-                             class="checkout-payment-info"
-                             hidden>
+                             class="checkout-payment-info" hidden>
+
                             <strong>Online Card Payment</strong>
+
                             <p>
-   								You will be redirected to Stripe Test Mode
-   								to securely enter your card information.
-   								CookieGram does not store your card details.
-							</p>
+                                You will be redirected to Stripe Test Mode
+                                to securely enter your card information.
+                                CookieGram does not store your card details.
+                            </p>
+
                         </div>
 
                         <div id="pickup-payment-info"
-                             class="checkout-payment-info"
-                             hidden>
+                             class="checkout-payment-info" hidden>
+
                             <strong>Pay at Pickup</strong>
+
                             <p>
                                 Your order will be saved when you confirm.
                                 No online payment will be collected.
                                 Payment will be due when you collect
                                 your CookieGram.
                             </p>
+
                         </div>
 
                         <label class="checkout-agreement">
+
                             <input type="checkbox" id="checkout-confirm">
+
                             <span>
                                 I confirm that my cookie details,
                                 customer information, pickup or delivery
                                 details, and order total are correct.
                             </span>
+
                         </label>
 
                         <p id="checkout-error"
@@ -269,71 +339,101 @@
                            hidden></p>
 
                     </form>
+
                 </article>
 
             </div>
 
             <aside class="order-review-summary">
+
                 <p class="order-review-summary-label">ORDER SUMMARY</p>
+
                 <h2>Final Total</h2>
 
                 <div class="order-review-summary-product">
+
                     <div>
-                        <strong>CookieGram</strong>
+                        <strong id="review-summary-product-name">CookieGram</strong>
                         <span id="review-summary-quantity">Qty —</span>
                     </div>
-                    <strong id="review-product-total">$0.00</strong>
+
+                    <strong id="review-product-total">—</strong>
+
+                </div>
+
+                <div class="order-review-summary-row">
+                    <span>Unit Price</span>
+                    <strong id="review-unit-price">—</strong>
                 </div>
 
                 <div class="order-review-summary-row">
                     <span>Subtotal</span>
-                    <strong id="review-subtotal">$0.00</strong>
+                    <strong id="review-subtotal">—</strong>
+                </div>
+
+                <div class="order-review-summary-row"
+                     id="review-promotion-row" hidden>
+
+                    <span>Promotion Savings</span>
+
+                    <strong id="review-promotion-savings"
+                            style="color:#c72f4d;">$0.00</strong>
+
                 </div>
 
                 <div class="order-review-summary-row">
                     <span>Delivery</span>
-                    <strong id="review-delivery-fee">$0.00</strong>
+                    <strong id="review-delivery-fee">—</strong>
                 </div>
 
                 <div class="order-review-summary-row">
-                    <span>Estimated HST (13%)</span>
-                    <strong id="review-hst">$0.00</strong>
+                    <span id="review-hst-label">Estimated HST</span>
+                    <strong id="review-hst">—</strong>
                 </div>
 
                 <div class="order-review-summary-total">
+
                     <div>
                         <small>ORDER TOTAL</small>
                         <span>Including estimated HST</span>
                     </div>
-                    <strong id="review-total">$0.00</strong>
+
+                    <strong id="review-total">—</strong>
+
                 </div>
 
                 <button type="submit"
                         form="checkout-form"
                         id="complete-order-button"
-                        class="order-review-complete-button">
+                        class="order-review-complete-button"
+                        disabled>
+
                     <span id="checkout-button-label">
-                        SELECT PAYMENT METHOD
+                        CHECKING ORDER DETAILS
                     </span>
+
                     <strong>→</strong>
+
                 </button>
 
-                <p class="order-review-summary-note">
-                    Pickup customers may choose online payment
-                    or Pay at Pickup. GTA delivery orders
-                    require online card payment.
+                <p class="order-review-summary-note"
+                   id="payment-summary-note">
+                    Available payment methods are determined by
+                    CookieGram's current payment settings.
                 </p>
 
                 <p class="order-review-summary-note">
                     All amounts are in CAD. Final pricing and
                     payment status must be verified by the server.
                 </p>
+
             </aside>
 
         </div>
     </section>
 
     <section class="order-review-information">
+
         <div class="order-review-information-inner">
 
             <article>
@@ -341,16 +441,16 @@
                 <h3>ORDER CHANGES</h3>
                 <p>
                     Changes or cancellations may be requested
-                    up to 24 hours before production.
+                    up to 24 hours before pickup or delivery.
                 </p>
             </article>
 
             <article>
                 <span>02</span>
                 <h3>GTA DELIVERY</h3>
-                <p>
-                    GTA delivery adds a $10 delivery fee.
-                    Pickup does not include this fee.
+                <p id="delivery-fee-description">
+                    Delivery fees are calculated using current
+                    CookieGram business settings.
                 </p>
             </article>
 
@@ -359,39 +459,49 @@
                 <h3>SECURE CHECKOUT</h3>
                 <p>
                     Online card payments will use Stripe Test Mode.
-                    Pay at Pickup is available for pickup orders.
+                    Pay at Pickup is subject to availability.
                 </p>
             </article>
 
         </div>
+
     </section>
 
     <section class="order-review-bottom">
+
         <div class="order-review-bottom-inner">
 
             <a th:href="@{/customer-information}"
                href="/customer-information">
+
                 <span>←</span>
+
                 <div>
                     <small>BACK</small>
                     <strong>CUSTOMER INFORMATION</strong>
                 </div>
+
             </a>
 
             <a href="#payment-section" id="review-bottom-next">
+
                 <span>→</span>
+
                 <div>
                     <small>FINAL STEP</small>
                     <strong>PAYMENT &amp; CHECKOUT</strong>
                 </div>
+
             </a>
 
         </div>
+
     </section>
 
 </main>
 
 <footer class="order-review-footer">
+
     <div>
         <strong>CookieGram</strong>
         <span>Personalized cookies for special moments.</span>
@@ -401,28 +511,27 @@
         Pizza-sized chocolate chip cookies
         with personalized icing messages.
     </p>
+
 </footer>
 
 <script>
 document.addEventListener("DOMContentLoaded", function () {
+
     "use strict";
 
-    const COOKIE_PRICE_CENTS = 2499;
-    const DELIVERY_FEE_CENTS = 1000;
-    const HST_RATE = 0.13;
+    const storage = sessionStorage;
 
-    function read(key) {
-        return (sessionStorage.getItem(key) || "").trim();
-    }
+    const element = id => document.getElementById(id);
 
-    function display(id, value) {
-        document.getElementById(id).textContent = value;
-    }
+    const read = key => (storage.getItem(key) || "").trim();
 
-    function money(cents) {
-        return "$" + (cents / 100).toFixed(2);
-    }
+    const display = (id, value) => {
+        element(id).textContent = value;
+    };
 
+    const money = cents => "$" + (cents / 100).toFixed(2);
+
+    const productId = read("cookiegramProductId");
     const quantity = Number(read("cookiegramQuantity"));
     const icing = read("cookiegramIcing");
     const message = read("cookiegramMessage");
@@ -431,10 +540,11 @@ document.addEventListener("DOMContentLoaded", function () {
     const method = read("cookiegramOrderMethod");
     const requiredDate = read("cookiegramRequiredDate");
 
-    const requiredTime =
+    const requiredTime = (
         read("cookiegramRequiredTime") ||
         read("cookiegramRequiredTimeSlot") ||
-        read("cookiegramTime");
+        read("cookiegramTime")
+    ).replace(/^(\d{2}:\d{2}):00$/, "$1");
 
     const firstName = read("cookiegramFirstName");
     const lastName = read("cookiegramLastName");
@@ -446,9 +556,11 @@ document.addEventListener("DOMContentLoaded", function () {
     const city = read("cookiegramCity");
     const province = read("cookiegramProvince");
     const postal = read("cookiegramPostalCode");
+
     const savedAddress = read("cookiegramDeliveryAddress");
-    
+
     const isGift = read("cookiegramIsGift") === "true";
+
     const recipientName = read("cookiegramRecipientName");
     const recipientPhone = read("cookiegramRecipientPhone");
     const giftMessage = read("cookiegramGiftMessage");
@@ -462,121 +574,44 @@ document.addEventListener("DOMContentLoaded", function () {
         quantity >= 1 &&
         quantity <= 12;
 
-    const subtotalCents =
-        validQuantity ? quantity * COOKIE_PRICE_CENTS : 0;
+    let selectedProduct = null;
+    let unitPriceCents = 0;
+    let subtotalCents = 0;
+    let deliveryCents = 0;
+    let hstCents = 0;
+    let totalCents = 0;
 
-    const deliveryCents =
-        isDelivery ? DELIVERY_FEE_CENTS : 0;
+    let deliveryFeeCents = 0;
+    let hstRate = 0;
 
-    const hstCents =
-        Math.round((subtotalCents + deliveryCents) * HST_RATE);
+    let loading = false;
+    let submitting = false;
+    let productAvailable = false;
+    let scheduleAvailable = false;
+    let onlineAvailable = false;
+    let pickupAvailable = false;
 
-    const totalCents =
-        subtotalCents + deliveryCents + hstCents;
+    const form = element("checkout-form");
+    const onlineRadio = element("payment-online");
+    const pickupRadio = element("payment-pickup");
+    const pickupOption = element("pay-at-pickup-option");
 
-    display("review-quantity", validQuantity ? quantity : "—");
-    display("review-occasion", occasion || "—");
-    display("review-icing", icing || "—");
-    display("review-message", message || "—");
-
-    display("review-method", method || "—");
-    display("review-date", requiredDate || "—");
-    display("review-time", requiredTime || "—");
-
-    display(
-        "review-customer-name",
-        (firstName + " " + lastName).trim() || "—"
-    );
-
-    display("review-email", email || "—");
-    display("review-phone", phone || "—");
-
-    if (isDelivery) {
-        const constructedAddress = [
-            street,
-            unit,
-            city,
-            province,
-            postal
-        ].filter(Boolean).join(", ");
-
-        display(
-            "review-address",
-            savedAddress || constructedAddress || "—"
-        );
-
-        document.getElementById(
-            "review-address-container"
-        ).hidden = false;
-    }
-
-    display(
-        "review-summary-quantity",
-        "Qty " + (validQuantity ? quantity : 0)
-    );
-
-    display("review-product-total", money(subtotalCents));
-    display("review-subtotal", money(subtotalCents));
-    display("review-delivery-fee", money(deliveryCents));
-    display("review-hst", money(hstCents));
-    display("review-total", money(totalCents));
-
-    sessionStorage.setItem(
-        "cookiegramProductTotal",
-        (subtotalCents / 100).toFixed(2)
-    );
-
-    sessionStorage.setItem(
-        "cookiegramDeliveryFee",
-        (deliveryCents / 100).toFixed(2)
-    );
-
-    sessionStorage.setItem(
-        "cookiegramHST",
-        (hstCents / 100).toFixed(2)
-    );
-
-    sessionStorage.setItem(
-        "cookiegramOrderTotal",
-        (totalCents / 100).toFixed(2)
-    );
-
-    const form = document.getElementById("checkout-form");
-    const onlineRadio = document.getElementById("payment-online");
-    const pickupRadio = document.getElementById("payment-pickup");
-
-    const pickupOption = document.getElementById(
-        "pay-at-pickup-option"
-    );
-
-    const onlineInfo = document.getElementById(
-        "online-payment-info"
-    );
-
-    const pickupInfo = document.getElementById(
-        "pickup-payment-info"
-    );
-
-    const confirmation = document.getElementById(
-        "checkout-confirm"
-    );
-
-    const errorBox = document.getElementById(
-        "checkout-error"
-    );
-
-    const buttonLabel = document.getElementById(
-        "checkout-button-label"
-    );
-
-    const completeButton = document.getElementById(
-        "complete-order-button"
-    );
+    const confirmation = element("checkout-confirm");
+    const errorBox = element("checkout-error");
+    const completeButton = element("complete-order-button");
+    const buttonLabel = element("checkout-button-label");
+    const promotionRow = element("review-promotion-row");
 
     pickupOption.hidden = !isPickup;
-    pickupRadio.disabled = !isPickup;
+
+    if (productId) {
+        element("review-edit-product").href =
+            "/cookie-details?productId=" +
+            encodeURIComponent(productId);
+    }
 
     function showError(message) {
+
         errorBox.textContent = message;
         errorBox.hidden = false;
 
@@ -587,173 +622,705 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function clearError() {
+
         errorBox.textContent = "";
         errorBox.hidden = true;
     }
 
+    async function getJson(url) {
+
+        const response = await fetch(url, {
+            headers: {
+                "Accept": "application/json"
+            },
+            credentials: "same-origin",
+            cache: "no-store"
+        });
+
+        if (!response.ok) {
+            throw new Error(
+                "Unable to verify current order information. Please refresh and try again."
+            );
+        }
+
+        return response.json();
+    }
+
     function selectedMethod() {
+
         const selected = document.querySelector(
-            'input[name="paymentMethod"]:checked'
+            'input[name="paymentMethod"]:checked:not(:disabled)'
         );
 
         return selected ? selected.value : "";
     }
 
     function updatePaymentOptions() {
-        const paymentMethod = selectedMethod();
 
-        onlineInfo.hidden =
-            paymentMethod !== "ONLINE_CARD";
+        onlineRadio.disabled =
+            !onlineAvailable || loading || submitting;
 
-        pickupInfo.hidden =
-            paymentMethod !== "PAY_AT_PICKUP";
+        pickupRadio.disabled =
+            !pickupAvailable || loading || submitting;
 
-        if (paymentMethod === "ONLINE_CARD") {
-            buttonLabel.textContent = "PAY NOW";
-        } else if (paymentMethod === "PAY_AT_PICKUP") {
-            buttonLabel.textContent = "CONFIRM PAY AT PICKUP";
-        } else {
-            buttonLabel.textContent = "SELECT PAYMENT METHOD";
+        if (!onlineAvailable) {
+            onlineRadio.checked = false;
         }
 
-        clearError();
+        if (!pickupAvailable) {
+            pickupRadio.checked = false;
+        }
+
+        const paymentMethod = selectedMethod();
+
+        element("online-payment-info").hidden =
+            paymentMethod !== "ONLINE_CARD";
+
+        element("pickup-payment-info").hidden =
+            paymentMethod !== "PAY_AT_PICKUP";
+
+        completeButton.disabled =
+            loading ||
+            submitting ||
+            !productAvailable ||
+            !scheduleAvailable ||
+            (!onlineAvailable && !pickupAvailable) ||
+            !paymentMethod ||
+            !confirmation.checked;
+
+        if (submitting) {
+
+            buttonLabel.textContent = "PLACING YOUR ORDER...";
+
+        } else if (loading) {
+
+            buttonLabel.textContent = "CHECKING ORDER DETAILS";
+
+        } else if (!productAvailable || !scheduleAvailable) {
+
+            buttonLabel.textContent = "ORDER UNAVAILABLE";
+
+        } else if (!onlineAvailable && !pickupAvailable) {
+
+            buttonLabel.textContent = "PAYMENT UNAVAILABLE";
+
+        } else if (paymentMethod === "ONLINE_CARD") {
+
+            buttonLabel.textContent = "PAY NOW";
+
+        } else if (paymentMethod === "PAY_AT_PICKUP") {
+
+            buttonLabel.textContent = "CONFIRM PAY AT PICKUP";
+
+        } else {
+
+            buttonLabel.textContent = "SELECT PAYMENT METHOD";
+        }
     }
 
-    onlineRadio.addEventListener(
-        "change",
-        updatePaymentOptions
-    );
+    function displayOrderDetails() {
 
-    pickupRadio.addEventListener(
-        "change",
-        updatePaymentOptions
-    );
+        const savedProductName =
+            read("cookiegramProductName") || "CookieGram";
 
-    const savedPayment = read("cookiegramPaymentMethod");
+        display("review-product-name", savedProductName);
+        display("review-summary-product-name", savedProductName);
+        display("review-quantity", validQuantity ? quantity : "—");
+        display("review-occasion", occasion || "—");
+        display("review-icing", icing || "—");
+        display("review-message", message || "—");
+        display("review-method", method || "—");
+        display("review-date", requiredDate || "—");
+        display("review-time", requiredTime || "—");
 
-    if (savedPayment === "ONLINE_CARD") {
-        onlineRadio.checked = true;
-    }
-
-    if (savedPayment === "PAY_AT_PICKUP" && isPickup) {
-        pickupRadio.checked = true;
-    }
-
-    updatePaymentOptions();
-    
-    const queryParams =
-        new URLSearchParams(window.location.search);
-
-    if (queryParams.get("validationError") === "true") {
-        showError(
-            "Some order information is invalid. Please review your order details and try again."
+        display(
+            "review-customer-name",
+            (firstName + " " + lastName).trim() || "—"
         );
-    }
 
-    if (queryParams.get("paymentError") === "true") {
+        display("review-email", email || "—");
+        display("review-phone", phone || "—");
 
-        sessionStorage.removeItem(
-            "cookiegramCheckoutToken"
-        );
+        element("review-address-container").hidden = !isDelivery;
 
-        showError(
-            "Online payment could not be completed. Please try again."
-        );
-    }
+        if (isDelivery) {
 
-    if (queryParams.get("paymentCancelled") === "true") {
+            const address = [
+                street,
+                unit,
+                city,
+                province,
+                postal
+            ].filter(Boolean).join(", ");
 
-        sessionStorage.removeItem(
-            "cookiegramCheckoutToken"
-        );
-
-        showError(
-            "Payment was cancelled. Your card was not charged. You can try again."
-        );
-    }
-
-    function validateOrder() {
-        if (!validQuantity) {
-            showError(
-                "Please select a valid cookie quantity between 1 and 12."
+            display(
+                "review-address",
+                address || savedAddress || "—"
             );
+        }
+
+        element("review-gift-section").hidden = !isGift;
+
+        if (isGift) {
+
+            display("review-recipient-name", recipientName || "—");
+            display("review-recipient-phone", recipientPhone || "—");
+            display("review-gift-message", giftMessage || "—");
+            display("review-gift-instructions", giftInstructions || "—");
+        }
+
+        display(
+            "review-summary-quantity",
+            "Qty " + (validQuantity ? quantity : 0)
+        );
+    }
+
+    function applyBusinessInformation(information) {
+
+        const fee = Number(information.deliveryFee);
+        const tax = Number(information.hstRate);
+
+        if (
+            information.deliveryFee == null ||
+            information.hstRate == null ||
+            !Number.isFinite(fee) ||
+            !Number.isFinite(tax) ||
+            fee < 0 ||
+            tax < 0 ||
+            tax > 1
+        ) {
+            throw new Error(
+                "Current delivery fees or tax information are unavailable."
+            );
+        }
+
+        deliveryFeeCents = Math.round(fee * 100);
+        hstRate = tax;
+
+        display(
+            "review-hst-label",
+            "Estimated HST (" +
+            Number((hstRate * 100).toFixed(4)) +
+            "%)"
+        );
+
+        display(
+            "delivery-fee-description",
+            "GTA delivery adds a " +
+            money(deliveryFeeCents) +
+            " delivery fee. Pickup does not include this fee."
+        );
+
+        if (isPickup && information.pickupEnabled !== true) {
+            throw new Error(
+                "Pickup is currently unavailable. Please return to Pickup / Delivery."
+            );
+        }
+
+        if (isDelivery && information.deliveryEnabled !== true) {
+            throw new Error(
+                "GTA Delivery is currently unavailable. Please select another order method."
+            );
+        }
+    }
+
+    function applyPaymentMethods(paymentMethods) {
+
+        onlineAvailable =
+            paymentMethods.onlineCardEnabled === true &&
+            paymentMethods.onlineCardAvailable === true;
+
+        pickupAvailable =
+            isPickup &&
+            paymentMethods.payAtPickupEnabled === true;
+
+        display(
+            "online-payment-description",
+            onlineAvailable
+                ? "Secure card payment through Stripe Test Mode."
+                : "Online card payment is currently unavailable."
+        );
+
+        display(
+            "pickup-payment-description",
+            pickupAvailable
+                ? "Pay when collecting your order."
+                : "Payment at pickup is currently unavailable."
+        );
+
+        if (onlineAvailable && pickupAvailable) {
+
+            display(
+                "payment-summary-note",
+                "You may pay online or when collecting your order."
+            );
+
+        } else if (onlineAvailable) {
+
+            display(
+                "payment-summary-note",
+                "Online card payment is available for this order."
+            );
+
+        } else if (pickupAvailable) {
+
+            display(
+                "payment-summary-note",
+                "Pay at Pickup is available for this order."
+            );
+
+        } else {
+
+            display(
+                "payment-summary-note",
+                "No payment methods are currently available for this order."
+            );
+        }
+    }
+
+    function updateTotals(product) {
+
+        const price = Number(product.price);
+
+        if (
+            product.price == null ||
+            !Number.isFinite(price) ||
+            price < 0
+        ) {
+            throw new Error(
+                "The selected product price is unavailable."
+            );
+        }
+
+        unitPriceCents = Math.round(price * 100);
+        subtotalCents = unitPriceCents * quantity;
+
+        deliveryCents =
+            isDelivery ? deliveryFeeCents : 0;
+
+        hstCents = Math.round(
+            (subtotalCents + deliveryCents) * hstRate
+        );
+
+        totalCents =
+            subtotalCents + deliveryCents + hstCents;
+
+        display("review-product-name", product.name);
+        display("review-summary-product-name", product.name);
+        display("review-unit-price", money(unitPriceCents));
+        display("review-product-total", money(subtotalCents));
+        display("review-subtotal", money(subtotalCents));
+        display("review-delivery-fee", money(deliveryCents));
+        display("review-hst", money(hstCents));
+        display("review-total", money(totalCents));
+
+        const originalPrice =
+            Number(product.originalPrice ?? price);
+
+        const originalPriceCents =
+            Number.isFinite(originalPrice)
+                ? Math.round(originalPrice * 100)
+                : unitPriceCents;
+
+        const savingsCents =
+            Math.max(
+                0,
+                originalPriceCents - unitPriceCents
+            ) * quantity;
+
+        promotionRow.hidden = savingsCents <= 0;
+
+        display(
+            "review-promotion-savings",
+            money(savingsCents)
+        );
+
+        storage.setItem(
+            "cookiegramProductName",
+            product.name
+        );
+
+        storage.setItem(
+            "cookiegramUnitPrice",
+            (unitPriceCents / 100).toFixed(2)
+        );
+
+        storage.setItem(
+            "cookiegramOriginalUnitPrice",
+            (originalPriceCents / 100).toFixed(2)
+        );
+
+        storage.setItem(
+            "cookiegramPromotionName",
+            product.promotionName || ""
+        );
+
+        storage.setItem(
+            "cookiegramProductTotal",
+            (subtotalCents / 100).toFixed(2)
+        );
+
+        storage.setItem(
+            "cookiegramDeliveryFee",
+            (deliveryCents / 100).toFixed(2)
+        );
+
+        storage.setItem(
+            "cookiegramHST",
+            (hstCents / 100).toFixed(2)
+        );
+
+        storage.setItem(
+            "cookiegramOrderTotal",
+            (totalCents / 100).toFixed(2)
+        );
+    }
+
+    async function verifySchedule() {
+
+        if (
+            (!isPickup && !isDelivery) ||
+            !/^\d{4}-\d{2}-\d{2}$/.test(requiredDate) ||
+            !/^\d{2}:\d{2}$/.test(requiredTime)
+        ) {
+            throw new Error(
+                "Please select a valid pickup or delivery date and time."
+            );
+        }
+
+        const parameters = new URLSearchParams({
+            date: requiredDate,
+            time: requiredTime,
+            orderMethod: method
+        });
+
+        const result = await getJson(
+            "/api/business/fulfilment-availability?" +
+            parameters.toString()
+        );
+
+        if (
+            result !== true &&
+            result.available !== true
+        ) {
+            throw new Error(
+                "Your selected date or time is no longer available. Please return to Pickup / Delivery and choose another time."
+            );
+        }
+
+        scheduleAvailable = true;
+    }
+
+    async function refreshOrder() {
+
+        if (loading) {
             return false;
         }
 
-        if (!icing || !message) {
+        loading = true;
+        productAvailable = false;
+        scheduleAvailable = false;
+
+        updatePaymentOptions();
+
+        try {
+
+            if (!productId || !validQuantity) {
+                throw new Error(
+                    "Your cart is incomplete. Please return to your cart."
+                );
+            }
+
+            const [
+                products,
+                businessInformation,
+                businessStatus,
+                paymentMethods
+            ] = await Promise.all([
+                getJson("/customer/api/products"),
+                getJson("/api/business/information"),
+                getJson("/api/business/status"),
+                getJson("/payment/methods")
+            ]);
+
+            if (businessStatus.acceptingOrders !== true) {
+                throw new Error(
+                    businessStatus.message ||
+                    "CookieGram is currently not accepting new orders."
+                );
+            }
+
+            applyBusinessInformation(businessInformation);
+            applyPaymentMethods(paymentMethods);
+
+            if (!Array.isArray(products)) {
+                throw new Error(
+                    "Product information is currently unavailable."
+                );
+            }
+
+            const product = products.find(item =>
+                String(item.id) === String(productId)
+            );
+
+            if (!product || product.available !== true) {
+                throw new Error(
+                    "Your selected product is currently unavailable. Please return to your cart."
+                );
+            }
+
+            selectedProduct = product;
+
+            updateTotals(product);
+
+            productAvailable = true;
+
+            await verifySchedule();
+
+            if (!onlineAvailable && !pickupAvailable) {
+                throw new Error(
+                    "No payment methods are currently available for your order."
+                );
+            }
+
+            return true;
+
+        } catch (error) {
+
+            productAvailable = false;
+            scheduleAvailable = false;
+
+            confirmation.checked = false;
+
+            showError(
+                error.message ||
+                "Unable to verify your order."
+            );
+
+            return false;
+
+        } finally {
+
+            loading = false;
+
+            updatePaymentOptions();
+        }
+    }
+
+    function validateOrder() {
+
+        if (
+            !selectedProduct ||
+            !productAvailable ||
+            !scheduleAvailable
+        ) {
+            showError(
+                "Your order is currently unavailable. Please review your order details."
+            );
+
+            return false;
+        }
+
+        if (!validQuantity) {
+
+            showError(
+                "Please select a valid cookie quantity between 1 and 12."
+            );
+
+            return false;
+        }
+
+        const allowedColors = [
+            "White",
+            "Red",
+            "Blue",
+            "Pink",
+            "Yellow",
+            "Green"
+        ];
+
+        if (
+            !allowedColors.includes(icing) ||
+            !message ||
+            message.length > 40
+        ) {
             showError(
                 "Please complete your cookie customization details."
             );
+
             return false;
         }
 
         if (!isPickup && !isDelivery) {
+
             showError(
                 "Please select Pickup or GTA Delivery."
             );
+
             return false;
         }
 
-        if (!requiredDate ||
+        if (
             !/^\d{4}-\d{2}-\d{2}$/.test(requiredDate) ||
-            Number.isNaN(Date.parse(requiredDate))) {
+            !/^\d{2}:\d{2}$/.test(requiredTime)
+        ) {
             showError(
-                "Please select a valid required order date."
+                "Please select a valid required date and time."
             );
+
             return false;
         }
 
-        if (!firstName || !lastName || !email || !phone) {
+        if (
+            !firstName ||
+            !lastName ||
+            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+            phone.replace(/\D/g, "").length !== 10
+        ) {
             showError(
-                "Please complete your customer information."
+                "Please complete your customer information with a valid email and phone number."
             );
+
             return false;
         }
 
         if (isDelivery) {
+
             const allowedCities = [
-                "Brampton",
-                "Mississauga",
-                "Toronto",
-                "Oakville"
+                "mississauga",
+                "toronto",
+                "oakville"
             ];
 
             if (
                 !street ||
                 !postal ||
-                !allowedCities.includes(city)
+                province.toLowerCase() !== "ontario" ||
+                !allowedCities.includes(city.toLowerCase())
             ) {
                 showError(
-                    "Please enter a complete delivery address " +
-                    "in Brampton, Mississauga, Toronto, or Oakville."
+                    "Please enter a complete delivery address in Mississauga, Toronto, or Oakville, Ontario."
                 );
+
+                return false;
+            }
+
+            if (
+                !/^[A-Za-z]\d[A-Za-z]\s?\d[A-Za-z]\d$/.test(postal)
+            ) {
+                showError(
+                    "Please enter a valid Canadian postal code."
+                );
+
                 return false;
             }
         }
-        
+
         if (isGift && !recipientName) {
+
             showError(
                 "Please enter the gift recipient's name."
             );
+
             return false;
         }
 
-        if (isGift && isDelivery && !recipientPhone) {
+        if (
+            isGift &&
+            isDelivery &&
+            recipientPhone.replace(/\D/g, "").length !== 10
+        ) {
             showError(
-                "Recipient phone number is required for gift delivery."
+                "Please enter a valid 10-digit recipient phone number."
             );
+
+            return false;
+        }
+
+        if (
+            isGift &&
+            (giftMessage.length > 250 ||
+             giftInstructions.length > 250)
+        ) {
+            showError(
+                "Gift messages and instructions must be 250 characters or fewer."
+            );
+
             return false;
         }
 
         return true;
     }
 
-    function setFormValue(id, value) {
-        document.getElementById(id).value = value;
+    function getCheckoutToken() {
+
+        let checkoutToken = read("cookiegramCheckoutToken");
+
+        if (!checkoutToken) {
+
+            if (
+                window.crypto &&
+                typeof window.crypto.randomUUID === "function"
+            ) {
+
+                checkoutToken = window.crypto.randomUUID();
+
+            } else {
+
+                throw new Error(
+                    "Unable to create a secure checkout token. Please refresh and try again."
+                );
+            }
+
+            storage.setItem(
+                "cookiegramCheckoutToken",
+                checkoutToken
+            );
+        }
+
+        return checkoutToken;
     }
 
-    form.addEventListener("submit", function (event) {
+    function setFormValue(id, value) {
+
+        element(id).value = value;
+    }
+
+    onlineRadio.addEventListener("change", function () {
+
+        confirmation.checked = false;
+
+        if (productAvailable && scheduleAvailable) {
+            clearError();
+        }
+
+        updatePaymentOptions();
+    });
+
+    pickupRadio.addEventListener("change", function () {
+
+        confirmation.checked = false;
+
+        if (productAvailable && scheduleAvailable) {
+            clearError();
+        }
+
+        updatePaymentOptions();
+    });
+
+    confirmation.addEventListener(
+        "change",
+        updatePaymentOptions
+    );
+
+    form.addEventListener("submit", async function (event) {
+
         event.preventDefault();
+
+        if (loading || submitting) {
+            return;
+        }
+
         clearError();
 
         if (!validateOrder()) {
@@ -763,28 +1330,122 @@ document.addEventListener("DOMContentLoaded", function () {
         const paymentMethod = selectedMethod();
 
         if (!paymentMethod) {
-            showError("Please select a payment method.");
-            return;
-        }
 
-        if (isDelivery && paymentMethod !== "ONLINE_CARD") {
             showError(
-                "GTA Delivery requires online card payment."
+                "Please select an available payment method."
             );
+
             return;
         }
 
         if (!confirmation.checked) {
+
             showError(
                 "Please confirm that your order details are correct."
             );
+
             confirmation.focus();
+
             return;
         }
 
-        sessionStorage.setItem(
+        const previousTotal = totalCents;
+        const previousUnitPrice = unitPriceCents;
+        const previousProductName = selectedProduct.name;
+        const previousDelivery = deliveryCents;
+        const previousHst = hstCents;
+
+        const available = await refreshOrder();
+
+        if (!available) {
+            return;
+        }
+
+        if (
+            previousTotal !== totalCents ||
+            previousUnitPrice !== unitPriceCents ||
+            previousProductName !== selectedProduct.name ||
+            previousDelivery !== deliveryCents ||
+            previousHst !== hstCents
+        ) {
+
+            confirmation.checked = false;
+
+            showError(
+                "Your order pricing has changed. Please review the updated total and confirm again."
+            );
+
+            updatePaymentOptions();
+
+            return;
+        }
+
+        if (
+            selectedMethod() !== paymentMethod ||
+            !confirmation.checked
+        ) {
+
+            confirmation.checked = false;
+
+            showError(
+                "Payment availability has changed. Please review and confirm your payment selection again."
+            );
+
+            updatePaymentOptions();
+
+            return;
+        }
+
+        if (!validateOrder()) {
+            return;
+        }
+
+        if (
+            paymentMethod === "ONLINE_CARD" &&
+            totalCents < 50
+        ) {
+
+            showError(
+                "Online payment must be at least CAD $0.50."
+            );
+
+            return;
+        }
+
+        if (
+            paymentMethod === "PAY_AT_PICKUP" &&
+            !isPickup
+        ) {
+
+            showError(
+                "GTA Delivery requires online card payment."
+            );
+
+            return;
+        }
+
+        try {
+
+            setFormValue(
+                "form-checkout-token",
+                getCheckoutToken()
+            );
+
+        } catch (error) {
+
+            showError(error.message);
+
+            return;
+        }
+
+        storage.setItem(
             "cookiegramPaymentMethod",
             paymentMethod
+        );
+
+        setFormValue(
+            "form-product-name",
+            selectedProduct.name
         );
 
         setFormValue("form-icing", icing);
@@ -792,68 +1453,42 @@ document.addEventListener("DOMContentLoaded", function () {
         setFormValue("form-quantity", String(quantity));
         setFormValue("form-method", method);
         setFormValue("form-date", requiredDate);
+        setFormValue("form-time", requiredTime);
+
         setFormValue("form-first-name", firstName);
         setFormValue("form-last-name", lastName);
         setFormValue("form-email", email);
         setFormValue("form-phone", phone);
-        setFormValue("form-time", requiredTime);
 
-        let checkoutToken =
-            read("cookiegramCheckoutToken");
+        const normalizedCity =
+            city.charAt(0).toUpperCase() +
+            city.slice(1).toLowerCase();
 
-        if (!checkoutToken) {
-
-            if (window.crypto &&
-                typeof window.crypto.randomUUID === "function") {
-
-                checkoutToken =
-                    window.crypto.randomUUID();
-
-            } else {
-
-                checkoutToken =
-                    Date.now() + "-" +
-                    Math.random().toString(36).substring(2);
-            }
-
-            sessionStorage.setItem(
-                "cookiegramCheckoutToken",
-                checkoutToken
-            );
-        }
-
-        setFormValue(
-            "form-checkout-token",
-            checkoutToken
-        );
-
-        // Delivery information
         setFormValue(
             "form-delivery-street",
-            street
+            isDelivery ? street : ""
         );
 
         setFormValue(
             "form-delivery-unit",
-            unit
+            isDelivery ? unit : ""
         );
 
         setFormValue(
             "form-delivery-city",
-            city
+            isDelivery ? normalizedCity : ""
         );
 
         setFormValue(
             "form-delivery-province",
-            province
+            isDelivery ? "Ontario" : ""
         );
 
         setFormValue(
             "form-delivery-postal",
-            postal
+            isDelivery ? postal.toUpperCase() : ""
         );
 
-        // Gift information
         setFormValue(
             "form-gift-order",
             String(isGift)
@@ -861,41 +1496,112 @@ document.addEventListener("DOMContentLoaded", function () {
 
         setFormValue(
             "form-recipient-name",
-            recipientName
+            isGift ? recipientName : ""
         );
 
         setFormValue(
             "form-recipient-phone",
-            recipientPhone
+            isGift ? recipientPhone : ""
         );
 
         setFormValue(
             "form-gift-message",
-            giftMessage
+            isGift ? giftMessage : ""
         );
 
         setFormValue(
             "form-gift-instructions",
-            giftInstructions
+            isGift ? giftInstructions : ""
         );
 
-        completeButton.disabled = true;
-        buttonLabel.textContent = "PLACING YOUR ORDER...";
+        submitting = true;
+
+        updatePaymentOptions();
+
+        onlineRadio.disabled =
+            paymentMethod !== "ONLINE_CARD";
+
+        pickupRadio.disabled =
+            paymentMethod !== "PAY_AT_PICKUP";
 
         HTMLFormElement.prototype.submit.call(form);
     });
 
-    document.getElementById("review-bottom-next")
+    element("review-bottom-next")
         .addEventListener("click", function (event) {
+
             event.preventDefault();
 
-            document.getElementById(
-                "payment-section"
-            ).scrollIntoView({
+            element("payment-section").scrollIntoView({
                 behavior: "smooth",
                 block: "start"
             });
         });
+
+    async function initialize() {
+
+        displayOrderDetails();
+
+        updatePaymentOptions();
+
+        const available = await refreshOrder();
+
+        if (!available) {
+            return;
+        }
+
+        const savedPayment = read("cookiegramPaymentMethod");
+
+        if (
+            savedPayment === "ONLINE_CARD" &&
+            onlineAvailable
+        ) {
+
+            onlineRadio.checked = true;
+
+        } else if (
+            savedPayment === "PAY_AT_PICKUP" &&
+            pickupAvailable
+        ) {
+
+            pickupRadio.checked = true;
+        }
+
+        updatePaymentOptions();
+
+        const queryParams =
+            new URLSearchParams(window.location.search);
+
+        if (
+            queryParams.get("validationError") === "true"
+        ) {
+
+            showError(
+                "Some order information is invalid. Please review your order details and try again."
+            );
+        }
+
+        if (
+            queryParams.get("paymentError") === "true"
+        ) {
+
+            showError(
+                "Online payment could not be completed. Please verify your existing payment status before retrying."
+            );
+        }
+
+        if (
+            queryParams.get("paymentCancelled") === "true"
+        ) {
+
+            showError(
+                "Payment was cancelled. Please verify your existing order status before starting another checkout."
+            );
+        }
+    }
+
+    initialize();
+
 });
 </script>
 

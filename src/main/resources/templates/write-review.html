@@ -1,17 +1,23 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
     <title>Write a Review | CookieGram</title>
+
     <link rel="stylesheet" href="/css/customer.css">
     <link rel="stylesheet" href="/css/customer-support.css">
 </head>
+
 <body class="customer-page support-page">
 
 <header class="site-header">
     <div class="header-inner">
         <a class="cookiegram-logo" href="/">CookieGram</a>
+
         <nav class="main-navigation">
             <a href="/">HOME</a>
             <a href="/products">SHOP</a>
@@ -22,9 +28,16 @@
 </header>
 
 <section class="support-hero">
+
     <p class="support-label">WE VALUE YOUR FEEDBACK</p>
+
     <h1>Tell us about your <span>sweet moment.</span></h1>
-    <p>Share your experience and help us make every CookieGram even better.</p>
+
+    <p>
+        Share your experience and help us make every CookieGram
+        even better.
+    </p>
+
 </section>
 
 <main class="support-container">
@@ -38,88 +51,209 @@
             <form id="reviewForm">
 
                 <div class="support-field">
+
                     <label for="orderNumber">Order Number *</label>
-                    <input id="orderNumber" required
+
+                    <input id="orderNumber"
+                           maxlength="100"
+                           required
                            placeholder="Enter your order number">
+
                 </div>
 
                 <div class="support-field">
+
                     <label for="email">Order Email Address *</label>
-                    <input type="email" id="email" required
+
+                    <input type="email"
+                           id="email"
+                           maxlength="254"
+                           required
                            autocomplete="email">
-                    <small>Your email will not appear in your public review.</small>
+
+                    <small>
+                        Your email will not appear in your public review.
+                    </small>
+
                 </div>
 
                 <div class="support-field">
-                    <label for="displayName">Public Display Name *</label>
-                    <input id="displayName" maxlength="50"
-                           placeholder="Name shown with your review" required>
+
+                    <label for="displayName">
+                        Public Display Name *
+                    </label>
+
+                    <input id="displayName"
+                           maxlength="50"
+                           placeholder="Name shown with your review"
+                           required>
+
                 </div>
 
                 <fieldset class="support-rating">
+
                     <legend>How was your CookieGram? *</legend>
 
-                    <label><input type="radio" name="rating" value="1" required> 1 ★</label>
-                    <label><input type="radio" name="rating" value="2"> 2 ★</label>
-                    <label><input type="radio" name="rating" value="3"> 3 ★</label>
-                    <label><input type="radio" name="rating" value="4"> 4 ★</label>
-                    <label><input type="radio" name="rating" value="5"> 5 ★</label>
+                    <label>
+                        <input type="radio" name="rating"
+                               value="1" required> 1 ★
+                    </label>
+
+                    <label>
+                        <input type="radio" name="rating"
+                               value="2"> 2 ★
+                    </label>
+
+                    <label>
+                        <input type="radio" name="rating"
+                               value="3"> 3 ★
+                    </label>
+
+                    <label>
+                        <input type="radio" name="rating"
+                               value="4"> 4 ★
+                    </label>
+
+                    <label>
+                        <input type="radio" name="rating"
+                               value="5"> 5 ★
+                    </label>
+
                 </fieldset>
 
                 <div class="support-field">
+
                     <label for="feedback">Your Review *</label>
-                    <textarea id="feedback" maxlength="2000"
+
+                    <textarea id="feedback"
+                              maxlength="2000"
                               placeholder="Tell us what you loved or how we can improve..."
                               required></textarea>
-                    <small id="characterCount">0 / 2000 characters</small>
+
+                    <small id="characterCount">
+                        0 / 2000 characters
+                    </small>
+
                 </div>
 
                 <div class="support-field">
-                    <label for="photos">Add Photos (Optional)</label>
-                    <input type="file" id="photos"
+
+                    <label for="photos">
+                        Add Photos (Optional)
+                    </label>
+
+                    <input type="file"
+                           id="photos"
                            accept="image/jpeg,image/png,image/webp"
-                           multiple>
-                    <small>Up to 3 photos, maximum 5 MB each.</small>
+                           multiple
+                           disabled>
+
+                    <small>
+                        Photo uploads are currently unavailable.
+                    </small>
+
                 </div>
 
-                <div id="photoPreview" class="support-grid"></div>
-
-                <div id="formNotice" class="support-notice"
-                     role="alert" hidden></div>
+                <div id="formNotice"
+                     class="support-notice"
+                     role="alert"
+                     hidden></div>
 
                 <div class="support-actions">
-                    <button type="submit" class="support-button">
+
+                    <button type="submit"
+                            class="support-button">
                         PREVIEW REVIEW →
                     </button>
-                    <a class="support-secondary" href="/reviews">CANCEL</a>
+
+                    <a class="support-secondary"
+                       href="/reviews">
+                        CANCEL
+                    </a>
+
                 </div>
 
             </form>
 
         </section>
 
-        <section class="support-panel" id="reviewPreview" hidden>
+        <section class="support-panel"
+                 id="reviewPreview"
+                 hidden>
 
             <h2>Review Preview</h2>
 
-            <p class="support-stars" id="previewRating"></p>
-            <h3 id="previewName"></h3>
-            <p id="previewFeedback" style="white-space:pre-wrap"></p>
+            <p class="support-stars"
+               id="previewRating"></p>
 
-            <div id="previewPhotos" class="support-grid"></div>
+            <h3 id="previewName"></h3>
+
+            <p id="previewFeedback"
+               style="white-space:pre-wrap"></p>
 
             <div class="support-notice">
-                Your order must be verified before your review can be submitted.
+
+                Your order must be verified before your review
+                can be submitted.
+
                 Only eligible completed purchases can be reviewed.
+
             </div>
 
+            <div id="submitNotice"
+                 class="support-notice"
+                 role="alert"
+                 hidden></div>
+
             <div class="support-actions">
-                <button class="support-secondary" id="editReview">
+
+                <button type="button"
+                        class="support-secondary"
+                        id="editReview">
+
                     ← EDIT REVIEW
+
                 </button>
-                <button class="support-button" id="submitReview" disabled>
+
+                <button type="button"
+                        class="support-button"
+                        id="submitReview">
+
                     SUBMIT REVIEW
+
                 </button>
+
+            </div>
+
+        </section>
+
+        <section class="support-panel"
+                 id="reviewSuccess"
+                 hidden>
+
+            <h2>Thank You for Your Review!</h2>
+
+            <p>
+                Your review has been successfully submitted.
+                We appreciate your feedback.
+            </p>
+
+            <div class="support-actions">
+
+                <a class="support-button"
+                   href="/reviews">
+
+                    VIEW CUSTOMER REVIEWS →
+
+                </a>
+
+                <a class="support-secondary"
+                   href="/products">
+
+                    CONTINUE SHOPPING
+
+                </a>
+
             </div>
 
         </section>
@@ -129,107 +263,348 @@
 </main>
 
 <footer class="customer-footer">
+
     <div>
+
         <strong>CookieGram</strong>
-        <span>Personalized cookies for special moments.</span>
+
+        <span>
+            Personalized cookies for special moments.
+        </span>
+
     </div>
+
     <p>Your feedback makes us better.</p>
+
 </footer>
 
 <script>
+
     const el = id => document.getElementById(id);
-    let photoUrls = [];
 
     const params = new URLSearchParams(location.search);
-    el("orderNumber").value = params.get("orderNumber") || "";
 
-    if (params.has("reviewId")) {
-        el("reviewEditor").querySelector("h2").textContent =
-            "Edit Your Review";
+    const csrfToken = document
+        .querySelector('meta[name="_csrf"]')
+        .content;
+
+    const csrfHeader = document
+        .querySelector('meta[name="_csrf_header"]')
+        .content;
+
+    const reviewId = params.get("reviewId");
+
+    let reviewData = null;
+
+    el("orderNumber").value =
+        params.get("orderNumber") || "";
+
+    function showNotice(id, message) {
+
+        el(id).textContent = message;
+
+        el(id).hidden = !message;
+
     }
 
-    function showNotice(message) {
-        el("formNotice").textContent = message;
-        el("formNotice").hidden = !message;
-    }
+    async function loadExistingReview() {
 
-    function renderPhotos(container) {
-        container.replaceChildren();
-
-        photoUrls.forEach(url => {
-            const image = document.createElement("img");
-            image.src = url;
-            image.alt = "Selected review photo";
-            image.className = "support-product-image";
-            container.appendChild(image);
-        });
-    }
-
-    el("feedback").addEventListener("input", () => {
-        el("characterCount").textContent =
-            el("feedback").value.length + " / 2000 characters";
-    });
-
-    el("photos").addEventListener("change", () => {
-        photoUrls.forEach(url => URL.revokeObjectURL(url));
-        photoUrls = [];
-
-        const files = [...el("photos").files];
-
-        const valid = files.length <= 3 &&
-            files.every(file =>
-                ["image/jpeg", "image/png", "image/webp"].includes(file.type)
-                && file.size <= 5 * 1024 * 1024
-            );
-
-        if (!valid) {
-            el("photos").value = "";
-            showNotice("Please select up to 3 supported photos under 5 MB each.");
-        } else {
-            photoUrls = files.map(file => URL.createObjectURL(file));
-            showNotice("");
-        }
-
-        renderPhotos(el("photoPreview"));
-    });
-
-    el("reviewForm").addEventListener("submit", event => {
-        event.preventDefault();
-
-        const rating =
-            document.querySelector('input[name="rating"]:checked');
-
-        if (!rating || !el("feedback").value.trim() ||
-            !el("displayName").value.trim() ||
-            !el("orderNumber").value.trim()) {
-
-            showNotice("Please complete all required fields.");
+        if (!reviewId) {
             return;
         }
 
-        el("previewRating").textContent =
-            "★".repeat(Number(rating.value)) +
-            "☆".repeat(5 - Number(rating.value));
+        try {
 
-        el("previewName").textContent =
-            el("displayName").value.trim();
+            const response = await fetch(
+                "/customer/api/reviews",
+                {
+                    credentials: "same-origin"
+                }
+            );
 
-        el("previewFeedback").textContent =
-            el("feedback").value.trim();
+            if (!response.ok || response.redirected) {
 
-        renderPhotos(el("previewPhotos"));
+                throw new Error(
+                    "Please sign in to edit your review."
+                );
 
-        el("reviewEditor").hidden = true;
-        el("reviewPreview").hidden = false;
-        el("reviewPreview").scrollIntoView({behavior: "smooth"});
-    });
+            }
 
-    el("editReview").addEventListener("click", () => {
-        el("reviewPreview").hidden = true;
-        el("reviewEditor").hidden = false;
-        el("reviewEditor").scrollIntoView({behavior: "smooth"});
-    });
+            const list = await response.json();
+
+            const review = list.find(
+                item => String(item.id) === reviewId
+            );
+
+            if (!review) {
+
+                throw new Error(
+                    "Review unavailable."
+                );
+
+            }
+
+            el("reviewEditor")
+                .querySelector("h2")
+                .textContent = "Edit Your Review";
+
+            el("orderNumber").required = false;
+
+            el("email").required = false;
+
+            el("orderNumber")
+                .closest(".support-field")
+                .hidden = true;
+
+            el("email")
+                .closest(".support-field")
+                .hidden = true;
+
+            el("displayName").value =
+                review.displayName || "";
+
+            el("feedback").value =
+                review.comments || "";
+
+            const rating = document.querySelector(
+                'input[name="rating"][value="' +
+                Number(review.rating) +
+                '"]'
+            );
+
+            if (rating) {
+                rating.checked = true;
+            }
+
+            updateCharacterCount();
+
+        } catch (error) {
+
+            showNotice(
+                "formNotice",
+                error.message
+            );
+
+            el("reviewForm")
+                .querySelector('button[type="submit"]')
+                .disabled = true;
+
+        }
+
+    }
+
+    function updateCharacterCount() {
+
+        el("characterCount").textContent =
+            el("feedback").value.length +
+            " / 2000 characters";
+
+    }
+
+    el("feedback").addEventListener(
+        "input",
+        updateCharacterCount
+    );
+
+    el("reviewForm").addEventListener(
+        "submit",
+        event => {
+
+            event.preventDefault();
+
+            const rating = document.querySelector(
+                'input[name="rating"]:checked'
+            );
+
+            if (!rating ||
+                !el("feedback").value.trim() ||
+                !el("displayName").value.trim() ||
+                (!reviewId &&
+                    (!el("orderNumber").value.trim() ||
+                     !el("email").value.trim()))) {
+
+                showNotice(
+                    "formNotice",
+                    "Please complete all required fields."
+                );
+
+                return;
+
+            }
+
+            reviewData = {
+
+                orderNumber:
+                    el("orderNumber").value.trim(),
+
+                email:
+                    el("email").value.trim(),
+
+                displayName:
+                    el("displayName").value.trim(),
+
+                rating:
+                    Number(rating.value),
+
+                comments:
+                    el("feedback").value.trim()
+
+            };
+
+            el("previewRating").textContent =
+                "★".repeat(reviewData.rating) +
+                "☆".repeat(5 - reviewData.rating);
+
+            el("previewName").textContent =
+                reviewData.displayName;
+
+            el("previewFeedback").textContent =
+                reviewData.comments;
+
+            showNotice("formNotice", "");
+
+            showNotice("submitNotice", "");
+
+            el("reviewEditor").hidden = true;
+
+            el("reviewPreview").hidden = false;
+
+            el("reviewPreview").scrollIntoView({
+                behavior: "smooth"
+            });
+
+        }
+    );
+
+    el("editReview").addEventListener(
+        "click",
+        () => {
+
+            el("reviewPreview").hidden = true;
+
+            el("reviewEditor").hidden = false;
+
+            el("reviewEditor").scrollIntoView({
+                behavior: "smooth"
+            });
+
+        }
+    );
+
+    el("submitReview").addEventListener(
+        "click",
+        async () => {
+
+            if (!reviewData) {
+                return;
+            }
+
+            const button = el("submitReview");
+
+            button.disabled = true;
+
+            el("editReview").disabled = true;
+
+            button.textContent = "SUBMITTING...";
+
+            showNotice("submitNotice", "");
+
+            try {
+
+                const endpoint = reviewId
+                    ? "/customer/api/reviews/" +
+                        encodeURIComponent(reviewId)
+                    : "/api/reviews";
+
+                const payload = reviewId
+                    ? {
+                        rating: reviewData.rating,
+                        comments: reviewData.comments,
+                        displayName: reviewData.displayName
+                    }
+                    : reviewData;
+
+                const response = await fetch(
+                    endpoint,
+                    {
+                        method: reviewId ? "PUT" : "POST",
+
+                        credentials: "same-origin",
+
+                        headers: {
+                            "Content-Type": "application/json",
+                            [csrfHeader]: csrfToken
+                        },
+
+                        body: JSON.stringify(payload)
+                    }
+                );
+
+                if (response.redirected) {
+
+                    throw new Error(
+                        "Please sign in to continue."
+                    );
+
+                }
+
+                const data = await response.json()
+                    .catch(() => ({}));
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        data.message ||
+                        "Unable to submit your review. Please try again."
+                    );
+
+                }
+
+                el("reviewPreview").hidden = true;
+
+                el("reviewSuccess").hidden = false;
+
+                if (reviewId) {
+
+                    el("reviewSuccess")
+                        .querySelector("h2")
+                        .textContent = "Review Updated!";
+
+                    el("reviewSuccess")
+                        .querySelector("p")
+                        .textContent =
+                            "Your review has been successfully updated.";
+
+                }
+
+                el("reviewSuccess").scrollIntoView({
+                    behavior: "smooth"
+                });
+
+            } catch (error) {
+
+                showNotice(
+                    "submitNotice",
+                    error.message
+                );
+
+            } finally {
+
+                button.disabled = false;
+
+                el("editReview").disabled = false;
+
+                button.textContent = "SUBMIT REVIEW";
+
+            }
+
+        }
+    );
+
+    loadExistingReview();
+
 </script>
 
 </body>
+
 </html>

@@ -3,19 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
     <title>Delivery Order Details | CookieGram</title>
     <link rel="stylesheet" th:href="@{/css/staff-dashboard.css}">
 </head>
 <body>
 
 <header class="baker-header">
-
     <a class="logo" th:href="@{/delivery}">CookieGram</a>
-
     <span>DELIVERY STAFF PORTAL</span>
-
     <div class="header-actions">
-
         <details class="staff-menu">
             <summary>☰ MENU</summary>
             <nav>
@@ -25,34 +23,26 @@
                 <a th:href="@{/delivery/inquiries}">Assigned Inquiries</a>
             </nav>
         </details>
-
         <form th:action="@{/logout}" method="post">
             <button type="submit">LOGOUT</button>
         </form>
-
     </div>
-
 </header>
 
 <section class="hero">
-
     <p>COOKIEGRAM DELIVERY TEAM</p>
-
     <h1>Delivery<br><span>Details.</span></h1>
-
     <p class="hero-text">
         Review delivery instructions, recipient information and scheduled
         delivery details before updating the order status.
     </p>
-
 </section>
 
 <main class="orders">
 
-    <div class="actions" style="margin:0 0 30px">
-        <a class="secondary-button" href="/delivery#assigned-orders">
-            ← BACK TO DELIVERIES
-        </a>
+    <div class="actions">
+        <a class="secondary-button" href="/delivery#assigned-orders">← BACK TO DELIVERIES</a>
+        <button class="secondary-button" onclick="loadOrder()">REFRESH</button>
     </div>
 
     <div class="section-heading">
@@ -63,159 +53,125 @@
     </div>
 
     <div class="summary-grid">
-
         <div class="summary-card">
             <span>ORDER NUMBER</span>
             <strong id="orderNumber">—</strong>
         </div>
-
         <div class="summary-card">
             <span>PREPARATION STATUS</span>
             <strong id="preparationStatus">—</strong>
         </div>
-
         <div class="summary-card">
             <span>DELIVERY STATUS</span>
             <strong id="deliveryStatus">—</strong>
         </div>
-
         <div class="summary-card">
             <span>SCHEDULED DELIVERY</span>
             <strong id="scheduledDelivery">—</strong>
         </div>
-
     </div>
 
     <section class="panel">
-
         <h2>Recipient Information</h2>
 
         <div class="details-grid">
-
             <div class="detail-item">
                 <span>RECIPIENT NAME</span>
                 <strong id="recipientName">—</strong>
             </div>
-
             <div class="detail-item">
                 <span>CONTACT NUMBER</span>
                 <strong id="recipientPhone">—</strong>
             </div>
-
             <div class="detail-item">
                 <span>DELIVERY ADDRESS</span>
                 <strong id="deliveryAddress">—</strong>
             </div>
-
             <div class="detail-item">
                 <span>APARTMENT / UNIT NUMBER</span>
                 <strong id="unitNumber">—</strong>
             </div>
-
             <div class="detail-item">
                 <span>CITY</span>
                 <strong id="deliveryCity">—</strong>
             </div>
-
+            <div class="detail-item">
+                <span>PROVINCE</span>
+                <strong id="deliveryProvince">—</strong>
+            </div>
             <div class="detail-item">
                 <span>POSTAL CODE</span>
                 <strong id="postalCode">—</strong>
             </div>
-
             <div class="detail-item">
                 <span>DELIVERY DATE</span>
                 <strong id="deliveryDate">—</strong>
             </div>
-
             <div class="detail-item">
                 <span>DELIVERY TIME</span>
                 <strong id="deliveryTime">—</strong>
             </div>
-
         </div>
 
         <div class="actions">
-            <button class="primary-button"
-                    id="openMap"
-                    type="button"
-                    disabled>
+            <button class="primary-button" id="openMap" type="button" disabled>
                 OPEN DELIVERY LOCATION ↗
             </button>
         </div>
-
     </section>
 
     <section class="panel">
-
         <h2>Order Information</h2>
 
         <div class="details-grid">
-
             <div class="detail-item">
                 <span>PRODUCT</span>
                 <strong id="productName">—</strong>
             </div>
-
             <div class="detail-item">
                 <span>QUANTITY</span>
                 <strong id="quantity">—</strong>
             </div>
-
             <div class="detail-item">
                 <span>ORDER TYPE</span>
                 <strong id="orderType">—</strong>
             </div>
-
             <div class="detail-item">
                 <span>GIFT ORDER</span>
                 <strong id="giftOrder">—</strong>
             </div>
-
             <div class="detail-item">
                 <span>GIFT RECIPIENT</span>
                 <strong id="giftRecipient">—</strong>
             </div>
-
             <div class="detail-item">
                 <span>PREPARATION STATUS</span>
                 <strong id="orderPreparationStatus">—</strong>
             </div>
-
         </div>
-
     </section>
 
     <section class="panel">
-
         <h2>Special Delivery Instructions</h2>
-
         <div class="detail-item">
             <span>CUSTOMER INSTRUCTIONS</span>
             <strong id="deliveryInstructions">—</strong>
         </div>
-
     </section>
 
     <section class="panel">
-
         <h2>Update Delivery Status</h2>
 
         <div class="notice" id="deliveryNotice" role="status">
-            Delivery information must be available and verified
-            before updating the delivery status.
+            Loading delivery information...
         </div>
 
         <div class="details-grid">
-
             <div class="detail-item">
                 <span>START DELIVERY</span>
                 <p>Confirm that the order is ready and has been collected for delivery.</p>
-
-                <button class="primary-button"
-                        id="startDelivery"
-                        type="button"
-                        onclick="openConfirmation('Out for Delivery')"
-                        disabled>
+                <button class="primary-button" id="startDelivery"
+                        onclick="openConfirmation('Out for Delivery')" disabled>
                     OUT FOR DELIVERY
                 </button>
             </div>
@@ -223,12 +179,8 @@
             <div class="detail-item">
                 <span>COMPLETE DELIVERY</span>
                 <p>Confirm that the order has been successfully delivered to the recipient.</p>
-
-                <button class="primary-button"
-                        id="completeDelivery"
-                        type="button"
-                        onclick="openConfirmation('Delivered')"
-                        disabled>
+                <button class="primary-button" id="completeDelivery"
+                        onclick="openConfirmation('Delivered')" disabled>
                     MARK AS DELIVERED
                 </button>
             </div>
@@ -236,26 +188,31 @@
             <div class="detail-item">
                 <span>DELIVERY ISSUE</span>
                 <p>Report an unsuccessful delivery and provide the reason.</p>
-
-                <button class="secondary-button"
-                        id="reportIssue"
-                        type="button"
-                        onclick="openIssueDialog()"
-                        disabled>
+                <button class="secondary-button" id="reportIssue"
+                        onclick="openIssueDialog()" disabled>
                     REPORT UNSUCCESSFUL DELIVERY
                 </button>
             </div>
-
         </div>
+    </section>
 
+    <section class="panel" id="issueDetails" hidden>
+        <h2>Previous Delivery Issue</h2>
+        <div class="details-grid">
+            <div class="detail-item">
+                <span>REASON</span>
+                <strong id="previousReason">—</strong>
+            </div>
+            <div class="detail-item">
+                <span>NOTES</span>
+                <strong id="previousNotes">—</strong>
+            </div>
+        </div>
     </section>
 
     <section class="panel">
-
         <h2>Delivery Status History</h2>
-
         <div class="table-wrapper">
-
             <table>
                 <thead>
                     <tr>
@@ -264,31 +221,14 @@
                         <th>NOTES</th>
                     </tr>
                 </thead>
-
-                <tbody id="historyTable">
-                    <tr>
-                        <td colspan="3" class="empty-state">
-                            Delivery history is currently unavailable.
-                        </td>
-                    </tr>
-                </tbody>
-
+                <tbody id="historyTable"></tbody>
             </table>
-
         </div>
-
     </section>
 
     <div class="actions">
-
-        <a class="secondary-button" href="/delivery#assigned-orders">
-            ← BACK TO ASSIGNED DELIVERIES
-        </a>
-
-        <a class="primary-button" th:href="@{/delivery/inquiries}">
-            VIEW ASSIGNED INQUIRIES →
-        </a>
-
+        <a class="secondary-button" href="/delivery#assigned-orders">← BACK TO ASSIGNED DELIVERIES</a>
+        <a class="primary-button" th:href="@{/delivery/inquiries}">VIEW ASSIGNED INQUIRIES →</a>
     </div>
 
 </main>
@@ -302,28 +242,14 @@
     </p>
 
     <h2 id="confirmationTitle">Confirm Status Update</h2>
-
     <p id="confirmationMessage"></p>
-
     <div class="notice" id="confirmationNotice" role="status" hidden></div>
 
     <div class="actions">
-
-        <button class="secondary-button"
-                type="button"
-                onclick="closeConfirmation()">
-            CANCEL
-        </button>
-
-        <button class="primary-button"
-                id="confirmStatus"
-                type="button"
-                onclick="confirmStatusUpdate()">
-            CONFIRM UPDATE
-        </button>
-
+        <button class="secondary-button" type="button" onclick="closeConfirmation()">CANCEL</button>
+        <button class="primary-button" id="confirmStatus" type="button"
+                onclick="confirmStatusUpdate()">CONFIRM UPDATE</button>
     </div>
-
 </dialog>
 
 <dialog id="issueDialog"
@@ -335,15 +261,11 @@
     </p>
 
     <h2 id="issueTitle">Report Unsuccessful Delivery</h2>
-
     <p>Select the reason and provide additional information about the delivery issue.</p>
 
     <form id="issueForm">
-
-        <div class="field" style="margin-bottom:20px">
-
+        <div class="field">
             <label for="issueReason">REASON *</label>
-
             <select id="issueReason" required>
                 <option value="">Select a reason</option>
                 <option>Recipient unavailable</option>
@@ -354,133 +276,260 @@
                 <option>Delivery safety concern</option>
                 <option>Other</option>
             </select>
-
         </div>
 
         <div class="field">
-
             <label for="issueNotes">ADDITIONAL NOTES *</label>
-
-            <textarea id="issueNotes"
-                      maxlength="1000"
-                      placeholder="Describe the delivery issue..."
-                      required></textarea>
-
+            <textarea id="issueNotes" rows="5" maxlength="1000" required></textarea>
         </div>
 
         <div class="notice" id="issueNotice" role="status" hidden></div>
 
         <div class="actions">
-
-            <button class="secondary-button"
-                    type="button"
-                    onclick="closeIssueDialog()">
-                CANCEL
-            </button>
-
-            <button class="primary-button" type="submit">
-                SUBMIT REPORT
-            </button>
-
+            <button class="secondary-button" type="button" onclick="closeIssueDialog()">CANCEL</button>
+            <button class="primary-button" id="submitIssue" type="submit">SUBMIT REPORT</button>
         </div>
-
     </form>
-
 </dialog>
 
 <footer>
-
     <strong>CookieGram</strong>
-
     <span>DELIVERY STAFF MANAGEMENT</span>
-
 </footer>
 
 <script>
+    const $ = id => document.getElementById(id);
+    const lower = value => String(value ?? "").toLowerCase();
+    const text = value => value == null || value === "" ? "—" : String(value);
+    const orderId = new URLSearchParams(window.location.search).get("id");
 
-    let selectedStatus = "";
+    let order = null;
+    let pendingStatus = null;
+    let saving = false;
 
-    const confirmationDialog =
-        document.getElementById("confirmationDialog");
+    async function api(url,options = {}) {
+        const headers = {"Accept":"application/json"};
 
-    const issueDialog =
-        document.getElementById("issueDialog");
+        if (options.method === "PATCH") {
+            headers["Content-Type"] = "application/json";
+            headers[document.querySelector('meta[name="_csrf_header"]').content] =
+                document.querySelector('meta[name="_csrf"]').content;
+        }
+
+        const response = await fetch(url,{...options,headers,cache:"no-store"});
+        const data = await response.json().catch(() => null);
+
+        if (!response.ok) {
+            throw new Error(data?.message || "Unable to complete the request.");
+        }
+
+        return data;
+    }
+
+    function updateButtons() {
+        const status = lower(order?.deliveryStatus);
+
+        $("startDelivery").disabled =
+            saving || !order || !["ready","unsuccessful"].includes(status);
+
+        $("completeDelivery").disabled =
+            saving || !order || status !== "out for delivery";
+
+        $("reportIssue").disabled =
+            saving || !order || status !== "out for delivery";
+
+        $("openMap").disabled = !order?.deliveryAddress;
+    }
+
+    function renderHistory(history) {
+        $("historyTable").replaceChildren();
+
+        history.forEach(entry => {
+            const row = $("historyTable").insertRow();
+
+            [
+                entry.changedAt,
+                entry.newStatus,
+                entry.reason || entry.notes
+            ].forEach(value => row.insertCell().textContent = text(value));
+        });
+
+        if (!history.length) {
+            const cell = $("historyTable").insertRow().insertCell();
+            cell.colSpan = 3;
+            cell.className = "empty-state";
+            cell.textContent = "No delivery history available.";
+        }
+    }
+
+    async function loadOrder() {
+        if (saving) return;
+
+        if (!orderId || !/^\d+$/.test(orderId)) {
+            $("deliveryNotice").textContent = "Invalid order identifier.";
+            return;
+        }
+
+        try {
+            const data = await api(`/delivery/api/orders/${orderId}`);
+            order = data.order || data;
+
+            [
+                "orderNumber","preparationStatus","deliveryStatus",
+                "recipientName","recipientPhone","deliveryAddress",
+                "unitNumber","deliveryCity","deliveryProvince","postalCode",
+                "deliveryDate","deliveryTime","productName","quantity",
+                "orderType","giftRecipient","deliveryInstructions"
+            ].forEach(id => $(id).textContent = text(order[id]));
+
+            $("giftOrder").textContent = order.giftOrder ? "Yes" : "No";
+
+            $("scheduledDelivery").textContent =
+                `${text(order.deliveryDate)} ${text(order.deliveryTime)}`;
+
+            $("orderPreparationStatus").textContent = text(order.preparationStatus);
+
+            $("issueDetails").hidden = !order.deliveryIssueReason;
+            $("previousReason").textContent = text(order.deliveryIssueReason);
+            $("previousNotes").textContent = text(order.deliveryIssueNotes);
+
+            renderHistory(data.statusHistory || order.statusHistory || []);
+
+            const status = lower(order.deliveryStatus);
+
+            if (status === "ready") {
+                $("deliveryNotice").textContent = "Order is ready. Collect it before starting delivery.";
+            } else if (status === "out for delivery") {
+                $("deliveryNotice").textContent = "Delivery is in progress.";
+            } else if (status === "unsuccessful") {
+                $("deliveryNotice").textContent = "Previous delivery was unsuccessful. A new attempt may be started.";
+            } else if (status === "delivered") {
+                $("deliveryNotice").textContent = "Delivery completed successfully.";
+            } else if (status === "cancelled") {
+                $("deliveryNotice").textContent = "This order has been cancelled.";
+            } else {
+                $("deliveryNotice").textContent = "Wait until the baker marks the order ready.";
+            }
+
+            updateButtons();
+
+        } catch (error) {
+            order = null;
+            updateButtons();
+            $("deliveryNotice").textContent = error.message;
+
+            document.querySelectorAll("main .detail-item strong, main .summary-card strong")
+                .forEach(element => element.textContent = "—");
+
+            $("issueDetails").hidden = true;
+            renderHistory([]);
+        }
+    }
+
+    $("openMap").addEventListener("click",() => {
+        if (!order?.deliveryAddress) return;
+
+        const address = [
+            order.deliveryAddress,
+            order.deliveryCity,
+            order.deliveryProvince,
+            order.postalCode,
+            "Canada"
+        ].filter(Boolean).join(", ");
+
+        window.open(
+            "https://www.google.com/maps/search/?api=1&query=" +
+            encodeURIComponent(address),
+            "_blank",
+            "noopener,noreferrer"
+        );
+    });
 
     function openConfirmation(status) {
+        if (!order || saving) return;
 
-        selectedStatus = status;
+        pendingStatus = status;
 
-        document.getElementById("confirmationNotice").hidden = true;
+        $("confirmationMessage").textContent =
+            `Confirm that order ${order.orderNumber} should be marked ${status}.`;
 
-        document.getElementById("confirmationMessage").textContent =
-            status === "Delivered"
-                ? "Confirm that this order has been successfully delivered."
-                : "Confirm that this order is ready and out for delivery.";
-
-        confirmationDialog.showModal();
+        $("confirmationNotice").hidden = true;
+        $("confirmationDialog").showModal();
     }
 
     function closeConfirmation() {
+        if (!saving) $("confirmationDialog").close();
+    }
 
-        selectedStatus = "";
+    async function saveStatus(status,reason,notes) {
+        if (saving || !order) return;
 
-        confirmationDialog.close();
+        saving = true;
+        updateButtons();
+
+        $("confirmStatus").disabled = true;
+        $("submitIssue").disabled = true;
+
+        try {
+            await api(`/delivery/api/orders/${orderId}/status`,{
+                method:"PATCH",
+                body:JSON.stringify({status,reason,notes})
+            });
+
+            if ($("confirmationDialog").open) $("confirmationDialog").close();
+            if ($("issueDialog").open) $("issueDialog").close();
+
+            saving = false;
+            await loadOrder();
+
+        } catch (error) {
+            const notice = $("issueDialog").open
+                ? $("issueNotice")
+                : $("confirmationNotice");
+
+            notice.textContent = error.message;
+            notice.hidden = false;
+
+        } finally {
+            saving = false;
+            $("confirmStatus").disabled = false;
+            $("submitIssue").disabled = false;
+            updateButtons();
+        }
     }
 
     function confirmStatusUpdate() {
-
-        const notice = document.getElementById("confirmationNotice");
-
-        notice.textContent =
-            "The status update is currently unavailable. No changes have been saved.";
-
-        notice.hidden = false;
+        if (pendingStatus) saveStatus(pendingStatus,null,null);
     }
 
     function openIssueDialog() {
+        if (!order || saving || lower(order.deliveryStatus) !== "out for delivery") return;
 
-        document.getElementById("issueForm").reset();
-
-        document.getElementById("issueNotice").hidden = true;
-
-        issueDialog.showModal();
+        $("issueForm").reset();
+        $("issueNotice").hidden = true;
+        $("issueDialog").showModal();
     }
 
     function closeIssueDialog() {
-
-        issueDialog.close();
+        if (!saving) $("issueDialog").close();
     }
 
-    document.getElementById("issueForm")
-        .addEventListener("submit", function(event) {
+    $("issueForm").addEventListener("submit",event => {
+        event.preventDefault();
 
-            event.preventDefault();
+        const reason = $("issueReason").value;
+        const notes = $("issueNotes").value.trim();
 
-            const reason =
-                document.getElementById("issueReason").value;
+        if (!reason || !notes) {
+            $("issueNotice").textContent = "Please select a reason and enter additional notes.";
+            $("issueNotice").hidden = false;
+            return;
+        }
 
-            const notes =
-                document.getElementById("issueNotes").value.trim();
+        saveStatus("Unsuccessful",reason,notes);
+    });
 
-            const notice =
-                document.getElementById("issueNotice");
-
-            if (!reason || !notes) {
-
-                notice.textContent =
-                    "Please select a reason and enter additional notes.";
-
-                notice.hidden = false;
-
-                return;
-            }
-
-            notice.textContent =
-                "Report submission is currently unavailable. No report has been saved.";
-
-            notice.hidden = false;
-        });
-
+    loadOrder();
 </script>
 
 </body>

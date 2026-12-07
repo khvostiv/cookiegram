@@ -1,106 +1,156 @@
-
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gift Recipient | CookieGram</title>
-    <link rel="stylesheet" th:href="@{/css/gift-recipient.css}" href="/css/gift-recipient.css">
+
+    <link rel="stylesheet"
+          th:href="@{/css/gift-recipient.css}"
+          href="/css/gift-recipient.css">
 </head>
 
 <body class="gift-page">
 
 <header class="gift-header">
+
     <div class="gift-header-inner">
+
         <a class="gift-logo" th:href="@{/}" href="/">CookieGram</a>
 
         <nav class="gift-navigation">
+
             <a th:href="@{/}" href="/">HOME</a>
+
             <a th:href="@{/customer}" href="/customer">MY COOKIEGRAM</a>
+
             <a th:href="@{/cart}" href="/cart" class="gift-nav-cart">
                 CART <span id="header-cart-count">0</span>
             </a>
+
         </nav>
+
     </div>
+
 </header>
 
 <main>
 
     <section class="gift-hero">
+
         <div class="gift-hero-inner">
+
             <div>
+
                 <p class="gift-eyebrow">A LITTLE SOMETHING SPECIAL</p>
+
                 <h1>Send a <span>Gift.</span></h1>
+
                 <p>
                     Tell us who will receive your CookieGram and add
                     a thoughtful note to make their day extra special.
                 </p>
+
             </div>
 
             <div class="gift-step-card">
+
                 <small>GIFT ORDER</small>
+
                 <strong>03</strong>
+
                 <span>Recipient details</span>
+
             </div>
+
         </div>
+
     </section>
 
     <section class="gift-content-section">
+
         <div class="gift-content-inner">
 
             <div class="gift-main-column">
+
                 <p class="gift-small-label">PERSONALIZE YOUR GIFT</p>
+
                 <h2>Recipient Information</h2>
 
                 <form id="gift-recipient-form" novalidate>
 
                     <div class="gift-card">
+
                         <div class="gift-card-heading">
+
                             <span class="gift-number">01</span>
+
                             <div>
+
                                 <h3>Who is this for?</h3>
+
                                 <p>Enter the name of the person receiving your gift.</p>
+
                             </div>
+
                         </div>
 
                         <div class="gift-field">
+
                             <label for="recipient-name">
                                 Recipient's Full Name <span>*</span>
                             </label>
+
                             <input type="text"
                                    id="recipient-name"
                                    maxlength="100"
                                    autocomplete="off"
                                    placeholder="Enter recipient's full name"
                                    required>
+
                         </div>
 
                         <div class="gift-field">
+
                             <label for="recipient-phone">
                                 Recipient's Phone Number
                             </label>
+
                             <input type="tel"
                                    id="recipient-phone"
                                    maxlength="25"
+                                   inputmode="tel"
                                    autocomplete="off"
                                    placeholder="e.g. 416-555-0123">
+
                             <p class="gift-field-help">
-                                Required for gift delivery. You can add it now
-                                or before completing checkout.
+                                Required for gift delivery and optional for pickup.
+                                Enter a valid 10-digit phone number.
                             </p>
+
                         </div>
+
                     </div>
 
                     <div class="gift-card">
+
                         <div class="gift-card-heading">
+
                             <span class="gift-number">02</span>
+
                             <div>
+
                                 <h3>Add a Gift Note</h3>
+
                                 <p>Write something sweet for the recipient.</p>
+
                             </div>
+
                         </div>
 
                         <div class="gift-field">
+
                             <label for="gift-message">
                                 Your Gift Note <span class="gift-optional">(Optional)</span>
                             </label>
@@ -111,25 +161,38 @@
                                       placeholder="A little note just for you..."></textarea>
 
                             <div class="gift-field-bottom">
+
                                 <p>
                                     This note is separate from the icing message
                                     on your CookieGram.
                                 </p>
+
                                 <span id="gift-message-count">0 / 250</span>
+
                             </div>
+
                         </div>
+
                     </div>
 
                     <div class="gift-card">
+
                         <div class="gift-card-heading">
+
                             <span class="gift-number">03</span>
+
                             <div>
+
                                 <h3>Delivery Instructions</h3>
+
                                 <p>Anything helpful we should know?</p>
+
                             </div>
+
                         </div>
 
                         <div class="gift-field">
+
                             <label for="gift-instructions">
                                 Special Instructions <span class="gift-optional">(Optional)</span>
                             </label>
@@ -140,226 +203,1119 @@
                                       placeholder="e.g. Please call when you arrive."></textarea>
 
                             <div class="gift-field-bottom">
+
                                 <p>
-                                    You'll choose pickup or delivery
-                                    and provide the address on the next page.
+                                    You'll choose pickup or delivery next.
+                                    For delivery, provide the recipient's address
+                                    on the customer information page.
                                 </p>
+
                                 <span id="gift-instructions-count">0 / 250</span>
+
                             </div>
+
                         </div>
+
                     </div>
 
                     <p id="gift-error"
                        class="gift-error"
                        role="alert"
+                       aria-live="polite"
                        hidden></p>
 
-                    <button type="submit" class="gift-continue-button">
+                    <p id="gift-status"
+                       role="status"
+                       aria-live="polite"
+                       hidden></p>
+
+                    <button type="submit"
+                            id="gift-continue-button"
+                            class="gift-continue-button">
+
                         <span>CONTINUE TO PICKUP / DELIVERY</span>
+
                         <strong>→</strong>
+
                     </button>
 
                 </form>
+
             </div>
 
             <aside class="gift-summary">
+
                 <p class="gift-small-label">YOUR COOKIEGRAM</p>
+
                 <h2>A Sweet Surprise</h2>
 
                 <div class="gift-summary-product">
+
                     <div>
-                        <strong>CookieGram Original</strong>
-                        <span id="gift-summary-quantity">Qty 1</span>
+
+                        <strong id="gift-summary-product-name">
+                            CookieGram
+                        </strong>
+
+                        <span id="gift-summary-quantity">Qty 0</span>
+
                     </div>
-                    <strong id="gift-summary-total">$24.99</strong>
+
+                    <strong id="gift-summary-total">—</strong>
+
+                </div>
+
+                <div class="gift-summary-row"
+                     id="gift-promotion-row"
+                     hidden>
+
+                    <span>Promotion</span>
+
+                    <strong id="gift-promotion-name"></strong>
+
+                </div>
+
+                <div class="gift-summary-row"
+                     id="gift-savings-row"
+                     hidden>
+
+                    <span>You Save</span>
+
+                    <strong id="gift-savings-total"></strong>
+
                 </div>
 
                 <div class="gift-summary-row">
+
                     <span>Occasion</span>
+
                     <strong id="gift-summary-occasion">General</strong>
+
                 </div>
 
                 <div class="gift-summary-row">
+
                     <span>Icing Colour</span>
+
                     <strong id="gift-summary-icing">White</strong>
+
                 </div>
 
                 <div class="gift-summary-message">
+
                     <small>YOUR COOKIE MESSAGE</small>
-                    <p id="gift-summary-message">Happy Birthday!</p>
+
+                    <p id="gift-summary-message"></p>
+
                 </div>
 
                 <p class="gift-summary-note">
+
                     Your gift note is separate from the message
                     written on the cookie. Delivery fees and taxes
                     are calculated during checkout.
+
                 </p>
+
             </aside>
 
         </div>
+
     </section>
 
     <section class="gift-next-section">
+
         <div class="gift-next-inner">
+
             <p class="gift-small-label">WHAT'S NEXT?</p>
+
             <h2>Almost there.</h2>
 
             <div class="gift-next-grid">
+
                 <div>
+
                     <span>01</span>
+
                     <strong>PICKUP OR DELIVERY</strong>
+
                     <p>Choose how and when the gift will be received.</p>
+
                 </div>
+
                 <div>
+
                     <span>02</span>
+
                     <strong>YOUR INFORMATION</strong>
+
                     <p>Provide the purchaser's contact information.</p>
+
                 </div>
+
                 <div>
+
                     <span>03</span>
-                    <strong>REVIEW & CHECKOUT</strong>
+
+                    <strong>REVIEW &amp; CHECKOUT</strong>
+
                     <p>Review your gift details and payment options.</p>
+
                 </div>
+
             </div>
+
         </div>
+
     </section>
 
     <section class="gift-bottom-navigation">
+
         <div class="gift-bottom-inner">
+
             <a th:href="@{/cart}" href="/cart">
+
                 <span>←</span>
+
                 <div>
+
                     <small>BACK</small>
+
                     <strong>YOUR CART</strong>
+
                 </div>
+
             </a>
 
             <button type="button" id="gift-bottom-next">
+
                 <span>→</span>
+
                 <div>
+
                     <small>NEXT</small>
+
                     <strong>PICKUP / DELIVERY</strong>
+
                 </div>
+
             </button>
+
         </div>
+
     </section>
 
 </main>
 
 <footer class="gift-footer">
+
     <div>
+
         <strong>CookieGram</strong>
+
         <span>Personalized cookies for special moments.</span>
+
     </div>
 
     <p>
+
         Pizza-sized chocolate chip cookies
+
         with personalized icing messages.
+
     </p>
+
 </footer>
+
+<style>
+    #gift-promotion-row[hidden],
+    #gift-savings-row[hidden],
+    #gift-status[hidden],
+    #gift-error[hidden] {
+        display: none !important;
+    }
+
+    #gift-status {
+        margin: 16px 0;
+        color: #342345;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    #gift-continue-button:disabled,
+    #gift-bottom-next:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+    }
+
+    #gift-savings-total {
+        color: #cf2c50;
+    }
+</style>
 
 <script>
 document.addEventListener("DOMContentLoaded", function () {
 
+    "use strict";
+
     const form = document.getElementById("gift-recipient-form");
+
     const recipientName = document.getElementById("recipient-name");
+
     const recipientPhone = document.getElementById("recipient-phone");
+
     const giftMessage = document.getElementById("gift-message");
+
     const giftInstructions = document.getElementById("gift-instructions");
+
     const giftError = document.getElementById("gift-error");
+
+    const giftStatus = document.getElementById("gift-status");
+
     const bottomNext = document.getElementById("gift-bottom-next");
 
-    function stored(key, fallback) {
+    const continueButton = document.getElementById("gift-continue-button");
+
+    const productNameElement =
+        document.getElementById("gift-summary-product-name");
+
+    const quantityElement =
+        document.getElementById("gift-summary-quantity");
+
+    const totalElement =
+        document.getElementById("gift-summary-total");
+
+    const promotionRow =
+        document.getElementById("gift-promotion-row");
+
+    const promotionNameElement =
+        document.getElementById("gift-promotion-name");
+
+    const savingsRow =
+        document.getElementById("gift-savings-row");
+
+    const savingsElement =
+        document.getElementById("gift-savings-total");
+
+    let loading = false;
+
+    let submitting = false;
+
+    let productAvailable = false;
+
+    let acceptingOrders = false;
+
+    let currentProduct = null;
+
+    function stored(key, fallback = "") {
         return sessionStorage.getItem(key) || fallback;
     }
 
-    if (sessionStorage.getItem("cookiegramIsGift") !== "true") {
-        window.location.replace("/cart");
-        return;
+    function getQuantity() {
+        return Number(stored("cookiegramQuantity", "0"));
     }
 
-    const quantity = Number(stored("cookiegramQuantity", "0"));
-
-    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 12) {
-        window.location.replace("/cart");
-        return;
+    function validQuantity(quantity) {
+        return Number.isInteger(quantity) &&
+               quantity >= 1 &&
+               quantity <= 12;
     }
 
-    document.getElementById("header-cart-count").textContent = quantity;
-    document.getElementById("gift-summary-quantity").textContent = "Qty " + quantity;
-    document.getElementById("gift-summary-total").textContent =
-        "$" + (quantity * 24.99).toFixed(2);
+    function money(cents) {
+        return "$" + (cents / 100).toFixed(2);
+    }
 
-    document.getElementById("gift-summary-occasion").textContent =
-        stored("cookiegramOccasion", "General");
+    function showError(message, input) {
 
-    document.getElementById("gift-summary-icing").textContent =
-        stored("cookiegramIcing", "White");
+        giftError.textContent = message;
 
-    document.getElementById("gift-summary-message").textContent =
-        stored("cookiegramMessage", "Happy Birthday!");
+        giftError.hidden = false;
 
-    recipientName.value = stored("cookiegramRecipientName", "");
-    recipientPhone.value = stored("cookiegramRecipientPhone", "");
-    giftMessage.value = stored("cookiegramGiftMessage", "");
-    giftInstructions.value = stored("cookiegramGiftInstructions", "");
+        if (input) {
+            input.focus();
+        }
+
+    }
+
+    function clearError() {
+
+        giftError.textContent = "";
+
+        giftError.hidden = true;
+
+    }
+
+    function showStatus(message) {
+
+        giftStatus.textContent = message;
+
+        giftStatus.hidden = !message;
+
+    }
+
+    function updateButtons() {
+
+        const disabled =
+            loading ||
+            submitting ||
+            !productAvailable ||
+            !acceptingOrders;
+
+        continueButton.disabled = disabled;
+
+        bottomNext.disabled = disabled;
+
+        form.setAttribute(
+            "aria-busy",
+            String(loading || submitting)
+        );
+
+    }
+
+    function validateCart() {
+
+        if (stored("cookiegramIsGift") !== "true") {
+
+            window.location.replace("/cart");
+
+            return false;
+
+        }
+
+        if (!validQuantity(getQuantity())) {
+
+            window.location.replace("/cart");
+
+            return false;
+
+        }
+
+        if (
+            !stored("cookiegramProductId") &&
+            !stored("cookiegramProductName")
+        ) {
+
+            window.location.replace("/cart");
+
+            return false;
+
+        }
+
+        return true;
+
+    }
+
+    function restoreGiftDetails() {
+
+        recipientName.value =
+            stored("cookiegramRecipientName");
+
+        recipientPhone.value =
+            stored("cookiegramRecipientPhone");
+
+        giftMessage.value =
+            stored("cookiegramGiftMessage");
+
+        giftInstructions.value =
+            stored("cookiegramGiftInstructions");
+
+    }
 
     function updateCount(input, elementId) {
+
         document.getElementById(elementId).textContent =
             input.value.length + " / 250";
+
     }
 
+    function updateCounts() {
+
+        updateCount(
+            giftMessage,
+            "gift-message-count"
+        );
+
+        updateCount(
+            giftInstructions,
+            "gift-instructions-count"
+        );
+
+    }
+
+    function updateStoredSummary() {
+
+        const quantity = getQuantity();
+
+        document.getElementById("header-cart-count").textContent =
+            quantity;
+
+        quantityElement.textContent =
+            "Qty " + quantity;
+
+        productNameElement.textContent =
+            stored("cookiegramProductName", "CookieGram");
+
+        document.getElementById("gift-summary-occasion").textContent =
+            stored("cookiegramOccasion", "General");
+
+        document.getElementById("gift-summary-icing").textContent =
+            stored("cookiegramIcing", "White");
+
+        document.getElementById("gift-summary-message").textContent =
+            stored("cookiegramMessage");
+
+        const storedPrice =
+            stored("cookiegramUnitPrice");
+
+        const unitPrice = Number(storedPrice);
+
+        if (
+            storedPrice !== "" &&
+            Number.isFinite(unitPrice) &&
+            unitPrice >= 0
+        ) {
+
+            totalElement.textContent =
+                money(Math.round(unitPrice * 100) * quantity);
+
+        } else {
+
+            totalElement.textContent = "—";
+
+        }
+
+    }
+
+    async function fetchJson(url) {
+
+        const response = await fetch(url, {
+
+            method: "GET",
+
+            cache: "no-store",
+
+            credentials: "same-origin",
+
+            headers: {
+                "Accept": "application/json"
+            }
+
+        });
+
+        if (!response.ok) {
+
+            throw new Error(
+                "Unable to verify your gift order. Please try again."
+            );
+
+        }
+
+        return response.json();
+
+    }
+
+    function findSelectedProduct(products) {
+
+        if (!Array.isArray(products)) {
+
+            throw new Error(
+                "Product information is currently unavailable."
+            );
+
+        }
+
+        const productId =
+            stored("cookiegramProductId");
+
+        const productName =
+            stored("cookiegramProductName");
+
+        if (productId) {
+
+            return products.find(function (product) {
+
+                return String(product.id) === String(productId);
+
+            }) || null;
+
+        }
+
+        return products.find(function (product) {
+
+            return String(product.name || "").toLowerCase() ===
+                   productName.toLowerCase();
+
+        }) || null;
+
+    }
+
+    function updateProductSummary(product) {
+
+        const quantity = getQuantity();
+
+        const unitPrice = Number(product.price);
+
+        if (
+            product.price === null ||
+            product.price === undefined ||
+            product.price === "" ||
+            !Number.isFinite(unitPrice) ||
+            unitPrice < 0
+        ) {
+
+            throw new Error(
+                "The selected product price is unavailable."
+            );
+
+        }
+
+        const unitCents =
+            Math.round(unitPrice * 100);
+
+        const originalPrice =
+            product.originalPrice === null ||
+            product.originalPrice === undefined
+                ? unitPrice
+                : Number(product.originalPrice);
+
+        const originalCents =
+            Number.isFinite(originalPrice) &&
+            originalPrice >= unitPrice
+                ? Math.round(originalPrice * 100)
+                : unitCents;
+
+        const totalCents =
+            unitCents * quantity;
+
+        const savingsCents =
+            Math.max(0, originalCents - unitCents) * quantity;
+
+        const previousPrice =
+            stored("cookiegramUnitPrice");
+
+        const previousCents =
+            previousPrice === ""
+                ? null
+                : Math.round(Number(previousPrice) * 100);
+
+        const previousName =
+            stored("cookiegramProductName");
+
+        const previousPromotion =
+            stored("cookiegramPromotionName");
+
+        const promotionName =
+            savingsCents > 0
+                ? String(product.promotionName || "")
+                : "";
+
+        const priceChanged =
+            previousCents !== null &&
+            Number.isFinite(previousCents) &&
+            previousCents !== unitCents;
+
+        const nameChanged =
+            previousName !== "" &&
+            previousName !== product.name;
+
+        const promotionChanged =
+            previousPromotion !== promotionName;
+
+        productNameElement.textContent =
+            product.name;
+
+        quantityElement.textContent =
+            "Qty " + quantity;
+
+        totalElement.textContent =
+            money(totalCents);
+
+        promotionRow.hidden =
+            !promotionName;
+
+        promotionNameElement.textContent =
+            promotionName;
+
+        savingsRow.hidden =
+            savingsCents <= 0;
+
+        savingsElement.textContent =
+            money(savingsCents);
+
+        sessionStorage.setItem(
+            "cookiegramProductId",
+            String(product.id)
+        );
+
+        sessionStorage.setItem(
+            "cookiegramProductName",
+            product.name
+        );
+
+        sessionStorage.setItem(
+            "cookiegramUnitPrice",
+            (unitCents / 100).toFixed(2)
+        );
+
+        sessionStorage.setItem(
+            "cookiegramOriginalUnitPrice",
+            (originalCents / 100).toFixed(2)
+        );
+
+        sessionStorage.setItem(
+            "cookiegramProductTotal",
+            (totalCents / 100).toFixed(2)
+        );
+
+        if (promotionName) {
+
+            sessionStorage.setItem(
+                "cookiegramPromotionName",
+                promotionName
+            );
+
+        } else {
+
+            sessionStorage.removeItem(
+                "cookiegramPromotionName"
+            );
+
+        }
+
+        if (product.category) {
+
+            sessionStorage.setItem(
+                "cookiegramProductCategory",
+                product.category
+            );
+
+        }
+
+        if (product.imageUrl) {
+
+            sessionStorage.setItem(
+                "cookiegramProductImage",
+                product.imageUrl
+            );
+
+        }
+
+        if (product.altText) {
+
+            sessionStorage.setItem(
+                "cookiegramProductAltText",
+                product.altText
+            );
+
+        }
+
+        return priceChanged ||
+               nameChanged ||
+               promotionChanged;
+
+    }
+
+    async function refreshOrderAvailability() {
+
+        loading = true;
+
+        productAvailable = false;
+
+        acceptingOrders = false;
+
+        currentProduct = null;
+
+        updateButtons();
+
+        showStatus(
+            "Checking product and store availability..."
+        );
+
+        try {
+
+            const results = await Promise.all([
+
+                fetchJson("/customer/api/products"),
+
+                fetchJson("/api/business/status")
+
+            ]);
+
+            const products = results[0];
+
+            const business = results[1];
+
+            const product =
+                findSelectedProduct(products);
+
+            if (!product) {
+
+                throw new Error(
+                    "Your selected product is no longer available. Please return to your cart."
+                );
+
+            }
+
+            currentProduct = product;
+
+            const changed =
+                updateProductSummary(product);
+
+            productAvailable =
+                product.available === true;
+
+            acceptingOrders =
+                business &&
+                business.acceptingOrders === true;
+
+            if (!productAvailable) {
+
+                throw new Error(
+                    "Your selected product is currently unavailable. Please return to your cart."
+                );
+
+            }
+
+            if (!acceptingOrders) {
+
+                throw new Error(
+
+                    business && business.message
+                        ? business.message
+                        : "CookieGram is currently not accepting orders."
+
+                );
+
+            }
+
+            clearError();
+
+            if (changed) {
+
+                showStatus(
+                    "Your product details or pricing have been updated. Please review your gift summary before continuing."
+                );
+
+            } else if (business.currentlyOpen === false) {
+
+                showStatus(
+                    "Advance orders are available. Choose an available pickup or delivery time on the next page."
+                );
+
+            } else {
+
+                showStatus("");
+
+            }
+
+            return {
+                available: true,
+                changed: changed
+            };
+
+        } catch (error) {
+
+            showStatus("");
+
+            showError(
+                error.message ||
+                "Unable to verify your gift order."
+            );
+
+            return {
+                available: false,
+                changed: false
+            };
+
+        } finally {
+
+            loading = false;
+
+            updateButtons();
+
+        }
+
+    }
+
+    function saveGiftDraft() {
+
+        sessionStorage.setItem(
+            "cookiegramRecipientName",
+            recipientName.value.trim()
+        );
+
+        sessionStorage.setItem(
+            "cookiegramRecipientPhone",
+            recipientPhone.value.trim()
+        );
+
+        sessionStorage.setItem(
+            "cookiegramGiftMessage",
+            giftMessage.value.trim()
+        );
+
+        sessionStorage.setItem(
+            "cookiegramGiftInstructions",
+            giftInstructions.value.trim()
+        );
+
+    }
+
+    function saveGiftDetails() {
+
+        clearError();
+
+        const name =
+            recipientName.value.trim();
+
+        const phone =
+            recipientPhone.value.trim();
+
+        const phoneDigits =
+            phone.replace(/\D/g, "");
+
+        const namePattern =
+            /^[\p{L}\p{M}][\p{L}\p{M}\s.'-]*$/u;
+
+        if (
+            name.length < 2 ||
+            name.length > 100 ||
+            !namePattern.test(name)
+        ) {
+
+            showError(
+                "Please enter a valid recipient name.",
+                recipientName
+            );
+
+            return false;
+
+        }
+
+        if (
+            phone !== "" &&
+            (
+                !/^[0-9()\s.-]+$/.test(phone) ||
+                phoneDigits.length !== 10
+            )
+        ) {
+
+            showError(
+                "Please enter a valid 10-digit recipient phone number.",
+                recipientPhone
+            );
+
+            return false;
+
+        }
+
+        if (
+            stored("cookiegramOrderMethod") === "GTA Delivery" &&
+            phoneDigits.length !== 10
+        ) {
+
+            showError(
+                "A recipient phone number is required for gift delivery.",
+                recipientPhone
+            );
+
+            return false;
+
+        }
+
+        if (giftMessage.value.length > 250) {
+
+            showError(
+                "Gift notes must be 250 characters or fewer.",
+                giftMessage
+            );
+
+            return false;
+
+        }
+
+        if (giftInstructions.value.length > 250) {
+
+            showError(
+                "Special instructions must be 250 characters or fewer.",
+                giftInstructions
+            );
+
+            return false;
+
+        }
+
+        sessionStorage.setItem(
+            "cookiegramIsGift",
+            "true"
+        );
+
+        sessionStorage.setItem(
+            "cookiegramRecipientName",
+            name
+        );
+
+        sessionStorage.setItem(
+            "cookiegramRecipientPhone",
+            phoneDigits
+        );
+
+        sessionStorage.setItem(
+            "cookiegramGiftMessage",
+            giftMessage.value.trim()
+        );
+
+        sessionStorage.setItem(
+            "cookiegramGiftInstructions",
+            giftInstructions.value.trim()
+        );
+
+        return true;
+
+    }
+
+    async function continueToNext() {
+
+        if (submitting || loading) {
+            return;
+        }
+
+        if (!validateCart()) {
+            return;
+        }
+
+        if (!saveGiftDetails()) {
+            return;
+        }
+
+        submitting = true;
+
+        updateButtons();
+
+        try {
+
+            const result =
+                await refreshOrderAvailability();
+
+            if (!result.available) {
+                return;
+            }
+
+            if (result.changed) {
+
+                showStatus(
+                    "Your gift summary has been updated. Please review it and select Continue again."
+                );
+
+                return;
+
+            }
+
+            if (!saveGiftDetails()) {
+                return;
+            }
+
+            window.location.href =
+                "/pickup-delivery";
+
+        } finally {
+
+            submitting = false;
+
+            updateButtons();
+
+        }
+
+    }
+
+    if (!validateCart()) {
+        return;
+    }
+
+    restoreGiftDetails();
+
+    updateStoredSummary();
+
+    updateCounts();
+
+    recipientName.addEventListener("input", function () {
+
+        saveGiftDraft();
+
+    });
+
+    recipientPhone.addEventListener("input", function () {
+
+        saveGiftDraft();
+
+    });
+
     giftMessage.addEventListener("input", function () {
-        updateCount(giftMessage, "gift-message-count");
+
+        updateCount(
+            giftMessage,
+            "gift-message-count"
+        );
+
+        saveGiftDraft();
+
     });
 
     giftInstructions.addEventListener("input", function () {
-        updateCount(giftInstructions, "gift-instructions-count");
+
+        updateCount(
+            giftInstructions,
+            "gift-instructions-count"
+        );
+
+        saveGiftDraft();
+
     });
-
-    updateCount(giftMessage, "gift-message-count");
-    updateCount(giftInstructions, "gift-instructions-count");
-
-    function saveGiftDetails() {
-        giftError.hidden = true;
-
-        const name = recipientName.value.trim();
-        const phone = recipientPhone.value.trim();
-
-        if (name.length < 2) {
-            giftError.textContent = "Please enter the recipient's full name.";
-            giftError.hidden = false;
-            recipientName.focus();
-            return false;
-        }
-
-        if (phone !== "" && !/^[0-9+()\s.-]{7,25}$/.test(phone)) {
-            giftError.textContent = "Please enter a valid phone number.";
-            giftError.hidden = false;
-            recipientPhone.focus();
-            return false;
-        }
-
-        sessionStorage.setItem("cookiegramRecipientName", name);
-        sessionStorage.setItem("cookiegramRecipientPhone", phone);
-        sessionStorage.setItem("cookiegramGiftMessage", giftMessage.value.trim());
-        sessionStorage.setItem("cookiegramGiftInstructions", giftInstructions.value.trim());
-
-        return true;
-    }
-
-    function continueToNext() {
-        if (saveGiftDetails()) {
-            window.location.href = "/pickup-delivery";
-        }
-    }
 
     form.addEventListener("submit", function (event) {
+
         event.preventDefault();
+
         continueToNext();
+
     });
 
-    bottomNext.addEventListener("click", continueToNext);
+    bottomNext.addEventListener(
+        "click",
+        continueToNext
+    );
+
+    window.addEventListener("pageshow", function (event) {
+
+        if (event.persisted && validateCart()) {
+
+            submitting = false;
+
+            restoreGiftDetails();
+
+            updateStoredSummary();
+
+            updateCounts();
+
+            refreshOrderAvailability();
+
+        }
+
+    });
+
+    window.addEventListener("focus", function () {
+
+        if (!loading && !submitting && validateCart()) {
+
+            refreshOrderAvailability();
+
+        }
+
+    });
+
+    updateButtons();
+
+    refreshOrderAvailability();
 
 });
 </script>

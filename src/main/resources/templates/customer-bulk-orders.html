@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+    <title>Bulk Orders | CookieGram</title>
+    <link rel="stylesheet" th:href="@{/css/customer.css}" href="/css/customer.css">
+    <link rel="stylesheet" th:href="@{/css/customer-bulk-orders.css}" href="/css/customer-bulk-orders.css">
+</head>
+
+<body class="customer-page">
+
+<header class="site-header">
+    <div class="header-inner">
+
+        <a class="cookiegram-logo" th:href="@{/}" href="/">
+            CookieGram
+        </a>
+
+        <nav class="main-navigation" aria-label="Customer navigation">
+
+            <a href="/">HOME</a>
+            <a href="/customer">MY COOKIEGRAM</a>
+            <a href="/products">SHOP</a>
+
+            <a href="/customer/account"
+               th:if="${#authentication != null and #authentication.authenticated and #authentication.principal != 'anonymousUser'}">
+                MY ACCOUNT
+            </a>
+
+            <a href="/faq">FAQ</a>
+
+            <a href="/cart" class="customer-cart-link">
+                CART
+                <span id="customer-cart-count">0</span>
+            </a>
+
+        </nav>
+
+    </div>
+</header>
+
+<main>
+
+    <section class="bulk-hero">
+
+        <p class="customer-eyebrow">COOKIEGRAM FOR EVERY OCCASION</p>
+
+        <h1>Big celebrations.<br><span>More cookies.</span></h1>
+
+        <p>
+            Planning a corporate event, birthday, wedding or special celebration?
+            Request 13 or more CookieGrams and let our team help.
+        </p>
+
+    </section>
+
+    <section class="bulk-content">
+
+        <div class="bulk-layout">
+
+            <article class="bulk-card">
+
+                <p class="customer-section-label">01 / REQUEST</p>
+
+                <h2>Request a Bulk Order</h2>
+
+                <form id="bulkForm">
+
+                    <p id="customerType"></p>
+
+                    <div id="guestFields" hidden>
+
+                        <label for="firstName">First name</label>
+
+                        <input id="firstName"
+                               type="text"
+                               maxlength="60"
+                               autocomplete="given-name"
+                               placeholder="First name"
+                               disabled>
+
+                        <label for="lastName">Last name</label>
+
+                        <input id="lastName"
+                               type="text"
+                               maxlength="60"
+                               autocomplete="family-name"
+                               placeholder="Last name"
+                               disabled>
+
+                        <label for="email">Email address</label>
+
+                        <input id="email"
+                               type="email"
+                               maxlength="254"
+                               autocomplete="email"
+                               placeholder="Your email address"
+                               disabled>
+
+                        <label for="phone">Phone number</label>
+
+                        <input id="phone"
+                               type="tel"
+                               maxlength="30"
+                               autocomplete="tel"
+                               placeholder="Your 10-digit phone number"
+                               disabled>
+
+                    </div>
+
+                    <label for="product">Choose your product</label>
+
+                    <select id="product" required>
+                        <option value="">Loading products...</option>
+                    </select>
+
+                    <label for="quantity">Quantity</label>
+
+                    <input id="quantity"
+                           type="number"
+                           min="13"
+                           max="1000"
+                           step="1"
+                           value="13"
+                           required>
+
+                    <small>Bulk orders require 13–1,000 cookies.</small>
+
+                    <label for="occasion">Occasion</label>
+
+                    <input id="occasion"
+                           type="text"
+                           maxlength="150"
+                           placeholder="Birthday, corporate event, wedding..."
+                           required>
+
+                    <label for="requirements">
+                        Personalization and special requirements
+                    </label>
+
+                    <textarea id="requirements"
+                              rows="5"
+                              maxlength="4000"
+                              placeholder="Tell us about icing colours, messages and other requirements."
+                              required></textarea>
+
+                    <label for="method">Order method</label>
+
+                    <select id="method" required>
+                        <option value="Pickup">Pickup</option>
+                    </select>
+
+                    <label for="date">Required date</label>
+
+                    <input id="date" type="date" required>
+
+                    <label for="time">Required time</label>
+
+                    <select id="time" required disabled>
+                        <option value="">Choose a date first</option>
+                    </select>
+
+                    <p id="formMessage"
+                       role="status"
+                       aria-live="polite"></p>
+
+                    <button type="submit"
+                            id="submitRequest"
+                            class="bulk-button"
+                            disabled>
+
+                        SUBMIT BULK REQUEST →
+
+                    </button>
+
+                </form>
+
+                <div id="guestConfirmation"
+                     class="bulk-notice"
+                     hidden>
+
+                    <h3>Save your private tracking code</h3>
+
+                    <p>
+                        Your request has been submitted.
+                        Keep this code safe to check your request status later.
+                        Anyone with this code can view your request.
+                    </p>
+
+                    <label for="generatedToken">Tracking code</label>
+
+                    <input id="generatedToken"
+                           type="text"
+                           readonly
+                           autocomplete="off">
+
+                    <button type="button"
+                            id="copyToken"
+                            class="bulk-outline-button">
+
+                        COPY TRACKING CODE
+
+                    </button>
+
+                    <p id="copyMessage" role="status"></p>
+
+                </div>
+
+            </article>
+
+            <aside class="bulk-card bulk-guide">
+
+                <p class="customer-section-label">HOW IT WORKS</p>
+
+                <h2>Made for your celebration.</h2>
+
+                <div class="bulk-guide-step">
+
+                    <span>01</span>
+
+                    <div>
+                        <strong>Submit your request</strong>
+                        <p>
+                            Tell us what you need at least
+                            24 hours in advance.
+                        </p>
+                    </div>
+
+                </div>
+
+                <div class="bulk-guide-step">
+
+                    <span>02</span>
+
+                    <div>
+                        <strong>We review your request</strong>
+                        <p>
+                            Our team checks product, inventory
+                            and schedule availability.
+                        </p>
+                    </div>
+
+                </div>
+
+                <div class="bulk-guide-step">
+
+                    <span>03</span>
+
+                    <div>
+                        <strong>Receive confirmation</strong>
+                        <p>
+                            Registered customers can view their requests
+                            in My Bulk Orders. Guests can track requests
+                            using their private tracking code.
+                        </p>
+                    </div>
+
+                </div>
+
+                <div class="bulk-notice">
+
+                    Bulk requests are not confirmed orders.
+                    No payment is collected when you submit a request.
+                    Online bulk confirmation currently supports pickup only.
+
+                </div>
+
+            </aside>
+
+        </div>
+
+        <section class="bulk-history">
+
+            <div class="bulk-history-heading">
+
+                <div>
+
+                    <p class="customer-section-label">
+                        02 / TRACK REQUESTS
+                    </p>
+
+                    <h2 id="historyTitle">My Bulk Orders</h2>
+
+                </div>
+
+                <button id="refreshRequests"
+                        type="button"
+                        class="bulk-outline-button"
+                        hidden>
+
+                    REFRESH
+
+                </button>
+
+            </div>
+
+            <article id="guestTracking"
+                     class="bulk-card"
+                     hidden>
+
+                <h2>Track your bulk request</h2>
+
+                <form id="trackingForm">
+
+                    <label for="trackingToken">
+                        Your private tracking code
+                    </label>
+
+                    <input id="trackingToken"
+                           type="text"
+                           maxlength="72"
+                           autocomplete="off"
+                           spellcheck="false"
+                           placeholder="Enter your tracking code"
+                           required>
+
+                    <button type="submit"
+                            id="trackButton"
+                            class="bulk-button">
+
+                        TRACK MY REQUEST →
+
+                    </button>
+
+                </form>
+
+            </article>
+
+            <p id="historyMessage"
+               role="status"
+               aria-live="polite"></p>
+
+            <div id="requestList"
+                 class="bulk-request-list"></div>
+
+        </section>
+
+        <a id="backLink"
+           href="/"
+           class="bulk-outline-button">
+
+            ← BACK TO HOME
+
+        </a>
+
+    </section>
+
+</main>
+
+<footer class="customer-footer">
+
+    <div>
+
+        <strong>CookieGram</strong>
+
+        <span>Personalized cookies for special moments.</span>
+
+    </div>
+
+    <p>
+        Pizza-sized chocolate chip cookies with
+        personalized icing messages.
+    </p>
+
+</footer>
+
+<script>
+
+    const form = document.getElementById("bulkForm");
+    const product = document.getElementById("product");
+    const method = document.getElementById("method");
+    const date = document.getElementById("date");
+    const time = document.getElementById("time");
+    const submit = document.getElementById("submitRequest");
+
+    const formMessage = document.getElementById("formMessage");
+    const historyMessage = document.getElementById("historyMessage");
+    const requestList = document.getElementById("requestList");
+
+    const guestFields = document.getElementById("guestFields");
+    const guestTracking = document.getElementById("guestTracking");
+    const guestConfirmation = document.getElementById("guestConfirmation");
+
+    const trackingForm = document.getElementById("trackingForm");
+    const trackingToken = document.getElementById("trackingToken");
+    const generatedToken = document.getElementById("generatedToken");
+    const trackButton = document.getElementById("trackButton");
+
+    const refreshRequests = document.getElementById("refreshRequests");
+
+    const guestMode =
+        window.location.pathname === "/bulk-orders";
+
+    let products = [];
+    let information = null;
+    let acceptingOrders = false;
+    let loadingTimes = false;
+    let submitting = false;
+    let tracking = false;
+    let timeRequest = 0;
+
+    document.getElementById("customer-cart-count").textContent =
+        Number(sessionStorage.getItem("cookiegramQuantity")) || 0;
+
+    function torontoDate(value) {
+
+        const parts = new Intl.DateTimeFormat("en-CA", {
+            timeZone: "America/Toronto",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit"
+        }).formatToParts(value);
+
+        const get = type =>
+            parts.find(part => part.type === type).value;
+
+        return get("year") + "-" + get("month") + "-" + get("day");
+    }
+
+    function torontoTime(value) {
+
+        const parts = new Intl.DateTimeFormat("en-CA", {
+            timeZone: "America/Toronto",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hourCycle: "h23"
+        }).formatToParts(value);
+
+        const get = type =>
+            parts.find(part => part.type === type).value;
+
+        return get("hour") + ":" + get("minute") + ":" + get("second");
+    }
+
+    function minimumNotice() {
+
+        return new Date(Date.now() + 24 * 60 * 60 * 1000);
+    }
+
+    function hasMinimumNotice(selectedDate, selectedTime) {
+
+        const minimum = minimumNotice();
+
+        return selectedDate + "T" + selectedTime + ":00" >=
+            torontoDate(minimum) + "T" + torontoTime(minimum);
+    }
+
+    date.min = torontoDate(minimumNotice());
+
+    function configureCustomerMode() {
+
+        guestFields.hidden = !guestMode;
+        guestTracking.hidden = !guestMode;
+        refreshRequests.hidden = guestMode;
+
+        guestFields.querySelectorAll("input").forEach(input => {
+
+            input.disabled = !guestMode;
+            input.required = guestMode;
+        });
+
+        if (guestMode) {
+
+            guestFields.style.display = "flex";
+            guestFields.style.flexDirection = "column";
+            guestFields.style.gap = "12px";
+
+            document.getElementById("customerType").textContent =
+                "Continue as a guest. No account is required.";
+
+            document.getElementById("historyTitle").textContent =
+                "Track Your Bulk Order";
+
+            historyMessage.textContent =
+                "Enter your private tracking code to view your request.";
+
+        } else {
+
+            document.getElementById("customerType").textContent =
+                "Your request will be connected to your CookieGram account.";
+
+            document.getElementById("backLink").href = "/customer";
+
+            document.getElementById("backLink").textContent =
+                "← BACK TO MY COOKIEGRAM";
+        }
+    }
+
+    async function request(url, options = {}) {
+
+        const response = await fetch(url, {
+
+            credentials: "same-origin",
+            cache: "no-store",
+
+            ...options
+        });
+
+        if (response.redirected &&
+            response.url.includes("/login")) {
+
+            throw new Error(
+                "Please sign in to access your bulk orders."
+            );
+        }
+
+        const data = await response.json().catch(() => null);
+
+        if (!response.ok || data === null) {
+
+            throw new Error(
+                data?.message || "Unable to complete the request."
+            );
+        }
+
+        return data;
+    }
+
+    function postRequest(url, payload) {
+
+        const csrf = document.querySelector(
+            'meta[name="_csrf"]'
+        ).content;
+
+        const csrfHeader = document.querySelector(
+            'meta[name="_csrf_header"]'
+        ).content;
+
+        return request(url, {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json",
+                [csrfHeader]: csrf
+            },
+
+            body: JSON.stringify(payload)
+        });
+    }
+
+    function updateSubmit() {
+
+        submit.disabled =
+            submitting ||
+            loadingTimes ||
+            !acceptingOrders ||
+            !product.value ||
+            !method.value ||
+            !date.value ||
+            !time.value;
+    }
+
+    function minutes(value) {
+
+        const parts = String(value).split(":");
+
+        return Number(parts[0]) * 60 + Number(parts[1]);
+    }
+
+    function timeValue(value) {
+
+        return String(Math.floor(value / 60)).padStart(2, "0")
+            + ":"
+            + String(value % 60).padStart(2, "0");
+    }
+
+    function timeLabel(value) {
+
+        const hour = Math.floor(value / 60);
+
+        return (hour % 12 || 12)
+            + ":"
+            + String(value % 60).padStart(2, "0")
+            + (hour >= 12 ? " PM" : " AM");
+    }
+
+    async function loadTimes() {
+
+        const currentRequest = ++timeRequest;
+        const previous = time.value;
+
+        time.replaceChildren(
+            new Option("Checking available times...", "")
+        );
+
+        time.disabled = true;
+        loadingTimes = true;
+
+        updateSubmit();
+
+        try {
+
+            if (!date.value || !method.value || !information) {
+
+                time.replaceChildren(
+                    new Option("Choose a date first", "")
+                );
+
+                return;
+            }
+
+            const start = minutes(information.pickupStartTime);
+            const end = minutes(information.pickupEndTime);
+            const interval = Number(information.pickupSlotMinutes);
+
+            if (!Number.isFinite(start)
+                || !Number.isFinite(end)
+                || !Number.isInteger(interval)
+                || interval < 5
+                || interval > 120
+                || end <= start) {
+
+                throw new Error("Pickup hours are unavailable.");
+            }
+
+            const selectedDate = date.value;
+            const selectedMethod = method.value;
+
+            const candidates = [];
+
+            for (let value = start; value <= end; value += interval) {
+
+                const selectedTime = timeValue(value);
+
+                if (!hasMinimumNotice(selectedDate, selectedTime)) {
+                    continue;
+                }
+
+                const params = new URLSearchParams({
+
+                    date: selectedDate,
+                    time: selectedTime,
+                    orderMethod: selectedMethod
+                });
+
+                candidates.push({
+
+                    value,
+                    selectedTime,
+
+                    url: "/api/business/fulfilment-availability?"
+                        + params.toString()
+                });
+            }
+
+            const results = await Promise.all(
+
+                candidates.map(async candidate => {
+
+                    const result = await request(candidate.url);
+
+                    return {
+
+                        ...candidate,
+
+                        available: result === true ||
+                            result.available === true
+                    };
+                })
+            );
+
+            if (currentRequest !== timeRequest) return;
+
+            const available = results.filter(item => item.available);
+
+            time.replaceChildren(new Option(
+
+                available.length
+                    ? "Choose a time"
+                    : "No available times",
+
+                ""
+            ));
+
+            available.forEach(item => {
+
+                time.add(new Option(
+                    timeLabel(item.value),
+                    item.selectedTime
+                ));
+            });
+
+            if (available.some(item =>
+                    item.selectedTime === previous)) {
+
+                time.value = previous;
+            }
+
+            time.disabled = available.length === 0;
+
+            formMessage.textContent = available.length
+                ? "Choose your preferred pickup time."
+                : "Please choose another date with at least 24 hours notice.";
+
+        } catch (error) {
+
+            if (currentRequest !== timeRequest) return;
+
+            time.replaceChildren(
+                new Option("Unable to load times", "")
+            );
+
+            formMessage.textContent = error.message;
+
+        } finally {
+
+            if (currentRequest === timeRequest) {
+
+                loadingTimes = false;
+
+                updateSubmit();
+            }
+        }
+    }
+
+    async function initialize() {
+
+        configureCustomerMode();
+
+        try {
+
+            const results = await Promise.all([
+
+                request("/customer/api/products"),
+                request("/api/business/information"),
+                request("/api/business/status")
+            ]);
+
+            products = results[0];
+            information = results[1];
+
+            acceptingOrders =
+                results[2].acceptingOrders === true &&
+                information.pickupEnabled === true;
+
+            product.replaceChildren(
+                new Option("Select a product", "")
+            );
+
+            products
+                .filter(item => item.available === true)
+                .forEach(item => {
+
+                    product.add(
+                        new Option(item.name, item.id)
+                    );
+                });
+
+            method.disabled = information.pickupEnabled !== true;
+
+            if (!acceptingOrders) {
+
+                formMessage.textContent =
+                    "Bulk pickup requests are currently unavailable.";
+
+            } else {
+
+                formMessage.textContent =
+                    "Choose your product and preferred pickup date.";
+            }
+
+            if (date.value) {
+                await loadTimes();
+            }
+
+        } catch (error) {
+
+            acceptingOrders = false;
+
+            formMessage.textContent = error.message;
+
+        } finally {
+
+            updateSubmit();
+        }
+
+        if (!guestMode) {
+            await loadRequests();
+        }
+    }
+
+    function addDetail(card, label, value) {
+
+        const row = document.createElement("div");
+        row.className = "bulk-detail";
+
+        const name = document.createElement("span");
+        name.textContent = label;
+
+        const content = document.createElement("strong");
+        content.textContent = value ?? "Not available";
+
+        row.append(name, content);
+
+        card.append(row);
+    }
+
+    function renderRequest(item) {
+
+        const card = document.createElement("article");
+        card.className = "bulk-request-card";
+
+        const heading = document.createElement("h3");
+        heading.textContent = "Request #" + item.id;
+
+        const status = document.createElement("span");
+        status.className = "bulk-status";
+        status.textContent = item.status;
+
+        if (item.status === "Confirmed") {
+
+            status.classList.add("confirmed");
+        }
+
+        if (["Declined", "Cancelled"].includes(item.status)) {
+
+            status.classList.add("declined");
+        }
+
+        card.append(heading, status);
+
+        const selectedProduct = products.find(
+
+            p => String(p.id) === String(item.productId)
+        );
+
+        addDetail(
+            card,
+            "Product",
+            selectedProduct?.name || "Product #" + item.productId
+        );
+
+        addDetail(card, "Quantity", item.quantity);
+        addDetail(card, "Occasion", item.occasion);
+        addDetail(card, "Date", item.requiredDate);
+        addDetail(card, "Time", item.requiredTime);
+        addDetail(card, "Method", item.orderMethod);
+        addDetail(card, "Requirements", item.requirements);
+
+        if (item.status === "Pending") {
+
+            addDetail(card, "Next step",
+                "Waiting for owner review.");
+        }
+
+        if (item.status === "Under Review") {
+
+            addDetail(card, "Next step",
+                "Our team is reviewing your request.");
+        }
+
+        if (item.status === "Adjustments Requested") {
+
+            addDetail(card, "Next step",
+                "Please contact CookieGram to discuss your request.");
+        }
+
+        if (item.linkedOrderId != null) {
+
+            addDetail(card, "Order number", item.orderNumber);
+            addDetail(card, "Order status", item.orderStatus);
+            addDetail(card, "Payment status", item.paymentStatus);
+
+            if (item.totalAmount != null) {
+
+                addDetail(
+                    card,
+                    "Order total",
+                    new Intl.NumberFormat("en-CA", {
+                        style: "currency",
+                        currency: "CAD"
+                    }).format(Number(item.totalAmount))
+                );
+            }
+
+            if (!guestMode) {
+
+                const link = document.createElement("a");
+
+                link.href = "/customer/orders";
+                link.className = "bulk-outline-button";
+                link.textContent = "VIEW MY ORDERS →";
+
+                card.append(link);
+            }
+        }
+
+        requestList.append(card);
+    }
+
+    async function loadRequests() {
+
+        if (guestMode) return;
+
+        historyMessage.textContent =
+            "Loading your bulk requests...";
+
+        refreshRequests.disabled = true;
+
+        try {
+
+            const requests = await request(
+                "/customer/api/bulk-orders"
+            );
+
+            requestList.replaceChildren();
+
+            if (!requests.length) {
+
+                historyMessage.textContent =
+                    "You have not submitted any bulk requests yet.";
+
+                return;
+            }
+
+            historyMessage.textContent =
+                requests.length + " bulk request(s)";
+
+            requests.forEach(renderRequest);
+
+        } catch (error) {
+
+            requestList.replaceChildren();
+
+            historyMessage.textContent = error.message;
+
+        } finally {
+
+            refreshRequests.disabled = false;
+        }
+    }
+
+    async function trackGuestRequest() {
+
+        if (tracking) return;
+
+        const token = trackingToken.value.trim();
+
+        requestList.replaceChildren();
+
+        if (token.length !== 72) {
+
+            historyMessage.textContent =
+                "Please enter your complete tracking code.";
+
+            return;
+        }
+
+        tracking = true;
+        trackButton.disabled = true;
+
+        historyMessage.textContent =
+            "Finding your bulk request...";
+
+        try {
+
+            const result = await postRequest(
+
+                "/api/bulk-orders/guest/track",
+
+                {
+                    trackingToken: token
+                }
+            );
+
+            renderRequest(result);
+
+            historyMessage.textContent =
+                "Your bulk request details are shown below.";
+
+        } catch (error) {
+
+            historyMessage.textContent = error.message;
+
+        } finally {
+
+            tracking = false;
+            trackButton.disabled = false;
+        }
+    }
+
+    function validateGuest() {
+
+        const firstName = document.getElementById("firstName")
+            .value.trim();
+
+        const lastName = document.getElementById("lastName")
+            .value.trim();
+
+        const email = document.getElementById("email")
+            .value.trim();
+
+        const phone = document.getElementById("phone")
+            .value.trim();
+
+        if (!firstName || !lastName) {
+
+            throw new Error(
+                "Please enter your first and last name."
+            );
+        }
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+
+            throw new Error(
+                "Please enter a valid email address."
+            );
+        }
+
+        if (!/^[0-9() +.\-]+$/.test(phone)
+            || phone.replace(/\D/g, "").length !== 10) {
+
+            throw new Error(
+                "Please enter a valid 10-digit phone number."
+            );
+        }
+
+        return {
+
+            firstName,
+            lastName,
+            email,
+            phone
+        };
+    }
+
+    product.addEventListener("change", updateSubmit);
+
+    date.addEventListener("change", loadTimes);
+
+    time.addEventListener("change", updateSubmit);
+
+    refreshRequests.addEventListener("click", loadRequests);
+
+    trackingForm.addEventListener("submit", async event => {
+
+        event.preventDefault();
+
+        await trackGuestRequest();
+    });
+
+    document.getElementById("copyToken")
+        .addEventListener("click", async () => {
+
+            const copyMessage =
+                document.getElementById("copyMessage");
+
+            try {
+
+                await navigator.clipboard.writeText(
+                    generatedToken.value
+                );
+
+                copyMessage.textContent =
+                    "Tracking code copied successfully.";
+
+            } catch (error) {
+
+                generatedToken.focus();
+                generatedToken.select();
+
+                copyMessage.textContent =
+                    "Select and copy your tracking code manually.";
+            }
+        });
+
+    form.addEventListener("submit", async event => {
+
+        event.preventDefault();
+
+        if (submitting || submit.disabled
+            || !form.reportValidity()) return;
+
+        let payload;
+
+        try {
+
+            if (!hasMinimumNotice(date.value, time.value)) {
+
+                throw new Error(
+                    "Bulk requests require at least 24 hours notice."
+                );
+            }
+
+            const quantity = Number(
+                document.getElementById("quantity").value
+            );
+
+            if (!Number.isInteger(quantity)
+                || quantity < 13
+                || quantity > 1000) {
+
+                throw new Error(
+                    "Bulk quantity must be between 13 and 1000."
+                );
+            }
+
+            const occasion =
+                document.getElementById("occasion").value.trim();
+
+            const requirements =
+                document.getElementById("requirements").value.trim();
+
+            if (!occasion || !requirements) {
+
+                throw new Error(
+                    "Please provide your occasion and requirements."
+                );
+            }
+
+            payload = {
+
+                productId: Number(product.value),
+                quantity,
+                occasion,
+                requirements,
+                requiredDate: date.value,
+                requiredTime: time.value,
+                orderMethod: method.value
+            };
+
+            if (guestMode) {
+
+                payload = {
+                    ...payload,
+                    ...validateGuest()
+                };
+            }
+
+        } catch (error) {
+
+            formMessage.textContent = error.message;
+
+            return;
+        }
+
+        submitting = true;
+
+        updateSubmit();
+
+        const controls = Array.from(
+            form.querySelectorAll("input, select, textarea")
+        );
+
+        const previousStates = controls.map(control =>
+            control.disabled
+        );
+
+        controls.forEach(control => {
+
+            control.disabled = true;
+        });
+
+        formMessage.textContent =
+            "Submitting your request...";
+
+        let submitted = false;
+
+        try {
+
+            const status = await request("/api/business/status");
+
+            if (status.acceptingOrders !== true) {
+
+                throw new Error(
+                    "The store is not accepting orders."
+                );
+            }
+
+            const params = new URLSearchParams({
+
+                date: payload.requiredDate,
+                time: payload.requiredTime,
+                orderMethod: payload.orderMethod
+            });
+
+            const availability = await request(
+
+                "/api/business/fulfilment-availability?"
+                    + params.toString()
+            );
+
+            if (availability !== true
+                && availability.available !== true) {
+
+                throw new Error(
+                    "Your selected pickup time is no longer available."
+                );
+            }
+
+            const result = await postRequest(
+
+                guestMode
+                    ? "/api/bulk-orders/guest"
+                    : "/customer/api/bulk-orders",
+
+                payload
+            );
+
+            submitted = true;
+
+            form.reset();
+
+            date.min = torontoDate(minimumNotice());
+
+            time.replaceChildren(
+                new Option("Choose a date first", "")
+            );
+
+            const savedRequest =
+                guestMode ? result.request : result;
+
+            formMessage.textContent =
+                "Request #" + savedRequest.id +
+                " submitted successfully. Awaiting owner review.";
+
+            if (guestMode) {
+
+                generatedToken.value = result.trackingToken;
+
+                trackingToken.value = result.trackingToken;
+
+                guestConfirmation.hidden = false;
+
+                document.getElementById("copyMessage").textContent = "";
+
+                requestList.replaceChildren();
+
+                renderRequest(savedRequest);
+
+                historyMessage.textContent =
+                    "Your submitted bulk request is shown below.";
+
+                guestConfirmation.scrollIntoView({
+                    behavior: "smooth",
+                    block: "center"
+                });
+
+            } else {
+
+                await loadRequests();
+            }
+
+        } catch (error) {
+
+            formMessage.textContent = error.message;
+
+        } finally {
+
+            controls.forEach((control, index) => {
+
+                control.disabled = previousStates[index];
+            });
+
+            if (submitted) {
+
+                time.disabled = true;
+            }
+
+            submitting = false;
+
+            updateSubmit();
+        }
+    });
+
+    initialize();
+
+</script>
+
+<script th:src="@{/business-sync.js}" src="/business-sync.js"></script>
+
+</body>
+</html>

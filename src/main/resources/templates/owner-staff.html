@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -9,7 +8,6 @@
     <title>Staff Management | CookieGram</title>
     <link rel="stylesheet" href="/css/owner-staff.css">
 </head>
-
 <body>
 
 <header>
@@ -31,7 +29,7 @@
         <article>Total Staff<strong id="totalStaff">—</strong></article>
         <article>Active Staff<strong id="activeStaff">—</strong></article>
         <article>Inactive Staff<strong id="inactiveStaff">—</strong></article>
-        <article>Pending Assignments<strong id="pendingAssignments">N/A</strong></article>
+        <article>Pending Assignments<strong id="pendingAssignments">—</strong></article>
     </div>
 
     <section class="panel">
@@ -207,15 +205,20 @@
             </label>
 
             <label id="passwordLabel">Temporary Password
-                <input id="staffPassword" type="password"
-                       minlength="12" maxlength="72"
-                       autocomplete="new-password" required>
+                <input id="staffPassword"
+                       type="password"
+                       minlength="12"
+                       maxlength="72"
+                       autocomplete="new-password"
+                       required>
             </label>
 
         </div>
 
         <label>Additional Notes
-            <textarea id="staffNotes" rows="3" maxlength="2000"
+            <textarea id="staffNotes"
+                      rows="3"
+                      maxlength="2000"
                       placeholder="Staff responsibilities or additional information"></textarea>
         </label>
 
@@ -224,27 +227,27 @@
         <div class="permissions">
 
             <label>
-                <input id="permissionOrders" type="checkbox" disabled>
+                <input id="permissionOrders" type="checkbox">
                 Manage Orders
             </label>
 
             <label>
-                <input id="permissionPreparation" type="checkbox" disabled>
+                <input id="permissionPreparation" type="checkbox">
                 Manage Preparation
             </label>
 
             <label>
-                <input id="permissionDelivery" type="checkbox" disabled>
+                <input id="permissionDelivery" type="checkbox">
                 Manage Delivery
             </label>
 
             <label>
-                <input id="permissionInquiries" type="checkbox" disabled>
+                <input id="permissionInquiries" type="checkbox">
                 Respond to Customer Inquiries
             </label>
 
             <label>
-                <input id="permissionSettings" type="checkbox" disabled>
+                <input id="permissionSettings" type="checkbox">
                 Manage Authorized Business Settings
             </label>
 
@@ -252,7 +255,7 @@
 
         <p id="permissionMessage">
             Access is controlled by the assigned role and server security rules.
-            Custom permissions cannot be configured here.
+            Select the permissions required for this staff member.
         </p>
 
         <div class="actions">
@@ -261,7 +264,8 @@
                 REVIEW STAFF ACCOUNT
             </button>
 
-            <button type="button" class="secondary"
+            <button type="button"
+                    class="secondary"
                     onclick="document.getElementById('staffDialog').close()">
                 CANCEL
             </button>
@@ -309,7 +313,7 @@
         </label>
 
         <label>Assignments
-            <input readonly value="Not available">
+            <input id="detailAssignments" readonly>
         </label>
 
     </div>
@@ -320,7 +324,8 @@
 
     <div class="actions">
 
-        <button type="button" class="secondary"
+        <button type="button"
+                class="secondary"
                 onclick="document.getElementById('detailsDialog').close()">
             CLOSE
         </button>
@@ -337,11 +342,15 @@
 
     <div class="actions">
 
-        <button id="confirmButton" type="button" onclick="confirmAction()">
+        <button id="confirmButton"
+                type="button"
+                onclick="confirmAction()">
             CONFIRM
         </button>
 
-        <button id="reviewBackButton" type="button" class="secondary"
+        <button id="reviewBackButton"
+                type="button"
+                class="secondary"
                 onclick="closeReview()">
             GO BACK
         </button>
@@ -373,6 +382,21 @@
         BAKER: "Baker",
         ORDER_TAKING: "Order-Taking Staff",
         DELIVERY: "Delivery Staff"
+    };
+
+    const permissionFields = {
+        permissionOrders: "MANAGE_ORDERS",
+        permissionPreparation: "MANAGE_PREPARATION",
+        permissionDelivery: "MANAGE_DELIVERY",
+        permissionInquiries: "RESPOND_INQUIRIES",
+        permissionSettings: "MANAGE_BUSINESS_SETTINGS"
+    };
+
+    const defaultPermissions = {
+        ADMIN: ["RESPOND_INQUIRIES"],
+        BAKER: ["MANAGE_PREPARATION", "RESPOND_INQUIRIES"],
+        ORDER_TAKING: ["MANAGE_ORDERS", "RESPOND_INQUIRIES"],
+        DELIVERY: ["MANAGE_DELIVERY", "RESPOND_INQUIRIES"]
     };
 
     function roleName(role) {
@@ -452,6 +476,9 @@
         element("totalStaff").textContent = summary.total;
         element("activeStaff").textContent = summary.active;
         element("inactiveStaff").textContent = summary.inactive;
+
+        element("pendingAssignments").textContent =
+            summary.pendingAssignments ?? "Unavailable";
     }
 
     async function loadStaff() {
@@ -496,12 +523,14 @@
             }
 
             return fullName(a).localeCompare(fullName(b));
+
         });
     }
 
     function addCell(row, value) {
 
         const cell = document.createElement("td");
+
         cell.textContent = value;
         row.appendChild(cell);
 
@@ -511,6 +540,7 @@
     function renderStaffTable() {
 
         const table = element("staffTable");
+
         table.replaceChildren();
 
         if (staffRecords.length === 0) {
@@ -533,7 +563,7 @@
             addCell(row, staff.email);
             addCell(row, roleName(staff.role));
             addCell(row, staff.active ? "Active" : "Inactive");
-            addCell(row, "N/A");
+            addCell(row, staff.activeAssignmentCount ?? "Unavailable");
 
             const actionCell = document.createElement("td");
             const button = document.createElement("button");
@@ -551,12 +581,13 @@
                     behavior: "smooth",
                     block: "center"
                 });
+
             });
 
             actionCell.appendChild(button);
             row.appendChild(actionCell);
-
             table.appendChild(row);
+
         });
     }
 
@@ -573,6 +604,7 @@
                 `${fullName(staff)} — ${roleName(staff.role)}`,
                 staff.id
             ));
+
         });
 
         if (staffRecords.some(staff => staff.id === previous)) {
@@ -583,7 +615,6 @@
     }
 
     function getSelectedStaff() {
-
         return staffRecords.find(staff => staff.id === selectedId);
     }
 
@@ -597,37 +628,62 @@
 
         const manageable = Boolean(staff && staff.role !== "OWNER");
 
+        const hasAssignments =
+            Number(staff?.activeAssignmentCount || 0) > 0;
+
         element("currentStatus").value = staff
             ? staff.active ? "Active" : "Inactive"
             : "Unavailable";
 
         element("viewButton").disabled = !staff;
-        element("editButton").disabled = !manageable;
-        element("activateButton").disabled = !manageable || staff.active;
-        element("deactivateButton").disabled = !manageable || !staff.active;
-        element("removeButton").disabled = !manageable || !staff.active;
 
-        element("accountMessage").textContent =
-            staff?.role === "OWNER"
-                ? "Owner accounts are protected. Use Account Settings to manage your own account."
-                : "";
+        element("editButton").disabled = !manageable;
+
+        element("activateButton").disabled =
+            !manageable || staff.active;
+
+        element("deactivateButton").disabled =
+            !manageable || !staff.active || hasAssignments;
+
+        element("removeButton").disabled =
+            !manageable || !staff.active || hasAssignments;
+
+        if (staff?.role === "OWNER") {
+
+            element("accountMessage").textContent =
+                "Owner accounts are protected. Use Account Settings to manage your own account.";
+
+        } else if (hasAssignments) {
+
+            element("accountMessage").textContent =
+                "This staff member has " +
+                staff.activeAssignmentCount +
+                " active assignments. Reassign active orders and unresolved inquiries before deactivation or removal.";
+
+        } else {
+
+            element("accountMessage").textContent = "";
+
+        }
+    }
+
+    function setPermissions(permissions) {
+
+        Object.entries(permissionFields).forEach(([id, code]) => {
+
+            element(id).checked = permissions.includes(code);
+
+        });
     }
 
     function updateRolePermissions() {
 
         const role = element("staffRole").value;
 
-        element("permissionOrders").checked = false;
-        element("permissionPreparation").checked = false;
-        element("permissionDelivery").checked = false;
-        element("permissionInquiries").checked = [
-            "ADMIN", "BAKER", "ORDER_TAKING", "DELIVERY"
-        ].includes(role);
-
-        element("permissionSettings").checked = false;
+        setPermissions(defaultPermissions[role] || []);
 
         element("permissionMessage").textContent =
-            "Customer inquiry access is role-based. Other permissions depend on server security rules. Custom permissions cannot be configured here.";
+            "Default permissions have been selected for this role. You can customize them before saving. Access remains subject to server security rules.";
     }
 
     function openAddStaff() {
@@ -635,12 +691,19 @@
         editingId = null;
 
         element("staffForm").reset();
+
         element("staffDialogTitle").textContent = "Add Staff Member";
+
         element("staffEmail").readOnly = false;
+
         element("staffStatus").value = "Active";
+
         element("passwordLabel").hidden = false;
+
         element("staffPassword").disabled = false;
+
         element("staffPassword").required = true;
+
         element("staffMessage").textContent = "";
 
         updateRolePermissions();
@@ -661,31 +724,48 @@
             editingId = staff.id;
 
             element("staffForm").reset();
+
             element("staffDialogTitle").textContent = "Edit Staff Member";
 
             element("firstName").value = staff.firstName || "";
+
             element("lastName").value = staff.lastName || "";
+
             element("staffEmail").value = staff.email || "";
+
             element("staffEmail").readOnly = true;
+
             element("staffPhone").value = staff.phone || "";
+
             element("staffRole").value = staff.role;
-            element("staffStatus").value = staff.active ? "Active" : "Inactive";
-            element("employmentStartDate").value = staff.employmentStartDate || "";
+
+            element("staffStatus").value =
+                staff.active ? "Active" : "Inactive";
+
+            element("employmentStartDate").value =
+                staff.employmentStartDate || "";
+
             element("staffNotes").value = staff.notes || "";
 
             element("passwordLabel").hidden = true;
+
             element("staffPassword").disabled = true;
+
             element("staffPassword").required = false;
 
             element("staffMessage").textContent = "";
 
-            updateRolePermissions();
+            setPermissions(staff.permissions || []);
+
+            element("permissionMessage").textContent =
+                "Review or update the assigned permissions. Active assignments must be reassigned before removing permissions or changing roles.";
 
             element("staffDialog").showModal();
 
         } catch (error) {
 
             element("accountMessage").textContent = error.message;
+
         }
     }
 
@@ -698,30 +778,45 @@
             const staff = await request(`${API}/${selectedId}`);
 
             element("detailId").value = staff.id;
+
             element("detailName").value = fullName(staff);
+
             element("detailEmail").value = staff.email;
+
             element("detailPhone").value = staff.phone || "Not provided";
+
             element("detailRole").value = roleName(staff.role);
-            element("detailStatus").value = staff.active ? "Active" : "Inactive";
-            element("detailDate").value = staff.employmentStartDate || "Not provided";
+
+            element("detailStatus").value =
+                staff.active ? "Active" : "Inactive";
+
+            element("detailDate").value =
+                staff.employmentStartDate || "Not provided";
+
             element("detailNotes").value = staff.notes || "No notes";
+
+            element("detailAssignments").value =
+                staff.activeAssignmentCount ?? "Unavailable";
 
             element("detailsDialog").showModal();
 
         } catch (error) {
 
             element("accountMessage").textContent = error.message;
+
         }
     }
 
     function addReviewLine(label, value) {
 
         const paragraph = document.createElement("p");
+
         const heading = document.createElement("strong");
 
         heading.textContent = `${label}: `;
 
         paragraph.appendChild(heading);
+
         paragraph.appendChild(document.createTextNode(String(value)));
 
         element("reviewContent").appendChild(paragraph);
@@ -733,10 +828,13 @@
         pendingData = data;
 
         element("reviewTitle").textContent = title;
+
         element("reviewContent").replaceChildren();
+
         element("reviewMessage").textContent = "";
 
         element("confirmButton").disabled = false;
+
         element("reviewBackButton").disabled = false;
 
         element("reviewDialog").showModal();
@@ -751,6 +849,7 @@
         if (editingId === null) {
 
             if (password.length < 12 ||
+                !password.trim() ||
                 new TextEncoder().encode(password).length > 72) {
 
                 element("staffMessage").textContent =
@@ -761,14 +860,28 @@
         }
 
         const data = {
+
             firstName: element("firstName").value.trim(),
+
             lastName: element("lastName").value.trim(),
+
             email: element("staffEmail").value.trim(),
+
             phone: element("staffPhone").value.trim(),
-            employmentStartDate: element("employmentStartDate").value || null,
+
+            employmentStartDate:
+                element("employmentStartDate").value || null,
+
             notes: element("staffNotes").value.trim(),
+
             role: element("staffRole").value,
-            password: editingId === null ? password : null
+
+            password: editingId === null ? password : null,
+
+            permissions: Object.entries(permissionFields)
+                .filter(([id]) => element(id).checked)
+                .map(([, code]) => code)
+
         };
 
         if (!data.firstName || !data.lastName) {
@@ -784,20 +897,49 @@
         element("staffDialog").close();
 
         openReview(
-            action === "add" ? "Review New Staff Account" : "Review Staff Changes",
+
+            action === "add"
+                ? "Review New Staff Account"
+                : "Review Staff Changes",
+
             action,
+
             {
                 id: editingId,
                 staff: data
             }
+
         );
 
         addReviewLine("Name", `${data.firstName} ${data.lastName}`);
+
         addReviewLine("Email", data.email);
+
         addReviewLine("Phone", data.phone || "Not provided");
+
         addReviewLine("Role", roleName(data.role));
+
+        addReviewLine(
+            "Permissions",
+            data.permissions.map(permission => {
+
+                const field = Object.entries(permissionFields)
+                    .find(([, code]) => code === permission);
+
+                return field
+                    ? element(field[0]).parentElement.textContent.trim()
+                    : permission;
+
+            }).join(", ") || "None"
+        );
+
         addReviewLine("Account Status", element("staffStatus").value);
-        addReviewLine("Employment Start Date", data.employmentStartDate || "Not provided");
+
+        addReviewLine(
+            "Employment Start Date",
+            data.employmentStartDate || "Not provided"
+        );
+
         addReviewLine("Notes", data.notes || "None");
 
         if (action === "add") {
@@ -811,25 +953,42 @@
 
         if (!staff || staff.role === "OWNER") return;
 
+        if (!active && Number(staff.activeAssignmentCount || 0) > 0) {
+
+            element("accountMessage").textContent =
+                "Reassign active orders and unresolved inquiries before deactivation.";
+
+            return;
+        }
+
         openReview(
-            active ? "Activate Staff Account" : "Deactivate Staff Account",
+
+            active
+                ? "Activate Staff Account"
+                : "Deactivate Staff Account",
+
             "activation",
+
             {
                 id: staff.id,
                 active
             }
+
         );
 
         addReviewLine("Staff Member", fullName(staff));
+
         addReviewLine("Email", staff.email);
+
         addReviewLine("Current Status", staff.active ? "Active" : "Inactive");
+
         addReviewLine("New Status", active ? "Active" : "Inactive");
 
         if (!active) {
 
             addReviewLine(
                 "Important",
-                "Unresolved customer inquiries must be reassigned before deactivation."
+                "Active orders and unresolved customer inquiries must be reassigned before deactivation."
             );
         }
     }
@@ -840,21 +999,35 @@
 
         if (!staff || staff.role === "OWNER") return;
 
+        if (Number(staff.activeAssignmentCount || 0) > 0) {
+
+            element("accountMessage").textContent =
+                "Reassign active orders and unresolved inquiries before removing this staff member.";
+
+            return;
+        }
+
         openReview(
+
             "Remove Staff Member",
+
             "remove",
+
             {
                 id: staff.id
             }
+
         );
 
         addReviewLine("Staff Member", fullName(staff));
+
         addReviewLine("Email", staff.email);
+
         addReviewLine("Role", roleName(staff.role));
 
         addReviewLine(
             "Important",
-            "The staff account will be deactivated. Historical records will be preserved."
+            "Active assignments must be reassigned first. The account will be deactivated and historical records preserved."
         );
     }
 
@@ -882,7 +1055,9 @@
         saving = true;
 
         element("confirmButton").disabled = true;
+
         element("reviewBackButton").disabled = true;
+
         element("reviewMessage").textContent = "Processing request...";
 
         let message = "";
@@ -898,6 +1073,7 @@
                 );
 
                 selectedId = created.id;
+
                 message = "Staff account created successfully.";
             }
 
@@ -934,13 +1110,16 @@
                     "DELETE"
                 );
 
-                message = "Staff account removed from active access successfully.";
+                message =
+                    "Staff account removed from active access successfully.";
             }
 
         } catch (error) {
 
             element("reviewMessage").textContent = error.message;
+
             element("confirmButton").disabled = false;
+
             element("reviewBackButton").disabled = false;
 
             saving = false;
@@ -953,12 +1132,17 @@
         editingId = null;
 
         element("staffPassword").value = "";
+
         element("staffForm").reset();
+
         element("reviewDialog").close();
 
         saving = false;
 
-        element("filterForm").reset();
+        element("searchStaff").value = "";
+        element("filterRole").value = "";
+        element("filterStatus").value = "";
+        element("sortStaff").value = "nameAsc";
 
         try {
 
@@ -970,6 +1154,7 @@
 
             element("directoryMessage").textContent =
                 `${message} Refresh the page to reload staff records.`;
+
         }
     }
 
@@ -992,6 +1177,7 @@
         } catch (error) {
 
             element("directoryMessage").textContent = error.message;
+
         }
     }
 
@@ -1000,18 +1186,23 @@
         event.preventDefault();
 
         applyFilters();
+
     });
 
     element("filterForm").addEventListener("reset", () => {
 
         setTimeout(applyFilters, 0);
+
     });
 
     element("sortStaff").addEventListener("change", () => {
 
         sortRecords();
+
         renderStaffTable();
+
         populateStaffDropdown();
+
     });
 
     element("staffForm").addEventListener("submit", reviewStaff);
@@ -1021,11 +1212,13 @@
         event.preventDefault();
 
         closeReview();
+
     });
 
     element("staffDialog").addEventListener("cancel", () => {
 
         element("staffPassword").value = "";
+
     });
 
     document.addEventListener("DOMContentLoaded", async () => {
@@ -1039,14 +1232,19 @@
             element("directoryMessage").textContent = error.message;
 
             const table = element("staffTable");
+
             table.replaceChildren();
 
             const row = document.createElement("tr");
+
             const cell = addCell(row, "Unable to load staff records.");
 
             cell.colSpan = 7;
+
             table.appendChild(row);
+
         }
+
     });
 
 </script>

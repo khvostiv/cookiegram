@@ -11,7 +11,6 @@
 <header class="baker-header">
     <a class="logo" th:href="@{/delivery}">CookieGram</a>
     <span>DELIVERY STAFF PORTAL</span>
-
     <div class="header-actions">
         <details class="staff-menu">
             <summary>☰ MENU</summary>
@@ -22,7 +21,6 @@
                 <a th:href="@{/delivery/inquiries}">Assigned Inquiries</a>
             </nav>
         </details>
-
         <form th:action="@{/logout}" method="post">
             <button type="submit">LOGOUT</button>
         </form>
@@ -45,34 +43,30 @@
             <p>01 / DELIVERY DASHBOARD</p>
             <h2>Welcome, Delivery Staff.</h2>
         </div>
+        <button class="secondary-button" onclick="loadDeliveries()">REFRESH</button>
     </div>
 
     <div class="summary-grid">
         <div class="summary-card">
             <span>UPCOMING DELIVERIES</span>
-            <strong>—</strong>
+            <strong id="upcomingCount">—</strong>
         </div>
-
         <div class="summary-card">
             <span>READY FOR DELIVERY</span>
-            <strong>—</strong>
+            <strong id="readyCount">—</strong>
         </div>
-
         <div class="summary-card">
             <span>OUT FOR DELIVERY</span>
-            <strong>—</strong>
+            <strong id="outCount">—</strong>
         </div>
-
         <div class="summary-card">
             <span>DELIVERED</span>
-            <strong>—</strong>
+            <strong id="deliveredCount">—</strong>
         </div>
-
         <div class="summary-card">
             <span>UNSUCCESSFUL</span>
-            <strong>—</strong>
+            <strong id="unsuccessfulCount">—</strong>
         </div>
-
         <div class="summary-card">
             <span>ASSIGNED INQUIRIES</span>
             <strong id="inquiryCount">—</strong>
@@ -83,25 +77,19 @@
         <article class="quick-card">
             <h3>Assigned Deliveries</h3>
             <p>View upcoming deliveries assigned to your account.</p>
-            <a class="primary-button" href="#assigned-orders">
-                VIEW DELIVERIES →
-            </a>
+            <a class="primary-button" href="#assigned-orders">VIEW DELIVERIES →</a>
         </article>
 
         <article class="quick-card">
             <h3>Delivery History</h3>
             <p>Review completed and unsuccessful deliveries.</p>
-            <a class="primary-button" href="#delivery-history">
-                VIEW HISTORY →
-            </a>
+            <a class="primary-button" href="#delivery-history">VIEW HISTORY →</a>
         </article>
 
         <article class="quick-card">
             <h3>Assigned Inquiries</h3>
             <p>View customer inquiries assigned to you.</p>
-            <a class="primary-button" th:href="@{/delivery/inquiries}">
-                VIEW INQUIRIES →
-            </a>
+            <a class="primary-button" th:href="@{/delivery/inquiries}">VIEW INQUIRIES →</a>
         </article>
     </div>
 
@@ -114,143 +102,55 @@
             </div>
         </div>
 
-        <div class="notice" role="status">
-            Assigned delivery information is currently unavailable.
-            Delivery records require backend integration.
-        </div>
+        <div class="notice" id="deliveryNotice" role="status">Loading assigned deliveries...</div>
 
         <form class="tools" id="deliveryFilters">
-
             <div class="field">
                 <label for="search">SEARCH DELIVERY</label>
-                <input id="search" type="search"
-                       placeholder="Order, recipient or postal code" disabled>
+                <input id="search" type="search" placeholder="Order, recipient or postal code">
             </div>
-
             <div class="field">
                 <label for="city">CITY</label>
-                <select id="city" disabled>
+                <select id="city">
                     <option value="">All Cities</option>
                     <option>Mississauga</option>
                     <option>Toronto</option>
                     <option>Oakville</option>
                 </select>
             </div>
-
             <div class="field">
                 <label for="date">DELIVERY DATE</label>
-                <input id="date" type="date" disabled>
+                <input id="date" type="date">
             </div>
-
             <div class="field">
                 <label for="status">STATUS</label>
-                <select id="status" disabled>
-                    <option value="">All Statuses</option>
+                <select id="status">
+                    <option value="">All Active Statuses</option>
                     <option>Upcoming</option>
                     <option>Preparing</option>
                     <option>Ready</option>
                     <option>Out for Delivery</option>
-                    <option>Delivered</option>
                     <option>Unsuccessful</option>
                 </select>
             </div>
-
             <div class="field">
                 <label for="sort">SORT BY</label>
-                <select id="sort" disabled>
+                <select id="sort">
                     <option>City and Delivery Time</option>
                     <option>Earliest Delivery</option>
                     <option>Latest Delivery</option>
                     <option>Postal Code</option>
                 </select>
             </div>
-
-            <button class="primary-button" type="button" disabled>
-                FILTER
-            </button>
-
-            <button class="secondary-button" type="reset">
-                CLEAR
-            </button>
-
+            <button class="primary-button" type="submit">FILTER</button>
+            <button class="secondary-button" type="reset">CLEAR</button>
         </form>
 
-        <h3 class="city-heading">Mississauga</h3>
-
-        <div class="table-wrapper">
-            <table>
-                <thead>
-                    <tr>
-                        <th>ORDER #</th>
-                        <th>RECIPIENT</th>
-                        <th>DELIVERY ADDRESS</th>
-                        <th>DATE &amp; TIME</th>
-                        <th>STATUS</th>
-                        <th>ACTION</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td colspan="6" class="empty-state">
-                            Delivery information unavailable.
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-
-        <h3 class="city-heading">Toronto</h3>
-
-        <div class="table-wrapper">
-            <table>
-                <thead>
-                    <tr>
-                        <th>ORDER #</th>
-                        <th>RECIPIENT</th>
-                        <th>DELIVERY ADDRESS</th>
-                        <th>DATE &amp; TIME</th>
-                        <th>STATUS</th>
-                        <th>ACTION</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td colspan="6" class="empty-state">
-                            Delivery information unavailable.
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-
-        <h3 class="city-heading">Oakville</h3>
-
-        <div class="table-wrapper">
-            <table>
-                <thead>
-                    <tr>
-                        <th>ORDER #</th>
-                        <th>RECIPIENT</th>
-                        <th>DELIVERY ADDRESS</th>
-                        <th>DATE &amp; TIME</th>
-                        <th>STATUS</th>
-                        <th>ACTION</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td colspan="6" class="empty-state">
-                            Delivery information unavailable.
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
+        <div id="deliveryGroups"></div>
 
     </section>
 
     <section id="delivery-history" style="margin-top:60px">
-
         <div class="section-heading">
             <div>
                 <p>03 / DELIVERY RECORDS</p>
@@ -266,20 +166,13 @@
                         <th>RECIPIENT</th>
                         <th>CITY</th>
                         <th>DELIVERY DATE</th>
-                        <th>FINAL STATUS</th>
+                        <th>STATUS</th>
                         <th>ACTION</th>
                     </tr>
                 </thead>
-                <tbody>
-                    <tr>
-                        <td colspan="6" class="empty-state">
-                            Delivery history is currently unavailable.
-                        </td>
-                    </tr>
-                </tbody>
+                <tbody id="historyTable"></tbody>
             </table>
         </div>
-
     </section>
 
 </main>
@@ -290,32 +183,205 @@
 </footer>
 
 <script>
-    async function loadInquiryCount() {
-        const count = document.getElementById("inquiryCount");
+    const $ = id => document.getElementById(id);
+    const lower = value => String(value ?? "").toLowerCase();
+    const text = value => value == null || value === "" ? "—" : String(value);
 
-        try {
-            const response = await fetch("/staff/api/inquiries", {
-                headers: {
-                    "Accept": "application/json"
-                }
+    let deliveries = [];
+
+    function state(order) {
+        return lower(order.deliveryStatus);
+    }
+
+    function addRow(body,values,order) {
+        const row = body.insertRow();
+
+        values.forEach(value => row.insertCell().textContent = text(value));
+
+        const link = document.createElement("a");
+        link.className = "secondary-button";
+        link.href = "/delivery/order-details?id=" + encodeURIComponent(order.id);
+        link.textContent = "VIEW DETAILS";
+
+        row.insertCell().appendChild(link);
+    }
+
+    function empty(body,message) {
+        const cell = body.insertRow().insertCell();
+        cell.colSpan = 6;
+        cell.className = "empty-state";
+        cell.textContent = message;
+    }
+
+    function createTable(city,records) {
+        const heading = document.createElement("h3");
+        heading.className = "city-heading";
+        heading.textContent = city;
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "table-wrapper";
+
+        const table = document.createElement("table");
+        const head = table.createTHead().insertRow();
+
+        ["ORDER #","RECIPIENT","DELIVERY ADDRESS","DATE & TIME","STATUS","ACTION"]
+            .forEach(label => {
+                const th = document.createElement("th");
+                th.textContent = label;
+                head.appendChild(th);
             });
 
-            if (!response.ok) {
-                throw new Error("Unable to load inquiries");
+        const body = table.createTBody();
+
+        records.forEach(order => addRow(body,[
+            order.orderNumber,
+            order.recipientName,
+            [order.deliveryAddress,order.unitNumber,order.postalCode]
+                .filter(Boolean).join(", "),
+            `${order.deliveryDate} ${order.deliveryTime}`,
+            order.deliveryStatus
+        ],order));
+
+        if (!records.length) {
+            empty(body,"No assigned deliveries matching your filters.");
+        }
+
+        wrapper.appendChild(table);
+        $("deliveryGroups").append(heading,wrapper);
+    }
+
+    function renderDeliveries() {
+        $("deliveryGroups").replaceChildren();
+
+        const query = lower($("search").value);
+
+        const filtered = deliveries.filter(order =>
+            !["delivered","cancelled"].includes(state(order)) &&
+            [order.orderNumber,order.recipientName,order.postalCode]
+                .some(value => lower(value).includes(query)) &&
+            (!$("city").value || lower(order.deliveryCity) === lower($("city").value)) &&
+            (!$("date").value || order.deliveryDate === $("date").value) &&
+            (!$("status").value || state(order) === lower($("status").value))
+        );
+
+        filtered.sort((a,b) => {
+            const dateA = `${a.deliveryDate} ${a.deliveryTime}`;
+            const dateB = `${b.deliveryDate} ${b.deliveryTime}`;
+
+            switch ($("sort").value) {
+                case "Latest Delivery":
+                    return dateB.localeCompare(dateA);
+                case "Postal Code":
+                    return text(a.postalCode).localeCompare(text(b.postalCode));
+                case "Earliest Delivery":
+                    return dateA.localeCompare(dateB);
+                default:
+                    return text(a.deliveryCity).localeCompare(text(b.deliveryCity)) ||
+                        dateA.localeCompare(dateB);
             }
+        });
 
-            const inquiries = await response.json();
+        if ($("sort").value === "City and Delivery Time") {
+            const cities = $("city").value
+                ? [$("city").value]
+                : ["Mississauga","Toronto","Oakville"];
 
-            count.textContent = Array.isArray(inquiries)
-                ? inquiries.length
-                : "—";
+            cities.forEach(city => createTable(city,
+                filtered.filter(order => lower(order.deliveryCity) === lower(city))));
 
-        } catch (error) {
-            count.textContent = "—";
+            const others = filtered.filter(order =>
+                !cities.some(city => lower(city) === lower(order.deliveryCity)));
+
+            if (others.length) createTable("Other Deliveries",others);
+
+        } else {
+            createTable("Assigned Deliveries",filtered);
+        }
+
+        $("historyTable").replaceChildren();
+
+        const history = deliveries.filter(order =>
+            ["delivered","unsuccessful","cancelled"].includes(state(order)));
+
+        history.forEach(order => addRow($("historyTable"),[
+            order.orderNumber,
+            order.recipientName,
+            order.deliveryCity,
+            order.deliveryDate,
+            order.deliveryStatus
+        ],order));
+
+        if (!history.length) {
+            empty($("historyTable"),"No delivery history.");
         }
     }
 
-    loadInquiryCount();
+    async function loadDeliveries() {
+        try {
+            const response = await fetch("/delivery/api/orders",{
+                headers:{"Accept":"application/json"},
+                cache:"no-store"
+            });
+
+            if (!response.ok) throw new Error("Unable to load assigned deliveries.");
+
+            deliveries = await response.json();
+
+            $("upcomingCount").textContent = deliveries.filter(order =>
+                ["upcoming","preparing"].includes(state(order))).length;
+
+            $("readyCount").textContent = deliveries.filter(order =>
+                state(order) === "ready").length;
+
+            $("outCount").textContent = deliveries.filter(order =>
+                state(order) === "out for delivery").length;
+
+            $("deliveredCount").textContent = deliveries.filter(order =>
+                state(order) === "delivered").length;
+
+            $("unsuccessfulCount").textContent = deliveries.filter(order =>
+                state(order) === "unsuccessful").length;
+
+            $("deliveryNotice").textContent =
+                `${deliveries.length} assigned delivery records loaded.`;
+
+            renderDeliveries();
+
+        } catch (error) {
+            deliveries = [];
+            renderDeliveries();
+
+            ["upcomingCount","readyCount","outCount","deliveredCount","unsuccessfulCount"]
+                .forEach(id => $(id).textContent = "—");
+
+            $("deliveryNotice").textContent = error.message;
+        }
+
+        try {
+            const response = await fetch("/staff/api/inquiries",{
+                headers:{"Accept":"application/json"},
+                cache:"no-store"
+            });
+
+            if (!response.ok) throw new Error();
+
+            const inquiries = await response.json();
+            $("inquiryCount").textContent = inquiries.length;
+
+        } catch (error) {
+            $("inquiryCount").textContent = "—";
+        }
+    }
+
+    $("deliveryFilters").addEventListener("submit",event => {
+        event.preventDefault();
+        renderDeliveries();
+    });
+
+    $("deliveryFilters").addEventListener("reset",() => setTimeout(renderDeliveries,0));
+    $("search").addEventListener("input",renderDeliveries);
+
+    loadDeliveries();
 </script>
 
 </body>

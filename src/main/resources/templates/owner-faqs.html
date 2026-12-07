@@ -1,8 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
     <title>FAQ Management | CookieGram</title>
     <link rel="stylesheet" href="/css/owner-faqs.css">
 </head>
@@ -24,95 +26,69 @@
 <main>
 
     <div class="summary">
-
-        <article>Total FAQs<strong>—</strong></article>
-
-        <article>Published FAQs<strong>—</strong></article>
-
-        <article>Unanswered Inquiries<strong>—</strong></article>
-
-        <article>Assigned Inquiries<strong>—</strong></article>
-
-        <article>Resolved Inquiries<strong>—</strong></article>
-
+        <article>Total FAQs<strong id="totalFaqs">—</strong></article>
+        <article>Published FAQs<strong id="publishedFaqs">—</strong></article>
+        <article>Unanswered Inquiries<strong id="newInquiries">—</strong></article>
+        <article>Assigned Inquiries<strong id="assignedInquiries">—</strong></article>
+        <article>Resolved Inquiries<strong id="resolvedInquiries">—</strong></article>
     </div>
 
+    <div class="notice" id="pageNotice" role="status" hidden></div>
+
     <nav class="section-navigation">
-
         <a href="#faqManagement">FAQ Management</a>
-
         <a href="#inquiryManagement">Customer Inquiries</a>
-
         <a href="#staffAssignments">Staff Assignments</a>
-
         <a href="#inquiryAlerts">Inquiry Alerts</a>
-
     </nav>
 
     <section class="panel" id="faqManagement">
 
         <div class="heading">
-
             <div>
                 <h2>Frequently Asked Questions</h2>
                 <p>Manage questions and answers displayed on the customer website.</p>
             </div>
-
-            <button onclick="openFaqForm()">
-                + ADD FAQ
-            </button>
-
+            <button type="button" onclick="openFaqForm()">+ ADD FAQ</button>
         </div>
 
-        <form class="grid" onsubmit="searchFaqs(event)">
+        <form class="grid" id="faqFilters">
 
             <label>Search FAQ
-                <input type="search"
+                <input id="faqSearch" type="search"
                        placeholder="Search questions or answers">
             </label>
 
             <label>Category
-                <select>
-                    <option>All Categories</option>
-                    <option>General Information</option>
-                    <option>Products and Customization</option>
-                    <option>Ordering</option>
-                    <option>Bulk Orders</option>
-                    <option>Payment and Refunds</option>
-                    <option>Pickup and Delivery</option>
-                    <option>Order Changes and Cancellation</option>
-                    <option>Other</option>
+                <select id="faqCategoryFilter">
+                    <option value="">All Categories</option>
                 </select>
             </label>
 
             <label>Publication Status
-                <select>
-                    <option>All Statuses</option>
-                    <option>Published</option>
-                    <option>Unpublished</option>
-                    <option>Draft</option>
+                <select id="faqStatusFilter">
+                    <option value="">All Statuses</option>
+                    <option value="published">Published</option>
+                    <option value="unpublished">Unpublished</option>
                 </select>
             </label>
 
             <label>Sort By
-                <select>
-                    <option>Display Order</option>
-                    <option>Newest First</option>
-                    <option>Oldest First</option>
-                    <option>Question: A–Z</option>
-                    <option>Question: Z–A</option>
+                <select id="faqSort">
+                    <option value="order">Display Order</option>
+                    <option value="newest">Newest First</option>
+                    <option value="oldest">Oldest First</option>
+                    <option value="az">Question: A–Z</option>
+                    <option value="za">Question: Z–A</option>
                 </select>
             </label>
 
             <button type="submit">SEARCH FAQS</button>
-
-            <button type="reset" class="secondary"
-                    onclick="clearFaqs()">CLEAR FILTERS</button>
+            <button type="reset" class="secondary">CLEAR FILTERS</button>
 
         </form>
 
         <div class="table-wrapper">
-
             <table>
                 <thead>
                     <tr>
@@ -121,20 +97,12 @@
                         <th>Category</th>
                         <th>Display Order</th>
                         <th>Status</th>
-                        <th>Last Updated</th>
+                        <th>Created Date</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
-
-                <tbody>
-                    <tr>
-                        <td colspan="7" id="faqMessage">
-                            FAQ records are not connected yet.
-                        </td>
-                    </tr>
-                </tbody>
+                <tbody id="faqTable"></tbody>
             </table>
-
         </div>
 
         <div class="management-box">
@@ -142,31 +110,24 @@
             <h3>Manage Existing FAQ</h3>
 
             <label>Select FAQ
-                <select>
+                <select id="selectedFaq">
                     <option value="">Select FAQ</option>
                 </select>
             </label>
 
             <div class="actions">
-
-                <button disabled>VIEW FAQ</button>
-
-                <button disabled>EDIT FAQ</button>
-
-                <button disabled>PUBLISH</button>
-
-                <button disabled>UNPUBLISH</button>
-
-                <button disabled>REMOVE FAQ</button>
-
+                <button type="button" onclick="viewFaq()">VIEW FAQ</button>
+                <button type="button" onclick="editFaq()">EDIT FAQ</button>
+                <button type="button" onclick="publishFaq(true)">PUBLISH</button>
+                <button type="button" onclick="publishFaq(false)">UNPUBLISH</button>
+                <button type="button" onclick="removeFaq()">REMOVE FAQ</button>
             </div>
 
         </div>
 
         <div class="notice">
             Only published FAQs are displayed to customers.
-            Unpublished questions and drafts remain available
-            for authorized business management.
+            Unpublished questions remain available for authorized business management.
         </div>
 
     </section>
@@ -174,85 +135,71 @@
     <section class="panel" id="inquiryManagement">
 
         <div class="heading">
-
             <div>
                 <h2>Customer Inquiries</h2>
                 <p>Review questions submitted through the customer support section.</p>
             </div>
-
-            <button class="secondary" onclick="location.reload()">
+            <button type="button" class="secondary" onclick="loadAll()">
                 REFRESH INQUIRIES
             </button>
-
         </div>
 
-        <form class="grid" onsubmit="searchInquiries(event)">
+        <form class="grid" id="inquiryFilters">
 
             <label>Search Inquiry
-                <input type="search"
+                <input id="inquirySearch" type="search"
                        placeholder="Inquiry ID, customer or subject">
             </label>
 
             <label>Inquiry Status
                 <select id="inquiryFilter">
-                    <option value="all">All Statuses</option>
-                    <option value="new">New</option>
-                    <option value="assigned">Assigned</option>
-                    <option value="progress">In Progress</option>
-                    <option value="waiting">Awaiting Customer Response</option>
-                    <option value="follow-up">Follow-Up Required</option>
-                    <option value="resolved">Resolved</option>
-                    <option value="reopened">Reopened</option>
+                    <option value="">All Statuses</option>
+                    <option>New</option>
+                    <option>Assigned</option>
+                    <option>In Progress</option>
+                    <option>Awaiting Customer Response</option>
+                    <option>Resolved</option>
                 </select>
             </label>
 
             <label>Assigned Staff
-                <select>
-                    <option>All Staff</option>
-                    <option>Unassigned</option>
+                <select id="staffFilter">
+                    <option value="">All Staff</option>
+                    <option value="unassigned">Unassigned</option>
                 </select>
             </label>
 
             <label>Priority
-                <select>
-                    <option>All Priorities</option>
-                    <option>High</option>
-                    <option>Medium</option>
+                <select id="priorityFilter">
+                    <option value="">All Priorities</option>
                     <option>Low</option>
+                    <option>Normal</option>
+                    <option>High</option>
+                    <option>Urgent</option>
                 </select>
             </label>
 
             <label>Category
-                <select>
-                    <option>All Categories</option>
-                    <option>General Information</option>
-                    <option>Product Question</option>
-                    <option>Order Inquiry</option>
-                    <option>Bulk Order Inquiry</option>
-                    <option>Payment and Refunds</option>
-                    <option>Pickup and Delivery</option>
-                    <option>Other</option>
+                <select id="inquiryCategoryFilter">
+                    <option value="">All Categories</option>
                 </select>
             </label>
 
             <label>Sort By
-                <select>
-                    <option>Newest First</option>
-                    <option>Oldest First</option>
-                    <option>Highest Priority</option>
-                    <option>Follow-Up Date</option>
+                <select id="inquirySort">
+                    <option value="newest">Newest First</option>
+                    <option value="oldest">Oldest First</option>
+                    <option value="priority">Highest Priority</option>
+                    <option value="deadline">Response Due Date</option>
                 </select>
             </label>
 
             <button type="submit">SEARCH INQUIRIES</button>
-
-            <button type="reset" class="secondary"
-                    onclick="clearInquiries()">CLEAR FILTERS</button>
+            <button type="reset" class="secondary">CLEAR FILTERS</button>
 
         </form>
 
         <div class="table-wrapper">
-
             <table>
                 <thead>
                     <tr>
@@ -267,16 +214,8 @@
                         <th>Actions</th>
                     </tr>
                 </thead>
-
-                <tbody>
-                    <tr>
-                        <td colspan="9" id="inquiryMessage">
-                            Customer inquiry records are not connected yet.
-                        </td>
-                    </tr>
-                </tbody>
+                <tbody id="inquiryTable"></tbody>
             </table>
-
         </div>
 
         <div class="management-box">
@@ -284,7 +223,7 @@
             <h3>Inquiry Details</h3>
 
             <label>Select Customer Inquiry
-                <select>
+                <select id="selectedInquiry">
                     <option value="">Select Inquiry</option>
                 </select>
             </label>
@@ -296,23 +235,43 @@
                     <h3>Customer Information</h3>
 
                     <div class="detail-row">
-                        <span>Customer Name</span>
-                        <strong>—</strong>
+                        <span>Customer</span>
+                        <strong id="detailCustomer">—</strong>
                     </div>
 
                     <div class="detail-row">
                         <span>Customer Email</span>
-                        <strong>—</strong>
+                        <strong id="detailEmail">—</strong>
                     </div>
 
                     <div class="detail-row">
                         <span>Related Order</span>
-                        <strong>—</strong>
+                        <strong id="detailOrder">—</strong>
                     </div>
 
                     <div class="detail-row">
                         <span>Inquiry Date</span>
-                        <strong>—</strong>
+                        <strong id="detailDate">—</strong>
+                    </div>
+
+                    <div class="detail-row">
+                        <span>Current Status</span>
+                        <strong id="detailStatus">—</strong>
+                    </div>
+
+                    <div class="detail-row">
+                        <span>Assigned Staff</span>
+                        <strong id="detailStaff">—</strong>
+                    </div>
+
+                    <div class="detail-row">
+                        <span>Priority</span>
+                        <strong id="detailPriority">—</strong>
+                    </div>
+
+                    <div class="detail-row">
+                        <span>Response Due Date</span>
+                        <strong id="detailDeadline">—</strong>
                     </div>
 
                 </article>
@@ -321,38 +280,40 @@
 
                     <h3>Customer Question</h3>
 
-                    <p>No inquiry selected.</p>
+                    <p id="detailQuestion"
+                       style="white-space:pre-wrap;overflow-wrap:anywhere">
+                        No inquiry selected.
+                    </p>
 
                     <h3>Previous Responses</h3>
 
-                    <p>No response history available.</p>
+                    <div id="responseHistory">
+                        No response history available.
+                    </div>
 
                 </article>
 
             </div>
 
             <div class="actions">
-
-                <button onclick="responseDialog.showModal()">
+                <button type="button" onclick="openResponse()">
                     RESPOND TO CUSTOMER
                 </button>
-
-                <button onclick="assignmentDialog.showModal()">
+                <button type="button" onclick="openAssignment()">
                     ASSIGN TO STAFF
                 </button>
-
-                <button onclick="followUpDialog.showModal()">
+                <button type="button" onclick="openFollowUp()">
                     MANAGE FOLLOW-UP
                 </button>
-
-                <button disabled>MARK RESOLVED</button>
-
-                <button disabled>REOPEN INQUIRY</button>
-
-                <button onclick="convertToFaq()">
+                <button type="button" onclick="changeStatus('Resolved')">
+                    MARK RESOLVED
+                </button>
+                <button type="button" onclick="reopenInquiry()">
+                    REOPEN INQUIRY
+                </button>
+                <button type="button" onclick="convertToFaq()">
                     CREATE FAQ FROM INQUIRY
                 </button>
-
             </div>
 
         </div>
@@ -362,67 +323,55 @@
     <section class="panel" id="staffAssignments">
 
         <div class="heading">
-
             <div>
                 <h2>Staff Inquiry Assignments</h2>
                 <p>Monitor assigned inquiries and staff response progress.</p>
             </div>
-
-            <button onclick="assignmentDialog.showModal()">
+            <button type="button" onclick="openAssignment()">
                 + ASSIGN INQUIRY
             </button>
-
         </div>
 
         <div class="table-wrapper">
-
             <table>
                 <thead>
                     <tr>
                         <th>Inquiry ID</th>
                         <th>Subject</th>
                         <th>Assigned Staff</th>
-                        <th>Assigned Date</th>
+                        <th>Received Date</th>
                         <th>Due Date</th>
-                        <th>Instructions</th>
+                        <th>Priority</th>
                         <th>Progress</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
-
-                <tbody>
-                    <tr>
-                        <td colspan="8">
-                            Staff inquiry assignments are not connected yet.
-                        </td>
-                    </tr>
-                </tbody>
+                <tbody id="assignmentTable"></tbody>
             </table>
-
         </div>
 
         <div class="actions">
-
-            <button onclick="openReassignment()">
+            <button type="button" onclick="openAssignment(true)">
                 REASSIGN INQUIRY
             </button>
-
-            <button disabled>UPDATE INSTRUCTIONS</button>
-
-            <button disabled>VIEW STAFF RESPONSE</button>
-
-            <button disabled>REVIEW COMPLETION</button>
-
+            <button type="button" onclick="openFollowUp()">
+                UPDATE PRIORITY AND DEADLINE
+            </button>
+            <button type="button" onclick="viewStaffResponse()">
+                VIEW STAFF RESPONSE
+            </button>
+            <button type="button" onclick="changeStatus('Resolved')">
+                REVIEW COMPLETION
+            </button>
             <a href="/owner/staff" class="button secondary">
                 MANAGE STAFF
             </a>
-
         </div>
 
         <div class="notice">
-            Owner/Admin can respond directly or assign inquiries to
-            authorized staff. Assignment instructions and progress
-            must remain available for Owner/Admin review.
+            Owner/Admin can respond directly or assign inquiries to authorized
+            staff. Customer and staff responses remain available in the
+            inquiry conversation history.
         </div>
 
     </section>
@@ -434,39 +383,27 @@
         <div class="alert-grid">
 
             <article class="alert yellow">
-
                 <h3>Unanswered Inquiries</h3>
-
-                <p>New customer questions awaiting a response or assignment.</p>
-
-                <button onclick="filterInquiries('new')">
+                <p id="newAlert">New customer questions awaiting a response or assignment.</p>
+                <button type="button" onclick="filterInquiries('New')">
                     VIEW NEW INQUIRIES
                 </button>
-
             </article>
 
             <article class="alert pink">
-
                 <h3>Follow-Up Required</h3>
-
-                <p>Customer inquiries requiring additional communication.</p>
-
-                <button onclick="filterInquiries('follow-up')">
+                <p id="followUpAlert">Customer inquiries requiring additional communication.</p>
+                <button type="button" onclick="filterInquiries('Awaiting Customer Response')">
                     VIEW FOLLOW-UPS
                 </button>
-
             </article>
 
             <article class="alert lavender">
-
                 <h3>Assigned Inquiries</h3>
-
-                <p>Monitor inquiries assigned to authorized staff.</p>
-
-                <button onclick="filterInquiries('assigned')">
+                <p id="assignedAlert">Monitor inquiries assigned to authorized staff.</p>
+                <button type="button" onclick="showAssigned()">
                     VIEW ASSIGNMENTS
                 </button>
-
             </article>
 
         </div>
@@ -479,43 +416,43 @@
 
     <h2 id="faqFormTitle">Add Frequently Asked Question</h2>
 
-    <form id="faqForm" onsubmit="previewFaq(event)">
+    <form id="faqForm">
 
         <div class="grid">
 
             <label class="full">Question
-                <input id="faqQuestion" maxlength="250" required>
+                <input id="faqQuestion" maxlength="300" required>
             </label>
 
             <label class="full">Answer
-                <textarea id="faqAnswer"
-                          maxlength="3000" required></textarea>
+                <textarea id="faqAnswer" maxlength="4000" required></textarea>
             </label>
 
             <label>Category
-                <select id="faqCategory" required>
-                    <option value="">Select Category</option>
-                    <option>General Information</option>
-                    <option>Products and Customization</option>
-                    <option>Ordering</option>
-                    <option>Bulk Orders</option>
-                    <option>Payment and Refunds</option>
-                    <option>Pickup and Delivery</option>
-                    <option>Order Changes and Cancellation</option>
-                    <option>Other</option>
-                </select>
+                <input id="faqCategory" list="faqCategories"
+                       maxlength="100" required>
+
+                <datalist id="faqCategories">
+                    <option value="General Information">
+                    <option value="Products and Customization">
+                    <option value="Ordering">
+                    <option value="Bulk Orders">
+                    <option value="Payment and Refunds">
+                    <option value="Pickup and Delivery">
+                    <option value="Order Changes and Cancellation">
+                    <option value="Other">
+                </datalist>
             </label>
 
             <label>Display Order
-                <input id="faqOrder" type="number"
-                       min="1" value="1" required>
+                <input id="faqOrder" type="number" min="0"
+                       value="1" required>
             </label>
 
             <label>Publication Status
                 <select id="faqStatus">
-                    <option>Draft</option>
-                    <option>Published</option>
-                    <option>Unpublished</option>
+                    <option value="false">Unpublished</option>
+                    <option value="true">Published</option>
                 </select>
             </label>
 
@@ -528,12 +465,11 @@
         </div>
 
         <div class="actions">
-
             <button type="submit">PREVIEW FAQ</button>
-
             <button type="button" class="secondary"
-                    onclick="faqDialog.close()">CANCEL</button>
-
+                    onclick="document.getElementById('faqDialog').close()">
+                CANCEL
+            </button>
         </div>
 
     </form>
@@ -545,29 +481,42 @@
         <h3>Customer Website Preview</h3>
 
         <details open>
-
             <summary id="previewQuestion"></summary>
-
-            <p id="previewAnswer"></p>
-
+            <p id="previewAnswer" style="white-space:pre-wrap"></p>
         </details>
 
         <p id="previewStatus"></p>
-
         <p id="previewOrder"></p>
 
-        <p>Preview only. This FAQ has not been saved or published.</p>
-
         <div class="actions">
-
-            <button disabled>SAVE FAQ</button>
-
-            <button class="secondary"
-                    onclick="faqPreview.hidden=true">BACK TO EDIT</button>
-
+            <button type="button" id="saveFaqButton" onclick="saveFaq()">
+                SAVE FAQ
+            </button>
+            <button type="button" class="secondary" onclick="editFaqPreview()">
+                BACK TO EDIT
+            </button>
         </div>
 
     </section>
+
+    <p id="faqError" class="error" role="alert"></p>
+
+</dialog>
+
+<dialog id="viewFaqDialog">
+
+    <h2>Frequently Asked Question</h2>
+
+    <p id="viewFaqCategory"></p>
+    <h3 id="viewFaqQuestion"></h3>
+    <p id="viewFaqAnswer" style="white-space:pre-wrap"></p>
+    <p id="viewFaqStatus"></p>
+
+    <div class="actions">
+        <button type="button" onclick="document.getElementById('viewFaqDialog').close()">
+            CLOSE
+        </button>
+    </div>
 
 </dialog>
 
@@ -575,52 +524,43 @@
 
     <h2>Respond to Customer Inquiry</h2>
 
-    <form onsubmit="previewResponse(event)">
+    <form id="responseForm">
 
         <div class="grid">
 
             <label>Inquiry ID
-                <input id="responseInquiryId" required>
+                <input id="responseInquiryId" readonly>
             </label>
 
             <label>Response Author
                 <input value="CookieGram Business Team" readonly>
             </label>
 
-            <label class="full">Response Subject
-                <input id="responseSubject" required>
+            <label class="full">Inquiry Subject
+                <input id="responseSubject" readonly>
             </label>
 
             <label class="full">Customer Response
                 <textarea id="responseText"
-                          required maxlength="3000"></textarea>
+                          maxlength="4000" required></textarea>
             </label>
 
             <label>Response Method
-                <select id="responseMethod">
-                    <option>Customer Support Message</option>
-                    <option>Email</option>
-                </select>
+                <input value="Customer Support Message" readonly>
             </label>
 
-            <label>Requested Inquiry Status
-                <select id="responseStatus">
-                    <option>In Progress</option>
-                    <option>Awaiting Customer Response</option>
-                    <option>Follow-Up Required</option>
-                    <option>Resolved</option>
-                </select>
+            <label>Status After Response
+                <input value="Awaiting Customer Response" readonly>
             </label>
 
         </div>
 
         <div class="actions">
-
             <button type="submit">PREVIEW RESPONSE</button>
-
             <button type="button" class="secondary"
-                    onclick="responseDialog.close()">CANCEL</button>
-
+                    onclick="document.getElementById('responseDialog').close()">
+                CANCEL
+            </button>
         </div>
 
     </form>
@@ -628,27 +568,22 @@
     <section id="responsePreview" class="preview" hidden>
 
         <h3 id="previewSubject"></h3>
+        <p id="previewResponseText" style="white-space:pre-wrap"></p>
 
-        <p id="previewResponseText"></p>
-
-        <p id="previewResponseMethod"></p>
-
-        <p id="previewResponseStatus"></p>
-
-        <p>No response has been sent to the customer.</p>
+        <p>The response will appear in the customer's inquiry history.</p>
 
         <div class="actions">
-
-            <button disabled>SEND RESPONSE</button>
-
-            <button class="secondary"
-                    onclick="responsePreview.hidden=true">
+            <button type="button" id="sendResponseButton" onclick="sendResponse()">
+                SEND RESPONSE
+            </button>
+            <button type="button" class="secondary" onclick="editResponsePreview()">
                 BACK TO EDIT
             </button>
-
         </div>
 
     </section>
+
+    <p id="responseError" class="error" role="alert"></p>
 
 </dialog>
 
@@ -656,60 +591,62 @@
 
     <h2 id="assignmentTitle">Assign Customer Inquiry</h2>
 
-    <form onsubmit="reviewAssignment(event)">
+    <form id="assignmentForm">
 
         <div class="grid">
 
             <label>Inquiry ID
-                <input required>
+                <input id="assignmentInquiryId" readonly>
             </label>
 
             <label>Current Assignment
-                <input value="Awaiting verification" readonly>
+                <input id="currentAssignment" readonly>
             </label>
 
             <label>Assign to Staff Member
-                <select required>
+                <select id="assignmentStaff" required>
                     <option value="">Select Authorized Staff</option>
                 </select>
             </label>
 
             <label>Priority
-                <select>
+                <select id="assignmentPriority">
                     <option>Low</option>
-                    <option selected>Medium</option>
+                    <option>Normal</option>
                     <option>High</option>
+                    <option>Urgent</option>
                 </select>
             </label>
 
             <label>Response Due Date
-                <input type="date" required>
+                <input type="date" id="assignmentDeadline" required>
             </label>
 
-            <label>Requested Assignment Status
-                <select>
+            <label>Assignment Status
+                <select id="assignmentStatus">
                     <option>Assigned</option>
                     <option>In Progress</option>
                 </select>
             </label>
 
-            <label class="full">Staff Instructions
-                <textarea required
-                          placeholder="Explain how the inquiry should be handled"></textarea>
-            </label>
+        </div>
 
+        <div class="notice">
+            The inquiry will appear in the selected staff member's
+            assigned inquiry list.
         </div>
 
         <div class="actions">
-
-            <button type="submit">REVIEW ASSIGNMENT</button>
-
+            <button type="submit" id="saveAssignmentButton">
+                CONFIRM ASSIGNMENT
+            </button>
             <button type="button" class="secondary"
-                    onclick="assignmentDialog.close()">CANCEL</button>
-
+                    onclick="document.getElementById('assignmentDialog').close()">
+                CANCEL
+            </button>
         </div>
 
-        <p id="assignmentMessage" role="status"></p>
+        <p id="assignmentMessage" class="error" role="alert"></p>
 
     </form>
 
@@ -719,42 +656,35 @@
 
     <h2>Manage Inquiry Follow-Up</h2>
 
-    <form onsubmit="reviewFollowUp(event)">
+    <form id="followUpForm">
 
         <div class="grid">
 
             <label>Inquiry ID
-                <input required>
+                <input id="followUpInquiryId" readonly>
             </label>
 
             <label>Inquiry Status
                 <select id="followUpStatus">
+                    <option>New</option>
+                    <option>Assigned</option>
                     <option>In Progress</option>
                     <option>Awaiting Customer Response</option>
-                    <option>Follow-Up Required</option>
                     <option>Resolved</option>
-                    <option>Reopened</option>
                 </select>
             </label>
 
-            <label>Next Follow-Up Date
+            <label>Priority
+                <select id="followUpPriority">
+                    <option>Low</option>
+                    <option>Normal</option>
+                    <option>High</option>
+                    <option>Urgent</option>
+                </select>
+            </label>
+
+            <label>Response Due Date
                 <input type="date" id="followUpDate">
-            </label>
-
-            <label>Contact Method
-                <select>
-                    <option>Email</option>
-                    <option>Phone</option>
-                    <option>Customer Support Message</option>
-                </select>
-            </label>
-
-            <label class="full">Follow-Up Notes
-                <textarea required></textarea>
-            </label>
-
-            <label class="full">Resolution or Reopening Reason
-                <textarea id="resolutionReason"></textarea>
             </label>
 
         </div>
@@ -762,15 +692,14 @@
         <p id="followUpError" class="error" role="alert"></p>
 
         <div class="actions">
-
-            <button type="submit">REVIEW FOLLOW-UP</button>
-
+            <button type="submit" id="saveFollowUpButton">
+                SAVE CHANGES
+            </button>
             <button type="button" class="secondary"
-                    onclick="followUpDialog.close()">CANCEL</button>
-
+                    onclick="document.getElementById('followUpDialog').close()">
+                CANCEL
+            </button>
         </div>
-
-        <p id="followUpMessage" role="status"></p>
 
     </form>
 
@@ -779,167 +708,1695 @@
 <footer>CookieGram — FAQ and Customer Inquiry Management</footer>
 
 <script>
-    const faqDialog = document.getElementById("faqDialog");
-    const faqForm = document.getElementById("faqForm");
-    const faqPreview = document.getElementById("faqPreview");
+
+    const el = id => document.getElementById(id);
+
+    const csrfToken =
+        document.querySelector('meta[name="_csrf"]').content;
+
+    const csrfHeader =
+        document.querySelector('meta[name="_csrf_header"]').content;
+
+    const faqApi = "/owner/api/faqs";
+    const inquiryApi = "/owner/api/inquiries";
+    const staffApi = "/owner/api/staff";
+
+    let faqs = [];
+    let inquiries = [];
+    let staff = [];
+
+    let editingFaqId = null;
+    let faqPayload = null;
+    let responsePayload = null;
+    let activeInquiryId = null;
+    let loading = false;
+    let saving = false;
+    let historyRequest = 0;
+
+    function display(value) {
+        return value == null || value === "" ? "—" : String(value);
+    }
+
+    function normalize(value) {
+        return String(value || "").trim().toLowerCase();
+    }
+
+    function formatDate(value) {
+
+        if (!value) return "—";
+
+        if (/^\d{4}-\d{2}-\d{2}$/.test(String(value))) {
+            return String(value);
+        }
+
+        const date = new Date(value);
+
+        return Number.isNaN(date.getTime())
+            ? display(value)
+            : date.toLocaleString("en-CA");
+    }
+
+    function notice(message) {
+
+        el("pageNotice").textContent = message;
+        el("pageNotice").hidden = !message;
+    }
+
+    function dialogError(id, message) {
+        el(id).textContent = message || "";
+    }
+
+    async function request(url, method = "GET", body = null) {
+
+        const options = {
+            method: method,
+            credentials: "same-origin",
+            cache: "no-store",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        if (method !== "GET") {
+
+            options.headers[csrfHeader] = csrfToken;
+
+            if (body !== null) {
+
+                options.headers["Content-Type"] = "application/json";
+                options.body = JSON.stringify(body);
+
+            }
+        }
+
+        const response = await fetch(url, options);
+
+        if (response.redirected || response.status === 401) {
+
+            throw new Error(
+                "Your session has expired. Please sign in again."
+            );
+        }
+
+        if (response.status === 204) {
+            return null;
+        }
+
+        const data = await response.json().catch(() => null);
+
+        if (!response.ok) {
+
+            throw new Error(
+                data?.message ||
+                (response.status === 403
+                    ? "You do not have permission to perform this action."
+                    : "Unable to complete your request.")
+            );
+        }
+
+        return data;
+    }
+
+    function emptyTable(id, columns, message) {
+
+        const table = el(id);
+
+        table.replaceChildren();
+
+        const row = table.insertRow();
+        const cell = row.insertCell();
+
+        cell.colSpan = columns;
+        cell.textContent = message;
+    }
+
+    function addCells(row, values) {
+
+        values.forEach(value => {
+            row.insertCell().textContent = display(value);
+        });
+    }
+
+    function actionButton(label, action) {
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "secondary";
+        button.textContent = label;
+
+        button.addEventListener("click", action);
+
+        return button;
+    }
+
+    function fillSelect(id, items, placeholder) {
+
+        const select = el(id);
+        const previous = select.value;
+
+        select.replaceChildren(new Option(placeholder, ""));
+
+        items.forEach(item => {
+
+            select.add(new Option(
+                item.label,
+                String(item.value)
+            ));
+
+        });
+
+        if ([...select.options].some(option => option.value === previous)) {
+            select.value = previous;
+        }
+    }
+
+    function fillCategories(id, records) {
+
+        const categories = [...new Set(
+            records.map(item => item.category).filter(Boolean)
+        )].sort();
+
+        fillSelect(
+            id,
+            categories.map(category => ({
+                value: category,
+                label: category
+            })),
+            "All Categories"
+        );
+    }
+
+    function customerName(item) {
+
+        return item.customerName
+            || item.name
+            || (item.customerId != null
+                ? "Customer #" + item.customerId
+                : "Customer");
+    }
+
+    function staffName(id) {
+
+        if (id == null || id === "") {
+            return "Unassigned";
+        }
+
+        const member = staff.find(
+            item => String(item.id) === String(id)
+        );
+
+        if (!member) {
+            return "Staff #" + id;
+        }
+
+        return [member.firstName, member.lastName]
+            .filter(Boolean).join(" ")
+            || member.name
+            || "Staff #" + id;
+    }
+
+    function staffRole(member) {
+
+        return String(member.role || "")
+            .replaceAll("_", " ");
+    }
+
+    function relatedOrder(item) {
+
+        if (item.orderNumber) {
+            return item.orderNumber;
+        }
+
+        const match = String(item.message || "")
+            .match(/^Order Number:\s*([^\r\n]+)/i);
+
+        return match ? match[1].trim() : "Not provided";
+    }
+
+    function selectedFaq() {
+
+        const item = faqs.find(
+            faq => String(faq.id) === el("selectedFaq").value
+        );
+
+        if (!item) {
+            notice("Please select a FAQ first.");
+        }
+
+        return item;
+    }
+
+    function selectedInquiry() {
+
+        const item = inquiries.find(
+            inquiry => String(inquiry.id) === el("selectedInquiry").value
+        );
+
+        if (!item) {
+            notice("Please select a customer inquiry first.");
+        }
+
+        return item;
+    }
+
+    function updateSummary() {
+
+        const newCount = inquiries.filter(
+            item => item.status === "New"
+        ).length;
+
+        const assignedCount = inquiries.filter(
+            item => item.assignedStaffId != null
+        ).length;
+
+        const resolvedCount = inquiries.filter(
+            item => item.status === "Resolved"
+        ).length;
+
+        const waitingCount = inquiries.filter(
+            item => item.status === "Awaiting Customer Response"
+        ).length;
+
+        el("totalFaqs").textContent = faqs.length;
+
+        el("publishedFaqs").textContent =
+            faqs.filter(item => item.published).length;
+
+        el("newInquiries").textContent = newCount;
+        el("assignedInquiries").textContent = assignedCount;
+        el("resolvedInquiries").textContent = resolvedCount;
+
+        el("newAlert").textContent =
+            newCount + " new inquiries awaiting attention.";
+
+        el("followUpAlert").textContent =
+            waitingCount + " inquiries awaiting customer responses.";
+
+        el("assignedAlert").textContent =
+            assignedCount + " inquiries assigned to staff.";
+    }
+
+    function renderFaqs() {
+
+        const search = normalize(el("faqSearch").value);
+        const category = el("faqCategoryFilter").value;
+        const status = el("faqStatusFilter").value;
+        const sort = el("faqSort").value;
+
+        const filtered = faqs.filter(item => {
+
+            const text = [
+                item.id,
+                item.question,
+                item.answer,
+                item.category
+            ].map(normalize).join(" ");
+
+            return text.includes(search)
+                && (!category || item.category === category)
+                && (!status ||
+                    (status === "published" && item.published) ||
+                    (status === "unpublished" && !item.published));
+        });
+
+        filtered.sort((a, b) => {
+
+            if (sort === "az") {
+                return String(a.question).localeCompare(String(b.question));
+            }
+
+            if (sort === "za") {
+                return String(b.question).localeCompare(String(a.question));
+            }
+
+            if (sort === "newest") {
+                return Number(b.id) - Number(a.id);
+            }
+
+            if (sort === "oldest") {
+                return Number(a.id) - Number(b.id);
+            }
+
+            return Number(a.displayOrder) - Number(b.displayOrder)
+                || Number(a.id) - Number(b.id);
+        });
+
+        const table = el("faqTable");
+
+        table.replaceChildren();
+
+        if (!filtered.length) {
+
+            emptyTable("faqTable", 7, "No matching FAQs found.");
+
+            return;
+        }
+
+        filtered.forEach(item => {
+
+            const row = table.insertRow();
+
+            addCells(row, [
+                item.id,
+                item.question,
+                item.category,
+                item.displayOrder,
+                item.published ? "Published" : "Unpublished",
+                formatDate(item.createdAt)
+            ]);
+
+            const cell = row.insertCell();
+
+            cell.appendChild(actionButton("VIEW", () => {
+
+                el("selectedFaq").value = String(item.id);
+
+                viewFaq();
+
+            }));
+
+            cell.appendChild(actionButton("EDIT", () => {
+
+                el("selectedFaq").value = String(item.id);
+
+                editFaq();
+
+            }));
+
+        });
+    }
 
     function openFaqForm() {
-        faqForm.reset();
-        faqPreview.hidden = true;
 
-        document.getElementById("faqFormTitle").textContent =
+        editingFaqId = null;
+        faqPayload = null;
+
+        el("faqForm").reset();
+        el("faqForm").hidden = false;
+        el("faqPreview").hidden = true;
+
+        el("faqFormTitle").textContent =
             "Add Frequently Asked Question";
 
-        faqDialog.showModal();
+        dialogError("faqError", "");
+
+        el("faqDialog").showModal();
+    }
+
+    function viewFaq() {
+
+        const item = selectedFaq();
+
+        if (!item) return;
+
+        el("viewFaqCategory").textContent = item.category;
+        el("viewFaqQuestion").textContent = item.question;
+        el("viewFaqAnswer").textContent = item.answer;
+
+        el("viewFaqStatus").textContent =
+            item.published ? "Published" : "Unpublished";
+
+        el("viewFaqDialog").showModal();
+    }
+
+    function editFaq() {
+
+        const item = selectedFaq();
+
+        if (!item) return;
+
+        editingFaqId = item.id;
+        faqPayload = null;
+
+        el("faqForm").hidden = false;
+        el("faqPreview").hidden = true;
+
+        el("faqFormTitle").textContent =
+            "Edit Frequently Asked Question";
+
+        el("faqQuestion").value = item.question;
+        el("faqAnswer").value = item.answer;
+        el("faqCategory").value = item.category;
+        el("faqOrder").value = item.displayOrder;
+        el("faqStatus").value = String(Boolean(item.published));
+
+        dialogError("faqError", "");
+
+        el("faqDialog").showModal();
+    }
+
+    function editFaqPreview() {
+
+        el("faqPreview").hidden = true;
+        el("faqForm").hidden = false;
+
+        dialogError("faqError", "");
+    }
+
+    el("faqForm").addEventListener("submit", event => {
+
+        event.preventDefault();
+
+        const question = el("faqQuestion").value.trim();
+        const answer = el("faqAnswer").value.trim();
+        const category = el("faqCategory").value.trim();
+        const displayOrder = Number(el("faqOrder").value);
+
+        if (!question || !answer || !category) {
+
+            dialogError("faqError", "Complete all required fields.");
+
+            return;
+        }
+
+        if (!Number.isInteger(displayOrder) || displayOrder < 0) {
+
+            dialogError("faqError", "Enter a valid display order.");
+
+            return;
+        }
+
+        faqPayload = {
+            question: question,
+            answer: answer,
+            category: category,
+            displayOrder: displayOrder,
+            published: el("faqStatus").value === "true"
+        };
+
+        el("previewQuestion").textContent = question;
+        el("previewAnswer").textContent = answer;
+        el("previewCategory").textContent = category;
+
+        el("previewStatus").textContent =
+            faqPayload.published
+                ? "Status: Published"
+                : "Status: Unpublished";
+
+        el("previewOrder").textContent =
+            "Display order: " + displayOrder;
+
+        el("faqForm").hidden = true;
+        el("faqPreview").hidden = false;
+
+        dialogError("faqError", "");
+
+    });
+
+    async function saveFaq() {
+
+        if (!faqPayload || saving) return;
+
+        saving = true;
+
+        el("saveFaqButton").disabled = true;
+        el("saveFaqButton").textContent = "SAVING...";
+
+        dialogError("faqError", "");
+
+        try {
+
+            const editing = editingFaqId != null;
+
+            await request(
+                editing ? faqApi + "/" + editingFaqId : faqApi,
+                editing ? "PUT" : "POST",
+                faqPayload
+            );
+
+            el("faqDialog").close();
+
+            await loadAll(
+                faqPayload.published
+                    ? "FAQ saved and published successfully."
+                    : "FAQ saved successfully."
+            );
+
+        } catch (error) {
+
+            dialogError("faqError", error.message);
+
+        } finally {
+
+            saving = false;
+
+            el("saveFaqButton").disabled = false;
+            el("saveFaqButton").textContent = "SAVE FAQ";
+
+        }
+    }
+
+    async function publishFaq(published) {
+
+        const item = selectedFaq();
+
+        if (!item || saving) return;
+
+        if (Boolean(item.published) === published) {
+
+            notice(
+                published
+                    ? "This FAQ is already published."
+                    : "This FAQ is already unpublished."
+            );
+
+            return;
+        }
+
+        saving = true;
+
+        try {
+
+            await request(
+                faqApi + "/" + item.id,
+                "PUT",
+                {
+                    question: item.question,
+                    answer: item.answer,
+                    category: item.category,
+                    displayOrder: item.displayOrder,
+                    published: published
+                }
+            );
+
+            await loadAll(
+                published
+                    ? "FAQ published successfully."
+                    : "FAQ unpublished successfully."
+            );
+
+        } catch (error) {
+
+            notice(error.message);
+
+        } finally {
+
+            saving = false;
+
+        }
+    }
+
+    async function removeFaq() {
+
+        const item = selectedFaq();
+
+        if (!item || saving) return;
+
+        if (!window.confirm("Remove this FAQ from the website?")) {
+            return;
+        }
+
+        saving = true;
+
+        try {
+
+            await request(faqApi + "/" + item.id, "DELETE");
+
+            await loadAll("FAQ removed successfully.");
+
+        } catch (error) {
+
+            notice(error.message);
+
+        } finally {
+
+            saving = false;
+
+        }
+    }
+
+    function renderInquiries() {
+
+        const search = normalize(el("inquirySearch").value);
+        const status = el("inquiryFilter").value;
+        const assigned = el("staffFilter").value;
+        const priority = el("priorityFilter").value;
+        const category = el("inquiryCategoryFilter").value;
+        const sort = el("inquirySort").value;
+
+        const priorities = {
+            Urgent: 4,
+            High: 3,
+            Normal: 2,
+            Low: 1
+        };
+
+        const filtered = inquiries.filter(item => {
+
+            const text = [
+                item.id,
+                customerName(item),
+                item.subject,
+                item.category,
+                relatedOrder(item)
+            ].map(normalize).join(" ");
+
+            return text.includes(search)
+                && (!status || item.status === status)
+                && (!priority || item.priority === priority)
+                && (!category || item.category === category)
+                && (!assigned ||
+                    (assigned === "unassigned" &&
+                        item.assignedStaffId == null) ||
+                    String(item.assignedStaffId) === assigned);
+
+        });
+
+        filtered.sort((a, b) => {
+
+            if (sort === "oldest") {
+                return Number(a.id) - Number(b.id);
+            }
+
+            if (sort === "priority") {
+
+                return (priorities[b.priority] || 0)
+                    - (priorities[a.priority] || 0);
+
+            }
+
+            if (sort === "deadline") {
+
+                return String(a.responseDeadline || "9999-12-31")
+                    .localeCompare(
+                        String(b.responseDeadline || "9999-12-31")
+                    );
+
+            }
+
+            return Number(b.id) - Number(a.id);
+        });
+
+        const table = el("inquiryTable");
+
+        table.replaceChildren();
+
+        if (!filtered.length) {
+
+            emptyTable(
+                "inquiryTable",
+                9,
+                "No matching customer inquiries found."
+            );
+
+            return;
+        }
+
+        filtered.forEach(item => {
+
+            const row = table.insertRow();
+
+            addCells(row, [
+                item.id,
+                customerName(item),
+                item.subject,
+                item.category,
+                formatDate(item.createdAt),
+                staffName(item.assignedStaffId),
+                item.priority,
+                item.status
+            ]);
+
+            row.insertCell().appendChild(
+                actionButton("VIEW →", () => {
+                    selectInquiry(item.id);
+                })
+            );
+
+        });
+    }
+
+    function renderAssignments() {
+
+        const assigned = inquiries.filter(
+            item => item.assignedStaffId != null
+        );
+
+        const table = el("assignmentTable");
+
+        table.replaceChildren();
+
+        if (!assigned.length) {
+
+            emptyTable(
+                "assignmentTable",
+                8,
+                "No staff inquiry assignments found."
+            );
+
+            return;
+        }
+
+        assigned.forEach(item => {
+
+            const row = table.insertRow();
+
+            addCells(row, [
+                item.id,
+                item.subject,
+                staffName(item.assignedStaffId),
+                formatDate(item.createdAt),
+                formatDate(item.responseDeadline),
+                item.priority,
+                item.status
+            ]);
+
+            const cell = row.insertCell();
+
+            cell.appendChild(actionButton("VIEW", () => {
+                selectInquiry(item.id);
+            }));
+
+            cell.appendChild(actionButton("REASSIGN", () => {
+
+                el("selectedInquiry").value = String(item.id);
+
+                openAssignment(true);
+
+            }));
+
+        });
+    }
+
+    function clearInquiryDetails() {
+
+        historyRequest++;
+        activeInquiryId = null;
+
+        [
+            "detailCustomer",
+            "detailEmail",
+            "detailOrder",
+            "detailDate",
+            "detailStatus",
+            "detailStaff",
+            "detailPriority",
+            "detailDeadline"
+        ].forEach(id => {
+            el(id).textContent = "—";
+        });
+
+        el("detailQuestion").textContent =
+            "No inquiry selected.";
+
+        el("responseHistory").textContent =
+            "No response history available.";
+    }
+
+    async function selectInquiry(id, scroll = true) {
+
+        const item = inquiries.find(
+            inquiry => String(inquiry.id) === String(id)
+        );
+
+        if (!item) {
+
+            clearInquiryDetails();
+
+            return;
+        }
+
+        const requestId = ++historyRequest;
+
+        activeInquiryId = item.id;
+
+        el("selectedInquiry").value = String(item.id);
+
+        el("detailCustomer").textContent = customerName(item);
+
+        el("detailEmail").textContent =
+            item.customerEmail || item.email || "Not available";
+
+        el("detailOrder").textContent = relatedOrder(item);
+        el("detailDate").textContent = formatDate(item.createdAt);
+        el("detailStatus").textContent = display(item.status);
+        el("detailStaff").textContent = staffName(item.assignedStaffId);
+        el("detailPriority").textContent = display(item.priority);
+
+        el("detailDeadline").textContent =
+            formatDate(item.responseDeadline);
+
+        el("detailQuestion").textContent =
+            display(item.message);
+
+        el("responseHistory").textContent =
+            "Loading conversation history...";
+
+        try {
+
+            const replies = await request(
+                inquiryApi + "/" + item.id + "/replies"
+            );
+
+            if (requestId !== historyRequest) return;
+
+            renderReplies(replies);
+
+        } catch (error) {
+
+            if (requestId !== historyRequest) return;
+
+            el("responseHistory").textContent = error.message;
+
+        }
+
+        if (scroll && requestId === historyRequest) {
+
+            el("selectedInquiry").scrollIntoView({
+                behavior: "smooth",
+                block: "center"
+            });
+
+        }
+    }
+
+    function renderReplies(replies) {
+
+        const container = el("responseHistory");
+
+        container.replaceChildren();
+
+        if (!Array.isArray(replies)) {
+
+            container.textContent =
+                "Conversation history is unavailable.";
+
+            return;
+        }
+
+        if (!replies.length) {
+
+            container.textContent =
+                "No responses have been recorded.";
+
+            return;
+        }
+
+        replies.forEach(reply => {
+
+            const article = document.createElement("article");
+
+            article.style.padding = "15px 0";
+            article.style.borderBottom = "1px solid #eeeeee";
+
+            const author = document.createElement("strong");
+
+            const role = String(reply.authorRole || "").toUpperCase();
+
+            author.textContent =
+                role === "CUSTOMER"
+                    ? "Customer"
+                    : role === "OWNER"
+                        ? "CookieGram Owner"
+                        : reply.staffId
+                            ? staffName(reply.staffId)
+                            : "CookieGram Staff";
+
+            const date = document.createElement("p");
+
+            date.textContent = formatDate(reply.createdAt);
+
+            const message = document.createElement("p");
+
+            message.textContent = display(reply.message);
+
+            message.style.whiteSpace = "pre-wrap";
+            message.style.overflowWrap = "anywhere";
+
+            article.append(author, date, message);
+
+            container.appendChild(article);
+
+        });
+    }
+
+    function openResponse() {
+
+        const item = selectedInquiry();
+
+        if (!item) return;
+
+        if (item.status === "Resolved") {
+
+            notice("Reopen this inquiry before sending a response.");
+
+            return;
+        }
+
+        responsePayload = null;
+
+        el("responseForm").reset();
+        el("responseForm").hidden = false;
+        el("responsePreview").hidden = true;
+
+        el("responseInquiryId").value = item.id;
+        el("responseSubject").value = item.subject;
+
+        dialogError("responseError", "");
+
+        el("responseDialog").showModal();
+    }
+
+    function editResponsePreview() {
+
+        el("responsePreview").hidden = true;
+        el("responseForm").hidden = false;
+
+        dialogError("responseError", "");
+    }
+
+    el("responseForm").addEventListener("submit", event => {
+
+        event.preventDefault();
+
+        const message = el("responseText").value.trim();
+
+        if (!message) {
+
+            dialogError("responseError", "Enter your response.");
+
+            return;
+        }
+
+        responsePayload = {
+            id: el("responseInquiryId").value,
+            message: message
+        };
+
+        el("previewSubject").textContent =
+            el("responseSubject").value;
+
+        el("previewResponseText").textContent = message;
+
+        el("responseForm").hidden = true;
+        el("responsePreview").hidden = false;
+
+        dialogError("responseError", "");
+
+    });
+
+    async function sendResponse() {
+
+        if (!responsePayload || saving) return;
+
+        saving = true;
+
+        el("sendResponseButton").disabled = true;
+        el("sendResponseButton").textContent = "SENDING...";
+
+        dialogError("responseError", "");
+
+        try {
+
+            await request(
+                inquiryApi + "/" + responsePayload.id + "/replies",
+                "POST",
+                {
+                    message: responsePayload.message
+                }
+            );
+
+            activeInquiryId = responsePayload.id;
+
+            el("responseDialog").close();
+
+            await loadAll(
+                "Response sent successfully. The customer can view it in their inquiry history."
+            );
+
+        } catch (error) {
+
+            dialogError("responseError", error.message);
+
+        } finally {
+
+            saving = false;
+
+            el("sendResponseButton").disabled = false;
+            el("sendResponseButton").textContent = "SEND RESPONSE";
+
+        }
+    }
+
+    function authorizedStaff(member) {
+
+        if (member.active !== true) return false;
+
+        const role = String(member.role || "").toUpperCase();
+
+        if (![
+            "BAKER",
+            "ORDER_TAKING",
+            "DELIVERY",
+            "ADMIN"
+        ].includes(role)) {
+            return false;
+        }
+
+        const permissions = member.permissions ?? member.permissionCodes;
+
+        if (Array.isArray(permissions)) {
+
+            return permissions.includes("RESPOND_INQUIRIES");
+
+        }
+
+        if (typeof permissions === "string") {
+
+            return permissions.split(/[,;\s]+/)
+                .includes("RESPOND_INQUIRIES");
+
+        }
+
+        return true;
+    }
+
+    function openAssignment(reassign = false) {
+
+        const item = selectedInquiry();
+
+        if (!item) return;
+
+        if (item.status === "Resolved") {
+
+            notice("Reopen this inquiry before assigning it.");
+
+            return;
+        }
+
+        el("assignmentForm").reset();
+
+        el("assignmentTitle").textContent =
+            reassign || item.assignedStaffId != null
+                ? "Reassign Customer Inquiry"
+                : "Assign Customer Inquiry";
+
+        el("assignmentInquiryId").value = item.id;
+
+        el("currentAssignment").value =
+            staffName(item.assignedStaffId);
+
+        const eligible = staff.filter(authorizedStaff);
+
+        fillSelect(
+            "assignmentStaff",
+            eligible.map(member => ({
+                value: member.id,
+                label: staffName(member.id) + " — " + staffRole(member)
+            })),
+            "Select Authorized Staff"
+        );
+
+        el("assignmentStaff").value =
+            item.assignedStaffId == null
+                ? ""
+                : String(item.assignedStaffId);
+
+        el("assignmentPriority").value =
+            item.priority || "Normal";
+
+        el("assignmentDeadline").value =
+            item.responseDeadline || "";
+
+        el("assignmentStatus").value = "Assigned";
+
+        dialogError(
+            "assignmentMessage",
+            eligible.length
+                ? ""
+                : "No active authorized staff are available."
+        );
+
+        el("saveAssignmentButton").disabled = !eligible.length;
+
+        el("assignmentDialog").showModal();
+    }
+
+    el("assignmentForm").addEventListener("submit", async event => {
+
+        event.preventDefault();
+
+        if (saving) return;
+
+        const id = el("assignmentInquiryId").value;
+        const staffId = el("assignmentStaff").value;
+        const deadline = el("assignmentDeadline").value;
+
+        if (!staffId || !deadline) {
+
+            dialogError(
+                "assignmentMessage",
+                "Select a staff member and response due date."
+            );
+
+            return;
+        }
+
+        const now = new Date();
+
+        const today =
+            now.getFullYear() + "-" +
+            String(now.getMonth() + 1).padStart(2, "0") + "-" +
+            String(now.getDate()).padStart(2, "0");
+
+        if (deadline < today) {
+
+            dialogError(
+                "assignmentMessage",
+                "The response due date cannot be in the past."
+            );
+
+            return;
+        }
+
+        saving = true;
+
+        el("saveAssignmentButton").disabled = true;
+
+        dialogError("assignmentMessage", "");
+
+        try {
+
+            await request(
+                inquiryApi + "/" + id,
+                "PATCH",
+                {
+                    status: el("assignmentStatus").value,
+                    priority: el("assignmentPriority").value,
+                    assignedStaffId: Number(staffId),
+                    responseDeadline: deadline
+                }
+            );
+
+            activeInquiryId = id;
+
+            el("assignmentDialog").close();
+
+            await loadAll(
+                "Inquiry assigned successfully to " +
+                staffName(staffId) + "."
+            );
+
+        } catch (error) {
+
+            dialogError("assignmentMessage", error.message);
+
+        } finally {
+
+            saving = false;
+
+            el("saveAssignmentButton").disabled = false;
+
+        }
+
+    });
+
+    function openFollowUp() {
+
+        const item = selectedInquiry();
+
+        if (!item) return;
+
+        el("followUpInquiryId").value = item.id;
+        el("followUpStatus").value = item.status;
+        el("followUpPriority").value = item.priority || "Normal";
+
+        el("followUpDate").value =
+            item.responseDeadline || "";
+
+        dialogError("followUpError", "");
+
+        el("followUpDialog").showModal();
+    }
+
+    el("followUpForm").addEventListener("submit", async event => {
+
+        event.preventDefault();
+
+        if (saving) return;
+
+        const id = el("followUpInquiryId").value;
+
+        const item = inquiries.find(
+            inquiry => String(inquiry.id) === String(id)
+        );
+
+        if (!item) {
+
+            dialogError("followUpError", "Inquiry not found.");
+
+            return;
+        }
+
+        const status = el("followUpStatus").value;
+
+        if (status === "Assigned" && item.assignedStaffId == null) {
+
+            dialogError(
+                "followUpError",
+                "Assign a staff member before selecting Assigned."
+            );
+
+            return;
+        }
+
+        saving = true;
+
+        el("saveFollowUpButton").disabled = true;
+
+        dialogError("followUpError", "");
+
+        try {
+
+            await request(
+                inquiryApi + "/" + id,
+                "PATCH",
+                {
+                    status: status,
+                    priority: el("followUpPriority").value,
+                    assignedStaffId: item.assignedStaffId ?? null,
+                    responseDeadline: el("followUpDate").value || null
+                }
+            );
+
+            activeInquiryId = id;
+
+            el("followUpDialog").close();
+
+            await loadAll("Inquiry details updated successfully.");
+
+        } catch (error) {
+
+            dialogError("followUpError", error.message);
+
+        } finally {
+
+            saving = false;
+
+            el("saveFollowUpButton").disabled = false;
+
+        }
+
+    });
+
+    async function changeStatus(status) {
+
+        const item = selectedInquiry();
+
+        if (!item || saving) return;
+
+        if (item.status === status) {
+
+            notice("This inquiry already has the selected status.");
+
+            return;
+        }
+
+        const message = status === "Resolved"
+            ? "Mark this inquiry as resolved?"
+            : "Reopen this customer inquiry?";
+
+        if (!window.confirm(message)) return;
+
+        saving = true;
+
+        try {
+
+            await request(
+                inquiryApi + "/" + item.id,
+                "PATCH",
+                {
+                    status: status,
+                    priority: item.priority || "Normal",
+                    assignedStaffId: item.assignedStaffId ?? null,
+                    responseDeadline: item.responseDeadline || null
+                }
+            );
+
+            activeInquiryId = item.id;
+
+            await loadAll(
+                status === "Resolved"
+                    ? "Inquiry marked as resolved."
+                    : "Inquiry reopened successfully."
+            );
+
+        } catch (error) {
+
+            notice(error.message);
+
+        } finally {
+
+            saving = false;
+
+        }
+    }
+
+    function reopenInquiry() {
+
+        const item = selectedInquiry();
+
+        if (!item) return;
+
+        if (item.status !== "Resolved") {
+
+            notice("This inquiry is already open.");
+
+            return;
+        }
+
+        changeStatus(
+            item.assignedStaffId != null
+                ? "Assigned"
+                : "New"
+        );
+    }
+
+    function viewStaffResponse() {
+
+        const item = selectedInquiry();
+
+        if (!item) return;
+
+        selectInquiry(item.id);
     }
 
     function convertToFaq() {
-        faqForm.reset();
-        faqPreview.hidden = true;
 
-        document.getElementById("faqFormTitle").textContent =
+        const item = selectedInquiry();
+
+        if (!item) return;
+
+        openFaqForm();
+
+        el("faqFormTitle").textContent =
             "Create FAQ from Customer Inquiry";
 
-        faqDialog.showModal();
-    }
+        el("faqCategory").value = item.category || "Other";
 
-    function previewFaq(event) {
-        event.preventDefault();
+        el("faqQuestion").value = "";
 
-        document.getElementById("previewQuestion").textContent =
-            document.getElementById("faqQuestion").value;
+        el("faqQuestion").placeholder =
+            "Rewrite the inquiry as a general public question";
 
-        document.getElementById("previewAnswer").textContent =
-            document.getElementById("faqAnswer").value;
+        el("faqAnswer").placeholder =
+            "Write an answer without private customer information";
 
-        document.getElementById("previewCategory").textContent =
-            document.getElementById("faqCategory").value;
-
-        document.getElementById("previewStatus").textContent =
-            "Requested status: " +
-            document.getElementById("faqStatus").value;
-
-        document.getElementById("previewOrder").textContent =
-            "Display order: " +
-            document.getElementById("faqOrder").value;
-
-        faqPreview.hidden = false;
-    }
-
-    function searchFaqs(event) {
-        event.preventDefault();
-
-        document.getElementById("faqMessage").textContent =
-            "FAQ records must be loaded before searching.";
-    }
-
-    function clearFaqs() {
-        document.getElementById("faqMessage").textContent =
-            "FAQ records are not connected yet.";
-    }
-
-    function searchInquiries(event) {
-        event.preventDefault();
-
-        document.getElementById("inquiryMessage").textContent =
-            "Customer inquiry records must be loaded before searching.";
-    }
-
-    function clearInquiries() {
-        document.getElementById("inquiryMessage").textContent =
-            "Customer inquiry records are not connected yet.";
+        el("faqStatus").value = "false";
     }
 
     function filterInquiries(status) {
-        document.getElementById("inquiryFilter").value = status;
 
-        document.getElementById("inquiryManagement").scrollIntoView({
+        el("inquiryFilters").reset();
+
+        el("inquiryFilter").value = status;
+
+        renderInquiries();
+
+        el("inquiryManagement").scrollIntoView({
             behavior: "smooth"
         });
     }
 
-    function previewResponse(event) {
-        event.preventDefault();
+    function showAssigned() {
 
-        document.getElementById("previewSubject").textContent =
-            document.getElementById("responseSubject").value;
+        renderAssignments();
 
-        document.getElementById("previewResponseText").textContent =
-            document.getElementById("responseText").value;
-
-        document.getElementById("previewResponseMethod").textContent =
-            "Response method: " +
-            document.getElementById("responseMethod").value;
-
-        document.getElementById("previewResponseStatus").textContent =
-            "Requested status: " +
-            document.getElementById("responseStatus").value;
-
-        document.getElementById("responsePreview").hidden = false;
-    }
-
-    function openReassignment() {
-        document.getElementById("assignmentTitle").textContent =
-            "Reassign Customer Inquiry";
-
-        document.getElementById("assignmentMessage").textContent = "";
-
-        document.getElementById("assignmentDialog").showModal();
-    }
-
-    document.getElementById("assignmentDialog")
-        .addEventListener("close", function () {
-
-            document.getElementById("assignmentTitle").textContent =
-                "Assign Customer Inquiry";
+        el("staffAssignments").scrollIntoView({
+            behavior: "smooth"
         });
+    }
 
-    function reviewAssignment(event) {
+    async function loadAll(successMessage = "") {
+
+        if (loading) return;
+
+        loading = true;
+
+        const previousInquiry =
+            activeInquiryId ?? el("selectedInquiry").value;
+
+        const previousFaq = el("selectedFaq").value;
+
+        notice("Loading FAQ and customer inquiry records...");
+
+        try {
+
+            const results = await Promise.allSettled([
+                request(faqApi),
+                request(inquiryApi),
+                request(staffApi)
+            ]);
+
+            const errors = [];
+
+            if (results[0].status === "fulfilled"
+                && Array.isArray(results[0].value)) {
+
+                faqs = results[0].value.filter(
+                    item => !item.archived
+                );
+
+            } else {
+
+                faqs = [];
+
+                errors.push("Unable to load FAQ records.");
+
+            }
+
+            if (results[1].status === "fulfilled"
+                && Array.isArray(results[1].value)) {
+
+                inquiries = results[1].value;
+
+            } else {
+
+                inquiries = [];
+
+                errors.push("Unable to load customer inquiries.");
+
+            }
+
+            if (results[2].status === "fulfilled"
+                && Array.isArray(results[2].value)) {
+
+                staff = results[2].value;
+
+            } else {
+
+                staff = [];
+
+                errors.push("Unable to load staff records.");
+
+            }
+
+            fillCategories("faqCategoryFilter", faqs);
+            fillCategories("inquiryCategoryFilter", inquiries);
+
+            fillSelect(
+                "selectedFaq",
+                faqs.map(item => ({
+                    value: item.id,
+                    label: "#" + item.id + " — " + item.question
+                })),
+                "Select FAQ"
+            );
+
+            fillSelect(
+                "selectedInquiry",
+                inquiries.map(item => ({
+                    value: item.id,
+                    label: "#" + item.id + " — " + item.subject
+                })),
+                "Select Inquiry"
+            );
+
+            const staffFilter = el("staffFilter");
+            const previousStaff = staffFilter.value;
+
+            staffFilter.replaceChildren(
+                new Option("All Staff", ""),
+                new Option("Unassigned", "unassigned")
+            );
+
+            staff.forEach(member => {
+
+                staffFilter.add(new Option(
+                    staffName(member.id),
+                    String(member.id)
+                ));
+
+            });
+
+            if ([...staffFilter.options].some(
+                option => option.value === previousStaff
+            )) {
+
+                staffFilter.value = previousStaff;
+
+            }
+
+            if (faqs.some(
+                item => String(item.id) === String(previousFaq)
+            )) {
+
+                el("selectedFaq").value = String(previousFaq);
+
+            }
+
+            updateSummary();
+
+            renderFaqs();
+            renderInquiries();
+            renderAssignments();
+
+            if (inquiries.some(
+                item => String(item.id) === String(previousInquiry)
+            )) {
+
+                await selectInquiry(previousInquiry, false);
+
+            } else {
+
+                el("selectedInquiry").value = "";
+
+                clearInquiryDetails();
+
+            }
+
+            if (results[0].status === "rejected") {
+
+                el("totalFaqs").textContent = "—";
+                el("publishedFaqs").textContent = "—";
+
+                emptyTable("faqTable", 7, "FAQ records unavailable.");
+
+            }
+
+            if (results[1].status === "rejected") {
+
+                el("newInquiries").textContent = "—";
+                el("assignedInquiries").textContent = "—";
+                el("resolvedInquiries").textContent = "—";
+
+                emptyTable("inquiryTable", 9, "Inquiry records unavailable.");
+
+                emptyTable("assignmentTable", 8, "Assignment records unavailable.");
+
+            }
+
+            notice(
+                [successMessage, ...errors]
+                    .filter(Boolean)
+                    .join(" ")
+            );
+
+        } catch (error) {
+
+            notice(error.message);
+
+        } finally {
+
+            loading = false;
+
+        }
+    }
+
+    el("faqFilters").addEventListener("submit", event => {
+
         event.preventDefault();
 
-        document.getElementById("assignmentMessage").textContent =
-            "Staff permissions and inquiry assignments must be verified before saving.";
-    }
+        renderFaqs();
 
-    function reviewFollowUp(event) {
+    });
+
+    el("faqFilters").addEventListener("reset", () => {
+
+        setTimeout(renderFaqs, 0);
+
+    });
+
+    el("inquiryFilters").addEventListener("submit", event => {
+
         event.preventDefault();
 
-        const status = document.getElementById("followUpStatus").value;
-        const date = document.getElementById("followUpDate").value;
-        const reason = document.getElementById("resolutionReason").value.trim();
+        renderInquiries();
 
-        const error = document.getElementById("followUpError");
-        const message = document.getElementById("followUpMessage");
+    });
 
-        error.textContent = "";
-        message.textContent = "";
+    el("inquiryFilters").addEventListener("reset", () => {
 
-        if (status === "Follow-Up Required" && !date) {
+        setTimeout(renderInquiries, 0);
 
-            error.textContent = "Select the next follow-up date.";
+    });
 
-            return;
+    el("faqSearch").addEventListener("input", renderFaqs);
+
+    [
+        "faqCategoryFilter",
+        "faqStatusFilter",
+        "faqSort"
+    ].forEach(id => {
+
+        el(id).addEventListener("change", renderFaqs);
+
+    });
+
+    el("inquirySearch").addEventListener("input", renderInquiries);
+
+    [
+        "inquiryFilter",
+        "staffFilter",
+        "priorityFilter",
+        "inquiryCategoryFilter",
+        "inquirySort"
+    ].forEach(id => {
+
+        el(id).addEventListener("change", renderInquiries);
+
+    });
+
+    el("selectedInquiry").addEventListener("change", () => {
+
+        if (el("selectedInquiry").value) {
+
+            selectInquiry(el("selectedInquiry").value, false);
+
+        } else {
+
+            clearInquiryDetails();
+
         }
 
-        if ((status === "Resolved" || status === "Reopened") && !reason) {
+    });
 
-            error.textContent =
-                "Enter the resolution or reopening reason.";
+    async function initialize() {
 
-            return;
+        await loadAll();
+
+        const requestedStatus =
+            new URLSearchParams(location.search).get("status");
+
+        const statuses = {
+            new: "New",
+            assigned: "Assigned",
+            progress: "In Progress",
+            waiting: "Awaiting Customer Response",
+            "follow-up": "Awaiting Customer Response",
+            resolved: "Resolved"
+        };
+
+        if (statuses[requestedStatus]) {
+
+            filterInquiries(statuses[requestedStatus]);
+
         }
-
-        message.textContent =
-            "Requested status: " + status +
-            ". Follow-up details are ready for verification and have not been saved.";
     }
 
-    const requestedStatus =
-        new URLSearchParams(location.search).get("status");
+    initialize();
 
-    if (["new", "assigned", "follow-up"].includes(requestedStatus)) {
-        filterInquiries(requestedStatus);
-    }
 </script>
 
 </body>

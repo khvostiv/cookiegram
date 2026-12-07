@@ -23,12 +23,14 @@
 
 <main>
 
+    <p id="pageMessage" role="status" aria-live="polite"></p>
+
     <section class="store-card">
 
         <div>
             <p class="eyebrow">STORE AVAILABILITY</p>
             <h2>Manual Store Control</h2>
-            <span class="status">STATUS UNAVAILABLE</span>
+            <span class="status" id="storeStatus">LOADING...</span>
 
             <p>
                 Manual OFF prevents new orders. Manual ON respects
@@ -43,6 +45,7 @@
 
                 <label class="switch">
                     <input type="checkbox"
+                           id="storeToggle"
                            aria-label="Store availability" disabled>
                     <span class="slider"></span>
                 </label>
@@ -50,7 +53,7 @@
                 <strong>ON</strong>
             </div>
 
-            <p>Store control requires backend integration.</p>
+            <p id="storeMessage">Loading store availability...</p>
 
         </div>
 
@@ -94,8 +97,14 @@
             </div>
 
             <div class="actions">
-                <button type="submit">REVIEW BUSINESS HOURS</button>
-                <button type="reset" class="secondary">CANCEL</button>
+                <button type="submit" id="hoursSave" disabled>
+                    REVIEW BUSINESS HOURS
+                </button>
+
+                <button type="button" class="secondary"
+                        onclick="loadHours().catch(showError)">
+                    CANCEL
+                </button>
             </div>
 
             <p id="hoursError" class="error" role="alert"></p>
@@ -113,8 +122,8 @@
                 <p>Configure exceptions to regular operating hours.</p>
             </div>
 
-            <button onclick="specialDialog.showModal()">
-                + ADD SPECIAL HOURS
+            <button type="button" onclick="openHolidayClosure()">
+                + ADD HOLIDAY CLOSURE
             </button>
 
         </div>
@@ -133,20 +142,14 @@
                     </tr>
                 </thead>
 
-                <tbody>
-                    <tr>
-                        <td colspan="6">
-                            Special hours records are not connected yet.
-                        </td>
-                    </tr>
-                </tbody>
+                <tbody id="holidayRows"></tbody>
             </table>
 
         </div>
 
         <div class="notice">
-            Special hours override regular business hours on their
-            configured dates.
+            Holiday closures override regular operating hours.
+            Alternative opening hours for individual dates are not yet supported.
         </div>
 
     </section>
@@ -160,7 +163,7 @@
                 <p>Schedule temporary, full-day or multiple-day closures.</p>
             </div>
 
-            <button onclick="closureDialog.showModal()">
+            <button type="button" onclick="openClosure()">
                 + ADD CLOSURE
             </button>
 
@@ -171,7 +174,7 @@
             <table>
                 <thead>
                     <tr>
-                        <th>Closure Name</th>
+                        <th>Closure Name / Reason</th>
                         <th>Type</th>
                         <th>Start Date / Time</th>
                         <th>End Date / Time</th>
@@ -180,13 +183,8 @@
                     </tr>
                 </thead>
 
-                <tbody>
-                    <tr>
-                        <td colspan="6">
-                            Scheduled closures are not connected yet.
-                        </td>
-                    </tr>
-                </tbody>
+                <tbody id="closureRows"></tbody>
+
             </table>
 
         </div>
@@ -197,7 +195,7 @@
 
         <h2>Pickup and Delivery Schedules</h2>
 
-        <form onsubmit="reviewFulfillment(event)">
+        <form id="fulfillmentForm" onsubmit="reviewFulfillment(event)">
 
             <div class="schedule-grid">
 
@@ -221,11 +219,8 @@
                     </label>
 
                     <label>Pickup Slot Interval
-                        <select>
-                            <option>15 Minutes</option>
-                            <option selected>30 Minutes</option>
-                            <option>60 Minutes</option>
-                        </select>
+                        <input type="number" id="pickupInterval"
+                               min="5" max="120" required>
                     </label>
 
                 </article>
@@ -250,11 +245,8 @@
                     </label>
 
                     <label>Delivery Slot Interval
-                        <select>
-                            <option>15 Minutes</option>
-                            <option selected>30 Minutes</option>
-                            <option>60 Minutes</option>
-                        </select>
+                        <input type="number" id="deliveryInterval"
+                               min="5" max="120" required>
                     </label>
 
                 </article>
@@ -264,30 +256,46 @@
             <div class="grid">
 
                 <label>Minimum Preparation Time (Minutes)
-                    <input type="number" min="0" value="120" required>
+                    <input type="number" id="preparationMinutes"
+                           min="0" max="10080" required>
                 </label>
 
                 <label>Business Time Zone
-                    <input value="Eastern Time — Toronto" readonly>
+                    <input id="businessTimeZone"
+                           value="America/Toronto" readonly>
                 </label>
 
-                <label class="full">Customer Scheduling Instructions
-                    <textarea placeholder="Enter pickup or delivery instructions"></textarea>
+                <label class="full">Customer Pickup Instructions
+                    <textarea id="pickupInstructions"
+                              maxlength="500"
+                              placeholder="Enter pickup instructions"></textarea>
+                </label>
+
+                <label class="full">Customer Delivery Instructions
+                    <textarea id="deliveryInstructions"
+                              maxlength="1000"
+                              placeholder="Enter delivery instructions"></textarea>
                 </label>
 
             </div>
 
             <div class="notice">
                 Available pickup and delivery slots must respect regular
-                business hours, special hours, closures and preparation
+                business hours, scheduled closures and preparation
                 requirements.
             </div>
 
             <p id="fulfillmentError" class="error" role="alert"></p>
 
             <div class="actions">
-                <button type="submit">REVIEW SCHEDULE</button>
-                <button type="reset" class="secondary">CANCEL</button>
+                <button type="submit" id="scheduleSave" disabled>
+                    REVIEW SCHEDULE
+                </button>
+
+                <button type="button" class="secondary"
+                        onclick="loadFulfillment().catch(showError)">
+                    CANCEL
+                </button>
             </div>
 
         </form>
@@ -296,9 +304,18 @@
 
     <section class="panel" id="affectedOrders">
 
-        <h2>Orders Affected by Schedule Changes</h2>
+        <div class="heading">
 
-        <p>Review existing customer orders affected by changed hours or closures.</p>
+            <div>
+                <h2>Orders Affected by Schedule Changes</h2>
+                <p>Review existing customer orders affected by changed hours or closures.</p>
+            </div>
+
+            <button type="button" onclick="loadAffectedOrders()">
+                CHECK AFFECTED ORDERS
+            </button>
+
+        </div>
 
         <div class="table-wrapper">
 
@@ -315,10 +332,10 @@
                     </tr>
                 </thead>
 
-                <tbody>
+                <tbody id="affectedRows">
                     <tr>
                         <td colspan="7">
-                            Affected orders require schedule verification.
+                            Select Check Affected Orders to review scheduling conflicts.
                         </td>
                     </tr>
                 </tbody>
@@ -345,72 +362,16 @@
 
 </main>
 
-<dialog id="specialDialog">
-
-    <h2>Add Special or Holiday Hours</h2>
-
-    <form onsubmit="reviewSpecialHours(event)">
-
-        <div class="grid">
-
-            <label>Holiday or Event Name
-                <input required>
-            </label>
-
-            <label>Date
-                <input type="date" required>
-            </label>
-
-            <label>Operating Status
-                <select id="specialStatus">
-                    <option value="open">Special Opening Hours</option>
-                    <option value="closed">Closed All Day</option>
-                </select>
-            </label>
-
-            <label>Opening Time
-                <input type="time" id="specialStart" required>
-            </label>
-
-            <label>Closing Time
-                <input type="time" id="specialEnd" required>
-            </label>
-
-            <label class="full">Customer Message
-                <textarea placeholder="Optional holiday message"></textarea>
-            </label>
-
-        </div>
-
-        <p id="specialError" class="error" role="alert"></p>
-
-        <div class="actions">
-
-            <button type="submit">REVIEW SPECIAL HOURS</button>
-
-            <button type="button" class="secondary"
-                    onclick="specialDialog.close()">CANCEL</button>
-
-        </div>
-
-    </form>
-
-</dialog>
-
 <dialog id="closureDialog">
 
-    <h2>Add Vacation or Temporary Closure</h2>
+    <h2 id="closureTitle">Add Vacation or Temporary Closure</h2>
 
-    <form onsubmit="reviewClosure(event)">
+    <form id="closureForm" onsubmit="reviewClosure(event)">
 
         <div class="grid">
 
-            <label>Closure Name
-                <input required>
-            </label>
-
             <label>Closure Type
-                <select>
+                <select id="closureType">
                     <option>Vacation</option>
                     <option>Temporary Closure</option>
                     <option>Holiday Closure</option>
@@ -418,24 +379,36 @@
                 </select>
             </label>
 
-            <label>Start Date and Time
-                <input type="datetime-local" id="closureStart" required>
+            <label>Closure Duration
+                <select id="closureDuration">
+                    <option value="timed">Specific Dates and Times</option>
+                    <option value="full">Full Days</option>
+                </select>
             </label>
 
-            <label>End Date and Time
-                <input type="datetime-local" id="closureEnd" required>
+            <label>Start Date
+                <input type="date" id="closureStartDate" required>
             </label>
 
-            <label class="full">Closure Reason
-                <textarea required></textarea>
+            <label>End Date
+                <input type="date" id="closureEndDate" required>
+            </label>
+
+            <label>Start Time
+                <input type="time" id="closureStartTime" required>
+            </label>
+
+            <label>End Time
+                <input type="time" id="closureEndTime" required>
+            </label>
+
+            <label class="full">Closure Name / Reason
+                <textarea id="closureReason" required></textarea>
             </label>
 
             <label class="full">Customer-Facing Closure Message
-                <textarea placeholder="Explain when CookieGram will reopen"></textarea>
-            </label>
-
-            <label class="full">Reopening Information
-                <textarea placeholder="Optional reopening instructions"></textarea>
+                <textarea id="closureMessage"
+                          placeholder="Explain when CookieGram will reopen"></textarea>
             </label>
 
         </div>
@@ -447,7 +420,9 @@
             <button type="submit">REVIEW CLOSURE</button>
 
             <button type="button" class="secondary"
-                    onclick="closureDialog.close()">CANCEL</button>
+                    onclick="document.getElementById('closureDialog').close()">
+                CANCEL
+            </button>
 
         </div>
 
@@ -459,18 +434,22 @@
 
     <h2 id="reviewTitle">Review Changes</h2>
 
-    <p id="reviewMessage"></p>
+    <p id="reviewMessage" style="white-space: pre-line;"></p>
 
     <div class="notice">
-        Existing orders and scheduling conflicts must be verified before
-        applying these changes.
+        Review existing customer orders before applying schedule changes.
+        Existing orders will not be automatically cancelled.
     </div>
+
+    <p id="reviewError" class="error" role="alert"></p>
 
     <div class="actions">
 
-        <button disabled>CONFIRM AND SAVE</button>
+        <button type="button" id="confirmButton">
+            CONFIRM AND SAVE
+        </button>
 
-        <button class="secondary" onclick="reviewDialog.close()">
+        <button type="button" class="secondary" id="reviewBack">
             BACK TO EDIT
         </button>
 
@@ -481,22 +460,229 @@
 <footer>CookieGram — Business Hours, Closures and Time</footer>
 
 <script>
+    const apiBase = "/owner/api/business";
+
     const days = [
         "Monday", "Tuesday", "Wednesday", "Thursday",
         "Friday", "Saturday", "Sunday"
     ];
 
-    const weeklyHours = document.getElementById("weeklyHours");
+    const $ = id => document.getElementById(id);
+
+    const weeklyHours = $("weeklyHours");
+
+    let csrf = null;
+    let savedHours = [];
+    let savedClosures = [];
+    let editingClosureId = null;
+    let pendingAction = null;
+    let pendingBack = null;
+    let storeEnabled = false;
+
+    function showMessage(message, error = false) {
+        $("pageMessage").textContent = message;
+        $("pageMessage").className = error ? "error" : "notice";
+    }
+
+    function showError(error) {
+        showMessage(error.message || "Unable to complete the request.", true);
+    }
+
+    async function request(url, method = "GET", body = null) {
+
+        const headers = {
+            "Accept": "application/json"
+        };
+
+        if (method !== "GET") {
+
+            if (!csrf) {
+                const tokenResponse = await fetch("/owner/api/csrf", {
+                    credentials: "same-origin",
+                    cache: "no-store"
+                });
+
+                if (!tokenResponse.ok) {
+                    throw new Error("Unable to verify your session.");
+                }
+
+                csrf = await tokenResponse.json();
+            }
+
+            headers[csrf.headerName] = csrf.token;
+
+            if (body !== null) {
+                headers["Content-Type"] = "application/json";
+            }
+        }
+
+        const options = {
+            method,
+            headers,
+            credentials: "same-origin",
+            cache: "no-store"
+        };
+
+        if (body !== null) {
+            options.body = JSON.stringify(body);
+        }
+
+        const response = await fetch(url, options);
+
+        const contentType = response.headers.get("content-type") || "";
+
+        let result = null;
+
+        if (contentType.includes("application/json")) {
+            result = await response.json();
+        }
+
+        if (!response.ok) {
+            throw new Error(
+                result?.message ||
+                result?.error ||
+                "Request failed. Please try again."
+            );
+        }
+
+        if (response.redirected) {
+            throw new Error("Your session has expired. Please sign in again.");
+        }
+
+        return result;
+    }
+
+    function timeValue(value) {
+        return value ? String(value).substring(0, 5) : "";
+    }
+
+    function localToday() {
+        const parts = new Intl.DateTimeFormat("en-CA", {
+            timeZone: "America/Toronto",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit"
+        }).formatToParts(new Date());
+
+        const values = Object.fromEntries(
+            parts.map(part => [part.type, part.value])
+        );
+
+        return `${values.year}-${values.month}-${values.day}`;
+    }
+
+    function localNow() {
+        const parts = new Intl.DateTimeFormat("en-CA", {
+            timeZone: "America/Toronto",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+            hourCycle: "h23"
+        }).formatToParts(new Date());
+
+        const values = Object.fromEntries(
+            parts.map(part => [part.type, part.value])
+        );
+
+        return `${values.year}-${values.month}-${values.day}T${values.hour}:${values.minute}`;
+    }
+
+    function addCell(row, value) {
+        const cell = row.insertCell();
+        cell.textContent = value ?? "—";
+        return cell;
+    }
+
+    function emptyTable(body, columns, message) {
+        body.replaceChildren();
+
+        const row = body.insertRow();
+        const cell = row.insertCell();
+
+        cell.colSpan = columns;
+        cell.textContent = message;
+    }
+
+    function actionButton(label, handler, secondary = false) {
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.textContent = label;
+
+        if (secondary) {
+            button.className = "secondary";
+        }
+
+        button.addEventListener("click", handler);
+
+        return button;
+    }
+
+    async function loadStore() {
+
+        const [settings, status] = await Promise.all([
+            request(apiBase),
+            request(apiBase + "/status")
+        ]);
+
+        storeEnabled = Boolean(
+            settings.acceptingOrders ??
+            settings.orderingEnabled ??
+            status.manualOrderingEnabled ??
+            status.acceptingOrders
+        );
+
+        $("storeToggle").checked = storeEnabled;
+        $("storeToggle").disabled = false;
+
+        $("storeStatus").textContent = status.acceptingOrders
+            ? "ACCEPTING ORDERS"
+            : "NOT ACCEPTING ORDERS";
+
+        $("storeMessage").textContent =
+            status.message ||
+            (storeEnabled ? "Manual ordering is enabled." : "Manual ordering is disabled.");
+    }
+
+    $("storeToggle").addEventListener("change", function () {
+
+        const requested = this.checked;
+
+        this.checked = storeEnabled;
+
+        openReview(
+            requested ? "Enable Store Ordering" : "Disable Store Ordering",
+            requested
+                ? "Customers can place new orders subject to business hours and availability."
+                : "New orders will be prevented. Existing orders will remain available.",
+            async function () {
+
+                await request(
+                    apiBase + "/ordering-status",
+                    "PATCH",
+                    { acceptingOrders: requested }
+                );
+
+                await loadStore();
+
+                showMessage("Store availability updated successfully.");
+            }
+        );
+    });
 
     days.forEach(function (day) {
 
         const row = document.createElement("tr");
 
+        row.dataset.day = day.toUpperCase();
+
         row.innerHTML = `
             <td><strong>${day}</strong></td>
             <td>
                 <select class="day-status" aria-label="${day} status">
-                    <option value="">Select Status</option>
                     <option value="open">Open</option>
                     <option value="closed">Closed</option>
                 </select>
@@ -521,219 +707,835 @@
 
         weeklyHours.appendChild(row);
 
-        const status = row.querySelector(".day-status");
-
-        status.addEventListener("change", function () {
-
-            row.querySelectorAll("input").forEach(function (input) {
-                input.disabled = status.value === "closed";
+        row.querySelector(".day-status")
+            .addEventListener("change", function () {
+                updateDay(row);
             });
-
-        });
-
     });
 
-    document.getElementById("regularHoursForm")
-        .addEventListener("reset", function () {
+    function updateDay(row) {
 
-            weeklyHours.querySelectorAll("input").forEach(function (input) {
-                input.disabled = false;
-            });
+        const closed =
+            row.querySelector(".day-status").value === "closed";
 
-            document.getElementById("hoursError").textContent = "";
+        row.querySelectorAll("input").forEach(function (input) {
+            input.disabled = closed;
         });
-
-    function openReview(title, message) {
-
-        document.getElementById("reviewTitle").textContent = title;
-
-        document.getElementById("reviewMessage").textContent = message;
-
-        document.getElementById("reviewDialog").showModal();
     }
 
-    function reviewHours(event) {
+    async function loadHours() {
+
+        savedHours = await request(apiBase + "/hours");
+
+        weeklyHours.querySelectorAll("tr").forEach(function (row) {
+
+            const record = savedHours.find(item =>
+                String(item.dayOfWeek).toUpperCase() === row.dataset.day
+            );
+
+            row.querySelector(".day-status").value =
+                !record || record.closed ? "closed" : "open";
+
+            row.querySelector(".opening").value =
+                timeValue(record?.openingTime);
+
+            row.querySelector(".closing").value =
+                timeValue(record?.closingTime);
+
+            row.querySelector(".break-start").value =
+                timeValue(record?.breakStartTime);
+
+            row.querySelector(".break-end").value =
+                timeValue(record?.breakEndTime);
+
+            updateDay(row);
+        });
+
+        $("hoursError").textContent = "";
+        $("hoursSave").disabled = false;
+    }
+
+    function openReview(title, message, action, back = null) {
+
+        pendingAction = action;
+        pendingBack = back;
+
+        $("reviewTitle").textContent = title;
+        $("reviewMessage").textContent = message;
+        $("reviewError").textContent = "";
+
+        $("confirmButton").disabled = false;
+        $("reviewBack").disabled = false;
+
+        $("reviewDialog").showModal();
+    }
+
+    $("reviewBack").addEventListener("click", function () {
+
+        $("reviewDialog").close();
+
+        if (pendingBack) {
+            pendingBack();
+        }
+
+        pendingAction = null;
+        pendingBack = null;
+    });
+
+    $("reviewDialog").addEventListener("cancel", function (event) {
+
         event.preventDefault();
 
-        const rows = Array.from(weeklyHours.querySelectorAll("tr"));
-        const error = document.getElementById("hoursError");
+        if (!$("reviewBack").disabled) {
+            $("reviewBack").click();
+        }
+    });
+
+    $("confirmButton").addEventListener("click", async function () {
+
+        if (!pendingAction) {
+            return;
+        }
+
+        this.disabled = true;
+        $("reviewBack").disabled = true;
+        $("reviewError").textContent = "";
+
+        try {
+
+            await pendingAction();
+
+            $("reviewDialog").close();
+
+            pendingAction = null;
+            pendingBack = null;
+
+        } catch (error) {
+
+            $("reviewError").textContent = error.message;
+
+        } finally {
+
+            this.disabled = false;
+            $("reviewBack").disabled = false;
+        }
+    });
+
+    function reviewHours(event) {
+
+        event.preventDefault();
+
+        const error = $("hoursError");
 
         error.textContent = "";
 
-        for (const row of rows) {
+        const records = [];
 
-            const day = row.cells[0].textContent;
-            const status = row.querySelector(".day-status").value;
+        for (const row of weeklyHours.querySelectorAll("tr")) {
+
+            const day = row.dataset.day;
+
+            const closed =
+                row.querySelector(".day-status").value === "closed";
+
             const opening = row.querySelector(".opening").value;
             const closing = row.querySelector(".closing").value;
             const breakStart = row.querySelector(".break-start").value;
             const breakEnd = row.querySelector(".break-end").value;
 
-            if (!status) {
-                error.textContent = "Select an operating status for " + day + ".";
-                return;
-            }
+            if (!closed) {
 
-            if (status === "closed") {
-                continue;
-            }
+                if (!opening || !closing || closing <= opening) {
 
-            if (!opening || !closing || closing <= opening) {
-                error.textContent = "Enter valid operating hours for " + day + ".";
-                return;
-            }
+                    error.textContent =
+                        "Enter valid operating hours for " + day + ".";
 
-            if (breakStart || breakEnd) {
-
-                if (!breakStart || !breakEnd ||
-                    breakStart < opening ||
-                    breakEnd > closing ||
-                    breakEnd <= breakStart) {
-
-                    error.textContent = "Enter a valid break period for " + day + ".";
                     return;
                 }
 
+                if (breakStart || breakEnd) {
+
+                    if (!breakStart || !breakEnd ||
+                        breakStart < opening ||
+                        breakEnd > closing ||
+                        breakEnd <= breakStart) {
+
+                        error.textContent =
+                            "Enter a valid break period for " + day + ".";
+
+                        return;
+                    }
+                }
             }
 
+            records.push({
+                dayOfWeek: day,
+                closed,
+                openingTime: closed ? null : opening,
+                closingTime: closed ? null : closing,
+                breakStartTime: closed ? null : breakStart || null,
+                breakEndTime: closed ? null : breakEnd || null
+            });
         }
+
+        const summary = records.map(record => {
+
+            if (record.closed) {
+                return record.dayOfWeek + ": Closed";
+            }
+
+            return record.dayOfWeek + ": " +
+                record.openingTime + " – " +
+                record.closingTime +
+                (record.breakStartTime
+                    ? " | Break: " + record.breakStartTime +
+                      " – " + record.breakEndTime
+                    : "");
+
+        }).join("\n");
 
         openReview(
             "Review Regular Business Hours",
-            "Your weekly operating schedule is ready for verification."
+            summary,
+            async function () {
+
+                let savedCount = 0;
+
+                try {
+
+                    for (const record of records) {
+
+                        await request(
+                            apiBase + "/hours/" + record.dayOfWeek,
+                            "PUT",
+                            record
+                        );
+
+                        savedCount++;
+                    }
+
+                } catch (error) {
+
+                    await loadHours().catch(showError);
+
+                    throw new Error(
+                        savedCount + " of 7 days were saved. " +
+                        error.message +
+                        " Review the current schedule before retrying."
+                    );
+                }
+
+                await loadHours();
+                await loadStore();
+
+                showMessage("Regular business hours saved successfully.");
+
+                await loadAffectedOrders();
+            }
         );
     }
 
-    const specialStatus = document.getElementById("specialStatus");
+    function updateClosureDuration() {
 
-    specialStatus.addEventListener("change", function () {
+        const full = $("closureDuration").value === "full";
 
-        const closed = this.value === "closed";
+        ["closureStartTime", "closureEndTime"].forEach(function (id) {
 
-        ["specialStart", "specialEnd"].forEach(function (id) {
-
-            const input = document.getElementById(id);
-
-            input.disabled = closed;
-            input.required = !closed;
-
+            $(id).disabled = full;
+            $(id).required = !full;
         });
+    }
 
-    });
+    $("closureDuration").addEventListener(
+        "change",
+        updateClosureDuration
+    );
 
-    function reviewSpecialHours(event) {
-        event.preventDefault();
+    function openClosure(record = null) {
 
-        const start = document.getElementById("specialStart").value;
-        const end = document.getElementById("specialEnd").value;
-        const error = document.getElementById("specialError");
+        $("closureForm").reset();
+        $("closureError").textContent = "";
 
-        error.textContent = "";
+        editingClosureId = record?.id ?? null;
 
-        if (specialStatus.value === "open" && end <= start) {
+        $("closureTitle").textContent = record
+            ? "Edit Scheduled Closure"
+            : "Add Vacation or Temporary Closure";
 
-            error.textContent = "Closing time must be after opening time.";
-            return;
+        $("closureType").value =
+            record?.closureType || "Temporary Closure";
 
-        }
+        $("closureDuration").value =
+            record && !record.startTime && !record.endTime
+                ? "full"
+                : "timed";
 
-        openReview(
-            "Review Special Hours",
-            "Special hours will override regular hours on the selected date after verification."
-        );
+        $("closureStartDate").value =
+            record?.startDate || localToday();
+
+        $("closureEndDate").value =
+            record?.endDate || localToday();
+
+        $("closureStartTime").value =
+            timeValue(record?.startTime) || "09:00";
+
+        $("closureEndTime").value =
+            timeValue(record?.endTime) || "18:00";
+
+        $("closureReason").value = record?.reason || "";
+
+        $("closureMessage").value =
+            record?.customerMessage || "";
+
+        updateClosureDuration();
+
+        $("closureDialog").showModal();
+    }
+
+    function openHolidayClosure() {
+
+        openClosure();
+
+        $("closureTitle").textContent = "Add Holiday Closure";
+        $("closureType").value = "Holiday Closure";
+        $("closureDuration").value = "full";
+
+        updateClosureDuration();
     }
 
     function reviewClosure(event) {
+
         event.preventDefault();
 
-        const start = document.getElementById("closureStart").value;
-        const end = document.getElementById("closureEnd").value;
-        const error = document.getElementById("closureError");
+        const error = $("closureError");
 
         error.textContent = "";
 
-        if (new Date(end) <= new Date(start)) {
+        const full = $("closureDuration").value === "full";
+
+        const startDate = $("closureStartDate").value;
+        const endDate = $("closureEndDate").value;
+
+        const startTime = full ? null : $("closureStartTime").value;
+        const endTime = full ? null : $("closureEndTime").value;
+
+        if (!startDate || !endDate || endDate < startDate) {
+
+            error.textContent = "Enter a valid closure date range.";
+            return;
+        }
+
+        if (!full &&
+            (!startTime || !endTime ||
+            `${endDate}T${endTime}` <= `${startDate}T${startTime}`)) {
 
             error.textContent =
-                "Closure end date and time must be after the start date and time.";
-            return;
+                "Closure end date and time must be after the start.";
 
+            return;
         }
 
-        if (new Date(end) <= new Date()) {
+        if (endDate < localToday() ||
+            (!full && `${endDate}T${endTime}` <= localNow())) {
 
-            error.textContent = "The closure end date must be in the future.";
+            error.textContent = "Closure end must be in the future.";
             return;
-
         }
+
+        const reason = $("closureReason").value.trim();
+
+        if (!reason) {
+
+            error.textContent = "Enter a closure name or reason.";
+            return;
+        }
+
+        const record = {
+            closureType: $("closureType").value,
+            startDate,
+            endDate,
+            startTime,
+            endTime,
+            reason,
+            customerMessage: $("closureMessage").value.trim()
+        };
+
+        const id = editingClosureId;
+
+        $("closureDialog").close();
 
         openReview(
-            "Review Scheduled Closure",
-            "Requested closure: " +
-            new Date(start).toLocaleString() + " to " +
-            new Date(end).toLocaleString()
+            id ? "Review Closure Changes" : "Review Scheduled Closure",
+            record.closureType + "\n" +
+            record.reason + "\n" +
+            "From: " + startDate + " " + (startTime || "Full day") + "\n" +
+            "To: " + endDate + " " + (endTime || "Full day") + "\n" +
+            record.customerMessage,
+            async function () {
+
+                await request(
+                    apiBase + "/closures" + (id ? "/" + id : ""),
+                    id ? "PUT" : "POST",
+                    record
+                );
+
+                await loadClosures();
+                await loadStore();
+
+                showMessage("Scheduled closure saved successfully.");
+
+                await loadAffectedOrders();
+            },
+            function () {
+                $("closureDialog").showModal();
+            }
         );
     }
 
-    function updateSchedule(method) {
+    function closureStatus(record) {
 
-        const enabled =
-            document.getElementById(method + "Status").value === "on";
+        const now = localNow();
 
-        ["Start", "End"].forEach(function (suffix) {
+        const start = record.startDate + "T" +
+            (timeValue(record.startTime) || "00:00");
 
-            const input = document.getElementById(method + suffix);
+        const end = record.endDate + "T" +
+            (timeValue(record.endTime) || "23:59");
 
-            input.disabled = !enabled;
-            input.required = enabled;
+        if (now < start) {
+            return "Upcoming";
+        }
 
-        });
+        if (now > end) {
+            return "Ended";
+        }
+
+        return "Active";
     }
 
-    ["pickup", "delivery"].forEach(function (method) {
+    function removeClosure(record) {
 
-        const status = document.getElementById(method + "Status");
+        openReview(
+            "Remove Scheduled Closure",
+            "Remove the closure: " + record.reason +
+            "? Regular business availability will apply.",
+            async function () {
 
-        status.addEventListener("change", function () {
-            updateSchedule(method);
-        });
+                await request(
+                    apiBase + "/closures/" + record.id,
+                    "DELETE"
+                );
 
-        status.form.addEventListener("reset", function () {
-            setTimeout(function () {
-                updateSchedule(method);
-            }, 0);
-        });
+                await loadClosures();
+                await loadStore();
 
-    });
+                showMessage("Scheduled closure removed successfully.");
+
+                await loadAffectedOrders();
+            }
+        );
+    }
+
+    function closureActions(cell, record) {
+
+        cell.appendChild(
+            actionButton("EDIT", function () {
+                openClosure(record);
+            })
+        );
+
+        cell.appendChild(
+            actionButton("REMOVE", function () {
+                removeClosure(record);
+            }, true)
+        );
+    }
+
+    async function loadClosures() {
+
+        savedClosures = await request(apiBase + "/closures");
+
+        const body = $("closureRows");
+        const holidays = $("holidayRows");
+
+        body.replaceChildren();
+        holidays.replaceChildren();
+
+        for (const record of savedClosures) {
+
+            const row = body.insertRow();
+
+            addCell(row, record.reason);
+            addCell(row, record.closureType || "Closure");
+
+            addCell(
+                row,
+                record.startDate + " " +
+                (timeValue(record.startTime) || "Full day")
+            );
+
+            addCell(
+                row,
+                record.endDate + " " +
+                (timeValue(record.endTime) || "Full day")
+            );
+
+            addCell(row, closureStatus(record));
+
+            closureActions(row.insertCell(), record);
+
+            if (record.closureType === "Holiday Closure") {
+
+                const holidayRow = holidays.insertRow();
+
+                addCell(holidayRow, record.reason);
+
+                addCell(
+                    holidayRow,
+                    record.startDate === record.endDate
+                        ? record.startDate
+                        : record.startDate + " – " + record.endDate
+                );
+
+                addCell(holidayRow, "—");
+                addCell(holidayRow, "—");
+
+                addCell(
+                    holidayRow,
+                    record.startTime
+                        ? "Timed closure"
+                        : "Closed all day"
+                );
+
+                closureActions(holidayRow.insertCell(), record);
+            }
+        }
+
+        if (!body.rows.length) {
+            emptyTable(body, 6, "No scheduled closures.");
+        }
+
+        if (!holidays.rows.length) {
+            emptyTable(holidays, 6, "No holiday closures.");
+        }
+    }
+
+    async function loadFulfillment() {
+
+        const settings = await request(
+            apiBase + "/fulfilment-settings"
+        );
+
+        $("pickupStatus").value =
+            settings.pickupEnabled ? "on" : "off";
+
+        $("deliveryStatus").value =
+            settings.deliveryEnabled ? "on" : "off";
+
+        $("pickupStart").value =
+            timeValue(settings.pickupStartTime);
+
+        $("pickupEnd").value =
+            timeValue(settings.pickupEndTime);
+
+        $("deliveryStart").value =
+            timeValue(settings.deliveryStartTime);
+
+        $("deliveryEnd").value =
+            timeValue(settings.deliveryEndTime);
+
+        $("pickupInterval").value =
+            settings.pickupSlotMinutes;
+
+        $("deliveryInterval").value =
+            settings.deliverySlotMinutes;
+
+        $("preparationMinutes").value =
+            settings.preparationMinutes;
+
+        $("businessTimeZone").value =
+            settings.timeZone || "America/Toronto";
+
+        $("pickupInstructions").value =
+            settings.pickupInstructions || "";
+
+        $("deliveryInstructions").value =
+            settings.deliveryInstructions || "";
+
+        $("fulfillmentError").textContent = "";
+        $("scheduleSave").disabled = false;
+    }
+
+    function minutes(value) {
+
+        const [hours, mins] = value.split(":").map(Number);
+
+        return hours * 60 + mins;
+    }
 
     function reviewFulfillment(event) {
+
         event.preventDefault();
 
-        const error = document.getElementById("fulfillmentError");
+        const error = $("fulfillmentError");
 
         error.textContent = "";
 
         for (const method of ["pickup", "delivery"]) {
 
-            const status = document.getElementById(method + "Status").value;
-            const start = document.getElementById(method + "Start").value;
-            const end = document.getElementById(method + "End").value;
+            const start = $(method + "Start").value;
+            const end = $(method + "End").value;
 
-            if (status === "on" && end <= start) {
+            const interval =
+                Number($(method + "Interval").value);
+
+            if (!start || !end || end <= start) {
 
                 error.textContent =
-                    "Latest " + method + " time must be after the earliest time.";
-                return;
+                    "Latest " + method +
+                    " time must be after the earliest time.";
 
+                return;
             }
 
+            if (!Number.isInteger(interval) ||
+                interval < 5 || interval > 120 ||
+                minutes(end) - minutes(start) < interval) {
+
+                error.textContent =
+                    "Enter a valid " + method + " slot interval.";
+
+                return;
+            }
         }
+
+        const preparation = Number(
+            $("preparationMinutes").value
+        );
+
+        if (!Number.isInteger(preparation) ||
+            preparation < 0 || preparation > 10080) {
+
+            error.textContent = "Enter a valid preparation time.";
+            return;
+        }
+
+        const record = {
+
+            pickupEnabled: $("pickupStatus").value === "on",
+
+            deliveryEnabled: $("deliveryStatus").value === "on",
+
+            pickupStartTime: $("pickupStart").value,
+
+            pickupEndTime: $("pickupEnd").value,
+
+            deliveryStartTime: $("deliveryStart").value,
+
+            deliveryEndTime: $("deliveryEnd").value,
+
+            pickupSlotMinutes: Number($("pickupInterval").value),
+
+            deliverySlotMinutes: Number($("deliveryInterval").value),
+
+            preparationMinutes: preparation,
+
+            pickupInstructions: $("pickupInstructions").value.trim(),
+
+            deliveryInstructions: $("deliveryInstructions").value.trim()
+        };
+
+        const summary =
+            "Pickup: " +
+            (record.pickupEnabled ? "Enabled" : "Disabled") + "\n" +
+            record.pickupStartTime + " – " + record.pickupEndTime + "\n" +
+            "Pickup interval: " + record.pickupSlotMinutes + " minutes\n\n" +
+            "Delivery: " +
+            (record.deliveryEnabled ? "Enabled" : "Disabled") + "\n" +
+            record.deliveryStartTime + " – " + record.deliveryEndTime + "\n" +
+            "Delivery interval: " + record.deliverySlotMinutes + " minutes\n\n" +
+            "Preparation time: " + preparation + " minutes";
 
         openReview(
             "Review Pickup and Delivery Schedule",
-            "Your fulfillment schedule is ready for business hours and availability verification."
+            summary,
+            async function () {
+
+                await request(
+                    apiBase + "/fulfilment-settings",
+                    "PUT",
+                    record
+                );
+
+                await loadFulfillment();
+                await loadStore();
+
+                showMessage("Pickup and delivery schedules saved successfully.");
+
+                await loadAffectedOrders();
+            }
         );
     }
+
+    async function loadAffectedOrders() {
+
+        const body = $("affectedRows");
+
+        emptyTable(body, 7, "Checking existing orders...");
+
+        try {
+
+            const orders = await request("/owner/api/payments");
+
+            if (!Array.isArray(orders)) {
+                throw new Error("Order information is unavailable.");
+            }
+
+            const activeOrders = orders.filter(order => {
+
+                const status = String(
+                    order.orderStatus || order.status || ""
+                ).toLowerCase();
+
+                return ![
+                    "completed",
+                    "cancelled",
+                    "payment cancelled",
+                    "delivered"
+                ].includes(status);
+            });
+
+            body.replaceChildren();
+
+            let conflicts = 0;
+            let unverified = 0;
+
+            for (const order of activeOrders) {
+
+                const date = order.requiredDate;
+                const time = timeValue(order.requiredTime);
+                const method = order.orderMethod;
+
+                let conflict = "";
+
+                if (!date || !time || !method ||
+                    !/^\d{2}:\d{2}$/.test(time)) {
+
+                    conflict = "Schedule requires manual verification.";
+                    unverified++;
+
+                } else if (`${date}T${time}` < localNow()) {
+
+                    continue;
+
+                } else {
+
+                    try {
+
+                        const params = new URLSearchParams({
+                            date,
+                            time,
+                            orderMethod: method
+                        });
+
+                        const result = await request(
+                            apiBase + "/fulfilment-availability?" +
+                            params.toString()
+                        );
+
+                        if (!result.available) {
+
+                            conflict =
+                                "Current availability rules require review.";
+
+                            conflicts++;
+                        }
+
+                    } catch (error) {
+
+                        conflict = "Unable to verify schedule.";
+                        unverified++;
+                    }
+                }
+
+                if (!conflict) {
+                    continue;
+                }
+
+                const row = body.insertRow();
+
+                addCell(row, order.orderNumber);
+
+                addCell(row, order.customerName);
+
+                addCell(
+                    row,
+                    date && time ? date + " " + time : "Not available"
+                );
+
+                addCell(row, method);
+
+                addCell(row, order.orderStatus || order.status);
+
+                addCell(row, conflict);
+
+                const cell = row.insertCell();
+
+                const link = document.createElement("a");
+
+                link.className = "button";
+                link.textContent = "VIEW ORDER";
+
+                link.href = order.id
+                    ? "/owner/order?id=" + encodeURIComponent(order.id)
+                    : "/owner#employee-orders";
+
+                cell.appendChild(link);
+            }
+
+            if (!conflicts && !unverified) {
+
+                emptyTable(
+                    body,
+                    7,
+                    "No scheduling conflicts found in the available order records."
+                );
+            }
+
+        } catch (error) {
+
+            emptyTable(
+                body,
+                7,
+                "Unable to verify affected orders. Review Order Management."
+            );
+        }
+    }
+
+    async function initialize() {
+
+        const results = await Promise.allSettled([
+            loadStore(),
+            loadHours(),
+            loadClosures(),
+            loadFulfillment()
+        ]);
+
+        const failures = results.filter(
+            result => result.status === "rejected"
+        );
+
+        if (failures.length) {
+
+            showMessage(
+                "Some business settings could not be loaded. " +
+                failures.map(result => result.reason.message).join(" "),
+                true
+            );
+        }
+    }
+
+    initialize();
 </script>
 
 </body>

@@ -1,20 +1,13 @@
 package com.cookiegram.model;
 
 import java.math.BigDecimal;
+import java.time.LocalTime;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-/**
- * Represents configurable business settings for Cookiegram.
- *
- * Supports payment calculations, ordering availability,
- * business contact information, business descriptions,
- * and branding.
- *
- */
 @Entity
 @Table(name = "business_settings")
 @Data
@@ -44,9 +37,43 @@ public class BusinessSettings {
     private String closureMessage;
 
     @Column(nullable = false,
-            columnDefinition =
-                "varchar(255) default 'America/Toronto'")
+            columnDefinition = "varchar(255) default 'America/Toronto'")
     private String timeZone = "America/Toronto";
+
+    @Column(nullable = false,
+            columnDefinition = "boolean default true")
+    private boolean pickupEnabled = true;
+
+    @Column(nullable = false,
+            columnDefinition = "boolean default true")
+    private boolean deliveryEnabled = true;
+
+    @Column(columnDefinition = "time default '09:00:00'")
+    private LocalTime pickupStartTime = LocalTime.of(9, 0);
+
+    @Column(columnDefinition = "time default '18:00:00'")
+    private LocalTime pickupEndTime = LocalTime.of(18, 0);
+
+    @Column(columnDefinition = "time default '09:00:00'")
+    private LocalTime deliveryStartTime = LocalTime.of(9, 0);
+
+    @Column(columnDefinition = "time default '18:00:00'")
+    private LocalTime deliveryEndTime = LocalTime.of(18, 0);
+
+    @Column(nullable = false,
+            columnDefinition = "integer default 30")
+    private int pickupSlotMinutes = 30;
+
+    @Column(nullable = false,
+            columnDefinition = "integer default 30")
+    private int deliverySlotMinutes = 30;
+
+    @Column(nullable = false,
+            columnDefinition = "integer default 120")
+    private int preparationMinutes = 120;
+
+    @Column(length = 1000)
+    private String deliveryInstructions;
 
     private String email;
 
@@ -54,6 +81,40 @@ public class BusinessSettings {
 
     @Column(length = 1000)
     private String address;
+
+    private String street;
+
+    @Column(length = 50)
+    private String unit;
+
+    @Column(length = 100)
+    private String city;
+
+    @Column(length = 100)
+    private String province;
+
+    @Column(length = 7)
+    private String postalCode;
+
+    @Column(length = 100)
+    private String country = "Canada";
+
+    private String mapUrl;
+
+    @Column(length = 500)
+    private String pickupInstructions;
+
+    private String tiktokUrl;
+
+    private String otherSocialUrl;
+
+    private String supportEmail;
+
+    @Column(length = 50)
+    private String supportPhone;
+
+    @Column(length = 500)
+    private String contactMessage;
 
     @Column(length = 5000)
     private String aboutBusiness;
@@ -65,22 +126,14 @@ public class BusinessSettings {
     private String facebookUrl;
 
     private String websiteUrl;
-    
-    /**
-     * Indicates whether new online card payments are accepted.
-     */
+
     @Column(nullable = false,
             columnDefinition = "boolean default true")
     private boolean onlineCardEnabled = true;
 
-    /**
-     * Indicates whether customers can pay at pickup.
-     */
     @Column(nullable = false,
             columnDefinition = "boolean default true")
     private boolean payAtPickupEnabled = true;
-    
- // Public owner introduction
 
     @Column(length = 100)
     private String ownerName;
@@ -95,9 +148,6 @@ public class BusinessSettings {
 
     @Column(length = 200)
     private String ownerAlt;
-
-
-    // Public business story
 
     @Column(length = 150)
     private String aboutHeading;
@@ -128,8 +178,6 @@ public class BusinessSettings {
     @Column(length = 200)
     private String businessAlt;
 
-    // Website branding
-
     @Column(length = 200)
     private String logoAlt;
 
@@ -151,17 +199,6 @@ public class BusinessSettings {
     @Column(length = 7)
     private String accentColour = "#d9c8eb";
 
-    /**
-     * Constructs business settings using the original
-     * payment configuration parameters.
-     *
-     * Preserves compatibility with existing application
-     * code and automated tests.
-     *
-     * @param id business settings identifier
-     * @param deliveryFee configured delivery fee
-     * @param hstRate configured tax rate
-     */
     public BusinessSettings(
             Long id,
             BigDecimal deliveryFee,

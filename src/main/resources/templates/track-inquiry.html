@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
     <title>Track My Inquiry | CookieGram</title>
     <link rel="stylesheet" href="/css/customer.css">
     <link rel="stylesheet" href="/css/customer-support.css">
@@ -33,100 +35,102 @@
 
         <section class="support-panel">
 
-            <h2>Find Your Inquiry</h2>
+            <h2>My Inquiries</h2>
+
+            <p>Select an inquiry to view its status and conversation.</p>
 
             <form id="trackingForm">
 
                 <div class="support-field">
-                    <label for="reference">Inquiry Reference Number *</label>
-                    <input id="reference"
-                           placeholder="Enter your inquiry reference"
-                           required>
+                    <label for="reference">Inquiry Reference</label>
+                    <select id="reference" required>
+                        <option value="">Loading your inquiries...</option>
+                    </select>
                 </div>
 
-                <div class="support-field">
-                    <label for="email">Email Address *</label>
-                    <input id="email" type="email"
-                           autocomplete="email"
-                           placeholder="Email used for your inquiry"
-                           required>
-                </div>
+                <div class="support-actions">
+                    <button class="support-button" type="submit">
+                        VIEW INQUIRY →
+                    </button>
 
-                <button class="support-button" type="submit">
-                    FIND MY INQUIRY →
-                </button>
+                    <button class="support-secondary"
+                            type="button" id="refresh">
+                        REFRESH
+                    </button>
+                </div>
 
             </form>
 
             <div class="support-notice" id="trackingNotice"
                  role="status" hidden></div>
 
-            <p>For your privacy, verification is required before inquiry details can be displayed.</p>
-
-        </section>
-
-        <section class="support-panel">
-
-            <h2>My Inquiry History</h2>
-
-            <p>Registered customers can access their previous inquiries after signing in.</p>
-
-            <a class="support-secondary" href="/customer">
-                MY COOKIEGRAM →
-            </a>
-
-            <div id="inquiryHistory"></div>
-
         </section>
 
         <section class="support-panel" id="inquiryDetails" hidden>
 
-            <h2 id="inquirySubject">Inquiry Details</h2>
+            <h2 id="inquirySubject"></h2>
 
-            <span class="support-status" id="inquiryStatus"></span>
+            <p>
+                <strong>Reference:</strong>
+                <span id="inquiryReference"></span>
+            </p>
 
-            <p><strong>Reference:</strong> <span id="detailReference"></span></p>
-            <p><strong>Category:</strong> <span id="detailCategory"></span></p>
-            <p><strong>Submitted:</strong> <span id="detailDate"></span></p>
+            <p>
+                <strong>Status:</strong>
+                <span id="inquiryStatus"></span>
+            </p>
+
+            <p>
+                <strong>Category:</strong>
+                <span id="inquiryCategory"></span>
+            </p>
+
+            <p>
+                <strong>Submitted:</strong>
+                <span id="inquiryDate"></span>
+            </p>
 
             <h3>Your Original Message</h3>
-            <p id="originalMessage"></p>
 
-            <h3>Attachments</h3>
-            <div id="originalAttachments"></div>
+            <p id="originalMessage"
+               style="white-space:pre-wrap;overflow-wrap:anywhere"></p>
 
             <h3>Conversation</h3>
+
             <div id="conversation"></div>
 
             <form id="followUpForm">
 
-                <div class="support-field">
+                <div class="support-field" id="followUpField">
                     <label for="followUp">Add a Follow-Up Message</label>
                     <textarea id="followUp" maxlength="3000"
                               placeholder="Write your reply..."
                               required></textarea>
                 </div>
 
-                <div class="support-field">
-                    <label for="photos">Add Photos (Optional)</label>
-                    <input type="file" id="photos"
-                           accept="image/jpeg,image/png,image/webp"
-                           multiple>
-                </div>
-
                 <div class="support-actions">
-                    <button class="support-button" type="submit" disabled>
+
+                    <button class="support-button"
+                            type="submit" id="sendReply">
                         SEND REPLY
                     </button>
-                    <button class="support-secondary" type="button" disabled>
+
+                    <button class="support-secondary"
+                            type="button" id="resolve">
                         MARK AS RESOLVED
                     </button>
-                    <button class="support-secondary" type="button" disabled>
+
+                    <button class="support-secondary"
+                            type="button" id="reopen" hidden>
                         REOPEN INQUIRY
                     </button>
+
                 </div>
 
             </form>
+
+            <div class="support-notice" id="actionNotice"
+                 role="status" hidden></div>
 
         </section>
 
@@ -160,27 +164,348 @@
 <script>
     const el = id => document.getElementById(id);
 
-    el("reference").value =
-        new URLSearchParams(location.search).get("reference") || "";
+    const csrfToken = document.querySelector('meta[name="_csrf"]').content;
+    const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
 
-    el("trackingForm").addEventListener("submit", event => {
+    const base = "/customer/api/inquiries";
+
+    let selectedId = null;
+    let busy = false;
+
+    function notice(id, message) {
+        el(id).textContent = message;
+        el(id).hidden = !message;
+    }
+
+    function formatDate(value) {
+
+        if (!value) return "";
+
+        const date = new Date(value);
+
+        return Number.isNaN(date.getTime())
+            ? ""
+            : date.toLocaleString("en-CA");
+    }
+
+    async function request(url, method = "GET", body = null) {
+
+        const options = {
+            method: method,
+            credentials: "same-origin",
+            cache: "no-store",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        if (method !== "GET") {
+            options.headers["Content-Type"] = "application/json";
+            options.headers[csrfHeader] = csrfToken;
+            options.body = JSON.stringify(body);
+        }
+
+        const response = await fetch(url, options);
+
+        if (response.redirected || response.status === 401) {
+            throw new Error("Please sign in again to access your inquiries.");
+        }
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            throw new Error(data.message || "Unable to complete your request.");
+        }
+
+        return data;
+    }
+
+    async function loadInquiries(preferredId = null) {
+
+        try {
+
+            const list = await request(base);
+
+            if (!Array.isArray(list)) {
+                throw new Error("Unable to load your inquiries.");
+            }
+
+            const select = el("reference");
+
+            select.replaceChildren();
+
+            select.add(new Option("Select an inquiry", ""));
+
+            list.forEach(inquiry => {
+
+                select.add(new Option(
+                    "#" + inquiry.id + " — " +
+                    inquiry.subject + " (" + inquiry.status + ")",
+                    String(inquiry.id)
+                ));
+
+            });
+
+            if (!list.length) {
+
+                notice(
+                    "trackingNotice",
+                    "You have not submitted any inquiries yet."
+                );
+
+                el("inquiryDetails").hidden = true;
+
+                return;
+            }
+
+            notice("trackingNotice", "");
+
+            if (preferredId &&
+                list.some(item => String(item.id) === String(preferredId))) {
+
+                select.value = String(preferredId);
+
+                await loadDetails(preferredId);
+
+            }
+
+        } catch (error) {
+
+            notice("trackingNotice", error.message);
+
+        }
+    }
+
+    async function loadDetails(id) {
+
+        try {
+
+            const endpoint = base + "/" + encodeURIComponent(id);
+
+            const [inquiry, replies] = await Promise.all([
+                request(endpoint),
+                request(endpoint + "/replies")
+            ]);
+
+            selectedId = String(id);
+
+            el("inquirySubject").textContent = inquiry.subject;
+            el("inquiryReference").textContent = "#" + inquiry.id;
+            el("inquiryStatus").textContent = inquiry.status;
+            el("inquiryCategory").textContent = inquiry.category;
+            el("inquiryDate").textContent = formatDate(inquiry.createdAt);
+            el("originalMessage").textContent = inquiry.message;
+
+            const conversation = el("conversation");
+
+            conversation.replaceChildren();
+
+            if (!replies.length) {
+
+                const empty = document.createElement("p");
+
+                empty.textContent =
+                    "Our team has not responded yet. Please check again later.";
+
+                conversation.appendChild(empty);
+
+            }
+
+            replies.forEach(reply => {
+
+                const card = document.createElement("article");
+
+                card.className = "support-card";
+                card.style.marginBottom = "15px";
+
+                const author = document.createElement("strong");
+
+                author.textContent =
+                    reply.authorRole === "CUSTOMER"
+                        ? "You"
+                        : "CookieGram Team";
+
+                const date = document.createElement("p");
+
+                date.textContent = formatDate(reply.createdAt);
+
+                const message = document.createElement("p");
+
+                message.textContent = reply.message;
+                message.style.whiteSpace = "pre-wrap";
+                message.style.overflowWrap = "anywhere";
+
+                card.append(author, date, message);
+
+                conversation.appendChild(card);
+
+            });
+
+            const resolved =
+                String(inquiry.status).toLowerCase() === "resolved";
+
+            el("followUpField").hidden = resolved;
+            el("followUp").required = !resolved;
+            el("sendReply").hidden = resolved;
+            el("resolve").hidden = resolved;
+            el("reopen").hidden = !resolved;
+
+            el("inquiryDetails").hidden = false;
+
+            notice("trackingNotice", "");
+
+        } catch (error) {
+
+            selectedId = null;
+
+            el("inquiryDetails").hidden = true;
+
+            notice("trackingNotice", error.message);
+
+        }
+    }
+
+    function setBusy(value) {
+
+        busy = value;
+
+        ["sendReply", "resolve", "reopen", "refresh", "reference"]
+            .forEach(id => el(id).disabled = value);
+
+        el("trackingForm")
+            .querySelector('button[type="submit"]')
+            .disabled = value;
+    }
+
+    el("trackingForm").addEventListener("submit", async event => {
+
         event.preventDefault();
 
-        el("trackingNotice").hidden = false;
+        if (busy || !el("reference").value) return;
 
-        if (!el("reference").value.trim()) {
-            el("trackingNotice").textContent =
-                "Please enter your inquiry reference number.";
+        notice("actionNotice", "");
+
+        el("followUp").value = "";
+
+        setBusy(true);
+
+        try {
+            await loadDetails(el("reference").value);
+        } finally {
+            setBusy(false);
+        }
+    });
+
+    el("refresh").addEventListener("click", async () => {
+
+        if (busy) return;
+
+        setBusy(true);
+
+        try {
+            await loadInquiries(selectedId);
+        } finally {
+            setBusy(false);
+        }
+    });
+
+    el("followUpForm").addEventListener("submit", async event => {
+
+        event.preventDefault();
+
+        if (busy || !selectedId) return;
+
+        const message = el("followUp").value.trim();
+
+        if (!message) {
+
+            notice("actionNotice", "Please enter your reply.");
+
             return;
         }
 
-        el("trackingNotice").textContent =
-            "Inquiry verification is temporarily unavailable. Please try again later.";
+        setBusy(true);
+
+        notice("actionNotice", "");
+
+        try {
+
+            await request(
+                base + "/" + encodeURIComponent(selectedId) + "/replies",
+                "POST",
+                {message: message}
+            );
+
+            el("followUp").value = "";
+
+            await loadInquiries(selectedId);
+
+            notice("actionNotice", "Your reply has been sent.");
+
+        } catch (error) {
+
+            notice("actionNotice", error.message);
+
+        } finally {
+
+            setBusy(false);
+
+        }
     });
 
-    el("followUpForm").addEventListener("submit", event => {
-        event.preventDefault();
+    async function updateStatus(status) {
+
+        if (busy || !selectedId) return;
+
+        if (status === "Resolved" &&
+            !window.confirm("Mark this inquiry as resolved?")) {
+
+            return;
+        }
+
+        setBusy(true);
+
+        notice("actionNotice", "");
+
+        try {
+
+            await request(
+                base + "/" + encodeURIComponent(selectedId) + "/status",
+                "PATCH",
+                {status: status}
+            );
+
+            await loadInquiries(selectedId);
+
+            notice(
+                "actionNotice",
+                status === "Resolved"
+                    ? "Your inquiry has been marked as resolved."
+                    : "Your inquiry has been reopened."
+            );
+
+        } catch (error) {
+
+            notice("actionNotice", error.message);
+
+        } finally {
+
+            setBusy(false);
+
+        }
+    }
+
+    el("resolve").addEventListener("click", () => {
+        updateStatus("Resolved");
     });
+
+    el("reopen").addEventListener("click", () => {
+        updateStatus("Reopen");
+    });
+
+    loadInquiries(
+        new URLSearchParams(location.search).get("reference")
+    );
 </script>
 
 </body>

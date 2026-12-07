@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Owner Account Settings | CookieGram</title>
+    <link rel="stylesheet" href="/css/owner-account-settings.css">
+</head>
+<body>
+
+<header>
+    <a href="/owner" class="logo">CookieGram</a>
+    <strong>OWNER / ADMIN</strong>
+    <a href="/owner">DASHBOARD</a>
+</header>
+
+<section class="hero">
+    <p>COOKIEGRAM BUSINESS MANAGEMENT</p>
+    <h1>Account <span>Settings</span></h1>
+    <p>Manage your personal information, sign-in details and account security.</p>
+    <a href="/owner" class="button">← BACK TO DASHBOARD</a>
+</section>
+
+<main>
+
+    <p id="pageMessage" role="status" aria-live="polite"></p>
+
+    <section class="summary">
+
+        <article>
+            ACCOUNT NAME
+            <strong id="summaryName">—</strong>
+        </article>
+
+        <article>
+            ACCOUNT ROLE
+            <strong id="summaryRole">—</strong>
+        </article>
+
+        <article>
+            ACCOUNT STATUS
+            <strong id="summaryStatus">—</strong>
+        </article>
+
+        <article>
+            ACCOUNT SECURITY
+            <strong>Password Protected</strong>
+        </article>
+
+    </section>
+
+    <nav class="section-navigation">
+        <a href="#profile">PERSONAL INFORMATION</a>
+        <a href="#emailSettings">CHANGE EMAIL</a>
+        <a href="#passwordSettings">CHANGE PASSWORD</a>
+        <a href="#security">ACCOUNT SECURITY</a>
+    </nav>
+
+    <section class="panel" id="profile">
+
+        <h2>Personal Information</h2>
+
+        <p>Update your personal account information.</p>
+
+        <form id="profileForm">
+
+            <div class="grid">
+
+                <label>First Name
+                    <input id="firstName"
+                           maxlength="100"
+                           autocomplete="given-name"
+                           required>
+                </label>
+
+                <label>Last Name
+                    <input id="lastName"
+                           maxlength="100"
+                           autocomplete="family-name"
+                           required>
+                </label>
+
+                <label>Login Email Address
+                    <input type="email" id="email" readonly>
+                </label>
+
+                <label>Personal Phone Number
+                    <input type="tel" id="phone"
+                           maxlength="30"
+                           autocomplete="tel">
+                </label>
+
+                <label>Account Role
+                    <input id="role" readonly>
+                </label>
+
+                <label>Account Status
+                    <input id="accountStatus" readonly>
+                </label>
+
+            </div>
+
+            <div class="notice">
+                Personal account information is private and separate
+                from public CookieGram business contact information.
+            </div>
+
+            <p id="profileError" class="error" role="alert"></p>
+
+            <div class="actions">
+
+                <button type="submit" id="profileButton" disabled>
+                    SAVE PERSONAL INFORMATION
+                </button>
+
+                <button type="button" class="secondary"
+                        id="resetProfile" disabled>
+                    RESET CHANGES
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+    <section class="panel" id="emailSettings">
+
+        <h2>Change Login Email Address</h2>
+
+        <p>Verify your identity and both email addresses before changing your login email.</p>
+
+        <form id="emailForm">
+
+            <div class="grid">
+
+                <label>Current Email Address
+                    <input type="email" id="currentEmail" readonly>
+                </label>
+
+                <label>New Email Address
+                    <input type="email" id="newEmail"
+                           maxlength="255"
+                           autocomplete="email"
+                           required>
+                </label>
+
+                <label>Confirm New Email Address
+                    <input type="email" id="confirmEmail"
+                           maxlength="255"
+                           required>
+                </label>
+
+                <label>Current Password
+                    <input type="password" id="emailPassword"
+                           autocomplete="current-password"
+                           required>
+                </label>
+
+            </div>
+
+            <div class="notice">
+                Separate verification codes will be sent to your current
+                and new email addresses. Both codes are required.
+            </div>
+
+            <p id="emailError" class="error" role="alert"></p>
+
+            <div class="actions">
+
+                <button type="submit" id="emailButton" disabled>
+                    SEND VERIFICATION CODES
+                </button>
+
+                <button type="reset" class="secondary">
+                    CLEAR
+                </button>
+
+            </div>
+
+        </form>
+
+        <form id="verificationForm" hidden>
+
+            <h3>Verify Email Addresses</h3>
+
+            <p id="verificationMessage"></p>
+
+            <div class="grid">
+
+                <label>Code Sent to Current Email
+                    <input id="oldCode"
+                           type="text"
+                           inputmode="numeric"
+                           autocomplete="one-time-code"
+                           maxlength="8"
+                           pattern="[0-9]{8}"
+                           required>
+                </label>
+
+                <label>Code Sent to New Email
+                    <input id="newCode"
+                           type="text"
+                           inputmode="numeric"
+                           maxlength="8"
+                           pattern="[0-9]{8}"
+                           required>
+                </label>
+
+            </div>
+
+            <div class="notice">
+                Verification codes expire after 10 minutes.
+                After changing your email, sign in using your new email address.
+            </div>
+
+            <p id="verificationError" class="error" role="alert"></p>
+
+            <div class="actions">
+
+                <button type="submit" id="verifyButton">
+                    VERIFY AND CHANGE EMAIL
+                </button>
+
+                <button type="button" class="secondary"
+                        id="cancelVerification">
+                    BACK TO EMAIL SETTINGS
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+    <section class="panel" id="passwordSettings">
+
+        <h2>Change Password</h2>
+
+        <p>Choose a strong password to protect your Owner/Admin account.</p>
+
+        <form id="passwordForm">
+
+            <div class="grid">
+
+                <label class="full">Current Password
+                    <input type="password"
+                           id="currentPassword"
+                           autocomplete="current-password"
+                           required>
+                </label>
+
+                <label>New Password
+                    <input type="password"
+                           id="newPassword"
+                           autocomplete="new-password"
+                           minlength="12"
+                           maxlength="72"
+                           required>
+                </label>
+
+                <label>Confirm New Password
+                    <input type="password"
+                           id="confirmPassword"
+                           autocomplete="new-password"
+                           minlength="12"
+                           maxlength="72"
+                           required>
+                </label>
+
+            </div>
+
+            <div class="actions">
+
+                <button type="button" class="secondary"
+                        id="showPasswords">
+                    SHOW PASSWORDS
+                </button>
+
+            </div>
+
+            <div class="notice">
+
+                <h3>Password Requirements</h3>
+
+                <p>Choose a password with at least 12 characters.</p>
+
+                <p>Use a unique password that you do not use for other accounts.</p>
+
+                <p>You will need to sign in again after changing your password.</p>
+
+            </div>
+
+            <p id="passwordError" class="error" role="alert"></p>
+
+            <div class="actions">
+
+                <button type="submit" id="passwordButton" disabled>
+                    CHANGE PASSWORD
+                </button>
+
+                <button type="reset" class="secondary">
+                    CLEAR
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+    <section class="panel" id="security">
+
+        <h2>Account Security</h2>
+
+        <div class="grid">
+
+            <label>Account Access
+                <input value="Owner / Admin" readonly>
+            </label>
+
+            <label>Sign-in Status
+                <input id="sessionStatus" value="Checking..." readonly>
+            </label>
+
+            <label>Login Protection
+                <input value="Password Protected" readonly>
+            </label>
+
+            <label>Email Change Protection
+                <input value="Verification of Both Email Addresses" readonly>
+            </label>
+
+        </div>
+
+        <div class="notice">
+            Keep your sign-in details private.
+            Use Staff Management to create separate accounts
+            for authorized employees.
+        </div>
+
+        <div class="actions">
+
+            <a href="/owner/staff" class="button">
+                MANAGE STAFF ACCOUNTS
+            </a>
+
+            <a href="/owner/business-information" class="button secondary">
+                PUBLIC BUSINESS INFORMATION
+            </a>
+
+            <button type="button" id="logoutButton" class="secondary">
+                SIGN OUT
+            </button>
+
+        </div>
+
+    </section>
+
+</main>
+
+<dialog id="confirmationDialog">
+
+    <h2 id="confirmationTitle"></h2>
+
+    <p id="confirmationMessage"></p>
+
+    <p id="confirmationError" class="error" role="alert"></p>
+
+    <div class="actions">
+
+        <button type="button" id="confirmAction">
+            CONFIRM
+        </button>
+
+        <button type="button" class="secondary"
+                id="cancelAction">
+            CANCEL
+        </button>
+
+    </div>
+
+</dialog>
+
+<footer>CookieGram — Owner Account Settings</footer>
+
+<script>
+
+    const API = "/owner/api/account";
+
+    const dialog = document.getElementById("confirmationDialog");
+
+    let savedAccount = null;
+    let pendingAction = null;
+    let busy = false;
+    let pendingEmail = null;
+
+    function element(id) {
+
+        return document.getElementById(id);
+    }
+
+    function value(id) {
+
+        return element(id).value.trim();
+    }
+
+    function display(id, text) {
+
+        element(id).textContent = text ?? "";
+    }
+
+    function showMessage(message, error = false) {
+
+        display("pageMessage", message);
+
+        element("pageMessage").style.color =
+            error ? "#a51f3b" : "#23643b";
+
+        element("pageMessage").style.fontWeight = "600";
+    }
+
+    async function readResponse(response) {
+
+        if (response.redirected) {
+
+            throw new Error(
+                "Your session has expired. Please sign in again."
+            );
+        }
+
+        const contentType =
+            response.headers.get("content-type") || "";
+
+        const data = contentType.includes("application/json")
+            ? await response.json()
+            : {};
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.message ||
+                "Unable to complete the request. Please try again."
+            );
+        }
+
+        if (!contentType.includes("application/json")) {
+
+            throw new Error(
+                "Something went wrong. Please try again."
+            );
+        }
+
+        return data;
+    }
+
+    async function getCsrf() {
+
+        const csrf = await readResponse(
+
+            await fetch("/owner/api/csrf", {
+
+                credentials: "same-origin",
+                cache: "no-store"
+            })
+        );
+
+        if (!csrf.token || !csrf.headerName) {
+
+            throw new Error(
+                "Please refresh the page and try again."
+            );
+        }
+
+        return csrf;
+    }
+
+    async function request(url, method = "GET", body = null) {
+
+        const options = {
+
+            method,
+
+            credentials: "same-origin",
+
+            cache: "no-store",
+
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        if (method !== "GET") {
+
+            const csrf = await getCsrf();
+
+            options.headers[csrf.headerName] = csrf.token;
+
+            options.headers["Content-Type"] = "application/json";
+
+            if (body !== null) {
+
+                options.body = JSON.stringify(body);
+            }
+        }
+
+        return readResponse(await fetch(url, options));
+    }
+
+    function populateAccount(account) {
+
+        element("firstName").value =
+            account.firstName || "";
+
+        element("lastName").value =
+            account.lastName || "";
+
+        element("email").value =
+            account.email || "";
+
+        element("currentEmail").value =
+            account.email || "";
+
+        element("phone").value =
+            account.phone || "";
+
+        element("role").value =
+            account.role || "";
+
+        element("accountStatus").value =
+            account.active ? "Active" : "Inactive";
+
+        display(
+
+            "summaryName",
+
+            [account.firstName, account.lastName]
+                .filter(Boolean).join(" ")
+        );
+
+        display("summaryRole", account.role || "Owner");
+
+        display(
+
+            "summaryStatus",
+
+            account.active ? "Active" : "Inactive"
+        );
+
+        element("sessionStatus").value = "Signed In";
+    }
+
+    function updateButtons() {
+
+        const disabled = busy || !savedAccount;
+
+        [
+
+            "profileButton",
+            "resetProfile",
+            "emailButton",
+            "passwordButton",
+            "verifyButton",
+            "logoutButton"
+
+        ].forEach(id => {
+
+            element(id).disabled = disabled;
+        });
+
+        element("confirmAction").disabled = busy;
+
+        element("cancelAction").disabled = busy;
+
+        element("cancelVerification").disabled = busy;
+    }
+
+    async function loadAccount() {
+
+        busy = true;
+
+        updateButtons();
+
+        try {
+
+            showMessage("Loading account information...");
+
+            savedAccount = await request(API);
+
+            populateAccount(savedAccount);
+
+            showMessage("Account information loaded.");
+
+        } catch (error) {
+
+            element("sessionStatus").value =
+                "Please sign in again";
+
+            showMessage(error.message, true);
+
+        } finally {
+
+            busy = false;
+
+            updateButtons();
+        }
+    }
+
+    function confirm(title, message, action) {
+
+        if (busy) {
+
+            return;
+        }
+
+        display("confirmationTitle", title);
+
+        display("confirmationMessage", message);
+
+        display("confirmationError", "");
+
+        pendingAction = action;
+
+        dialog.showModal();
+    }
+
+    element("confirmAction").addEventListener(
+
+        "click",
+
+        async function () {
+
+            if (!pendingAction || busy) {
+
+                return;
+            }
+
+            busy = true;
+
+            updateButtons();
+
+            display("confirmationError", "");
+
+            try {
+
+                await pendingAction();
+
+                pendingAction = null;
+
+                dialog.close();
+
+            } catch (error) {
+
+                display(
+
+                    "confirmationError",
+
+                    error.message
+                );
+
+            } finally {
+
+                busy = false;
+
+                updateButtons();
+            }
+        }
+    );
+
+    element("cancelAction").addEventListener(
+
+        "click",
+
+        function () {
+
+            if (!busy) {
+
+                pendingAction = null;
+
+                dialog.close();
+            }
+        }
+    );
+
+    dialog.addEventListener("cancel", function (event) {
+
+        if (busy) {
+
+            event.preventDefault();
+
+        } else {
+
+            pendingAction = null;
+        }
+    });
+
+    element("profileForm").addEventListener(
+
+        "submit",
+
+        function (event) {
+
+            event.preventDefault();
+
+            if (busy || !savedAccount) {
+
+                return;
+            }
+
+            display("profileError", "");
+
+            const firstName = value("firstName");
+
+            const lastName = value("lastName");
+
+            const phone = value("phone");
+
+            if (!firstName || !lastName) {
+
+                display(
+
+                    "profileError",
+
+                    "First name and last name are required."
+                );
+
+                return;
+            }
+
+            if (phone && !/^[+0-9() .-]{7,30}$/.test(phone)) {
+
+                display(
+
+                    "profileError",
+
+                    "Enter a valid phone number."
+                );
+
+                return;
+            }
+
+            const profile = {
+
+                firstName,
+
+                lastName,
+
+                phone: phone || null
+            };
+
+            confirm(
+
+                "Save Personal Information",
+
+                "Are you sure you want to update your personal account information?",
+
+                async function () {
+
+                    savedAccount = await request(
+
+                        API,
+
+                        "PUT",
+
+                        profile
+                    );
+
+                    populateAccount(savedAccount);
+
+                    showMessage(
+
+                        "Personal information updated successfully."
+                    );
+                }
+            );
+        }
+    );
+
+    element("resetProfile").addEventListener(
+
+        "click",
+
+        function () {
+
+            if (!savedAccount || busy) {
+
+                return;
+            }
+
+            populateAccount(savedAccount);
+
+            display("profileError", "");
+
+            showMessage("Unsaved profile changes discarded.");
+        }
+    );
+
+    element("emailForm").addEventListener(
+
+        "submit",
+
+        async function (event) {
+
+            event.preventDefault();
+
+            if (busy || !savedAccount) {
+
+                return;
+            }
+
+            display("emailError", "");
+
+            const newEmail = value("newEmail");
+
+            const confirmedEmail = value("confirmEmail");
+
+            const currentPassword =
+                element("emailPassword").value;
+
+            if (newEmail.toLowerCase()
+                    !== confirmedEmail.toLowerCase()) {
+
+                display(
+
+                    "emailError",
+
+                    "The new email addresses do not match."
+                );
+
+                return;
+            }
+
+            if (newEmail.toLowerCase()
+                    === savedAccount.email.toLowerCase()) {
+
+                display(
+
+                    "emailError",
+
+                    "Enter an email address different from your current email."
+                );
+
+                return;
+            }
+
+            if (!currentPassword) {
+
+                display(
+
+                    "emailError",
+
+                    "Your current password is required."
+                );
+
+                return;
+            }
+
+            busy = true;
+
+            updateButtons();
+
+            try {
+
+                const result = await request(
+
+                    API + "/email/start",
+
+                    "POST",
+
+                    {
+
+                        newEmail,
+
+                        currentPassword
+                    }
+                );
+
+                pendingEmail = newEmail;
+
+                element("emailPassword").value = "";
+
+                element("verificationForm").reset();
+
+                element("emailForm").hidden = true;
+
+                element("verificationForm").hidden = false;
+
+                display(
+
+                    "verificationMessage",
+
+                    "Enter the verification codes sent to " +
+
+                    savedAccount.email + " and " + pendingEmail + "."
+                );
+
+                display("verificationError", "");
+
+                showMessage(
+
+                    result.message || "Verification codes sent."
+                );
+
+                element("oldCode").focus();
+
+            } catch (error) {
+
+                display("emailError", error.message);
+
+            } finally {
+
+                busy = false;
+
+                updateButtons();
+            }
+        }
+    );
+
+    element("verificationForm").addEventListener(
+
+        "submit",
+
+        function (event) {
+
+            event.preventDefault();
+
+            if (busy || !pendingEmail) {
+
+                return;
+            }
+
+            display("verificationError", "");
+
+            const oldCode = value("oldCode");
+
+            const newCode = value("newCode");
+
+            if (!/^\d{8}$/.test(oldCode)
+                    || !/^\d{8}$/.test(newCode)) {
+
+                display(
+
+                    "verificationError",
+
+                    "Both verification codes must contain eight digits."
+                );
+
+                return;
+            }
+
+            confirm(
+
+                "Confirm Email Change",
+
+                "Your login email will change to " +
+
+                pendingEmail +
+
+                ". You will need to sign in again.",
+
+                async function () {
+
+                    await request(
+
+                        API + "/email/confirm",
+
+                        "POST",
+
+                        {
+
+                            oldCode,
+
+                            newCode
+                        }
+                    );
+
+                    savedAccount = null;
+
+                    pendingEmail = null;
+
+                    element("verificationForm").reset();
+
+                    alert(
+
+                        "Email changed successfully. Please sign in using your new email address."
+                    );
+
+                    window.location.assign("/owner-login");
+                }
+            );
+        }
+    );
+
+    element("cancelVerification").addEventListener(
+
+        "click",
+
+        function () {
+
+            if (busy) {
+
+                return;
+            }
+
+            pendingEmail = null;
+
+            element("verificationForm").reset();
+
+            element("verificationForm").hidden = true;
+
+            element("emailForm").hidden = false;
+
+            element("emailPassword").value = "";
+
+            display("emailError", "");
+
+            display("verificationError", "");
+
+            showMessage(
+
+                "Email change not completed. Your login email remains unchanged."
+            );
+        }
+    );
+
+    element("showPasswords").addEventListener(
+
+        "click",
+
+        function () {
+
+            const show =
+                element("currentPassword").type === "password";
+
+            [
+
+                "currentPassword",
+
+                "newPassword",
+
+                "confirmPassword"
+
+            ].forEach(id => {
+
+                element(id).type =
+                    show ? "text" : "password";
+            });
+
+            this.textContent =
+                show ? "HIDE PASSWORDS" : "SHOW PASSWORDS";
+        }
+    );
+
+    element("passwordForm").addEventListener(
+
+        "submit",
+
+        function (event) {
+
+            event.preventDefault();
+
+            if (busy || !savedAccount) {
+
+                return;
+            }
+
+            display("passwordError", "");
+
+            const currentPassword =
+                element("currentPassword").value;
+
+            const newPassword =
+                element("newPassword").value;
+
+            const confirmPassword =
+                element("confirmPassword").value;
+
+            if (!currentPassword) {
+
+                display(
+
+                    "passwordError",
+
+                    "Enter your current password."
+                );
+
+                return;
+            }
+
+            if (newPassword.length < 12) {
+
+                display(
+
+                    "passwordError",
+
+                    "The new password must contain at least 12 characters."
+                );
+
+                return;
+            }
+
+            if (new TextEncoder().encode(newPassword).length > 72) {
+
+                display(
+
+                    "passwordError",
+
+                    "Your password is too long. Please choose a shorter password."
+                );
+
+                return;
+            }
+
+            if (newPassword !== confirmPassword) {
+
+                display(
+
+                    "passwordError",
+
+                    "The new passwords do not match."
+                );
+
+                return;
+            }
+
+            if (currentPassword === newPassword) {
+
+                display(
+
+                    "passwordError",
+
+                    "Choose a password different from your current password."
+                );
+
+                return;
+            }
+
+            confirm(
+
+                "Confirm Password Change",
+
+                "After changing your password, you will need to sign in again.",
+
+                async function () {
+
+                    await request(
+
+                        API + "/password",
+
+                        "POST",
+
+                        {
+
+                            currentPassword,
+
+                            newPassword
+                        }
+                    );
+
+                    savedAccount = null;
+
+                    element("passwordForm").reset();
+
+                    alert(
+
+                        "Password changed successfully. Please sign in with your new password."
+                    );
+
+                    window.location.assign("/owner-login");
+                }
+            );
+        }
+    );
+
+    element("passwordForm").addEventListener(
+
+        "reset",
+
+        function () {
+
+            display("passwordError", "");
+
+            [
+
+                "currentPassword",
+
+                "newPassword",
+
+                "confirmPassword"
+
+            ].forEach(id => {
+
+                element(id).type = "password";
+            });
+
+            element("showPasswords").textContent =
+                "SHOW PASSWORDS";
+        }
+    );
+
+    element("emailForm").addEventListener(
+
+        "reset",
+
+        function () {
+
+            display("emailError", "");
+
+            setTimeout(function () {
+
+                if (savedAccount) {
+
+                    element("currentEmail").value =
+                        savedAccount.email;
+                }
+
+            }, 0);
+        }
+    );
+
+    element("logoutButton").addEventListener(
+
+        "click",
+
+        function () {
+
+            confirm(
+
+                "Sign Out",
+
+                "Are you sure you want to sign out of your account?",
+
+                async function () {
+
+                    const csrf = await getCsrf();
+
+                    const logoutForm =
+                        document.createElement("form");
+
+                    logoutForm.method = "POST";
+
+                    logoutForm.action = "/logout";
+
+                    const token =
+                        document.createElement("input");
+
+                    token.type = "hidden";
+
+                    token.name =
+                        csrf.parameterName || "_csrf";
+
+                    token.value = csrf.token;
+
+                    logoutForm.appendChild(token);
+
+                    document.body.appendChild(logoutForm);
+
+                    logoutForm.submit();
+                }
+            );
+        }
+    );
+
+    loadAccount();
+
+</script>
+
+</body>
+</html>

@@ -72,9 +72,12 @@
                     <span>→</span>
                 </a>
 
-                <p>
-                    <a href="/products" style="color:#38284d;font-weight:bold">
-                        Browse All Products →
+                <p style="margin-top:12px;">
+                    <a th:href="@{/products}"
+                       href="/products"
+                       class="customer-order-button">
+                        BROWSE ALL PRODUCTS
+                        <span>→</span>
                     </a>
                 </p>
 
@@ -534,6 +537,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
 });
 </script>
+
+<script th:src="@{/business-sync.js}" src="/business-sync.js"></script>
 
 </body>
 </html>

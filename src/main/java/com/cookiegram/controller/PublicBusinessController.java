@@ -10,80 +10,63 @@ import org.springframework.web.bind.annotation.*;
 import com.cookiegram.model.BusinessHours;
 import com.cookiegram.service.BusinessSettingsService;
 
-/**
- * Provides publicly accessible Cookiegram business information.
- *
- * Allows customers to view operating hours, business status,
- * and fulfilment availability without authentication.
- *
- */
 @RestController
 @RequestMapping("/api/business")
 public class PublicBusinessController {
 
     private final BusinessSettingsService settingsService;
 
-    /**
-     * Constructs the public business controller.
-     *
-     * @param settingsService service for business settings
-     */
     public PublicBusinessController(
             BusinessSettingsService settingsService) {
 
         this.settingsService = settingsService;
     }
 
-    /**
-     * Retrieves the current business status.
-     *
-     * @return public business availability information
-     */
     @GetMapping("/status")
     public Map<String, Object> getStatus() {
 
         return settingsService.getBusinessStatus();
     }
 
-    /**
-     * Retrieves weekly business operating hours.
-     *
-     * @return weekly operating hours
-     */
     @GetMapping("/hours")
     public List<BusinessHours> getHours() {
 
         return settingsService.getWeeklyHours();
     }
 
-    /**
-     * Checks availability for a requested fulfilment schedule.
-     *
-     * @param date requested fulfilment date
-     * @param time requested fulfilment time
-     * @return requested schedule availability
-     */
     @GetMapping("/fulfilment-availability")
     public Map<String, Boolean> checkAvailability(
             @RequestParam LocalDate date,
-            @RequestParam LocalTime time) {
+            @RequestParam LocalTime time,
+            @RequestParam(required = false) String orderMethod) {
 
         boolean acceptingOrders = Boolean.TRUE.equals(
                 settingsService.getBusinessStatus()
                         .get("acceptingOrders"));
 
-        return Map.of(
-                "available",
-                acceptingOrders
-                && settingsService.isFulfilmentAvailable(
-                        date, time));
+        if (!acceptingOrders) {
+
+            return Map.of("available", false);
+        }
+
+        boolean available;
+
+        if (orderMethod == null || orderMethod.isBlank()) {
+
+            available = settingsService.isFulfilmentAvailable(
+                    date, time, "Pickup")
+                    || settingsService.isFulfilmentAvailable(
+                            date, time, "GTA Delivery");
+
+        } else {
+
+            available = settingsService.isFulfilmentAvailable(
+                    date, time, orderMethod);
+        }
+
+        return Map.of("available", available);
     }
-    
-    /**
-     * Retrieves public contact, about and branding information.
-     *
-     * @return public business information
-     */
+
     @GetMapping("/information")
     public Map<String, Object> getPublicInformation() {
 

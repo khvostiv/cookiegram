@@ -1,8 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
     <title>Customer Review Management | CookieGram</title>
     <link rel="stylesheet" href="/css/owner-customer-reviews.css">
 </head>
@@ -24,82 +26,80 @@
 <main>
 
     <div class="summary">
-        <article>Total Reviews<strong>—</strong></article>
-        <article>Average Rating<strong>—</strong></article>
-        <article>Unanswered Reviews<strong>—</strong></article>
-        <article>Unresolved Complaints<strong>—</strong></article>
-        <article>Resolved Complaints<strong>—</strong></article>
+        <article>Total Reviews<strong id="totalReviews">—</strong></article>
+        <article>Average Rating<strong id="averageRating">—</strong></article>
+        <article>Unanswered Reviews<strong id="unansweredReviews">—</strong></article>
+        <article>Unresolved Complaints<strong id="unresolvedComplaints">—</strong></article>
+        <article>Resolved Complaints<strong id="resolvedComplaints">—</strong></article>
     </div>
 
-    <section class="panel">
+    <div class="notice" id="pageNotice" role="status" hidden></div>
+
+    <section class="panel" id="reviewsPanel">
 
         <div class="heading">
             <h2>Customer Reviews</h2>
-            <button class="secondary" onclick="location.reload()">
+            <button type="button" class="secondary" onclick="loadReviews()">
                 REFRESH REVIEWS
             </button>
         </div>
 
-        <form class="grid" onsubmit="searchReviews(event)">
+        <form class="grid" id="reviewFilters">
 
             <label>Search Reviews
-                <input type="search"
+                <input id="reviewSearch" type="search"
                        placeholder="Customer, product or review ID">
             </label>
 
             <label>Rating
-                <select>
-                    <option>All Ratings</option>
-                    <option>5 Stars</option>
-                    <option>4 Stars</option>
-                    <option>3 Stars</option>
-                    <option>2 Stars</option>
-                    <option>1 Star</option>
+                <select id="ratingFilter">
+                    <option value="">All Ratings</option>
+                    <option value="5">5 Stars</option>
+                    <option value="4">4 Stars</option>
+                    <option value="3">3 Stars</option>
+                    <option value="2">2 Stars</option>
+                    <option value="1">1 Star</option>
                 </select>
             </label>
 
             <label>Response Status
                 <select id="responseFilter">
-                    <option value="all">All Responses</option>
+                    <option value="">All Responses</option>
                     <option value="answered">Answered</option>
                     <option value="unanswered">Unanswered</option>
                 </select>
             </label>
 
             <label>Review Status
-                <select>
-                    <option>All Statuses</option>
+                <select id="reviewStatusFilter">
+                    <option value="">All Statuses</option>
                     <option>Published</option>
-                    <option>Flagged</option>
                     <option>Hidden</option>
+                    <option>Withdrawn</option>
                 </select>
             </label>
 
             <label>Product
-                <select>
-                    <option>All Products</option>
-                    <option>Chocolate Chip Cookie Pizza</option>
+                <select id="productFilter">
+                    <option value="">All Products</option>
                 </select>
             </label>
 
             <label>Sort By
-                <select>
-                    <option>Newest First</option>
-                    <option>Oldest First</option>
-                    <option>Highest Rating</option>
-                    <option>Lowest Rating</option>
+                <select id="reviewSort">
+                    <option value="newest">Newest First</option>
+                    <option value="oldest">Oldest First</option>
+                    <option value="highest">Highest Rating</option>
+                    <option value="lowest">Lowest Rating</option>
                 </select>
             </label>
 
             <button type="submit">SEARCH</button>
-
-            <button type="reset" class="secondary"
-                    onclick="clearReviews()">CLEAR FILTERS</button>
+            <button type="reset" class="secondary">CLEAR FILTERS</button>
 
         </form>
 
         <div class="table-wrapper">
-
             <table>
                 <thead>
                     <tr>
@@ -113,26 +113,18 @@
                         <th>Actions</th>
                     </tr>
                 </thead>
-
-                <tbody>
-                    <tr>
-                        <td colspan="8" id="reviewMessage">
-                            Customer review records are not connected yet.
-                        </td>
-                    </tr>
-                </tbody>
+                <tbody id="reviewTable"></tbody>
             </table>
-
         </div>
 
     </section>
 
-    <section class="panel">
+    <section class="panel" id="reviewDetails">
 
         <h2>Review Details</h2>
 
         <label>Select Customer Review
-            <select>
+            <select id="selectedReview">
                 <option value="">Select Review</option>
             </select>
         </label>
@@ -145,27 +137,37 @@
 
                 <div class="detail-row">
                     <span>Customer Name</span>
-                    <strong>—</strong>
+                    <strong id="customerName">—</strong>
                 </div>
 
                 <div class="detail-row">
-                    <span>Order Number</span>
-                    <strong>—</strong>
+                    <span>Order Reference</span>
+                    <strong id="orderReference">—</strong>
                 </div>
 
                 <div class="detail-row">
                     <span>Product</span>
-                    <strong>—</strong>
+                    <strong id="productName">—</strong>
                 </div>
 
                 <div class="detail-row">
                     <span>Review Date</span>
-                    <strong>—</strong>
+                    <strong id="reviewDate">—</strong>
                 </div>
 
                 <div class="detail-row">
                     <span>Rating</span>
-                    <strong>Not available</strong>
+                    <strong id="reviewRating">—</strong>
+                </div>
+
+                <div class="detail-row">
+                    <span>Review Status</span>
+                    <strong id="reviewStatus">—</strong>
+                </div>
+
+                <div class="detail-row">
+                    <span>Moderation Reason</span>
+                    <strong id="moderationReason">—</strong>
                 </div>
 
             </article>
@@ -174,12 +176,15 @@
 
                 <h3>Customer Feedback</h3>
 
-                <p>No review selected.</p>
+                <p id="customerFeedback"
+                   style="white-space:pre-wrap;overflow-wrap:anywhere">
+                    No review selected.
+                </p>
 
                 <h3>Customer Photos</h3>
 
                 <div class="photo-placeholder">
-                    Review photos will appear here.
+                    Photo attachments are not available.
                 </div>
 
             </article>
@@ -188,34 +193,42 @@
 
         <article class="response-card">
 
-            <h3>Published Business Response</h3>
+            <h3>Business Response</h3>
 
-            <p>No response available.</p>
+            <p id="businessResponse"
+               style="white-space:pre-wrap;overflow-wrap:anywhere">
+                No response available.
+            </p>
 
             <div class="actions">
-
-                <button onclick="responseDialog.showModal()">
+                <button type="button" id="writeResponseButton"
+                        onclick="openResponse(false)" disabled>
                     WRITE RESPONSE
                 </button>
 
-                <button disabled>EDIT RESPONSE</button>
+                <button type="button" id="editResponseButton"
+                        onclick="openResponse(true)" disabled>
+                    EDIT RESPONSE
+                </button>
 
-                <button disabled>REMOVE RESPONSE</button>
-
+                <button type="button" id="removeResponseButton"
+                        onclick="removeResponse()" disabled>
+                    REMOVE RESPONSE
+                </button>
             </div>
 
         </article>
 
         <div class="actions">
-
-            <button onclick="complaintDialog.showModal()">
+            <button type="button" id="investigateButton"
+                    onclick="openComplaint()" disabled>
                 INVESTIGATE COMPLAINT
             </button>
 
-            <button onclick="moderationDialog.showModal()">
+            <button type="button" id="moderateButton"
+                    onclick="openModeration()" disabled>
                 MODERATE REVIEW
             </button>
-
         </div>
 
     </section>
@@ -229,92 +242,99 @@
                 <p>Investigate customer concerns and monitor corrective actions.</p>
             </div>
 
-            <button onclick="complaintDialog.showModal()">
+            <button type="button" onclick="openComplaint()">
                 + RECORD COMPLAINT
             </button>
 
         </div>
 
-        <form class="grid" onsubmit="searchComplaints(event)">
+        <form class="grid" id="complaintFilters">
 
             <label>Search Complaint
-                <input type="search"
+                <input id="complaintSearch" type="search"
                        placeholder="Complaint ID, customer or order">
             </label>
 
             <label>Complaint Status
                 <select id="complaintFilter">
-                    <option value="all">All Statuses</option>
-                    <option value="open">Open</option>
-                    <option value="investigating">Under Investigation</option>
-                    <option value="waiting">Awaiting Customer Response</option>
-                    <option value="resolved">Resolved</option>
-                    <option value="reopened">Reopened</option>
+                    <option value="">All Statuses</option>
+                    <option value="unresolved">All Unresolved</option>
+                    <option>Open</option>
+                    <option>Under Review</option>
+                    <option>Awaiting Customer Response</option>
+                    <option>In Progress</option>
+                    <option>Resolved</option>
                 </select>
             </label>
 
             <label>Priority
-                <select>
-                    <option>All Priorities</option>
+                <select id="priorityFilter">
+                    <option value="">All Priorities</option>
+                    <option>Urgent</option>
                     <option>High</option>
-                    <option>Medium</option>
+                    <option>Normal</option>
                     <option>Low</option>
                 </select>
             </label>
 
             <label>Sort By
-                <select>
-                    <option>Newest First</option>
-                    <option>Oldest First</option>
-                    <option>Highest Priority</option>
+                <select id="complaintSort">
+                    <option value="newest">Newest First</option>
+                    <option value="oldest">Oldest First</option>
+                    <option value="priority">Highest Priority</option>
                 </select>
             </label>
 
             <button type="submit">SEARCH COMPLAINTS</button>
-
-            <button type="reset" class="secondary"
-                    onclick="clearComplaints()">CLEAR FILTERS</button>
+            <button type="reset" class="secondary">CLEAR FILTERS</button>
 
         </form>
 
         <div class="table-wrapper">
-
             <table>
                 <thead>
                     <tr>
-                        <th>Complaint ID</th>
+                        <th>Complaint Reference</th>
                         <th>Customer</th>
-                        <th>Order Number</th>
+                        <th>Order Reference</th>
                         <th>Issue</th>
                         <th>Priority</th>
-                        <th>Follow-Up Date</th>
+                        <th>Resolved Date</th>
                         <th>Status</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
-
-                <tbody>
-                    <tr>
-                        <td colspan="8" id="complaintMessage">
-                            Complaint records are not connected yet.
-                        </td>
-                    </tr>
-                </tbody>
+                <tbody id="complaintTable"></tbody>
             </table>
-
         </div>
+
+        <label>Select Complaint
+            <select id="selectedComplaint">
+                <option value="">Select Complaint</option>
+            </select>
+        </label>
 
         <div class="actions">
 
-            <button disabled>VIEW COMPLAINT</button>
+            <button type="button" onclick="manageComplaint()">
+                VIEW COMPLAINT
+            </button>
 
-            <button disabled>CONTACT CUSTOMER PRIVATELY</button>
+            <a href="/owner/faqs" class="button secondary">
+                CUSTOMER INQUIRIES
+            </a>
 
-            <button disabled>UPDATE CORRECTIVE ACTION</button>
+            <button type="button" onclick="manageComplaint()">
+                UPDATE CORRECTIVE ACTION
+            </button>
 
-            <button disabled>MARK RESOLVED</button>
+            <button type="button" onclick="manageComplaint('Resolved')">
+                MARK RESOLVED
+            </button>
 
-            <button disabled>REOPEN COMPLAINT</button>
+            <button type="button" onclick="reopenComplaint()">
+                REOPEN COMPLAINT
+            </button>
 
         </div>
 
@@ -330,9 +350,11 @@
 
                 <h3>Unanswered Reviews</h3>
 
-                <p>Customer reviews awaiting a business response.</p>
+                <p id="unansweredAlert">
+                    Customer reviews awaiting a business response.
+                </p>
 
-                <button onclick="showUnanswered()">
+                <button type="button" onclick="showUnanswered()">
                     VIEW UNANSWERED REVIEWS
                 </button>
 
@@ -342,9 +364,11 @@
 
                 <h3>Unresolved Complaints</h3>
 
-                <p>Customer complaints requiring investigation or follow-up.</p>
+                <p id="unresolvedAlert">
+                    Customer complaints requiring investigation or follow-up.
+                </p>
 
-                <button onclick="showUnresolved()">
+                <button type="button" onclick="showUnresolved()">
                     VIEW OPEN COMPLAINTS
                 </button>
 
@@ -365,14 +389,14 @@
 
 <dialog id="responseDialog">
 
-    <h2>Write Business Response</h2>
+    <h2 id="responseTitle">Write Business Response</h2>
 
-    <form onsubmit="previewResponse(event)">
+    <form id="responseForm">
 
         <div class="grid">
 
             <label>Review ID
-                <input id="responseReviewId" required>
+                <input id="responseReviewId" readonly>
             </label>
 
             <label>Response Author
@@ -392,7 +416,9 @@
             <button type="submit">PREVIEW RESPONSE</button>
 
             <button type="button" class="secondary"
-                    onclick="responseDialog.close()">CANCEL</button>
+                    onclick="el('responseDialog').close()">
+                CANCEL
+            </button>
 
         </div>
 
@@ -402,16 +428,20 @@
 
         <h3>CookieGram Business Response</h3>
 
-        <p id="responsePreviewText"></p>
+        <p id="responsePreviewText"
+           style="white-space:pre-wrap;overflow-wrap:anywhere"></p>
 
-        <p>Preview only. The response has not been published.</p>
+        <p>This response will appear with the customer review when the review is published.</p>
 
         <div class="actions">
 
-            <button disabled>PUBLISH RESPONSE</button>
+            <button type="button" id="publishResponseButton"
+                    onclick="publishResponse()">
+                PUBLISH RESPONSE
+            </button>
 
-            <button class="secondary"
-                    onclick="responsePreview.hidden=true">
+            <button type="button" class="secondary"
+                    onclick="editResponsePreview()">
                 BACK TO EDIT
             </button>
 
@@ -419,117 +449,124 @@
 
     </section>
 
+    <p id="responseError" class="error" role="alert"></p>
+
 </dialog>
 
 <dialog id="complaintDialog">
 
     <h2>Investigate Customer Complaint</h2>
 
-    <form onsubmit="previewComplaint(event)">
+    <form id="complaintForm">
 
         <div class="grid">
 
             <label>Review ID
-                <input>
+                <input id="complaintReviewId" readonly>
             </label>
 
-            <label>Order Number
-                <input required>
+            <label>Order Reference
+                <input id="complaintOrder" readonly>
             </label>
 
             <label>Customer Name
-                <input required>
+                <input id="complaintCustomer" readonly>
             </label>
 
             <label>Complaint Category
-                <select required>
-                    <option value="">Select Category</option>
-                    <option>Product Quality</option>
-                    <option>Incorrect Order</option>
-                    <option>Late Pickup or Delivery</option>
-                    <option>Payment Issue</option>
-                    <option>Customer Service</option>
-                    <option>Other</option>
-                </select>
+                <input id="complaintCategory"
+                       list="complaintCategories"
+                       maxlength="100" required>
+
+                <datalist id="complaintCategories">
+                    <option value="Product Quality">
+                    <option value="Incorrect Order">
+                    <option value="Late Pickup or Delivery">
+                    <option value="Payment Issue">
+                    <option value="Customer Service">
+                    <option value="Other">
+                </datalist>
             </label>
 
             <label>Priority
-                <select>
+                <select id="complaintPriority">
                     <option>Low</option>
-                    <option selected>Medium</option>
+                    <option selected>Normal</option>
                     <option>High</option>
+                    <option>Urgent</option>
                 </select>
             </label>
 
             <label>Complaint Status
                 <select id="complaintStatus">
                     <option>Open</option>
-                    <option>Under Investigation</option>
+                    <option>Under Review</option>
                     <option>Awaiting Customer Response</option>
+                    <option>In Progress</option>
                     <option>Resolved</option>
-                    <option>Reopened</option>
                 </select>
             </label>
 
-            <label class="full">Customer Complaint
-                <textarea required></textarea>
+            <label class="full">Customer Feedback
+                <textarea id="complaintFeedback" readonly></textarea>
             </label>
 
-            <label class="full">Investigation Notes
-                <textarea></textarea>
+            <label class="full">Private Investigation Notes
+                <textarea id="investigationNotes"
+                          maxlength="4000"
+                          placeholder="Record investigation details and internal notes"></textarea>
             </label>
 
-            <label>Private Contact Method
-                <select>
-                    <option>Email</option>
-                    <option>Phone</option>
-                    <option>Customer Support Message</option>
-                </select>
-            </label>
-
-            <label>Follow-Up Date
-                <input type="date">
-            </label>
-
-            <label class="full">Private Customer Response
-                <textarea placeholder="Private communication draft"></textarea>
-            </label>
-
-            <label class="full">Corrective Action
-                <textarea id="correctiveAction"
-                          placeholder="Describe the proposed solution"></textarea>
-            </label>
-
-            <label class="full">Resolution Notes
-                <textarea id="resolutionNotes"></textarea>
+            <label class="full">Corrective Action and Resolution
+                <textarea id="resolutionNotes"
+                          maxlength="2000"
+                          placeholder="Describe the solution and final resolution"></textarea>
             </label>
 
         </div>
 
-        <p id="complaintError" class="error" role="alert"></p>
+        <div class="notice">
+            Investigation notes and resolution details are internal business records.
+            Public responses must be published separately.
+        </div>
 
         <div class="actions">
 
             <button type="submit">REVIEW COMPLAINT</button>
 
             <button type="button" class="secondary"
-                    onclick="complaintDialog.close()">CANCEL</button>
-
-        </div>
-
-        <div class="preview" id="complaintPreview" hidden>
-
-            <h3>Complaint Review</h3>
-
-            <p id="complaintPreviewText"></p>
-
-            <p>Complaint details have not been saved or sent.</p>
-
-            <button type="button" disabled>SAVE COMPLAINT</button>
+                    onclick="el('complaintDialog').close()">
+                CANCEL
+            </button>
 
         </div>
 
     </form>
+
+    <div class="preview" id="complaintPreview" hidden>
+
+        <h3>Complaint Review</h3>
+
+        <p id="complaintPreviewText"
+           style="white-space:pre-wrap;overflow-wrap:anywhere"></p>
+
+        <div class="actions">
+
+            <button type="button" id="saveComplaintButton"
+                    onclick="saveComplaint()">
+                SAVE COMPLAINT
+            </button>
+
+            <button type="button" class="secondary"
+                    onclick="editComplaintPreview()">
+                BACK TO EDIT
+            </button>
+
+        </div>
+
+    </div>
+
+    <p id="complaintError" class="error" role="alert"></p>
 
 </dialog>
 
@@ -537,35 +574,30 @@
 
     <h2>Moderate Customer Review</h2>
 
-    <form onsubmit="reviewModeration(event)">
+    <form id="moderationForm">
 
         <div class="grid">
 
             <label>Review ID
-                <input required>
+                <input id="moderationReviewId" readonly>
             </label>
 
             <label>Moderation Action
-                <select>
-                    <option>Flag for Investigation</option>
-                    <option>Hide Inappropriate Review</option>
-                    <option>Restore Review</option>
+                <select id="moderationAction">
+                    <option value="hide">Hide Inappropriate Review</option>
+                    <option value="restore">Restore Review</option>
                 </select>
             </label>
 
             <label class="full">Moderation Reason
-                <select required>
+                <select id="moderationReasonInput" required>
                     <option value="">Select Reason</option>
-                    <option>Offensive or Abusive Content</option>
-                    <option>Spam or Fraudulent Content</option>
-                    <option>Private Customer Information</option>
-                    <option>Inappropriate Images</option>
-                    <option>Other Policy Violation</option>
+                    <option>Spam</option>
+                    <option>Abusive language</option>
+                    <option>Inappropriate content</option>
+                    <option>Private information</option>
+                    <option>Other policy violation</option>
                 </select>
-            </label>
-
-            <label class="full">Moderation Notes
-                <textarea required></textarea>
             </label>
 
         </div>
@@ -577,14 +609,18 @@
 
         <div class="actions">
 
-            <button type="submit">REVIEW MODERATION</button>
+            <button type="submit" id="saveModerationButton">
+                CONFIRM MODERATION
+            </button>
 
             <button type="button" class="secondary"
-                    onclick="moderationDialog.close()">CANCEL</button>
+                    onclick="el('moderationDialog').close()">
+                CANCEL
+            </button>
 
         </div>
 
-        <p id="moderationMessage" role="status"></p>
+        <p id="moderationMessage" class="error" role="alert"></p>
 
     </form>
 
@@ -593,102 +629,1237 @@
 <footer>CookieGram — Customer Review Management</footer>
 
 <script>
-    function searchReviews(event) {
-        event.preventDefault();
 
-        document.getElementById("reviewMessage").textContent =
-            "Review records must be loaded before searching.";
+    const el = id => document.getElementById(id);
+
+    const api = "/owner/api/reviews";
+
+    const csrfToken =
+        document.querySelector('meta[name="_csrf"]').content;
+
+    const csrfHeader =
+        document.querySelector('meta[name="_csrf_header"]').content;
+
+    let reviews = [];
+    let activeReviewId = null;
+    let responsePayload = null;
+    let complaintPayload = null;
+    let loading = false;
+    let saving = false;
+
+    function display(value) {
+
+        return value == null || value === ""
+            ? "—"
+            : String(value);
     }
 
-    function clearReviews() {
-        document.getElementById("reviewMessage").textContent =
-            "Customer review records are not connected yet.";
+    function normalize(value) {
+
+        return String(value ?? "").trim().toLowerCase();
     }
 
-    function searchComplaints(event) {
-        event.preventDefault();
+    function formatDate(value) {
 
-        document.getElementById("complaintMessage").textContent =
-            "Complaint records must be loaded before searching.";
+        if (!value) return "—";
+
+        const date = new Date(value);
+
+        return Number.isNaN(date.getTime())
+            ? display(value)
+            : date.toLocaleString("en-CA");
     }
 
-    function clearComplaints() {
-        document.getElementById("complaintMessage").textContent =
-            "Complaint records are not connected yet.";
+    function notice(message) {
+
+        el("pageNotice").textContent = message || "";
+        el("pageNotice").hidden = !message;
     }
 
-    function showUnanswered() {
-        const filter = document.getElementById("responseFilter");
+    function orderReference(item) {
 
-        filter.value = "unanswered";
+        return item.orderNumber
+            || (item.orderId != null
+                ? "Order ID: " + item.orderId
+                : "Not available");
+    }
 
-        filter.scrollIntoView({
-            behavior: "smooth",
-            block: "center"
+    function customerName(item) {
+
+        return item.displayName || "Customer";
+    }
+
+    function reviewStatus(item) {
+
+        if (item.withdrawn) return "Withdrawn";
+
+        return item.hidden ? "Hidden" : "Published";
+    }
+
+    function hasResponse(item) {
+
+        return Boolean(String(item.businessReply || "").trim());
+    }
+
+    function hasComplaint(item) {
+
+        return Boolean(item.issueStatus)
+            && normalize(item.issueStatus) !== "none";
+    }
+
+    function isUnresolved(item) {
+
+        return hasComplaint(item)
+            && item.issueStatus !== "Resolved";
+    }
+
+    async function request(url, method = "GET", body = null) {
+
+        const options = {
+            method: method,
+            credentials: "same-origin",
+            cache: "no-store",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        if (method !== "GET") {
+
+            options.headers[csrfHeader] = csrfToken;
+
+            if (body !== null) {
+
+                options.headers["Content-Type"] = "application/json";
+                options.body = JSON.stringify(body);
+
+            }
+        }
+
+        const response = await fetch(url, options);
+
+        if (response.redirected || response.status === 401) {
+
+            throw new Error(
+                "Your session has expired. Please sign in again."
+            );
+        }
+
+        if (response.status === 204) return null;
+
+        const data = await response.json().catch(() => null);
+
+        if (!response.ok) {
+
+            throw new Error(
+                data?.message ||
+                (response.status === 403
+                    ? "You do not have permission to perform this action."
+                    : "Unable to complete your request.")
+            );
+        }
+
+        return data;
+    }
+
+    function emptyTable(id, message) {
+
+        const table = el(id);
+
+        table.replaceChildren();
+
+        const row = table.insertRow();
+        const cell = row.insertCell();
+
+        cell.colSpan = 8;
+        cell.textContent = message;
+    }
+
+    function addCells(row, values) {
+
+        values.forEach(value => {
+
+            row.insertCell().textContent = display(value);
+
         });
     }
 
-    function showUnresolved() {
-        document.getElementById("complaintFilter").value = "open";
+    function actionButton(label, action) {
 
-        document.getElementById("complaints").scrollIntoView({
-            behavior: "smooth"
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "secondary";
+        button.textContent = label;
+
+        button.addEventListener("click", action);
+
+        return button;
+    }
+
+    function fillSelect(id, items, placeholder) {
+
+        const select = el(id);
+        const previous = select.value;
+
+        select.replaceChildren(new Option(placeholder, ""));
+
+        items.forEach(item => {
+
+            select.add(new Option(
+                item.label,
+                String(item.value)
+            ));
+
         });
+
+        if ([...select.options].some(
+            option => option.value === previous
+        )) {
+
+            select.value = previous;
+
+        }
     }
 
-    function previewResponse(event) {
-        event.preventDefault();
+    function selectedReview() {
 
-        document.getElementById("responsePreviewText").textContent =
-            document.getElementById("responseText").value;
+        const item = reviews.find(
+            review => String(review.id) === el("selectedReview").value
+        );
 
-        document.getElementById("responsePreview").hidden = false;
+        if (!item) {
+
+            notice("Please select a customer review first.");
+
+        }
+
+        return item;
     }
 
-    function previewComplaint(event) {
-        event.preventDefault();
+    function selectedComplaint() {
 
-        const status = document.getElementById("complaintStatus").value;
-        const action = document.getElementById("correctiveAction").value.trim();
-        const notes = document.getElementById("resolutionNotes").value.trim();
-        const error = document.getElementById("complaintError");
+        const item = reviews.find(
+            review =>
+                String(review.id) === el("selectedComplaint").value
+                && hasComplaint(review)
+        );
 
-        error.textContent = "";
+        if (!item) {
 
-        document.getElementById("complaintPreview").hidden = true;
+            notice("Please select a customer complaint first.");
 
-        if (status === "Resolved" && (!action || !notes)) {
+        }
 
-            error.textContent =
-                "Enter the corrective action and resolution notes before resolving a complaint.";
+        return item;
+    }
+
+    function updateSummary() {
+
+        const published = reviews.filter(
+            item => !item.hidden && !item.withdrawn
+        );
+
+        const unanswered = published.filter(
+            item => !hasResponse(item)
+        ).length;
+
+        const unresolved = reviews.filter(isUnresolved).length;
+
+        const resolved = reviews.filter(
+            item => item.issueStatus === "Resolved"
+        ).length;
+
+        const average = published.length
+            ? published.reduce(
+                (sum, item) => sum + Number(item.rating || 0),
+                0
+            ) / published.length
+            : null;
+
+        el("totalReviews").textContent = reviews.length;
+
+        el("averageRating").textContent =
+            average == null ? "—" : average.toFixed(1) + " / 5";
+
+        el("unansweredReviews").textContent = unanswered;
+        el("unresolvedComplaints").textContent = unresolved;
+        el("resolvedComplaints").textContent = resolved;
+
+        el("unansweredAlert").textContent =
+            unanswered + " published reviews awaiting a business response.";
+
+        el("unresolvedAlert").textContent =
+            unresolved + " complaints requiring investigation or follow-up.";
+    }
+
+    function renderReviews() {
+
+        const search = normalize(el("reviewSearch").value);
+        const rating = el("ratingFilter").value;
+        const response = el("responseFilter").value;
+        const status = el("reviewStatusFilter").value;
+        const product = el("productFilter").value;
+        const sort = el("reviewSort").value;
+
+        const filtered = reviews.filter(item => {
+
+            const text = [
+                item.id,
+                customerName(item),
+                item.productName,
+                orderReference(item),
+                item.comments
+            ].map(normalize).join(" ");
+
+            return text.includes(search)
+                && (!rating || String(item.rating) === rating)
+                && (!status || reviewStatus(item) === status)
+                && (!product || item.productName === product)
+                && (!response ||
+                    (response === "answered" && hasResponse(item)) ||
+                    (response === "unanswered" && !hasResponse(item)));
+
+        });
+
+        filtered.sort((a, b) => {
+
+            if (sort === "highest") {
+                return Number(b.rating) - Number(a.rating);
+            }
+
+            if (sort === "lowest") {
+                return Number(a.rating) - Number(b.rating);
+            }
+
+            if (sort === "oldest") {
+                return Number(a.id) - Number(b.id);
+            }
+
+            return Number(b.id) - Number(a.id);
+        });
+
+        const table = el("reviewTable");
+
+        table.replaceChildren();
+
+        if (!filtered.length) {
+
+            emptyTable("reviewTable", "No matching customer reviews found.");
 
             return;
         }
 
-        document.getElementById("complaintPreviewText").textContent =
-            "Requested complaint status: " + status +
-            "\nCorrective action: " + (action || "Not entered") +
-            "\nResolution notes: " + (notes || "Not entered");
+        filtered.forEach(item => {
 
-        document.getElementById("complaintPreview").hidden = false;
+            const row = table.insertRow();
+
+            addCells(row, [
+                item.id,
+                customerName(item),
+                item.productName,
+                item.rating + " / 5",
+                formatDate(item.createdAt),
+                hasResponse(item) ? "Answered" : "Unanswered",
+                reviewStatus(item)
+            ]);
+
+            row.insertCell().appendChild(
+                actionButton("VIEW →", () => {
+
+                    selectReview(item.id);
+
+                })
+            );
+
+        });
     }
 
-    function reviewModeration(event) {
+    function renderComplaints() {
+
+        const search = normalize(el("complaintSearch").value);
+        const status = el("complaintFilter").value;
+        const priority = el("priorityFilter").value;
+        const sort = el("complaintSort").value;
+
+        const priorities = {
+            Urgent: 4,
+            High: 3,
+            Normal: 2,
+            Low: 1
+        };
+
+        const filtered = reviews.filter(item => {
+
+            if (!hasComplaint(item)) return false;
+
+            const text = [
+                item.id,
+                customerName(item),
+                orderReference(item),
+                item.issueCategory,
+                item.comments
+            ].map(normalize).join(" ");
+
+            return text.includes(search)
+                && (!priority || item.priority === priority)
+                && (!status ||
+                    (status === "unresolved" && isUnresolved(item)) ||
+                    item.issueStatus === status);
+
+        });
+
+        filtered.sort((a, b) => {
+
+            if (sort === "priority") {
+
+                return (priorities[b.priority] || 0)
+                    - (priorities[a.priority] || 0);
+
+            }
+
+            if (sort === "oldest") {
+
+                return Number(a.id) - Number(b.id);
+
+            }
+
+            return Number(b.id) - Number(a.id);
+        });
+
+        const table = el("complaintTable");
+
+        table.replaceChildren();
+
+        if (!filtered.length) {
+
+            emptyTable("complaintTable", "No matching complaints found.");
+
+            return;
+        }
+
+        filtered.forEach(item => {
+
+            const row = table.insertRow();
+
+            addCells(row, [
+                "Review #" + item.id,
+                customerName(item),
+                orderReference(item),
+                item.issueCategory,
+                item.priority,
+                formatDate(item.resolvedAt),
+                item.issueStatus
+            ]);
+
+            row.insertCell().appendChild(
+                actionButton("VIEW", () => {
+
+                    el("selectedComplaint").value = String(item.id);
+
+                    selectReview(item.id, false);
+
+                    openComplaint(item);
+
+                })
+            );
+
+        });
+    }
+
+    function clearReviewDetails() {
+
+        activeReviewId = null;
+
+        [
+            "customerName",
+            "orderReference",
+            "productName",
+            "reviewDate",
+            "reviewRating",
+            "reviewStatus",
+            "moderationReason"
+        ].forEach(id => {
+
+            el(id).textContent = "—";
+
+        });
+
+        el("customerFeedback").textContent = "No review selected.";
+
+        el("businessResponse").textContent = "No response available.";
+
+        [
+            "writeResponseButton",
+            "editResponseButton",
+            "removeResponseButton",
+            "investigateButton",
+            "moderateButton"
+        ].forEach(id => {
+
+            el(id).disabled = true;
+
+        });
+    }
+
+    function selectReview(id, scroll = true) {
+
+        const item = reviews.find(
+            review => String(review.id) === String(id)
+        );
+
+        if (!item) {
+
+            clearReviewDetails();
+
+            return;
+        }
+
+        activeReviewId = item.id;
+
+        el("selectedReview").value = String(item.id);
+
+        el("customerName").textContent = customerName(item);
+        el("orderReference").textContent = orderReference(item);
+        el("productName").textContent = display(item.productName);
+        el("reviewDate").textContent = formatDate(item.createdAt);
+        el("reviewRating").textContent = item.rating + " / 5";
+        el("reviewStatus").textContent = reviewStatus(item);
+
+        el("moderationReason").textContent =
+            display(item.moderationReason);
+
+        el("customerFeedback").textContent =
+            item.comments || "No written feedback provided.";
+
+        el("businessResponse").textContent =
+            item.businessReply || "No response available.";
+
+        el("writeResponseButton").disabled =
+            item.withdrawn || hasResponse(item);
+
+        el("editResponseButton").disabled =
+            item.withdrawn || !hasResponse(item);
+
+        el("removeResponseButton").disabled =
+            !hasResponse(item);
+
+        el("investigateButton").disabled = false;
+
+        el("moderateButton").disabled =
+            Boolean(item.withdrawn);
+
+        if (hasComplaint(item)) {
+
+            el("selectedComplaint").value = String(item.id);
+
+        } else {
+
+            el("selectedComplaint").value = "";
+
+        }
+
+        if (scroll) {
+
+            el("reviewDetails").scrollIntoView({
+                behavior: "smooth"
+            });
+
+        }
+    }
+
+    function openResponse(editing) {
+
+        const item = selectedReview();
+
+        if (!item || item.withdrawn) return;
+
+        responsePayload = null;
+
+        el("responseForm").reset();
+
+        el("responseTitle").textContent =
+            editing ? "Edit Business Response" : "Write Business Response";
+
+        el("responseReviewId").value = item.id;
+
+        el("responseText").value =
+            editing ? item.businessReply || "" : "";
+
+        el("responseForm").hidden = false;
+        el("responsePreview").hidden = true;
+        el("responseError").textContent = "";
+
+        el("responseDialog").showModal();
+    }
+
+    el("responseForm").addEventListener("submit", event => {
+
         event.preventDefault();
 
-        document.getElementById("moderationMessage").textContent =
-            "Moderation details are ready for verification. No review has been changed.";
+        const message = el("responseText").value.trim();
+
+        if (!message) {
+
+            el("responseError").textContent =
+                "Enter a business response.";
+
+            return;
+        }
+
+        responsePayload = {
+            id: el("responseReviewId").value,
+            message: message
+        };
+
+        el("responsePreviewText").textContent = message;
+
+        el("responseForm").hidden = true;
+        el("responsePreview").hidden = false;
+        el("responseError").textContent = "";
+
+    });
+
+    function editResponsePreview() {
+
+        el("responsePreview").hidden = true;
+        el("responseForm").hidden = false;
+        el("responseError").textContent = "";
+
     }
 
-    const filter = new URLSearchParams(location.search).get("status");
+    async function publishResponse() {
 
-    if (filter === "unanswered") {
-        showUnanswered();
+        if (!responsePayload || saving) return;
+
+        saving = true;
+
+        el("publishResponseButton").disabled = true;
+        el("responseError").textContent = "";
+
+        try {
+
+            await request(
+                api + "/" + responsePayload.id + "/reply",
+                "PUT",
+                {
+                    message: responsePayload.message
+                }
+            );
+
+            activeReviewId = responsePayload.id;
+
+            el("responseDialog").close();
+
+            await loadReviews("Business response saved successfully.");
+
+        } catch (error) {
+
+            el("responseError").textContent = error.message;
+
+        } finally {
+
+            saving = false;
+
+            el("publishResponseButton").disabled = false;
+
+        }
     }
 
-    if (filter === "unresolved") {
-        showUnresolved();
+    async function removeResponse() {
+
+        const item = selectedReview();
+
+        if (!item || !hasResponse(item) || saving) return;
+
+        if (!window.confirm(
+            "Remove the business response from this review?"
+        )) return;
+
+        saving = true;
+
+        try {
+
+            await request(
+                api + "/" + item.id + "/reply",
+                "DELETE"
+            );
+
+            activeReviewId = item.id;
+
+            await loadReviews("Business response removed successfully.");
+
+        } catch (error) {
+
+            notice(error.message);
+
+        } finally {
+
+            saving = false;
+
+        }
     }
+
+    function openComplaint(item = null, requestedStatus = null) {
+
+        item = item || selectedReview();
+
+        if (!item) return;
+
+        complaintPayload = null;
+
+        el("complaintForm").reset();
+
+        el("complaintReviewId").value = item.id;
+        el("complaintOrder").value = orderReference(item);
+        el("complaintCustomer").value = customerName(item);
+        el("complaintFeedback").value = item.comments || "";
+
+        el("complaintCategory").value =
+            item.issueCategory || "";
+
+        el("complaintPriority").value =
+            item.priority || "Normal";
+
+        el("complaintStatus").value =
+            requestedStatus ||
+            (hasComplaint(item) ? item.issueStatus : "Open");
+
+        el("investigationNotes").value =
+            item.internalNotes || "";
+
+        el("resolutionNotes").value =
+            item.resolution || "";
+
+        el("complaintForm").hidden = false;
+        el("complaintPreview").hidden = true;
+        el("complaintError").textContent = "";
+
+        el("complaintDialog").showModal();
+    }
+
+    function manageComplaint(status = null) {
+
+        const item = selectedComplaint();
+
+        if (!item) return;
+
+        selectReview(item.id, false);
+
+        openComplaint(item, status);
+    }
+
+    function reopenComplaint() {
+
+        const item = selectedComplaint();
+
+        if (!item) return;
+
+        if (item.issueStatus !== "Resolved") {
+
+            notice("This complaint is already open.");
+
+            return;
+        }
+
+        selectReview(item.id, false);
+
+        openComplaint(item, "Open");
+    }
+
+    el("complaintForm").addEventListener("submit", event => {
+
+        event.preventDefault();
+
+        const status = el("complaintStatus").value;
+
+        const category = el("complaintCategory").value.trim();
+
+        const internalNotes = el("investigationNotes").value.trim();
+
+        const resolution = el("resolutionNotes").value.trim();
+
+        el("complaintError").textContent = "";
+
+        if (!category) {
+
+            el("complaintError").textContent =
+                "Enter a complaint category.";
+
+            return;
+        }
+
+        if (status === "Resolved" && !resolution) {
+
+            el("complaintError").textContent =
+                "Enter the corrective action and resolution before resolving the complaint.";
+
+            return;
+        }
+
+        complaintPayload = {
+            id: el("complaintReviewId").value,
+            body: {
+                status: status,
+                category: category,
+                priority: el("complaintPriority").value,
+                internalNotes: internalNotes,
+                resolution: resolution
+            }
+        };
+
+        el("complaintPreviewText").textContent =
+            "Category: " + category +
+            "\nPriority: " + complaintPayload.body.priority +
+            "\nStatus: " + status +
+            "\nInvestigation notes: " + (internalNotes || "Not entered") +
+            "\nCorrective action and resolution: " + (resolution || "Not entered");
+
+        el("complaintForm").hidden = true;
+        el("complaintPreview").hidden = false;
+
+    });
+
+    function editComplaintPreview() {
+
+        el("complaintPreview").hidden = true;
+        el("complaintForm").hidden = false;
+        el("complaintError").textContent = "";
+
+    }
+
+    async function saveComplaint() {
+
+        if (!complaintPayload || saving) return;
+
+        saving = true;
+
+        el("saveComplaintButton").disabled = true;
+        el("complaintError").textContent = "";
+
+        try {
+
+            await request(
+                api + "/" + complaintPayload.id + "/issue",
+                "PATCH",
+                complaintPayload.body
+            );
+
+            activeReviewId = complaintPayload.id;
+
+            el("complaintDialog").close();
+
+            await loadReviews("Complaint details saved successfully.");
+
+        } catch (error) {
+
+            el("complaintError").textContent = error.message;
+
+        } finally {
+
+            saving = false;
+
+            el("saveComplaintButton").disabled = false;
+
+        }
+    }
+
+    function updateModerationForm() {
+
+        const hiding = el("moderationAction").value === "hide";
+
+        el("moderationReasonInput").required = hiding;
+        el("moderationReasonInput").disabled = !hiding;
+
+        el("moderationMessage").textContent = "";
+
+    }
+
+    function openModeration() {
+
+        const item = selectedReview();
+
+        if (!item) return;
+
+        if (item.withdrawn) {
+
+            notice("A withdrawn customer review cannot be restored.");
+
+            return;
+        }
+
+        el("moderationForm").reset();
+
+        el("moderationReviewId").value = item.id;
+
+        el("moderationAction").value =
+            item.hidden ? "restore" : "hide";
+
+        updateModerationForm();
+
+        el("moderationDialog").showModal();
+    }
+
+    el("moderationAction").addEventListener(
+        "change",
+        updateModerationForm
+    );
+
+    el("moderationForm").addEventListener("submit", async event => {
+
+        event.preventDefault();
+
+        if (saving) return;
+
+        const id = el("moderationReviewId").value;
+
+        const item = reviews.find(
+            review => String(review.id) === String(id)
+        );
+
+        if (!item || item.withdrawn) {
+
+            el("moderationMessage").textContent =
+                "This review is not available for moderation.";
+
+            return;
+        }
+
+        const hidden = el("moderationAction").value === "hide";
+
+        const reason = hidden
+            ? el("moderationReasonInput").value
+            : null;
+
+        if (hidden && !reason) {
+
+            el("moderationMessage").textContent =
+                "Select a moderation reason.";
+
+            return;
+        }
+
+        if (Boolean(item.hidden) === hidden) {
+
+            el("moderationMessage").textContent =
+                "This review already has the selected status.";
+
+            return;
+        }
+
+        if (!window.confirm(
+            hidden
+                ? "Hide this review from the customer website?"
+                : "Restore this review to the customer website?"
+        )) return;
+
+        saving = true;
+
+        el("saveModerationButton").disabled = true;
+        el("moderationMessage").textContent = "";
+
+        try {
+
+            await request(
+                api + "/" + id + "/moderation",
+                "PATCH",
+                {
+                    hidden: hidden,
+                    reason: reason
+                }
+            );
+
+            activeReviewId = id;
+
+            el("moderationDialog").close();
+
+            await loadReviews(
+                hidden
+                    ? "Review hidden successfully."
+                    : "Review restored successfully."
+            );
+
+        } catch (error) {
+
+            el("moderationMessage").textContent = error.message;
+
+        } finally {
+
+            saving = false;
+
+            el("saveModerationButton").disabled = false;
+
+        }
+
+    });
+
+    function showUnanswered() {
+
+        el("reviewFilters").reset();
+
+        el("responseFilter").value = "unanswered";
+        el("reviewStatusFilter").value = "Published";
+
+        renderReviews();
+
+        el("reviewsPanel").scrollIntoView({
+            behavior: "smooth"
+        });
+    }
+
+    function showUnresolved() {
+
+        el("complaintFilters").reset();
+
+        el("complaintFilter").value = "unresolved";
+
+        renderComplaints();
+
+        el("complaints").scrollIntoView({
+            behavior: "smooth"
+        });
+    }
+
+    async function loadReviews(successMessage = "") {
+
+        if (loading) return;
+
+        loading = true;
+
+        const previousReview =
+            activeReviewId ?? el("selectedReview").value;
+
+        const previousComplaint =
+            el("selectedComplaint").value;
+
+        notice("Loading customer reviews...");
+
+        try {
+
+            const data = await request(api);
+
+            if (!Array.isArray(data)) {
+
+                throw new Error("Customer review records are unavailable.");
+
+            }
+
+            reviews = data;
+
+            const products = [...new Set(
+                reviews.map(item => item.productName).filter(Boolean)
+            )].sort();
+
+            fillSelect(
+                "productFilter",
+                products.map(product => ({
+                    value: product,
+                    label: product
+                })),
+                "All Products"
+            );
+
+            fillSelect(
+                "selectedReview",
+                reviews.map(item => ({
+                    value: item.id,
+                    label:
+                        "#" + item.id + " — " +
+                        customerName(item) + " — " +
+                        item.rating + "/5"
+                })),
+                "Select Review"
+            );
+
+            fillSelect(
+                "selectedComplaint",
+                reviews.filter(hasComplaint).map(item => ({
+                    value: item.id,
+                    label:
+                        "Review #" + item.id + " — " +
+                        customerName(item) + " — " +
+                        display(item.issueCategory)
+                })),
+                "Select Complaint"
+            );
+
+            updateSummary();
+
+            renderReviews();
+            renderComplaints();
+
+            if (reviews.some(
+                item => String(item.id) === String(previousReview)
+            )) {
+
+                selectReview(previousReview, false);
+
+            } else {
+
+                el("selectedReview").value = "";
+
+                clearReviewDetails();
+
+            }
+
+            if (!el("selectedComplaint").value &&
+                reviews.some(
+                    item =>
+                        String(item.id) === String(previousComplaint)
+                        && hasComplaint(item)
+                )) {
+
+                el("selectedComplaint").value =
+                    String(previousComplaint);
+
+            }
+
+            notice(successMessage);
+
+        } catch (error) {
+
+            reviews = [];
+
+            fillSelect("selectedReview", [], "Select Review");
+            fillSelect("selectedComplaint", [], "Select Complaint");
+
+            clearReviewDetails();
+
+            [
+                "totalReviews",
+                "averageRating",
+                "unansweredReviews",
+                "unresolvedComplaints",
+                "resolvedComplaints"
+            ].forEach(id => {
+
+                el(id).textContent = "—";
+
+            });
+
+            emptyTable(
+                "reviewTable",
+                "Unable to load customer reviews."
+            );
+
+            emptyTable(
+                "complaintTable",
+                "Unable to load customer complaints."
+            );
+
+            notice(
+                [successMessage, error.message]
+                    .filter(Boolean)
+                    .join(" ")
+            );
+
+        } finally {
+
+            loading = false;
+
+        }
+    }
+
+    el("reviewFilters").addEventListener("submit", event => {
+
+        event.preventDefault();
+
+        renderReviews();
+
+    });
+
+    el("reviewFilters").addEventListener("reset", () => {
+
+        setTimeout(renderReviews, 0);
+
+    });
+
+    el("complaintFilters").addEventListener("submit", event => {
+
+        event.preventDefault();
+
+        renderComplaints();
+
+    });
+
+    el("complaintFilters").addEventListener("reset", () => {
+
+        setTimeout(renderComplaints, 0);
+
+    });
+
+    el("reviewSearch").addEventListener("input", renderReviews);
+
+    [
+        "ratingFilter",
+        "responseFilter",
+        "reviewStatusFilter",
+        "productFilter",
+        "reviewSort"
+    ].forEach(id => {
+
+        el(id).addEventListener("change", renderReviews);
+
+    });
+
+    el("complaintSearch").addEventListener("input", renderComplaints);
+
+    [
+        "complaintFilter",
+        "priorityFilter",
+        "complaintSort"
+    ].forEach(id => {
+
+        el(id).addEventListener("change", renderComplaints);
+
+    });
+
+    el("selectedReview").addEventListener("change", () => {
+
+        if (el("selectedReview").value) {
+
+            selectReview(el("selectedReview").value, false);
+
+        } else {
+
+            clearReviewDetails();
+
+        }
+
+    });
+
+    el("selectedComplaint").addEventListener("change", () => {
+
+        if (el("selectedComplaint").value) {
+
+            selectReview(el("selectedComplaint").value, false);
+
+        }
+
+    });
+
+    async function initialize() {
+
+        await loadReviews();
+
+        const status =
+            new URLSearchParams(location.search).get("status");
+
+        if (status === "unanswered") {
+
+            showUnanswered();
+
+        }
+
+        if (status === "unresolved") {
+
+            showUnresolved();
+
+        }
+    }
+
+    initialize();
+
 </script>
 
 </body>

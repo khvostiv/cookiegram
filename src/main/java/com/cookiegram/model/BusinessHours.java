@@ -7,11 +7,6 @@ import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-/**
- * Represents regular weekly operating hours
- * configured by the Cookiegram owner.
- *
- */
 @Entity
 @Table(name = "business_hours")
 @Data
@@ -30,17 +25,13 @@ public class BusinessHours {
 
     private LocalTime closingTime;
 
+    private LocalTime breakStartTime;
+
+    private LocalTime breakEndTime;
+
     @Column(nullable = false)
     private boolean closed = true;
 
-    /**
-     * Constructs a weekly business hours record.
-     *
-     * @param dayOfWeek the day of the week
-     * @param openingTime business opening time
-     * @param closingTime business closing time
-     * @param closed whether the business is closed
-     */
     public BusinessHours(
             DayOfWeek dayOfWeek,
             LocalTime openingTime,

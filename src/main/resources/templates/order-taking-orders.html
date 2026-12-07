@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
     <title>Staff Order Management | CookieGram</title>
     <link rel="stylesheet" th:href="@{/css/staff-dashboard.css}">
 </head>
@@ -11,7 +13,6 @@
 <header class="baker-header">
     <a class="logo" th:href="@{/order-taking}">CookieGram</a>
     <span>ORDER-TAKING STAFF PORTAL</span>
-
     <div class="header-actions">
         <details class="staff-menu">
             <summary>☰ MENU</summary>
@@ -27,7 +28,6 @@
                 <a th:href="@{/order-taking/inquiries}">Assigned Inquiries</a>
             </nav>
         </details>
-
         <form th:action="@{/logout}" method="post">
             <button type="submit">LOGOUT</button>
         </form>
@@ -45,14 +45,11 @@
 
 <main class="orders">
 
-    <div class="actions" style="margin:0 0 30px">
-        <a class="secondary-button" th:href="@{/order-taking}">
-            ← BACK TO DASHBOARD
-        </a>
+    <div class="actions">
+        <a class="secondary-button" th:href="@{/order-taking}">← BACK TO DASHBOARD</a>
     </div>
 
     <section id="orders">
-
         <div class="section-heading">
             <div>
                 <p>01 / CUSTOMER ORDERS</p>
@@ -60,84 +57,74 @@
             </div>
             <div class="total-box">
                 <span>MATCHING ORDERS</span>
-                <strong>—</strong>
+                <strong id="matchingCount">—</strong>
             </div>
         </div>
 
-        <form class="tools">
+        <div class="notice" id="orderNotice" role="status">Loading orders...</div>
 
+        <form class="tools" id="filters">
             <div class="field">
                 <label for="search">SEARCH ORDERS</label>
-                <input id="search" type="search"
-                       placeholder="Order number, name or email" disabled>
+                <input id="search" type="search" placeholder="Order number, name or email">
             </div>
-
             <div class="field">
                 <label for="customerType">CUSTOMER TYPE</label>
-                <select id="customerType" disabled>
-                    <option>All Customers</option>
+                <select id="customerType">
+                    <option value="">All Customers</option>
                     <option>Registered</option>
                     <option>Guest</option>
                 </select>
             </div>
-
             <div class="field">
                 <label for="orderType">ORDER TYPE</label>
-                <select id="orderType" disabled>
-                    <option>All Orders</option>
+                <select id="orderType">
+                    <option value="">All Orders</option>
                     <option>Standard</option>
                     <option>Gift</option>
                     <option>Bulk</option>
                 </select>
             </div>
-
             <div class="field">
                 <label for="method">ORDER METHOD</label>
-                <select id="method" disabled>
-                    <option>All Methods</option>
+                <select id="method">
+                    <option value="">All Methods</option>
                     <option>Pickup</option>
                     <option>GTA Delivery</option>
                 </select>
             </div>
-
             <div class="field">
                 <label for="status">ORDER STATUS</label>
-                <select id="status" disabled>
-                    <option>All Statuses</option>
+                <select id="status">
+                    <option value="">All Statuses</option>
                     <option>Order Placed</option>
                     <option>Awaiting Payment</option>
                     <option>Pending</option>
                     <option>Preparing</option>
                     <option>Ready</option>
                     <option>Out for Delivery</option>
+                    <option>Delivery Unsuccessful</option>
                     <option>Completed</option>
                     <option>Cancelled</option>
+                    <option>Payment Cancelled</option>
                 </select>
             </div>
-
             <div class="field">
                 <label for="requiredDate">REQUIRED DATE</label>
-                <input id="requiredDate" type="date" disabled>
+                <input id="requiredDate" type="date">
             </div>
-
             <div class="field">
                 <label for="sort">SORT BY</label>
-                <select id="sort" disabled>
+                <select id="sort">
                     <option>Newest Orders</option>
                     <option>Oldest Orders</option>
                     <option>Required Date</option>
                     <option>Customer Name</option>
                 </select>
             </div>
-
-            <button class="primary-button" type="button" disabled>
-                FILTER
-            </button>
-
-            <button class="secondary-button" type="reset">
-                CLEAR
-            </button>
-
+            <button class="primary-button" type="submit">FILTER</button>
+            <button class="secondary-button" type="reset">CLEAR</button>
+            <button class="secondary-button" type="button" onclick="loadOrders()">REFRESH</button>
         </form>
 
         <div class="table-wrapper">
@@ -154,278 +141,167 @@
                         <th>ACTION</th>
                     </tr>
                 </thead>
-                <tbody id="orderTable">
-                    <tr>
-                        <td colspan="8" class="empty-state">
-                            Customer order records are currently unavailable.
-                        </td>
-                    </tr>
-                </tbody>
+                <tbody id="orderTable"></tbody>
             </table>
         </div>
-
     </section>
 
-    <section class="panel" style="margin-top:35px" id="order-details">
-
+    <section class="panel" id="order-details" style="margin-top:35px">
         <h2>Selected Order Details</h2>
+        <div class="notice" id="detailNotice">Select an order to view its details.</div>
+        <div class="details-grid" id="orderDetails"></div>
 
-        <div class="notice">
-            Select an available customer order to view its details.
-        </div>
-
-        <div class="details-grid">
-            <div class="detail-item">
-                <span>ORDER NUMBER</span>
-                <strong id="detailOrderNumber">—</strong>
-            </div>
-
-            <div class="detail-item">
-                <span>CUSTOMER NAME</span>
-                <strong id="detailCustomerName">—</strong>
-            </div>
-
-            <div class="detail-item">
-                <span>CUSTOMER EMAIL</span>
-                <strong id="detailEmail">—</strong>
-            </div>
-
-            <div class="detail-item">
-                <span>CONTACT NUMBER</span>
-                <strong id="detailPhone">—</strong>
-            </div>
-
-            <div class="detail-item">
-                <span>CUSTOMER TYPE</span>
-                <strong id="detailCustomerType">—</strong>
-            </div>
-
-            <div class="detail-item">
-                <span>RECIPIENT NAME</span>
-                <strong id="detailRecipient">—</strong>
-            </div>
-
-            <div class="detail-item">
-                <span>RECIPIENT CONTACT</span>
-                <strong id="detailRecipientPhone">—</strong>
-            </div>
-
-            <div class="detail-item">
-                <span>PRODUCT</span>
-                <strong id="detailProduct">—</strong>
-            </div>
-
-            <div class="detail-item">
-                <span>QUANTITY</span>
-                <strong id="detailQuantity">—</strong>
-            </div>
-
-            <div class="detail-item">
-                <span>ICING COLOUR</span>
-                <strong id="detailIcing">—</strong>
-            </div>
-
-            <div class="detail-item">
-                <span>PERSONALIZED MESSAGE</span>
-                <strong id="detailMessage">—</strong>
-            </div>
-
-            <div class="detail-item">
-                <span>ORDER METHOD</span>
-                <strong id="detailMethod">—</strong>
-            </div>
-
-            <div class="detail-item">
-                <span>DELIVERY ADDRESS</span>
-                <strong id="detailAddress">—</strong>
-            </div>
-
-            <div class="detail-item">
-                <span>ORDER PLACED DATE</span>
-                <strong id="detailPlacedDate">—</strong>
-            </div>
-
-            <div class="detail-item">
-                <span>REQUIRED DATE AND TIME</span>
-                <strong id="detailRequiredDate">—</strong>
-            </div>
-
-            <div class="detail-item">
-                <span>ORDER STATUS</span>
-                <strong id="detailStatus">—</strong>
-            </div>
-
-            <div class="detail-item">
-                <span>PAYMENT STATUS</span>
-                <strong id="detailPayment">—</strong>
-            </div>
-
-            <div class="detail-item">
-                <span>ORDER TOTAL</span>
-                <strong id="detailTotal">—</strong>
-            </div>
-        </div>
-
-        <div class="actions">
-            <a class="primary-button" th:href="@{/order-taking/payment-status}">
-                VIEW PAYMENT STATUS →
-            </a>
-
-            <button class="secondary-button" type="button" disabled>
-                REQUEST OWNER ASSISTANCE
-            </button>
-        </div>
-
-    </section>
-
-    <section class="panel" id="create-order">
-
-        <h2>Create Customer Order</h2>
-
-        <p>
-            Assist a customer with product selection, customization,
-            pickup or delivery information and payment.
-        </p>
-
-        <div class="details-grid">
-            <div class="detail-item">
-                <span>CUSTOMER TYPE</span>
-                <div class="field">
-                    <select id="newCustomerType">
-                        <option value="">Select customer type</option>
-                        <option>Registered Customer</option>
-                        <option>Guest Customer</option>
-                    </select>
-                </div>
-            </div>
-
-            <div class="detail-item">
-                <span>ORDER METHOD</span>
-                <div class="field">
-                    <select id="newOrderMethod">
-                        <option value="">Select order method</option>
-                        <option>Pickup</option>
-                        <option>GTA Delivery</option>
-                    </select>
-                </div>
-            </div>
-
-            <div class="detail-item">
-                <span>GIFT ORDER</span>
-                <div class="field">
-                    <select id="newGiftOrder">
-                        <option>No</option>
-                        <option>Yes</option>
-                    </select>
-                </div>
-            </div>
-        </div>
-
-        <div class="actions">
-            <button class="primary-button" type="button" disabled>
-                CONTINUE TO PRODUCT SELECTION →
-            </button>
-        </div>
-
-    </section>
-
-    <section class="panel" id="changes">
-
-        <h2>Order Changes and Cancellations</h2>
-
-        <div class="notice">
-            Order changes and cancellations must be requested at least
-            24 hours before the scheduled pickup or delivery.
-            Eligible cancellations receive a full refund, including
-            applicable taxes and delivery fees.
-        </div>
-
-        <div class="details-grid">
-            <div class="detail-item">
-                <span>CHANGE ELIGIBILITY</span>
-                <strong>—</strong>
-            </div>
-
-            <div class="detail-item">
-                <span>CANCELLATION ELIGIBILITY</span>
-                <strong>—</strong>
-            </div>
-
-            <div class="detail-item">
-                <span>CANCELLATION REASON</span>
-                <strong>—</strong>
-            </div>
-
-            <div class="detail-item">
-                <span>CANCELLATION DATE</span>
-                <strong>—</strong>
-            </div>
-
-            <div class="detail-item">
-                <span>REFUND STATUS</span>
-                <strong>—</strong>
-            </div>
-        </div>
-
-        <h3>Order Change History</h3>
-
+        <h3>Order Status History</h3>
         <div class="table-wrapper">
             <table>
                 <thead>
                     <tr>
-                        <th>DATE</th>
-                        <th>CHANGED FIELD</th>
-                        <th>ORIGINAL VALUE</th>
-                        <th>UPDATED VALUE</th>
+                        <th>DATE AND TIME</th>
                         <th>STATUS</th>
+                        <th>REASON</th>
                     </tr>
                 </thead>
-                <tbody>
-                    <tr>
-                        <td colspan="5" class="empty-state">
-                            Order change history is currently unavailable.
-                        </td>
-                    </tr>
-                </tbody>
+                <tbody id="historyTable"></tbody>
             </table>
         </div>
 
         <div class="actions">
-            <button class="primary-button" type="button" disabled>
-                ASSIST ORDER CHANGE
-            </button>
-
-            <button class="secondary-button" type="button" disabled>
-                ASSIST CANCELLATION
-            </button>
-
-            <button class="secondary-button" type="button" disabled>
-                REQUEST OWNER ASSISTANCE
-            </button>
+            <a class="primary-button" th:href="@{/order-taking/payment-status}">VIEW PAYMENT STATUS →</a>
         </div>
+    </section>
 
+    <section class="panel" id="create-order">
+        <h2>Create Customer Order</h2>
+        <p>Assist customers with placing a pickup order and paying at collection.</p>
+
+        <form id="createForm">
+            <div class="details-grid">
+                <div class="field">
+                    <label>CUSTOMER TYPE</label>
+                    <input value="Guest Customer" readonly>
+                </div>
+                <div class="field">
+                    <label>ORDER METHOD</label>
+                    <input value="Pickup" readonly>
+                </div>
+                <div class="field">
+                    <label for="firstName">FIRST NAME *</label>
+                    <input id="firstName" required maxlength="100">
+                </div>
+                <div class="field">
+                    <label for="lastName">LAST NAME *</label>
+                    <input id="lastName" required maxlength="100">
+                </div>
+                <div class="field">
+                    <label for="email">EMAIL *</label>
+                    <input id="email" type="email" required>
+                </div>
+                <div class="field">
+                    <label for="phone">PHONE *</label>
+                    <input id="phone" type="tel" required>
+                </div>
+                <div class="field">
+                    <label for="icingColor">ICING COLOUR *</label>
+                    <select id="icingColor" required>
+                        <option value="">Select colour</option>
+                        <option>White</option>
+                        <option>Pink</option>
+                        <option>Blue</option>
+                        <option>Red</option>
+                        <option>Green</option>
+                        <option>Yellow</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="cookieMessage">PERSONALIZED MESSAGE *</label>
+                    <input id="cookieMessage" maxlength="40" required>
+                </div>
+                <div class="field">
+                    <label for="quantity">QUANTITY *</label>
+                    <input id="quantity" type="number" min="1" max="12" value="1" required>
+                </div>
+                <div class="field">
+                    <label for="newDate">PICKUP DATE *</label>
+                    <input id="newDate" type="date" required>
+                </div>
+                <div class="field">
+                    <label for="newTime">PICKUP TIME *</label>
+                    <select id="newTime" required></select>
+                </div>
+                <div class="field">
+                    <label>PAYMENT METHOD</label>
+                    <input value="Pay at Pickup" readonly>
+                </div>
+            </div>
+
+            <p>
+                <label>
+                    <input type="checkbox" id="giftOrder">
+                    Send as a gift
+                </label>
+            </p>
+
+            <div class="details-grid" id="giftFields" hidden>
+                <div class="field">
+                    <label for="recipientName">RECIPIENT NAME *</label>
+                    <input id="recipientName">
+                </div>
+                <div class="field">
+                    <label for="recipientPhone">RECIPIENT PHONE *</label>
+                    <input id="recipientPhone" type="tel">
+                </div>
+                <div class="field">
+                    <label for="giftMessage">GIFT MESSAGE</label>
+                    <textarea id="giftMessage" maxlength="500"></textarea>
+                </div>
+                <div class="field">
+                    <label for="giftInstructions">SPECIAL INSTRUCTIONS</label>
+                    <textarea id="giftInstructions" maxlength="500"></textarea>
+                </div>
+            </div>
+
+            <div class="notice" id="createNotice" role="status">
+                Final pricing and availability are validated when the order is submitted.
+            </div>
+
+            <div class="actions">
+                <button class="primary-button" id="createButton" type="submit">REVIEW AND CREATE ORDER</button>
+                <button class="secondary-button" type="reset">CLEAR FORM</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="panel" id="changes">
+        <h2>Changes and Cancellations</h2>
+        <p>Review the latest customer order information and cancellation records.</p>
+        <p>Customers must request eligible changes or cancellations at least 24 hours before fulfilment.</p>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ORDER #</th>
+                        <th>CUSTOMER</th>
+                        <th>STATUS</th>
+                        <th>CANCELLATION REASON</th>
+                        <th>REFUND STATUS</th>
+                        <th>ACTION</th>
+                    </tr>
+                </thead>
+                <tbody id="changeTable"></tbody>
+            </table>
+        </div>
+        <p>Refer requests requiring staff intervention to the owner.</p>
     </section>
 
     <section class="panel" id="products">
-
         <h2>Product Availability</h2>
-
         <div class="tools">
             <div class="field">
                 <label for="productSearch">SEARCH PRODUCTS</label>
-                <input id="productSearch" type="search" disabled>
+                <input id="productSearch" type="search">
             </div>
-
-            <div class="field">
-                <label for="availability">AVAILABILITY</label>
-                <select id="availability" disabled>
-                    <option>All Products</option>
-                    <option>Available</option>
-                    <option>Unavailable</option>
-                </select>
-            </div>
+            <button class="secondary-button" onclick="loadProducts()">REFRESH PRODUCTS</button>
         </div>
-
         <div class="table-wrapper">
             <table>
                 <thead>
@@ -436,42 +312,20 @@
                         <th>AVAILABILITY</th>
                     </tr>
                 </thead>
-                <tbody>
-                    <tr>
-                        <td colspan="4" class="empty-state">
-                            Product availability information is currently unavailable.
-                        </td>
-                    </tr>
-                </tbody>
+                <tbody id="productTable"></tbody>
             </table>
         </div>
-
     </section>
 
     <section class="panel" id="bulk-orders">
-
         <h2>Bulk Orders</h2>
-
+        <p>View confirmed bulk orders. New bulk requests are managed by the owner.</p>
         <div class="tools">
             <div class="field">
                 <label for="bulkSearch">SEARCH BULK ORDERS</label>
-                <input id="bulkSearch" type="search" disabled>
-            </div>
-
-            <div class="field">
-                <label for="bulkStatus">STATUS</label>
-                <select id="bulkStatus" disabled>
-                    <option>All Statuses</option>
-                    <option>Pending</option>
-                    <option>Under Review</option>
-                    <option>Adjustments Requested</option>
-                    <option>Confirmed</option>
-                    <option>Declined</option>
-                    <option>Cancelled</option>
-                </select>
+                <input id="bulkSearch" type="search">
             </div>
         </div>
-
         <div class="table-wrapper">
             <table>
                 <thead>
@@ -484,24 +338,368 @@
                         <th>ACTION</th>
                     </tr>
                 </thead>
-                <tbody>
-                    <tr>
-                        <td colspan="6" class="empty-state">
-                            Bulk order information is currently unavailable.
-                        </td>
-                    </tr>
-                </tbody>
+                <tbody id="bulkTable"></tbody>
             </table>
         </div>
-
     </section>
-
 </main>
 
 <footer>
     <strong>CookieGram</strong>
     <span>ORDER-TAKING STAFF MANAGEMENT</span>
 </footer>
+
+<script>
+    const $ = id => document.getElementById(id);
+    const text = value => value == null || value === "" ? "—" : String(value);
+    const lower = value => String(value ?? "").toLowerCase();
+    const money = value => value == null ? "—" :
+        Number(value).toLocaleString("en-CA", {style:"currency", currency:"CAD"});
+
+    let orders = [];
+    let products = [];
+    let checkoutToken = crypto.randomUUID();
+
+    async function api(url, options = {}) {
+        const headers = {
+            "Accept": "application/json",
+            ...(options.headers || {})
+        };
+
+        if (options.method && options.method !== "GET") {
+            headers["Content-Type"] = "application/json";
+            headers[document.querySelector('meta[name="_csrf_header"]').content] =
+                document.querySelector('meta[name="_csrf"]').content;
+        }
+
+        const response = await fetch(url, {...options, headers, cache:"no-store"});
+        const data = await response.json().catch(() => null);
+
+        if (!response.ok) {
+            throw new Error(data?.message || "Request could not be completed.");
+        }
+
+        return data;
+    }
+
+    function empty(id, columns, message) {
+        const row = $(id).insertRow();
+        const cell = row.insertCell();
+        cell.colSpan = columns;
+        cell.className = "empty-state";
+        cell.textContent = message;
+    }
+
+    function addRow(id, values, action) {
+        const row = $(id).insertRow();
+
+        values.forEach(value => {
+            row.insertCell().textContent = text(value);
+        });
+
+        if (action) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "secondary-button";
+            button.textContent = "VIEW";
+            button.onclick = action;
+            row.insertCell().appendChild(button);
+        }
+    }
+
+    function matches(order, query) {
+        return [order.orderNumber, order.customerName, order.email]
+            .some(value => lower(value).includes(lower(query)));
+    }
+
+    function renderOrders() {
+        const filtered = orders.filter(order =>
+            matches(order, $("search").value) &&
+            (!$("customerType").value || order.customerType === $("customerType").value) &&
+            (!$("orderType").value || order.orderType === $("orderType").value) &&
+            (!$("method").value || order.orderMethod === $("method").value) &&
+            (!$("status").value || order.status === $("status").value) &&
+            (!$("requiredDate").value || order.requiredDate === $("requiredDate").value)
+        );
+
+        filtered.sort((a,b) => {
+            switch ($("sort").value) {
+                case "Oldest Orders": return a.id - b.id;
+                case "Required Date":
+                    return `${a.requiredDate} ${a.requiredTime}`
+                        .localeCompare(`${b.requiredDate} ${b.requiredTime}`);
+                case "Customer Name":
+                    return text(a.customerName).localeCompare(text(b.customerName));
+                default: return b.id - a.id;
+            }
+        });
+
+        $("orderTable").replaceChildren();
+        $("matchingCount").textContent = filtered.length;
+
+        filtered.forEach(order => addRow("orderTable", [
+            order.orderNumber,
+            order.customerName,
+            order.orderType,
+            order.orderMethod,
+            `${order.requiredDate} ${order.requiredTime}`,
+            order.status,
+            order.paymentStatus
+        ], () => viewOrder(order.id)));
+
+        if (!filtered.length) {
+            empty("orderTable", 8, "No matching orders.");
+        }
+    }
+
+    async function viewOrder(id) {
+        $("orderDetails").replaceChildren();
+        $("historyTable").replaceChildren();
+        $("detailNotice").textContent = "Loading order details...";
+        $("order-details").scrollIntoView({behavior:"smooth"});
+
+        try {
+            const data = await api(`/order-taking/api/orders/${id}`);
+            const order = data.order || data;
+
+            const details = {
+                "ORDER NUMBER": order.orderNumber,
+                "CUSTOMER NAME": order.customerName,
+                "CUSTOMER EMAIL": order.email,
+                "CONTACT NUMBER": order.phone,
+                "CUSTOMER TYPE": order.customerType,
+                "PRODUCT": order.productName,
+                "ORDER TYPE": order.orderType,
+                "QUANTITY": order.quantity,
+                "ICING COLOUR": order.icingColor,
+                "PERSONALIZED MESSAGE": order.cookieMessage,
+                "ORDER METHOD": order.orderMethod,
+                "DELIVERY ADDRESS": order.deliveryAddress,
+                "REQUIRED DATE": order.requiredDate,
+                "REQUIRED TIME": order.requiredTime,
+                "RECIPIENT": order.recipientName,
+                "RECIPIENT PHONE": order.recipientPhone,
+                "GIFT MESSAGE": order.giftMessage,
+                "GIFT INSTRUCTIONS": order.giftInstructions,
+                "ORDER STATUS": order.status,
+                "PAYMENT STATUS": order.paymentStatus,
+                "PAYMENT METHOD": order.paymentMethod,
+                "SUBTOTAL": money(order.subtotal),
+                "DELIVERY FEE": money(order.deliveryFee),
+                "HST": money(order.hstAmount),
+                "ORDER TOTAL": money(order.totalAmount),
+                "CANCELLATION REASON": order.cancellationReason,
+                "REFUND STATUS": order.refundStatus,
+                "REFUND AMOUNT": money(order.refundAmount),
+                "CHANGE ELIGIBLE": order.changeEligible == null ? "—" :
+                    order.changeEligible ? "Yes" : "No"
+            };
+
+            Object.entries(details).forEach(([label,value]) => {
+                const item = document.createElement("div");
+                item.className = "detail-item";
+                const span = document.createElement("span");
+                const strong = document.createElement("strong");
+                span.textContent = label;
+                strong.textContent = text(value);
+                item.append(span,strong);
+                $("orderDetails").appendChild(item);
+            });
+
+            const history = data.statusHistory || order.statusHistory || [];
+
+            history.forEach(entry => addRow("historyTable", [
+                entry.changedAt,
+                entry.newStatus,
+                entry.reason
+            ]));
+
+            if (!history.length) {
+                empty("historyTable", 3, "No status history available.");
+            }
+
+            $("detailNotice").textContent = "Order information loaded.";
+
+        } catch (error) {
+            $("detailNotice").textContent = error.message;
+        }
+    }
+
+    function renderChanges() {
+        $("changeTable").replaceChildren();
+
+        const cancelled = orders.filter(order =>
+            ["cancelled","payment cancelled"].includes(lower(order.status))
+        );
+
+        cancelled.forEach(order => addRow("changeTable", [
+            order.orderNumber,
+            order.customerName,
+            order.status,
+            order.cancellationReason,
+            order.refundStatus
+        ], () => viewOrder(order.id)));
+
+        if (!cancelled.length) {
+            empty("changeTable", 6, "No cancelled orders.");
+        }
+    }
+
+    function renderBulk() {
+        $("bulkTable").replaceChildren();
+
+        const bulk = orders.filter(order =>
+            (lower(order.orderType) === "bulk" || order.quantity > 12) &&
+            matches(order, $("bulkSearch").value)
+        );
+
+        bulk.forEach(order => addRow("bulkTable", [
+            order.orderNumber,
+            order.customerName,
+            order.quantity,
+            order.requiredDate,
+            order.status
+        ], () => viewOrder(order.id)));
+
+        if (!bulk.length) {
+            empty("bulkTable", 6, "No matching confirmed bulk orders.");
+        }
+    }
+
+    async function loadOrders() {
+        try {
+            orders = await api("/order-taking/api/orders");
+            renderOrders();
+            renderChanges();
+            renderBulk();
+            $("orderNotice").textContent = `${orders.length} customer orders loaded.`;
+        } catch (error) {
+            orders = [];
+            renderOrders();
+            renderChanges();
+            renderBulk();
+            $("orderNotice").textContent = error.message;
+        }
+    }
+
+    function renderProducts() {
+        $("productTable").replaceChildren();
+
+        const filtered = products.filter(product =>
+            lower(product.name).includes(lower($("productSearch").value))
+        );
+
+        filtered.forEach(product => addRow("productTable", [
+            product.name,
+            product.category,
+            money(product.price),
+            product.available ? "Available" : "Unavailable"
+        ]));
+
+        if (!filtered.length) {
+            empty("productTable", 4, "No matching products.");
+        }
+    }
+
+    async function loadProducts() {
+        try {
+            products = await api("/customer/api/products");
+            renderProducts();
+        } catch (error) {
+            products = [];
+            $("productTable").replaceChildren();
+            empty("productTable", 4, "Product availability could not be loaded.");
+        }
+    }
+
+    function updateGiftFields() {
+        const enabled = $("giftOrder").checked;
+        $("giftFields").hidden = !enabled;
+        $("giftFields").style.display = enabled ? "" : "none";
+        $("recipientName").required = enabled;
+        $("recipientPhone").required = enabled;
+    }
+
+    $("giftOrder").addEventListener("change", updateGiftFields);
+
+    $("newTime").appendChild(new Option("Select pickup time", ""));
+
+    for (let minutes = 540; minutes <= 1080; minutes += 30) {
+        const time = String(Math.floor(minutes / 60)).padStart(2,"0") +
+            ":" + String(minutes % 60).padStart(2,"0");
+
+        $("newTime").appendChild(new Option(time,time));
+    }
+
+    $("createForm").addEventListener("submit", async event => {
+        event.preventDefault();
+
+        if (!confirm("Confirm the customer information and create this pickup order?")) {
+            return;
+        }
+
+        const gift = $("giftOrder").checked;
+
+        const payload = {
+            checkoutToken,
+            icingColor: $("icingColor").value,
+            cookieMessage: $("cookieMessage").value.trim(),
+            quantity: Number($("quantity").value),
+            requiredDate: $("newDate").value,
+            requiredTime: $("newTime").value,
+            firstName: $("firstName").value.trim(),
+            lastName: $("lastName").value.trim(),
+            email: $("email").value.trim(),
+            phone: $("phone").value.trim(),
+            giftOrder: gift,
+            recipientName: gift ? $("recipientName").value.trim() : "",
+            recipientPhone: gift ? $("recipientPhone").value.trim() : "",
+            giftMessage: gift ? $("giftMessage").value.trim() : "",
+            giftInstructions: gift ? $("giftInstructions").value.trim() : ""
+        };
+
+        $("createButton").disabled = true;
+
+        try {
+            const result = await api("/order-taking/api/orders", {
+                method:"POST",
+                body:JSON.stringify(payload)
+            });
+
+            $("createForm").reset();
+            checkoutToken = crypto.randomUUID();
+            updateGiftFields();
+
+            $("createNotice").textContent =
+                "Order created successfully. " + (result.orderNumber || "");
+
+            await loadOrders();
+
+        } catch (error) {
+            $("createNotice").textContent = error.message;
+        } finally {
+            $("createButton").disabled = false;
+        }
+    });
+
+    $("createForm").addEventListener("reset", () => {
+        setTimeout(updateGiftFields,0);
+    });
+
+    $("filters").addEventListener("submit", event => {
+        event.preventDefault();
+        renderOrders();
+    });
+
+    $("filters").addEventListener("reset", () => setTimeout(renderOrders,0));
+    $("search").addEventListener("input",renderOrders);
+    $("bulkSearch").addEventListener("input",renderBulk);
+    $("productSearch").addEventListener("input",renderProducts);
+
+    updateGiftFields();
+    loadOrders();
+    loadProducts();
+</script>
 
 </body>
 </html>

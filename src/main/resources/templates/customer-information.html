@@ -164,7 +164,8 @@
                         <h2>Delivery address</h2>
 
                         <p class="customer-information-intro">
-                            Delivery is currently available in Mississauga, Toronto, and Oakville only.
+                            Delivery is currently available in
+                            Mississauga, Toronto, and Oakville only.
                         </p>
 
                         <div class="customer-information-form-grid">
@@ -223,7 +224,7 @@
                                 </select>
 
                                 <small>
-                                    Delivery is available in these four cities only.
+                                    Delivery is available in these three cities only.
                                 </small>
                             </div>
 
@@ -274,7 +275,13 @@
                        aria-live="polite"
                        hidden></p>
 
+                    <p id="customer-information-status"
+                       role="status"
+                       aria-live="polite"
+                       hidden></p>
+
                     <button type="submit"
+                            id="customer-continue-button"
                             class="customer-information-continue">
 
                         <span>CONTINUE TO ORDER REVIEW</span>
@@ -385,7 +392,8 @@
 </footer>
 
 <style>
-    #customer-delivery-address[hidden] {
+    #customer-delivery-address[hidden],
+    #customer-information-status[hidden] {
         display: none !important;
     }
 
@@ -415,22 +423,57 @@
         outline: 2px solid #cf2c50;
         outline-offset: 1px;
     }
+
+    #customer-information-status {
+        margin: 16px 0;
+        color: #342345;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    #customer-continue-button:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+    }
+
+    #customer-next-link[aria-disabled="true"] {
+        opacity: 0.65;
+        cursor: not-allowed;
+    }
 </style>
 
 <script>
 document.addEventListener("DOMContentLoaded", function () {
     "use strict";
 
-    const form = document.getElementById("customer-information-form");
+    const form = document.getElementById(
+        "customer-information-form"
+    );
 
     const firstNameInput = document.getElementById("first-name");
     const lastNameInput = document.getElementById("last-name");
     const emailInput = document.getElementById("customer-email");
     const phoneInput = document.getElementById("customer-phone");
 
-    const errorMessage = document.getElementById("customer-information-error");
+    const errorMessage = document.getElementById(
+        "customer-information-error"
+    );
 
-    const deliverySection = document.getElementById("customer-delivery-address");
+    const statusMessage = document.getElementById(
+        "customer-information-status"
+    );
+
+    const continueButton = document.getElementById(
+        "customer-continue-button"
+    );
+
+    const nextLink = document.getElementById(
+        "customer-next-link"
+    );
+
+    const deliverySection = document.getElementById(
+        "customer-delivery-address"
+    );
 
     const streetInput = document.getElementById("street-address");
     const unitInput = document.getElementById("unit-number");
@@ -452,12 +495,27 @@ document.addEventListener("DOMContentLoaded", function () {
         "Oakville"
     ];
 
+    const mississaugaPrefixes = new Set([
+        "L4T", "L4V", "L4W", "L4X", "L4Y", "L4Z",
+        "L5A", "L5B", "L5C", "L5E", "L5G", "L5H",
+        "L5J", "L5K", "L5L", "L5M", "L5N", "L5P",
+        "L5R", "L5S", "L5T", "L5V", "L5W"
+    ]);
+
+    const oakvillePrefixes = new Set([
+        "L6H", "L6J", "L6K", "L6L", "L6M"
+    ]);
+
+    let submitting = false;
+
     function getOrderMethod() {
-        return sessionStorage.getItem("cookiegramOrderMethod") || "";
+        return sessionStorage.getItem(
+            "cookiegramOrderMethod"
+        ) || "";
     }
 
     function isDelivery() {
-        return getOrderMethod().toLowerCase().includes("delivery");
+        return getOrderMethod() === "GTA Delivery";
     }
 
     function showError(message, input) {
@@ -466,12 +524,45 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (input) {
             input.focus();
+        } else {
+            errorMessage.scrollIntoView({
+                behavior: "smooth",
+                block: "nearest"
+            });
         }
     }
 
     function clearError() {
         errorMessage.textContent = "";
         errorMessage.hidden = true;
+    }
+
+    function showStatus(message) {
+        statusMessage.textContent = message;
+        statusMessage.hidden = !message;
+    }
+
+    function setSubmitting(value) {
+        submitting = value;
+        continueButton.disabled = value;
+
+        nextLink.setAttribute(
+            "aria-disabled",
+            String(value)
+        );
+
+        form.setAttribute(
+            "aria-busy",
+            String(value)
+        );
+
+        if (value) {
+            showStatus(
+                "Checking your selected order date and time..."
+            );
+        } else {
+            showStatus("");
+        }
     }
 
     function restoreInformation() {
@@ -524,6 +615,10 @@ document.addEventListener("DOMContentLoaded", function () {
         phoneInput.value = phoneInput.value
             .replace(/\D/g, "")
             .slice(0, 10);
+    });
+
+    postalInput.addEventListener("input", function () {
+        postalInput.value = postalInput.value.toUpperCase();
     });
 
     postalInput.addEventListener("blur", function () {
@@ -603,20 +698,22 @@ document.addEventListener("DOMContentLoaded", function () {
         const street = streetInput.value.trim();
         const unit = unitInput.value.trim();
         const city = cityInput.value.trim();
-        const province = provinceInput.value;
+        const province = provinceInput.value.trim();
+
         const postal = postalInput.value
-            .trim()
             .toUpperCase()
             .replace(/\s/g, "");
 
         const postalPattern =
             /^[ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTV-Z]\d[ABCEGHJ-NPRSTV-Z]\d$/;
 
+        const streetPattern =
+            /^\d+[A-Za-z]?\s+.*\p{L}.*$/u;
+
         if (
             street.length < 5 ||
             street.length > 120 ||
-            !/^\d+[A-Za-z]?\s+/.test(street) ||
-            !/[\p{L}]/u.test(street)
+            !streetPattern.test(street)
         ) {
             showError(
                 "Please enter a complete street number and street name.",
@@ -627,7 +724,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (unit.length > 30) {
             showError(
-                "Please enter a shorter apartment or unit number.",
+                "Apartment or unit number must be 30 characters or fewer.",
                 unitInput
             );
             return false;
@@ -643,7 +740,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (province !== "Ontario") {
             showError(
-                "Please select Ontario for delivery.",
+                "Delivery must be within Ontario.",
                 provinceInput
             );
             return false;
@@ -657,49 +754,24 @@ document.addEventListener("DOMContentLoaded", function () {
             return false;
         }
 
-        if (!postal.startsWith("L") && !postal.startsWith("M")) {
+        const prefix = postal.slice(0, 3);
+
+        let matchingCity = false;
+
+        if (city === "Mississauga") {
+            matchingCity = mississaugaPrefixes.has(prefix);
+        } else if (city === "Toronto") {
+            matchingCity = prefix.startsWith("M");
+        } else if (city === "Oakville") {
+            matchingCity = oakvillePrefixes.has(prefix);
+        }
+
+        if (!matchingCity) {
             showError(
-                "This postal code is outside our supported delivery region.",
+                "The postal code does not match the selected delivery city.",
                 postalInput
             );
             return false;
-        }
-
-        if (city === "Mississauga") {
-            if (
-                !postal.startsWith("L4") &&
-                !postal.startsWith("L5")
-            ) {
-                showError(
-                    "Please enter a postal code for Mississauga.",
-                    postalInput
-                );
-                return false;
-            }
-        }
-
-        if (city === "Toronto") {
-            if (!postal.startsWith("M")) {
-                showError(
-                    "Please enter a postal code for Toronto.",
-                    postalInput
-                );
-                return false;
-            }
-        }
-
-        if (city === "Oakville") {
-            const oakvillePrefixes = [
-                "L6H", "L6J", "L6K", "L6L", "L6M"
-            ];
-
-            if (!oakvillePrefixes.includes(postal.slice(0, 3))) {
-                showError(
-                    "Please enter a postal code for Oakville.",
-                    postalInput
-                );
-                return false;
-            }
         }
 
         postalInput.value =
@@ -772,8 +844,105 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-    form.addEventListener("submit", function (event) {
+    async function fetchJson(url) {
+        const response = await fetch(url, {
+            method: "GET",
+            cache: "no-store",
+            credentials: "same-origin",
+            headers: {
+                "Accept": "application/json"
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error(
+                "Unable to verify order availability. Please try again."
+            );
+        }
+
+        return response.json();
+    }
+
+    async function verifyOrderAvailability() {
+        const method = getOrderMethod();
+
+        const requiredDate =
+            sessionStorage.getItem("cookiegramRequiredDate") || "";
+
+        const requiredTime =
+            sessionStorage.getItem("cookiegramRequiredTime") || "";
+
+        if (
+            !/^\d{4}-\d{2}-\d{2}$/.test(requiredDate) ||
+            !/^\d{2}:\d{2}$/.test(requiredTime)
+        ) {
+            throw new Error(
+                "Please return to Pickup / Delivery and select your required date and time."
+            );
+        }
+
+        const businessStatus = await fetchJson(
+            "/api/business/status"
+        );
+
+        if (
+            !businessStatus ||
+            typeof businessStatus.acceptingOrders !== "boolean"
+        ) {
+            throw new Error(
+                "Unable to verify store availability. Please try again."
+            );
+        }
+
+        if (!businessStatus.acceptingOrders) {
+            throw new Error(
+                businessStatus.message ||
+                "CookieGram is currently not accepting new orders. Please try again later."
+            );
+        }
+
+        const parameters = new URLSearchParams({
+            date: requiredDate,
+            time: requiredTime,
+            orderMethod: method
+        });
+
+        const availability = await fetchJson(
+            "/api/business/fulfilment-availability?" +
+            parameters.toString()
+        );
+
+        const available =
+            typeof availability === "boolean"
+                ? availability
+                : availability && availability.available;
+
+        if (available !== true) {
+            throw new Error(
+                "Your selected date or time is no longer available. Please return to Pickup / Delivery and select another time."
+            );
+        }
+
+        if (
+            getOrderMethod() !== method ||
+            sessionStorage.getItem("cookiegramRequiredDate") !== requiredDate ||
+            sessionStorage.getItem("cookiegramRequiredTime") !== requiredTime
+        ) {
+            throw new Error(
+                "Your order schedule has changed. Please review your selected date and time."
+            );
+        }
+
+        return true;
+    }
+
+    form.addEventListener("submit", async function (event) {
         event.preventDefault();
+
+        if (submitting) {
+            return;
+        }
+
         clearError();
 
         const method = getOrderMethod();
@@ -795,20 +964,44 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         saveInformation();
+        setSubmitting(true);
 
-        window.location.href = "/order-review";
+        try {
+            await verifyOrderAvailability();
+
+            clearError();
+
+            if (!validateContact() || !validateDeliveryAddress()) {
+                return;
+            }
+
+            saveInformation();
+
+            window.location.href = "/order-review";
+
+        } catch (error) {
+            showError(
+                error.message ||
+                "Unable to continue to order review. Please try again."
+            );
+        } finally {
+            setSubmitting(false);
+        }
     });
 
-    document.getElementById("customer-next-link")
-        .addEventListener("click", function (event) {
-            event.preventDefault();
+    nextLink.addEventListener("click", function (event) {
+        event.preventDefault();
+
+        if (!submitting) {
             form.requestSubmit();
-        });
+        }
+    });
 
     restoreInformation();
     updateDeliveryFields();
 
     window.addEventListener("pageshow", function () {
+        setSubmitting(false);
         updateDeliveryFields();
     });
 });

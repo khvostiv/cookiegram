@@ -1,68 +1,41 @@
 document.addEventListener("DOMContentLoaded", function () {
 
-    const COOKIE_PRICE = 24.99;
     const MIN_QUANTITY = 1;
     const MAX_QUANTITY = 12;
     const MAX_MESSAGE_LENGTH = 40;
 
     const form = document.getElementById("cookie-details-form");
+    const colorInputs = document.querySelectorAll('input[name="icingColor"]');
+    const colorOptions = document.querySelectorAll(".details-color-option");
+    const messageInput = document.getElementById("cookie-message");
+    const messagePreview = document.getElementById("cookie-preview-message");
+    const messageCharacterCount = document.getElementById("message-character-count");
+    const quantityInput = document.getElementById("cookie-quantity");
+    const decreaseButton = document.getElementById("decrease-quantity");
+    const increaseButton = document.getElementById("increase-quantity");
+    const totalPrice = document.getElementById("cookie-total-price");
+    const formError = document.getElementById("details-form-error");
+    const cartCount = document.getElementById("details-cart-count");
+    const occasionButtons = document.querySelectorAll(".details-occasion-option");
+    const occasionLabel = document.getElementById("selected-occasion-label");
+    const productHeading = document.querySelector(".details-product-heading h2");
+    const productCategory = document.querySelector(".details-product-category");
+    const productPrice = document.querySelector(".details-price-card strong");
+    const availabilityTitle = document.querySelector(".details-availability strong");
+    const availabilityDescription = document.querySelector(".details-availability p");
+    const availabilityDot = document.querySelector(".details-availability-dot");
+    const submitButton = form.querySelector('button[type="submit"]');
 
-    const colorInputs = document.querySelectorAll(
-        'input[name="icingColor"]'
-    );
+    const storage = sessionStorage;
+    const params = new URLSearchParams(window.location.search);
+    const requestedProductId = params.get("productId");
 
-    const colorOptions = document.querySelectorAll(
-        ".details-color-option"
-    );
-
-    const messageInput = document.getElementById(
-        "cookie-message"
-    );
-
-    const messagePreview = document.getElementById(
-        "cookie-preview-message"
-    );
-
-    const messageCharacterCount = document.getElementById(
-        "message-character-count"
-    );
-
-    const quantityInput = document.getElementById(
-        "cookie-quantity"
-    );
-
-    const decreaseButton = document.getElementById(
-        "decrease-quantity"
-    );
-
-    const increaseButton = document.getElementById(
-        "increase-quantity"
-    );
-
-    const totalPrice = document.getElementById(
-        "cookie-total-price"
-    );
-
-    const formError = document.getElementById(
-        "details-form-error"
-    );
-
-    const cartCount = document.getElementById(
-        "details-cart-count"
-    );
-
-    const occasionButtons = document.querySelectorAll(
-        ".details-occasion-option"
-    );
-
-    const occasionLabel = document.getElementById(
-        "selected-occasion-label"
-    );
-
-
-    /* =====================================================
-       ICING COLOUR PREVIEW COLOURS
-       ===================================================== */
+    let selectedProduct = null;
+    let unitPrice = null;
+    let selectedOccasion = "General";
+    let acceptingOrders = false;
+    let loading = false;
+    let submitting = false;
 
     const icingPreviewColors = {
         White: "#ffffff",
@@ -73,10 +46,46 @@ document.addEventListener("DOMContentLoaded", function () {
         Green: "#78a96d"
     };
 
+    function formatMoney(amount) {
+        return "$" + Number(amount).toFixed(2);
+    }
 
-    /* =====================================================
-       HELPER - GET SELECTED ICING
-       ===================================================== */
+    function showError(message) {
+        formError.textContent = message;
+        formError.hidden = false;
+    }
+
+    function clearError() {
+        formError.textContent = "";
+        formError.hidden = true;
+    }
+
+    function canOrder() {
+        return selectedProduct !== null &&
+            selectedProduct.available === true &&
+            acceptingOrders &&
+            unitPrice !== null &&
+            !loading &&
+            !submitting;
+    }
+
+    async function loadJson(url) {
+
+        const response = await fetch(url, {
+            headers: {
+                "Accept": "application/json"
+            },
+            cache: "no-store"
+        });
+
+        if (!response.ok) {
+            throw new Error(
+                "Unable to verify current product or store information. Please try again."
+            );
+        }
+
+        return response.json();
+    }
 
     function getSelectedIcing() {
 
@@ -84,51 +93,31 @@ document.addEventListener("DOMContentLoaded", function () {
             'input[name="icingColor"]:checked'
         );
 
-        if (!selected) {
-            return "";
-        }
-
-        return selected.value;
+        return selected ? selected.value : "";
     }
-
-
-    /* =====================================================
-       ICING COLOUR SELECTION
-       ===================================================== */
 
     function updateIcingSelection() {
 
         colorOptions.forEach(function (option) {
 
-            option.classList.remove("selected");
-
             const radio = option.querySelector(
                 'input[name="icingColor"]'
             );
 
-            if (radio && radio.checked) {
-                option.classList.add("selected");
-            }
+            option.classList.toggle(
+                "selected",
+                Boolean(radio && radio.checked)
+            );
         });
-
 
         const selectedIcing = getSelectedIcing();
 
-        if (
-            selectedIcing &&
-            icingPreviewColors[selectedIcing]
-        ) {
+        if (icingPreviewColors[selectedIcing]) {
 
             messagePreview.style.color =
                 icingPreviewColors[selectedIcing];
         }
-
-
-        if (formError) {
-            formError.hidden = true;
-        }
     }
-
 
     colorInputs.forEach(function (input) {
 
@@ -136,37 +125,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
             updateIcingSelection();
 
-        });
-
-    });
-
-
-    colorOptions.forEach(function (option) {
-
-        option.addEventListener("click", function () {
-
-            const radio = option.querySelector(
-                'input[name="icingColor"]'
-            );
-
-            if (radio) {
-
-                radio.checked = true;
-
-                radio.dispatchEvent(
-                    new Event("change", {
-                        bubbles: true
-                    })
-                );
+            if (canOrder()) {
+                clearError();
             }
         });
-
     });
-
-
-    /* =====================================================
-       PERSONALIZED MESSAGE
-       ===================================================== */
 
     function updateMessagePreview() {
 
@@ -182,269 +145,197 @@ document.addEventListener("DOMContentLoaded", function () {
             messageInput.value = message;
         }
 
-
-        if (message.trim() === "") {
-
-            messagePreview.textContent =
-                "Your Message";
-
-        } else {
-
-            messagePreview.textContent =
-                message;
-        }
-
+        messagePreview.textContent =
+            message.trim() === ""
+                ? "Your Message"
+                : message;
 
         messageCharacterCount.textContent =
-            message.length +
-            " / " +
-            MAX_MESSAGE_LENGTH +
-            " characters";
-
-
-        if (formError) {
-            formError.hidden = true;
-        }
+            message.length + " / " +
+            MAX_MESSAGE_LENGTH + " characters";
     }
 
+    messageInput.addEventListener("input", function () {
 
-    messageInput.addEventListener(
-        "input",
-        updateMessagePreview
-    );
+        updateMessagePreview();
 
-
-    /* =====================================================
-       QUANTITY
-       ===================================================== */
+        if (canOrder()) {
+            clearError();
+        }
+    });
 
     function getQuantity() {
 
-        let quantity = Number(
-            quantityInput.value
-        );
+        let quantity = Number(quantityInput.value);
 
-        if (
-            !Number.isFinite(quantity) ||
-            quantity < MIN_QUANTITY
-        ) {
-
+        if (!Number.isFinite(quantity)) {
             quantity = MIN_QUANTITY;
         }
 
-        if (quantity > MAX_QUANTITY) {
+        quantity = Math.floor(quantity);
 
-            quantity = MAX_QUANTITY;
-        }
-
-        return quantity;
+        return Math.min(
+            MAX_QUANTITY,
+            Math.max(MIN_QUANTITY, quantity)
+        );
     }
-
 
     function updateQuantityDisplay() {
 
         const quantity = getQuantity();
 
-        quantityInput.value =
-            quantity;
-
-        const total =
-            COOKIE_PRICE * quantity;
+        quantityInput.value = quantity;
 
         totalPrice.textContent =
-            "$" + total.toFixed(2);
+            unitPrice === null
+                ? "—"
+                : formatMoney(
+                    Math.round(unitPrice * 100) *
+                    quantity / 100
+                );
+
+        decreaseButton.disabled =
+            loading ||
+            submitting ||
+            quantity <= MIN_QUANTITY;
+
+        increaseButton.disabled =
+            loading ||
+            submitting ||
+            quantity >= MAX_QUANTITY;
     }
 
+    increaseButton.addEventListener("click", function () {
 
-    increaseButton.addEventListener(
-        "click",
-        function () {
+        if (
+            !loading &&
+            !submitting &&
+            getQuantity() < MAX_QUANTITY
+        ) {
 
-            let quantity =
-                getQuantity();
+            quantityInput.value = getQuantity() + 1;
 
-            if (quantity < MAX_QUANTITY) {
-
-                quantity++;
-
-                quantityInput.value =
-                    quantity;
-
-                updateQuantityDisplay();
-            }
+            updateQuantityDisplay();
         }
-    );
+    });
 
+    decreaseButton.addEventListener("click", function () {
 
-    decreaseButton.addEventListener(
-        "click",
-        function () {
+        if (
+            !loading &&
+            !submitting &&
+            getQuantity() > MIN_QUANTITY
+        ) {
 
-            let quantity =
-                getQuantity();
+            quantityInput.value = getQuantity() - 1;
 
-            if (quantity > MIN_QUANTITY) {
-
-                quantity--;
-
-                quantityInput.value =
-                    quantity;
-
-                updateQuantityDisplay();
-            }
+            updateQuantityDisplay();
         }
+    });
+
+    quantityInput.addEventListener(
+        "change",
+        updateQuantityDisplay
     );
-
-
-    /* =====================================================
-       SHOP BY OCCASION BAR
-       ===================================================== */
 
     function selectOccasion(button) {
 
         occasionButtons.forEach(function (item) {
-
             item.classList.remove("selected");
-
         });
-
 
         button.classList.add("selected");
 
-
-        const occasion =
+        selectedOccasion =
             button.dataset.occasion || "General";
-
-
-        sessionStorage.setItem(
-            "cookiegramOccasion",
-            occasion
-        );
-
 
         if (occasionLabel) {
 
             occasionLabel.textContent =
-                occasion.toUpperCase();
+                selectedOccasion.toUpperCase();
         }
 
-
         if (
-            occasion === "Birthday" &&
+            selectedOccasion === "Birthday" &&
             messageInput.value.trim() === ""
         ) {
 
-            messageInput.value =
-                "Happy Birthday!";
+            messageInput.value = "Happy Birthday!";
 
             updateMessagePreview();
         }
     }
 
-
     occasionButtons.forEach(function (button) {
 
-        button.addEventListener(
-            "click",
-            function () {
+        button.addEventListener("click", function () {
 
-                selectOccasion(button);
+            selectOccasion(button);
 
-                document.getElementById(
-                    "personalize"
-                ).scrollIntoView({
+            const personalize =
+                document.getElementById("personalize");
+
+            if (personalize) {
+
+                personalize.scrollIntoView({
                     behavior: "smooth",
                     block: "start"
                 });
-
             }
-        );
-
+        });
     });
-
-
-    /* =====================================================
-       RESTORE SAVED COOKIE
-       ===================================================== */
 
     function restoreSavedSelections() {
 
         const savedIcing =
-            sessionStorage.getItem(
-                "cookiegramIcing"
-            );
+            storage.getItem("cookiegramIcing");
 
         const savedMessage =
-            sessionStorage.getItem(
-                "cookiegramMessage"
-            );
+            storage.getItem("cookiegramMessage");
 
         const savedQuantity =
-            Number(
-                sessionStorage.getItem(
-                    "cookiegramQuantity"
-                )
-            );
+            Number(storage.getItem("cookiegramQuantity"));
 
         const savedOccasion =
-            sessionStorage.getItem(
-                "cookiegramOccasion"
-            );
+            storage.getItem("cookiegramOccasion");
 
-
-        /* ICING */
-
-        if (savedIcing) {
+        if (
+            savedIcing &&
+            icingPreviewColors[savedIcing]
+        ) {
 
             colorInputs.forEach(function (input) {
 
                 input.checked =
                     input.value === savedIcing;
-
             });
         }
 
-
-        /* MESSAGE */
-
         if (savedMessage !== null) {
 
-            messageInput.value =
-                savedMessage;
+            messageInput.value = savedMessage;
         }
 
-
-        /* QUANTITY */
-
         if (
+            Number.isInteger(savedQuantity) &&
             savedQuantity >= MIN_QUANTITY &&
             savedQuantity <= MAX_QUANTITY
         ) {
 
-            quantityInput.value =
-                savedQuantity;
+            quantityInput.value = savedQuantity;
         }
-
-
-        /* OCCASION */
 
         if (savedOccasion) {
 
-            occasionButtons.forEach(
-                function (button) {
+            selectedOccasion = savedOccasion;
 
-                    if (
-                        button.dataset.occasion ===
-                        savedOccasion
-                    ) {
+            occasionButtons.forEach(function (button) {
 
-                        button.classList.add(
-                            "selected"
-                        );
-                    }
-                }
-            );
-
+                button.classList.toggle(
+                    "selected",
+                    button.dataset.occasion === savedOccasion
+                );
+            });
 
             if (occasionLabel) {
 
@@ -453,147 +344,563 @@ document.addEventListener("DOMContentLoaded", function () {
             }
         }
 
-
         updateIcingSelection();
         updateMessagePreview();
         updateQuantityDisplay();
     }
 
+    function updateCartCount() {
 
-    /* =====================================================
-       ADD TO CART
-       ===================================================== */
+        const savedQuantity =
+            Number(storage.getItem("cookiegramQuantity"));
 
-    form.addEventListener(
-        "submit",
-        function (event) {
+        if (cartCount) {
 
-            event.preventDefault();
+            cartCount.textContent =
+                Number.isInteger(savedQuantity) &&
+                savedQuantity >= MIN_QUANTITY &&
+                savedQuantity <= MAX_QUANTITY
+                    ? String(savedQuantity)
+                    : "0";
+        }
+    }
 
+    function setAvailability(available, description) {
 
-            const selectedIcing =
-                getSelectedIcing();
+        submitButton.disabled =
+            !available || loading || submitting;
 
-            const message =
-                messageInput.value.trim();
+        if (availabilityTitle) {
 
-            const quantity =
-                getQuantity();
+            availabilityTitle.textContent =
+                available
+                    ? "AVAILABLE TO ORDER"
+                    : "CURRENTLY UNAVAILABLE";
+        }
 
-            const occasion =
-                sessionStorage.getItem(
-                    "cookiegramOccasion"
-                ) || "General";
+        if (availabilityDescription) {
 
+            availabilityDescription.textContent =
+                description;
+        }
 
-            /* VALIDATE ICING */
+        if (availabilityDot) {
 
-            if (!selectedIcing) {
+            availabilityDot.style.backgroundColor =
+                available ? "#79a96b" : "#c72f4d";
+        }
+    }
 
-                formError.textContent =
-                    "Please choose an icing color.";
+    function displayProduct(product) {
 
-                formError.hidden =
-                    false;
+        const price = Number(product.price);
 
-                return;
-            }
+        if (
+            product.price === null ||
+            product.price === undefined ||
+            !Number.isFinite(price) ||
+            price < 0
+        ) {
 
+            throw new Error(
+                "The product price is currently unavailable."
+            );
+        }
 
-            /* VALIDATE MESSAGE */
+        selectedProduct = product;
+        unitPrice = Math.round(price * 100) / 100;
 
-            if (message === "") {
+        if (productHeading) {
 
-                formError.textContent =
-                    "Please enter a personalized icing message.";
+            productHeading.textContent =
+                product.name;
+        }
 
-                formError.hidden =
-                    false;
+        if (productCategory) {
 
-                messageInput.focus();
+            productCategory.textContent =
+                (product.category || "CookieGram")
+                    .toUpperCase();
+        }
 
-                return;
-            }
+        if (productPrice) {
 
+            productPrice.textContent =
+                formatMoney(unitPrice);
+        }
+
+        const priceCard =
+            document.querySelector(".details-price-card");
+
+        const originalPrice =
+            Number(product.originalPrice ?? price);
+
+        if (priceCard) {
+
+            priceCard.querySelectorAll(
+                "[data-dynamic-promotion]"
+            ).forEach(function (element) {
+
+                element.remove();
+            });
 
             if (
-                message.length >
-                MAX_MESSAGE_LENGTH
+                Number.isFinite(originalPrice) &&
+                originalPrice > unitPrice
             ) {
 
-                formError.textContent =
-                    "Your icing message must be 40 characters or fewer.";
+                const originalPriceElement =
+                    document.createElement("small");
 
-                formError.hidden =
-                    false;
+                originalPriceElement.dataset.dynamicPromotion =
+                    "true";
 
-                messageInput.focus();
+                originalPriceElement.textContent =
+                    "Was " + formatMoney(originalPrice);
+
+                originalPriceElement.style.textDecoration =
+                    "line-through";
+
+                priceCard.appendChild(
+                    originalPriceElement
+                );
+
+                if (product.promotionName) {
+
+                    const promotionElement =
+                        document.createElement("small");
+
+                    promotionElement.dataset.dynamicPromotion =
+                        "true";
+
+                    promotionElement.textContent =
+                        product.promotionName;
+
+                    promotionElement.style.color =
+                        "#c72f4d";
+
+                    priceCard.appendChild(
+                        promotionElement
+                    );
+                }
+            }
+        }
+
+        updateQuantityDisplay();
+    }
+
+    async function loadProduct(restoreSelections) {
+
+        if (loading) {
+            return false;
+        }
+
+        loading = true;
+        acceptingOrders = false;
+
+        submitButton.disabled = true;
+
+        if (availabilityTitle) {
+
+            availabilityTitle.textContent =
+                "CHECKING AVAILABILITY";
+        }
+
+        updateQuantityDisplay();
+
+        try {
+
+            const results = await Promise.all([
+                loadJson("/customer/api/products"),
+                loadJson("/api/business/status")
+            ]);
+
+            const products = results[0];
+            const businessStatus = results[1];
+
+            if (!Array.isArray(products)) {
+
+                throw new Error(
+                    "Product information is unavailable."
+                );
+            }
+
+            let product;
+
+            const currentProductId =
+                selectedProduct
+                    ? selectedProduct.id
+                    : requestedProductId;
+
+            if (currentProductId) {
+
+                product = products.find(function (item) {
+
+                    return String(item.id) ===
+                        String(currentProductId);
+                });
+
+            } else {
+
+                product = products.find(function (item) {
+
+                    return String(item.name)
+                        .trim()
+                        .toLowerCase() ===
+                        "chocolate chip cookie pizza";
+                });
+
+                if (!product && products.length === 1) {
+
+                    product = products[0];
+                }
+            }
+
+            if (!product) {
+
+                throw new Error(
+                    "This product is unavailable. Please return to Shop and select another product."
+                );
+            }
+
+            const savedProductId =
+                storage.getItem("cookiegramProductId");
+
+            if (
+                restoreSelections &&
+                (
+                    !savedProductId ||
+                    String(savedProductId) ===
+                        String(product.id)
+                )
+            ) {
+
+                restoreSavedSelections();
+            }
+
+            displayProduct(product);
+
+            acceptingOrders =
+                businessStatus.acceptingOrders === true;
+
+            if (!acceptingOrders) {
+
+                const message =
+                    businessStatus.message ||
+                    "CookieGram is temporarily not accepting new orders.";
+
+                setAvailability(false, message);
+
+                showError(message);
+
+                return false;
+            }
+
+            if (product.available !== true) {
+
+                setAvailability(
+                    false,
+                    "This product is currently unavailable. Please choose another product."
+                );
+
+                showError(
+                    "This product cannot be ordered at the moment."
+                );
+
+                return false;
+            }
+
+            clearError();
+
+            setAvailability(
+                true,
+                businessStatus.currentlyOpen === false
+                    ? "Advance orders are available. Choose an available pickup or delivery time during checkout."
+                    : "Availability is subject to CookieGram production capacity."
+            );
+
+            return true;
+
+        } catch (error) {
+
+            selectedProduct = null;
+            unitPrice = null;
+            acceptingOrders = false;
+
+            if (productPrice) {
+
+                productPrice.textContent = "—";
+            }
+
+            setAvailability(
+                false,
+                "Please return to Shop or refresh this page."
+            );
+
+            showError(
+                error.message ||
+                "Unable to load the selected product."
+            );
+
+            return false;
+
+        } finally {
+
+            loading = false;
+
+            submitButton.disabled = !canOrder();
+
+            updateQuantityDisplay();
+        }
+    }
+
+    function validateCustomization() {
+
+        const selectedIcing = getSelectedIcing();
+        const message = messageInput.value.trim();
+
+        if (
+            !selectedIcing ||
+            !icingPreviewColors[selectedIcing]
+        ) {
+
+            showError(
+                "Please choose an icing color."
+            );
+
+            return false;
+        }
+
+        if (message === "") {
+
+            showError(
+                "Please enter a personalized icing message."
+            );
+
+            messageInput.focus();
+
+            return false;
+        }
+
+        if (message.length > MAX_MESSAGE_LENGTH) {
+
+            showError(
+                "Your icing message must be 40 characters or fewer."
+            );
+
+            messageInput.focus();
+
+            return false;
+        }
+
+        return true;
+    }
+
+    form.addEventListener("submit", async function (event) {
+
+        event.preventDefault();
+
+        if (loading || submitting) {
+            return;
+        }
+
+        if (!canOrder()) {
+
+            showError(
+                "This product or ordering service is currently unavailable."
+            );
+
+            return;
+        }
+
+        if (!validateCustomization()) {
+            return;
+        }
+
+        clearError();
+
+        const previousPrice = unitPrice;
+        const previousProductName = selectedProduct.name;
+        const previousPromotion =
+            selectedProduct.promotionName || "";
+
+        submitting = true;
+
+        submitButton.disabled = true;
+
+        try {
+
+            const available = await loadProduct(false);
+
+            if (!available) {
+                return;
+            }
+
+            if (
+                previousPrice !== unitPrice ||
+                previousProductName !== selectedProduct.name ||
+                previousPromotion !==
+                    (selectedProduct.promotionName || "")
+            ) {
+
+                showError(
+                    "The product price or promotion has changed. Please review the updated details and add your CookieGram to the cart again."
+                );
 
                 return;
             }
 
+            if (!validateCustomization()) {
+                return;
+            }
 
-            formError.hidden =
-                true;
+            const selectedIcing = getSelectedIcing();
+            const message = messageInput.value.trim();
+            const quantity = getQuantity();
 
+            const originalPrice =
+                Number(
+                    selectedProduct.originalPrice ??
+                    unitPrice
+                );
 
-            /* SAVE COOKIE */
+            const productTotal =
+                Math.round(unitPrice * 100) *
+                quantity / 100;
 
-            sessionStorage.setItem(
+            const previousProductId =
+                storage.getItem("cookiegramProductId");
+
+            if (
+                previousProductId &&
+                previousProductId !==
+                    String(selectedProduct.id)
+            ) {
+
+                [
+                    "cookiegramIsGift",
+                    "cookiegramRecipientName",
+                    "cookiegramRecipientPhone",
+                    "cookiegramGiftMessage",
+                    "cookiegramGiftInstructions",
+                    "cookiegramOrderMethod",
+                    "cookiegramRequiredDate",
+                    "cookiegramRequiredTime",
+                    "cookiegramPaymentMethod"
+                ].forEach(function (key) {
+
+                    storage.removeItem(key);
+                });
+            }
+
+            storage.setItem(
+                "cookiegramProductId",
+                String(selectedProduct.id)
+            );
+
+            storage.setItem(
+                "cookiegramProductName",
+                selectedProduct.name
+            );
+
+            storage.setItem(
+                "cookiegramProductCategory",
+                selectedProduct.category || "CookieGram"
+            );
+
+            storage.setItem(
+                "cookiegramProductImage",
+                selectedProduct.imageUrl ||
+                selectedProduct.photoUrl ||
+                ""
+            );
+
+            storage.setItem(
+                "cookiegramProductAltText",
+                selectedProduct.altText ||
+                selectedProduct.name
+            );
+
+            storage.setItem(
                 "cookiegramIcing",
                 selectedIcing
             );
 
-            sessionStorage.setItem(
+            storage.setItem(
                 "cookiegramMessage",
                 message
             );
 
-            sessionStorage.setItem(
+            storage.setItem(
                 "cookiegramQuantity",
                 String(quantity)
             );
 
-            sessionStorage.setItem(
+            storage.setItem(
                 "cookiegramOccasion",
-                occasion
+                selectedOccasion
             );
 
-            sessionStorage.setItem(
+            storage.setItem(
                 "cookiegramUnitPrice",
-                COOKIE_PRICE.toFixed(2)
+                unitPrice.toFixed(2)
             );
 
-            sessionStorage.setItem(
+            storage.setItem(
                 "cookiegramProductTotal",
+                productTotal.toFixed(2)
+            );
+
+            storage.setItem(
+                "cookiegramOriginalUnitPrice",
                 (
-                    COOKIE_PRICE *
-                    quantity
+                    Number.isFinite(originalPrice)
+                        ? Math.max(originalPrice, unitPrice)
+                        : unitPrice
                 ).toFixed(2)
             );
 
+            storage.setItem(
+                "cookiegramPromotionName",
+                selectedProduct.promotionName || ""
+            );
 
-            /* UPDATE CART COUNT */
+            updateCartCount();
 
-            if (cartCount) {
+            window.location.href = "/cart";
 
-                cartCount.textContent =
-                    quantity;
-            }
+        } catch (error) {
 
+            showError(
+                error.message ||
+                "Unable to update your cart. Please try again."
+            );
 
-            /* GO TO CART */
+        } finally {
 
-            window.location.href =
-                "/cart";
+            submitting = false;
+
+            submitButton.disabled = !canOrder();
+
+            updateQuantityDisplay();
         }
-    );
+    });
 
+    window.addEventListener("pageshow", function (event) {
 
-    /* =====================================================
-       INITIALIZE PAGE
-       ===================================================== */
+        if (event.persisted) {
 
-    restoreSavedSelections();
+            updateCartCount();
+
+            loadProduct(false);
+        }
+    });
+
+    updateIcingSelection();
+    updateMessagePreview();
+    updateQuantityDisplay();
+    updateCartCount();
+
+    loadProduct(true);
 
 });

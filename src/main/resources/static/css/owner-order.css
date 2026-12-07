@@ -1,9 +1,3 @@
-/* =========================================================
-   COOKIEGRAM
-   OWNER / ADMIN - ORDER DETAILS
-   owner-order.css
-   ========================================================= */
-
 * {
     box-sizing: border-box;
 }
@@ -15,10 +9,8 @@ html {
 body.owner-order-page {
     margin: 0;
     min-height: 100vh;
-
     background: #f3ead5;
     color: #38284d;
-
     font-family: Arial, Helvetica, sans-serif;
 }
 
@@ -30,9 +22,6 @@ body.owner-order-page {
     font: inherit;
 }
 
-
-/* HEADER */
-
 .owner-order-header {
     background: #ffffff;
     border-top: 10px solid #f7df4f;
@@ -43,7 +32,6 @@ body.owner-order-page {
     width: min(1500px, 92%);
     min-height: 86px;
     margin: 0 auto;
-
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
@@ -52,13 +40,10 @@ body.owner-order-page {
 
 .owner-order-logo {
     justify-self: start;
-
     text-decoration: none;
-
     font-family: "Brush Script MT", "Segoe Script", cursive;
     font-size: 34px;
     font-weight: 700;
-
     color: #38284d;
 }
 
@@ -66,13 +51,11 @@ body.owner-order-page {
     font-size: 12px;
     font-weight: 900;
     letter-spacing: 3px;
-
     color: #cf2f4e;
 }
 
 .owner-order-navigation {
     justify-self: end;
-
     display: flex;
     align-items: center;
     gap: 25px;
@@ -80,7 +63,6 @@ body.owner-order-page {
 
 .owner-order-navigation > a {
     text-decoration: none;
-
     font-size: 11px;
     font-weight: 900;
     letter-spacing: 1.5px;
@@ -93,17 +75,13 @@ body.owner-order-page {
 .owner-order-navigation button {
     min-height: 42px;
     padding: 0 20px;
-
     border: 2px solid #38284d;
     border-radius: 4px;
-
     background: #ffffff;
     color: #38284d;
-
     font-size: 11px;
     font-weight: 900;
     letter-spacing: 1.5px;
-
     cursor: pointer;
 }
 
@@ -112,19 +90,14 @@ body.owner-order-page {
     color: #ffffff;
 }
 
-
-/* HERO */
-
 .owner-order-hero {
     padding: 85px 7%;
-
     background: #f7df4f;
 }
 
 .owner-order-hero-inner {
     width: min(1500px, 100%);
     margin: 0 auto;
-
     display: grid;
     grid-template-columns: 1.3fr 0.7fr;
     align-items: center;
@@ -133,9 +106,7 @@ body.owner-order-page {
 
 .owner-order-eyebrow {
     margin: 0 0 18px;
-
     color: #cf2f4e;
-
     font-size: 11px;
     font-weight: 900;
     letter-spacing: 3px;
@@ -143,9 +114,7 @@ body.owner-order-page {
 
 .owner-order-hero h1 {
     margin: 0;
-
     color: #38284d;
-
     font-size: clamp(64px, 7vw, 105px);
     font-weight: 900;
     line-height: 0.88;
@@ -159,26 +128,20 @@ body.owner-order-page {
 .owner-order-intro {
     max-width: 650px;
     margin: 30px 0 0;
-
     font-size: 17px;
     line-height: 1.7;
 }
 
 .owner-order-summary-card {
     padding: 34px;
-
     background: #ffffff;
-
     border-radius: 12px;
-
     box-shadow: 7px 7px 0 #38284d;
 }
 
 .owner-order-summary-card > p {
     margin: 0 0 10px;
-
     color: #cf2f4e;
-
     font-size: 10px;
     font-weight: 900;
     letter-spacing: 2px;
@@ -187,19 +150,16 @@ body.owner-order-page {
 .owner-order-summary-card > strong {
     display: block;
     margin-bottom: 30px;
-
     font-size: 35px;
     font-weight: 900;
 }
 
 .owner-order-summary-row {
     min-height: 58px;
-
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 20px;
-
     border-top: 1px solid #eadfce;
 }
 
@@ -222,12 +182,8 @@ body.owner-order-page {
     background: #f7df4f;
 }
 
-
-/* CONTENT */
-
 .owner-order-content {
     padding: 90px 7% 100px;
-
     background: #f3ead5;
 }
 
@@ -236,11 +192,14 @@ body.owner-order-page {
     margin: 0 auto 42px;
 }
 
+.owner-order-information-grid + .owner-order-section-heading,
+.owner-order-card + .owner-order-section-heading {
+    margin-top: 60px;
+}
+
 .owner-order-section-heading p {
     margin: 0 0 14px;
-
     color: #cf2f4e;
-
     font-size: 11px;
     font-weight: 900;
     letter-spacing: 3px;
@@ -249,7 +208,6 @@ body.owner-order-page {
 .owner-order-section-heading h2 {
     max-width: 850px;
     margin: 0;
-
     font-size: clamp(40px, 5vw, 67px);
     font-weight: 900;
     line-height: 0.98;
@@ -259,7 +217,6 @@ body.owner-order-page {
 .owner-order-information-grid {
     width: min(1500px, 100%);
     margin: 0 auto;
-
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 22px;
@@ -267,11 +224,8 @@ body.owner-order-page {
 
 .owner-order-card {
     padding: 34px;
-
     background: #ffffff;
-
     border-radius: 12px;
-
     box-shadow: 6px 6px 0 rgba(56, 40, 77, 0.1);
 }
 
@@ -282,27 +236,20 @@ body.owner-order-page {
 .owner-order-card-number {
     width: 44px;
     height: 44px;
-
     margin-bottom: 30px;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     border-radius: 50%;
-
     background: #f7df4f;
     color: #cf2f4e;
-
     font-size: 11px;
     font-weight: 900;
 }
 
 .owner-order-card-label {
     margin: 0 0 12px;
-
     color: #cf2f4e;
-
     font-size: 10px;
     font-weight: 900;
     letter-spacing: 2px;
@@ -310,7 +257,6 @@ body.owner-order-page {
 
 .owner-order-card h3 {
     margin: 0 0 30px;
-
     font-size: 29px;
     font-weight: 900;
     line-height: 1.05;
@@ -318,25 +264,21 @@ body.owner-order-page {
 
 .owner-order-data-row {
     min-height: 59px;
-
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 25px;
-
     border-top: 1px solid rgba(56, 40, 77, 0.15);
 }
 
 .owner-order-data-row span {
     color: #66596e;
-
     font-size: 12px;
     font-weight: 700;
 }
 
 .owner-order-data-row strong {
     text-align: right;
-
     font-size: 13px;
     font-weight: 900;
 }
@@ -344,20 +286,14 @@ body.owner-order-page {
 .owner-order-demo-note {
     width: min(1500px, 100%);
     margin: 22px auto 0;
-
     color: #76677e;
-
     font-size: 12px;
     line-height: 1.6;
 }
 
-
-/* ACTIONS */
-
 .owner-order-actions {
     width: min(1500px, 100%);
     margin: 45px auto 0;
-
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -367,17 +303,12 @@ body.owner-order-page {
 .owner-order-back,
 .owner-order-update {
     min-height: 56px;
-
     padding: 0 24px;
-
     display: inline-flex;
     align-items: center;
     justify-content: center;
-
     border-radius: 4px;
-
     text-decoration: none;
-
     font-size: 11px;
     font-weight: 900;
     letter-spacing: 1.4px;
@@ -385,7 +316,6 @@ body.owner-order-page {
 
 .owner-order-back {
     border: 2px solid #38284d;
-
     background: transparent;
     color: #38284d;
 }
@@ -397,13 +327,10 @@ body.owner-order-page {
 
 .owner-order-update {
     min-width: 210px;
-
     justify-content: space-between;
     gap: 30px;
-
     background: #cf2f4e;
     color: #ffffff !important;
-
     box-shadow: 5px 5px 0 #38284d;
 }
 
@@ -412,18 +339,12 @@ body.owner-order-page {
     box-shadow: 3px 3px 0 #38284d;
 }
 
-
-/* FOOTER */
-
 .owner-order-footer {
     min-height: 130px;
-
     padding: 30px 7%;
-
     display: flex;
     align-items: center;
     justify-content: space-between;
-
     background: #b8e1e8;
 }
 
@@ -441,14 +362,10 @@ body.owner-order-page {
 .owner-order-footer span,
 .owner-order-footer p {
     margin: 0;
-
     font-size: 11px;
     font-weight: 900;
     letter-spacing: 1.3px;
 }
-
-
-/* RESPONSIVE */
 
 @media (max-width: 900px) {
 
@@ -472,7 +389,6 @@ body.owner-order-page {
         grid-template-columns: 1fr;
     }
 }
-
 
 @media (max-width: 600px) {
 
@@ -508,6 +424,11 @@ body.owner-order-page {
         letter-spacing: -2px;
     }
 
+    .owner-order-information-grid + .owner-order-section-heading,
+    .owner-order-card + .owner-order-section-heading {
+        margin-top: 40px;
+    }
+
     .owner-order-card {
         padding: 25px;
     }
@@ -517,7 +438,6 @@ body.owner-order-page {
         flex-direction: column;
         justify-content: center;
         gap: 6px;
-
         padding: 14px 0;
     }
 

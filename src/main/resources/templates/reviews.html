@@ -1,277 +1,740 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
+
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
     <title>Customer Reviews | CookieGram</title>
+
     <link rel="stylesheet" href="/css/customer.css">
+
     <link rel="stylesheet" href="/css/customer-support.css">
+
 </head>
+
 <body class="customer-page support-page">
 
 <header class="site-header">
+
     <div class="header-inner">
-        <a class="cookiegram-logo" href="/">CookieGram</a>
+
+        <a class="cookiegram-logo"
+           href="/">
+            CookieGram
+        </a>
+
         <nav class="main-navigation">
+
             <a href="/">HOME</a>
+
             <a href="/products">SHOP</a>
-            <a class="active" href="/reviews">REVIEWS</a>
+
+            <a class="active"
+               href="/reviews">REVIEWS</a>
+
             <a href="/faq">FAQ</a>
-            <a href="/cart">CART</a>
+
         </nav>
+
     </div>
+
 </header>
 
 <section class="support-hero">
-    <p class="support-label">SWEET MOMENTS, REAL STORIES</p>
-    <h1>Made with love.<br><span>Loved by you.</span></h1>
-    <p>Discover what customers have to say about their CookieGram experiences.</p>
+
+    <p class="support-label">
+        SWEET WORDS FROM OUR CUSTOMERS
+    </p>
+
+    <h1>
+        Real moments. <span>Real reviews.</span>
+    </h1>
+
+    <p>
+        Discover what our customers love about CookieGram
+        and share your own sweet experience.
+    </p>
+
+    <div class="support-actions"
+         style="justify-content:center">
+
+        <a class="support-button"
+           href="/write-review">
+
+            WRITE A REVIEW →
+
+        </a>
+
+        <a class="support-secondary"
+           href="/my-reviews"
+           th:if="${#authorization.expression('hasRole(''CUSTOMER'')')}">
+
+            MY REVIEWS
+
+        </a>
+
+    </div>
+
 </section>
 
 <main class="support-container">
 
-    <section class="support-highlight">
-        <p class="support-label">CUSTOMER SATISFACTION</p>
-        <h2 id="averageRating">Customer Ratings</h2>
-        <p id="reviewCount" role="status">Loading customer reviews...</p>
+    <section class="support-panel">
 
-        <div class="support-actions">
-            <a class="support-button" href="/write-review">
-                WRITE A REVIEW →
-            </a>
-            <a class="support-secondary" href="/my-reviews">
-                MY REVIEWS
-            </a>
+        <h2>Customer Reviews</h2>
+
+        <div class="support-grid">
+
+            <div>
+
+                <h2 id="averageRating">—</h2>
+
+                <p class="support-stars"
+                   id="averageStars"></p>
+
+                <p id="reviewCount">
+                    Loading reviews...
+                </p>
+
+            </div>
+
+            <div id="ratingDistribution"></div>
+
         </div>
+
     </section>
 
     <section class="support-panel">
 
-        <div class="support-filters">
+        <h2>Find Customer Reviews</h2>
+
+        <div class="support-grid">
 
             <div class="support-field">
-                <label for="rating">Filter by Rating</label>
-                <select id="rating">
-                    <option value="">All Ratings</option>
+
+                <label for="reviewSearch">
+                    Search Reviews
+                </label>
+
+                <input type="search"
+                       id="reviewSearch"
+                       placeholder="Search product or review">
+
+            </div>
+
+            <div class="support-field">
+
+                <label for="ratingFilter">
+                    Rating
+                </label>
+
+                <select id="ratingFilter">
+
+                    <option value="">
+                        All Ratings
+                    </option>
+
                     <option value="5">5 Stars</option>
+
                     <option value="4">4 Stars</option>
+
                     <option value="3">3 Stars</option>
+
                     <option value="2">2 Stars</option>
+
                     <option value="1">1 Star</option>
+
                 </select>
+
             </div>
 
             <div class="support-field">
-                <label for="sort">Sort Reviews</label>
-                <select id="sort">
-                    <option value="newest">Most Recent</option>
-                    <option value="oldest">Oldest First</option>
-                    <option value="highest">Highest Rating</option>
-                    <option value="lowest">Lowest Rating</option>
+
+                <label for="productFilter">
+                    Product
+                </label>
+
+                <select id="productFilter">
+
+                    <option value="">
+                        All Products
+                    </option>
+
                 </select>
+
             </div>
 
             <div class="support-field">
-                <label for="photos">Photos</label>
-                <select id="photos">
-                    <option value="">All Reviews</option>
-                    <option value="yes">With Photos</option>
+
+                <label for="sortReviews">
+                    Sort By
+                </label>
+
+                <select id="sortReviews">
+
+                    <option value="newest">
+                        Most Recent
+                    </option>
+
+                    <option value="oldest">
+                        Oldest First
+                    </option>
+
+                    <option value="highest">
+                        Highest Rating
+                    </option>
+
+                    <option value="lowest">
+                        Lowest Rating
+                    </option>
+
                 </select>
+
             </div>
 
         </div>
 
-        <button class="support-secondary" id="clearFilters">
-            CLEAR FILTERS
-        </button>
+        <div class="support-actions">
+
+            <button type="button"
+                    class="support-secondary"
+                    id="clearFilters">
+
+                CLEAR FILTERS
+
+            </button>
+
+        </div>
 
     </section>
 
-    <div id="reviewList" class="support-grid"></div>
+    <section>
 
-    <div id="reviewNotice" class="support-notice" role="status" hidden></div>
+        <div id="reviewNotice"
+             class="support-notice"
+             role="status">
 
-    <section class="support-panel" style="margin-top:30px">
-        <h2>Your experience matters.</h2>
-        <p>Have a question or concern about your order? We would love to help.</p>
-        <a class="support-button" href="/ask-question">
-            CONTACT OUR TEAM →
-        </a>
+            Loading customer reviews...
+
+        </div>
+
+        <div class="support-actions"
+             id="retryActions"
+             hidden>
+
+            <button type="button"
+                    class="support-button"
+                    id="retryReviews">
+
+                TRY AGAIN
+
+            </button>
+
+        </div>
+
+        <div id="reviewList"
+             class="support-grid"></div>
+
     </section>
 
 </main>
 
 <footer class="customer-footer">
+
     <div>
+
         <strong>CookieGram</strong>
-        <span>Personalized cookies for special moments.</span>
+
+        <span>
+            Personalized cookies for special moments.
+        </span>
+
     </div>
-    <p>Thank you for sharing your sweet moments.</p>
+
+    <p>Your feedback makes us better.</p>
+
 </footer>
 
 <script>
-    let reviews = [];
 
     const el = id => document.getElementById(id);
 
-    function text(tag, value, className) {
-        const node = document.createElement(tag);
-        node.textContent = value;
-        if (className) node.className = className;
-        return node;
+    let reviews = [];
+
+    function createElement(
+        tag,
+        text,
+        className
+    ) {
+
+        const element = document.createElement(tag);
+
+        if (text !== undefined &&
+            text !== null) {
+
+            element.textContent = text;
+
+        }
+
+        if (className) {
+
+            element.className = className;
+
+        }
+
+        return element;
+
     }
 
-    function photosOf(review) {
-        return Array.isArray(review.photos) ? review.photos : [];
+    function stars(rating) {
+
+        const value = Math.max(
+            0,
+            Math.min(5, Math.round(Number(rating) || 0))
+        );
+
+        return "★".repeat(value) +
+               "☆".repeat(5 - value);
+
+    }
+
+    function showNotice(message) {
+
+        el("reviewNotice").textContent = message;
+
+        el("reviewNotice").hidden = !message;
+
+    }
+
+    function formatDate(value) {
+
+        if (!value) {
+            return "";
+        }
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) {
+            return "";
+        }
+
+        return date.toLocaleDateString(
+            "en-CA",
+            {
+                year: "numeric",
+                month: "long",
+                day: "numeric"
+            }
+        );
+
+    }
+
+    function renderSummary() {
+
+        const total = reviews.length;
+
+        const average = total
+            ? reviews.reduce(
+                (sum, review) =>
+                    sum + Number(review.rating),
+                0
+              ) / total
+            : 0;
+
+        el("averageRating").textContent =
+            total
+                ? average.toFixed(1) + " / 5"
+                : "No ratings yet";
+
+        el("averageStars").textContent =
+            stars(average);
+
+        el("reviewCount").textContent =
+            total +
+            (total === 1
+                ? " customer review"
+                : " customer reviews");
+
+        const distribution =
+            el("ratingDistribution");
+
+        distribution.replaceChildren();
+
+        for (let rating = 5; rating >= 1; rating--) {
+
+            const count = reviews.filter(
+                review =>
+                    Number(review.rating) === rating
+            ).length;
+
+            const row = document.createElement("div");
+
+            row.style.marginBottom = "8px";
+
+            const label = createElement(
+                "span",
+                rating + " ★ — " + count
+            );
+
+            const progress =
+                document.createElement("progress");
+
+            progress.max = total || 1;
+
+            progress.value = count;
+
+            progress.style.width = "100%";
+
+            progress.setAttribute(
+                "aria-label",
+                rating + " star reviews"
+            );
+
+            row.append(label, progress);
+
+            distribution.appendChild(row);
+
+        }
+
+    }
+
+    function populateProducts() {
+
+        const filter = el("productFilter");
+
+        const previous = filter.value;
+
+        filter.replaceChildren();
+
+        const all = document.createElement("option");
+
+        all.value = "";
+
+        all.textContent = "All Products";
+
+        filter.appendChild(all);
+
+        const products = [
+            ...new Set(
+                reviews
+                    .map(review => review.productName)
+                    .filter(Boolean)
+            )
+        ].sort();
+
+        products.forEach(product => {
+
+            const option =
+                document.createElement("option");
+
+            option.value = product;
+
+            option.textContent = product;
+
+            filter.appendChild(option);
+
+        });
+
+        if (products.includes(previous)) {
+
+            filter.value = previous;
+
+        }
+
     }
 
     function renderReviews() {
-        const rating = el("rating").value;
-        const sort = el("sort").value;
-        const photos = el("photos").value;
 
-        const results = reviews.filter(review =>
-            (!rating || Number(review.rating) === Number(rating))
-            && (!photos || photosOf(review).length > 0)
-        );
+        const search =
+            el("reviewSearch").value
+                .trim()
+                .toLowerCase();
 
-        results.sort((a, b) => {
-            if (sort === "highest") return b.rating - a.rating;
-            if (sort === "lowest") return a.rating - b.rating;
+        const rating =
+            el("ratingFilter").value;
 
-            const first = Date.parse(a.createdAt) || 0;
-            const second = Date.parse(b.createdAt) || 0;
+        const product =
+            el("productFilter").value;
 
-            return sort === "oldest" ?
-                first - second : second - first;
+        const sort =
+            el("sortReviews").value;
+
+        const filtered = reviews.filter(review => {
+
+            const text = [
+
+                review.displayName || "",
+
+                review.productName || "",
+
+                review.comments || ""
+
+            ].join(" ").toLowerCase();
+
+            return (
+
+                (!search || text.includes(search)) &&
+
+                (!rating ||
+                    Number(review.rating) === Number(rating)) &&
+
+                (!product ||
+                    review.productName === product)
+
+            );
+
         });
 
-        el("reviewList").replaceChildren();
+        filtered.sort((a, b) => {
 
-        if (!results.length) {
-            el("reviewList").appendChild(
-                text("p", "No matching reviews yet.", "support-empty")
+            if (sort === "highest") {
+
+                return Number(b.rating) -
+                       Number(a.rating);
+
+            }
+
+            if (sort === "lowest") {
+
+                return Number(a.rating) -
+                       Number(b.rating);
+
+            }
+
+            if (sort === "oldest") {
+
+                return new Date(a.createdAt) -
+                       new Date(b.createdAt);
+
+            }
+
+            return new Date(b.createdAt) -
+                   new Date(a.createdAt);
+
+        });
+
+        const container = el("reviewList");
+
+        container.replaceChildren();
+
+        if (!filtered.length) {
+
+            showNotice(
+                reviews.length
+                    ? "No reviews match your selected filters."
+                    : "No reviews yet. Be the first to share your experience."
             );
+
+            return;
+
         }
 
-        results.forEach(review => {
-            const card = document.createElement("article");
-            card.className = "support-card";
+        showNotice("");
 
-            const rating = Math.max(1,
-                Math.min(5, Math.round(Number(review.rating))));
+        filtered.forEach(review => {
 
-            card.appendChild(text(
+            const card = createElement(
+                "article",
+                null,
+                "support-panel"
+            );
+
+            const ratingText = createElement(
                 "p",
-                "★".repeat(rating) + "☆".repeat(5 - rating),
+                stars(review.rating),
                 "support-stars"
-            ));
+            );
 
-            card.appendChild(text(
-                "h3", review.displayName || "CookieGram Customer"
-            ));
+            ratingText.setAttribute(
+                "aria-label",
+                review.rating + " out of 5 stars"
+            );
 
-            if (review.verifiedPurchase === true) {
-                card.appendChild(text(
-                    "span", "Verified Purchase", "support-status"
-                ));
-            }
+            const name = createElement(
+                "h3",
+                review.displayName || "CookieGram Customer"
+            );
 
-            if (review.productName) {
-                card.appendChild(text("p", review.productName));
-            }
+            const productName = createElement(
+                "p",
+                review.productName || ""
+            );
 
-            card.appendChild(text(
-                "p", review.feedback || review.comment || ""
-            ));
+            const verified = createElement(
+                "small",
+                "✓ Verified Purchase"
+            );
 
-            if (review.createdAt) {
-                card.appendChild(text(
-                    "small", String(review.createdAt).slice(0, 10)
-                ));
-            }
+            const date = createElement(
+                "p",
+                formatDate(review.createdAt)
+            );
 
-            photosOf(review).forEach(photo => {
-                const url = typeof photo === "string" ?
-                    photo : photo.url;
+            const comments = createElement(
+                "p",
+                review.comments || ""
+            );
 
-                if (!url) return;
+            comments.style.whiteSpace = "pre-wrap";
 
-                const image = document.createElement("img");
-                image.src = url;
-                image.alt = "Customer review photo";
-                image.className = "support-product-image";
-                image.loading = "lazy";
-                card.appendChild(image);
-            });
+            comments.style.overflowWrap = "anywhere";
 
-            if (review.ownerReply) {
-                const reply = document.createElement("div");
-                reply.className = "support-notice";
-                reply.appendChild(text("strong", "CookieGram Team"));
-                reply.appendChild(text("p", review.ownerReply));
+            card.append(
+                ratingText,
+                name,
+                productName,
+                verified,
+                date,
+                comments
+            );
+
+            if (review.businessReply) {
+
+                const reply = createElement(
+                    "div",
+                    null,
+                    "support-notice"
+                );
+
+                const replyTitle = createElement(
+                    "strong",
+                    "Response from CookieGram"
+                );
+
+                const replyText = createElement(
+                    "p",
+                    review.businessReply
+                );
+
+                replyText.style.whiteSpace = "pre-wrap";
+
+                replyText.style.overflowWrap = "anywhere";
+
+                reply.append(
+                    replyTitle,
+                    replyText
+                );
+
                 card.appendChild(reply);
+
             }
 
-            el("reviewList").appendChild(card);
+            container.appendChild(card);
+
         });
+
     }
 
     async function loadReviews() {
-        try {
-            const response = await fetch("/api/reviews", {
-                headers: {"Accept": "application/json"}
-            });
 
-            if (!response.ok) throw new Error();
+        showNotice("Loading customer reviews...");
+
+        el("retryActions").hidden = true;
+
+        el("reviewList").replaceChildren();
+
+        try {
+
+            const response = await fetch(
+                "/api/reviews",
+                {
+                    credentials: "same-origin",
+                    cache: "no-store"
+                }
+            );
+
+            if (!response.ok ||
+                response.redirected) {
+
+                throw new Error(
+                    "Unable to load customer reviews."
+                );
+
+            }
 
             const data = await response.json();
 
-            if (!Array.isArray(data)) throw new Error();
+            if (!Array.isArray(data)) {
 
-            const productId =
-                new URLSearchParams(location.search).get("productId");
+                throw new Error(
+                    "Unable to load customer reviews."
+                );
 
-            reviews = data.filter(review =>
-                review.published !== false &&
-                Number(review.rating) >= 1 &&
-                Number(review.rating) <= 5 &&
-                (!productId || String(review.productId) === productId)
-            );
+            }
 
-            const average = reviews.length ?
-                reviews.reduce((sum, review) =>
-                    sum + Number(review.rating), 0) / reviews.length : 0;
+            reviews = data;
 
-            el("averageRating").textContent = reviews.length ?
-                "★ " + average.toFixed(1) + " out of 5" :
-                "Be the first to share your experience.";
+            renderSummary();
 
-            el("reviewCount").textContent =
-                reviews.length + " customer reviews";
+            populateProducts();
 
             renderReviews();
 
         } catch (error) {
-            el("reviewCount").textContent = "Reviews unavailable.";
-            el("reviewNotice").hidden = false;
-            el("reviewNotice").textContent =
-                "We couldn't load customer reviews. Please try again later.";
+
+            showNotice(
+                "Unable to load reviews. Please try again."
+            );
+
+            el("retryActions").hidden = false;
+
+            el("reviewCount").textContent =
+                "Reviews unavailable";
+
         }
+
     }
 
-    ["rating", "sort", "photos"].forEach(id =>
-        el(id).addEventListener("change", renderReviews));
+    el("reviewSearch").addEventListener(
+        "input",
+        renderReviews
+    );
 
-    el("clearFilters").addEventListener("click", () => {
-        el("rating").value = "";
-        el("sort").value = "newest";
-        el("photos").value = "";
-        renderReviews();
-    });
+    el("ratingFilter").addEventListener(
+        "change",
+        renderReviews
+    );
+
+    el("productFilter").addEventListener(
+        "change",
+        renderReviews
+    );
+
+    el("sortReviews").addEventListener(
+        "change",
+        renderReviews
+    );
+
+    el("clearFilters").addEventListener(
+        "click",
+        () => {
+
+            el("reviewSearch").value = "";
+
+            el("ratingFilter").value = "";
+
+            el("productFilter").value = "";
+
+            el("sortReviews").value = "newest";
+
+            renderReviews();
+
+        }
+    );
+
+    el("retryReviews").addEventListener(
+        "click",
+        loadReviews
+    );
 
     loadReviews();
+
 </script>
 
 </body>
+
 </html>

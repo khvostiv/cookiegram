@@ -1,908 +1,2245 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Payment Status Management | CookieGram</title>
-<link rel="stylesheet" href="/css/owner-payment-status.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Status Management | CookieGram</title>
+    <link rel="stylesheet" href="/css/owner-payment-status.css">
 </head>
 <body>
 
-	<header>
-		<a href="/owner" class="logo">CookieGram</a> <strong>OWNER /
-			ADMIN</strong> <a href="/owner">DASHBOARD</a>
-	</header>
-
-	<section class="hero">
-		<p>COOKIEGRAM BUSINESS MANAGEMENT</p>
-		<h1>
-			Payment Status <span>Management</span>
-		</h1>
-		<p>Monitor customer payments, transaction records and eligible
-			refunds.</p>
-		<a href="/owner" class="button">← BACK TO DASHBOARD</a>
-	</section>
-
-	<main>
-
-		<div class="summary">
-
-			<article>
-				Total Transactions<strong>—</strong>
-			</article>
-
-			<article>
-				Paid<strong>—</strong>
-			</article>
-
-			<article>
-				Unpaid<strong>—</strong>
-			</article>
-
-			<article>
-				Pending<strong>—</strong>
-			</article>
-
-			<article>
-				Failed<strong>—</strong>
-			</article>
-
-			<article>
-				Refunded<strong>—</strong>
-			</article>
-
-		</div>
-
-		<section class="panel">
-
-			<div class="heading">
-
-				<h2>Customer Payment Records</h2>
-
-				<button class="secondary" onclick="location.reload()">
-					REFRESH PAYMENT STATUS</button>
-
-			</div>
-
-			<form class="grid" onsubmit="searchPayments(event)">
-
-				<label>Search Payment <input type="search"
-					placeholder="Order number, customer or transaction ID">
-				</label> <label>Payment Status <select id="statusFilter">
-						<option value="all">All Statuses</option>
-						<option value="paid">Paid</option>
-						<option value="unpaid">Unpaid</option>
-						<option value="pending">Pending</option>
-						<option value="failed">Failed</option>
-						<option value="refunded">Refunded</option>
-						<option value="partial">Partially Refunded</option>
-				</select>
-				</label> <label>Payment Method <select>
-						<option>All Methods</option>
-						<option>Online Card</option>
-						<option>Pay at Pickup</option>
-						<option>Apple Pay</option>
-						<option>Google Pay</option>
-				</select>
-				</label> <label>Order Type <select>
-						<option>All Orders</option>
-						<option>Regular Order</option>
-						<option>Bulk Order</option>
-				</select>
-				</label> <label>From Date <input type="date" id="fromDate">
-				</label> <label>To Date <input type="date" id="toDate">
-				</label> <label>Sort By <select>
-						<option>Newest First</option>
-						<option>Oldest First</option>
-						<option>Amount: Highest</option>
-						<option>Amount: Lowest</option>
-						<option>Customer: A–Z</option>
-				</select>
-				</label>
-
-				<div class="actions">
-
-					<button type="submit">SEARCH</button>
-
-					<button type="reset" class="secondary" onclick="clearFilters()">CLEAR
-						FILTERS</button>
-
-				</div>
+<header>
+    <a href="/owner" class="logo">CookieGram</a>
+    <strong>OWNER / ADMIN</strong>
+    <a href="/owner">DASHBOARD</a>
+</header>
+
+<section class="hero">
+    <p>COOKIEGRAM BUSINESS MANAGEMENT</p>
+    <h1>Payment Status <span>Management</span></h1>
+    <p>Monitor customer payments, transaction records and eligible refunds.</p>
+    <a href="/owner" class="button">← BACK TO DASHBOARD</a>
+</section>
+
+<main>
+
+    <section class="summary">
+
+        <article>
+            Total Transactions
+            <strong id="totalCount">—</strong>
+        </article>
+
+        <article>
+            Paid
+            <strong id="paidCount">—</strong>
+        </article>
+
+        <article>
+            Unpaid
+            <strong id="unpaidCount">—</strong>
+        </article>
+
+        <article>
+            Pending
+            <strong id="pendingCount">—</strong>
+        </article>
+
+        <article>
+            Failed
+            <strong id="failedCount">—</strong>
+        </article>
+
+        <article>
+            Refunded
+            <strong id="refundedCount">—</strong>
+        </article>
+
+    </section>
+
+    <section class="panel">
+
+        <div class="heading">
+
+            <div>
+                <h2>Customer Payment Transactions</h2>
+                <p>Search and review existing customer payment records.</p>
+            </div>
+
+            <button class="secondary" id="refreshButton"
+                    onclick="loadPayments()">
+                REFRESH PAYMENTS
+            </button>
+
+        </div>
+
+        <form id="filterForm">
+
+            <div class="grid">
 
-			</form>
+                <label>Search Transaction
+                    <input type="search" id="search"
+                           placeholder="Order number or customer name">
+                </label>
 
-			<div class="table-wrapper">
+                <label>Payment Status
+                    <select id="statusFilter">
+                        <option value="">All Statuses</option>
+                        <option value="paid">Paid</option>
+                        <option value="unpaid">Unpaid</option>
+                        <option value="pending">Pending</option>
+                        <option value="failed">Failed / Cancelled</option>
+                        <option value="refunded">Refunded</option>
+                        <option value="partial">Partially Refunded</option>
+                    </select>
+                </label>
 
-				<table>
-					<thead>
-						<tr>
-							<th>Order Number</th>
-							<th>Customer</th>
-							<th>Transaction ID</th>
-							<th>Order Total</th>
-							<th>Amount Paid</th>
-							<th>Payment Method</th>
-							<th>Payment Date</th>
-							<th>Payment Status</th>
-							<th>Action</th>
-						</tr>
-					</thead>
+                <label>Payment Method
+                    <select id="methodFilter">
+                        <option value="">All Payment Methods</option>
+                        <option value="Online Card">Online Card</option>
+                        <option value="Pay at Pickup">Pay at Pickup</option>
+                    </select>
+                </label>
 
-					<tbody>
-						<tr>
-							<td colspan="9" id="paymentMessage">Payment transaction
-								records are not connected yet.</td>
-						</tr>
-					</tbody>
-				</table>
+                <label>Order Type
+                    <select id="typeFilter">
+                        <option value="">All Order Types</option>
+                        <option value="Standard">Standard</option>
+                        <option value="Gift">Gift</option>
+                        <option value="Bulk">Bulk</option>
+                    </select>
+                </label>
 
-			</div>
+                <label>Payment From Date
+                    <input type="date" id="fromDate">
+                </label>
 
-		</section>
+                <label>Payment To Date
+                    <input type="date" id="toDate">
+                </label>
 
-		<section class="panel">
+                <label>Sort By
+                    <select id="sortFilter">
+                        <option value="newest">Newest First</option>
+                        <option value="oldest">Oldest First</option>
+                        <option value="highest">Amount: Highest</option>
+                        <option value="lowest">Amount: Lowest</option>
+                    </select>
+                </label>
 
-			<h2>Payment Transaction Details</h2>
+            </div>
 
-			<label>Select Order or Transaction <select>
-					<option value="">Select Transaction</option>
-			</select>
-			</label>
+            <div class="actions">
 
-			<div class="details-grid">
+                <button type="submit">SEARCH PAYMENTS</button>
 
-				<article class="detail-card">
+                <button type="reset" class="secondary">
+                    CLEAR FILTERS
+                </button>
 
-					<h3>Order Information</h3>
+            </div>
 
-					<div class="detail-row">
-						<span>Order Number</span> <strong>—</strong>
-					</div>
+        </form>
 
-					<div class="detail-row">
-						<span>Customer Name</span> <strong>—</strong>
-					</div>
+        <p id="paymentError" class="warning" role="alert" hidden></p>
 
-					<div class="detail-row">
-						<span>Order Type</span> <strong>—</strong>
-					</div>
+        <p id="paymentMessage" role="status"></p>
 
-					<div class="detail-row">
-						<span>Order Status</span> <strong>—</strong>
-					</div>
+        <div class="table-wrapper">
 
-					<div class="detail-row">
-						<span>Order Date</span> <strong>—</strong>
-					</div>
+            <table>
 
-				</article>
+                <thead>
 
-				<article class="detail-card">
+                    <tr>
+                        <th>Order Number</th>
+                        <th>Customer</th>
+                        <th>Order Type</th>
+                        <th>Payment Method</th>
+                        <th>Order Total</th>
+                        <th>Payment Date</th>
+                        <th>Payment Status</th>
+                        <th>Refund Status</th>
+                        <th>Action</th>
+                    </tr>
 
-					<h3>Transaction Information</h3>
+                </thead>
 
-					<div class="detail-row">
-						<span>Transaction Reference</span> <strong>—</strong>
-					</div>
+                <tbody id="paymentTable">
 
-					<div class="detail-row">
-						<span>Payment Method</span> <strong>—</strong>
-					</div>
+                    <tr>
+                        <td colspan="9">Loading payment records...</td>
+                    </tr>
 
-					<div class="detail-row">
-						<span>Payment Status</span> <strong>—</strong>
-					</div>
+                </tbody>
 
-					<div class="detail-row">
-						<span>Payment Date</span> <strong>—</strong>
-					</div>
+            </table>
 
-					<div class="detail-row">
-						<span>Payment Verification</span> <strong>Pending</strong>
-					</div>
+        </div>
 
-				</article>
+        <p id="recordCount" role="status"></p>
 
-			</div>
+    </section>
 
-			<article class="amount-card">
+    <section class="panel" id="paymentDetails" hidden>
 
-				<h3>Payment Breakdown</h3>
+        <div class="heading">
 
-				<div class="detail-row">
-					<span>Subtotal</span> <strong>—</strong>
-				</div>
+            <h2>Selected Payment Details</h2>
 
-				<div class="detail-row">
-					<span>Discount</span> <strong>—</strong>
-				</div>
+            <button class="secondary" onclick="closeDetails()">
+                CLOSE DETAILS
+            </button>
 
-				<div class="detail-row">
-					<span>HST</span> <strong>—</strong>
-				</div>
+        </div>
 
-				<div class="detail-row">
-					<span>Delivery Fee</span> <strong>—</strong>
-				</div>
+        <div class="details-grid">
 
-				<div class="detail-row total">
-					<span>Total Order Amount</span> <strong>—</strong>
-				</div>
+            <article class="detail-card">
 
-				<div class="detail-row">
-					<span>Amount Paid</span> <strong>—</strong>
-				</div>
+                <h3>Order Information</h3>
 
-				<div class="detail-row">
-					<span>Outstanding Amount</span> <strong>—</strong>
-				</div>
+                <div class="detail-row">
+                    <span>Order Number</span>
+                    <strong id="detailOrder">—</strong>
+                </div>
 
-				<div class="detail-row">
-					<span>Previously Refunded</span> <strong>—</strong>
-				</div>
+                <div class="detail-row">
+                    <span>Customer Name</span>
+                    <strong id="detailCustomer">—</strong>
+                </div>
 
-				<div class="detail-row">
-					<span>Remaining Refundable Amount</span> <strong>—</strong>
-				</div>
+                <div class="detail-row">
+                    <span>Order Type</span>
+                    <strong id="detailType">—</strong>
+                </div>
 
-			</article>
+                <div class="detail-row">
+                    <span>Fulfillment Method</span>
+                    <strong id="detailMethod">—</strong>
+                </div>
 
-			<div class="actions">
+                <div class="detail-row">
+                    <span>Order Status</span>
+                    <strong id="detailOrderStatus">—</strong>
+                </div>
 
-				<button disabled>VIEW TRANSACTION</button>
+                <div class="actions">
 
-				<button disabled>VERIFY PAYMENT</button>
+                    <a id="viewOrder" class="button" href="/owner">
+                        VIEW ORDER
+                    </a>
 
-				<button disabled>RECORD PICKUP PAYMENT</button>
+                </div>
 
-				<button onclick="refundDialog.showModal()">REVIEW REFUND
-					OPTIONS</button>
+            </article>
 
-			</div>
+            <article class="detail-card">
 
-			<div class="notice">Online payment statuses must be verified
-				through Stripe. Payment at pickup can only be recorded after the
-				payment has actually been received.</div>
+                <h3>Transaction Information</h3>
 
-		</section>
+                <div class="detail-row">
+                    <span>Transaction Reference</span>
+                    <strong id="detailReference">—</strong>
+                </div>
 
-		<section class="panel">
+                <div class="detail-row">
+                    <span>Payment Method</span>
+                    <strong id="detailPaymentMethod">—</strong>
+                </div>
 
-			<h2>Refund History</h2>
+                <div class="detail-row">
+                    <span>Payment Status</span>
+                    <strong id="detailPaymentStatus">—</strong>
+                </div>
 
-			<form class="grid" onsubmit="searchRefunds(event)">
+                <div class="detail-row">
+                    <span>Payment Date</span>
+                    <strong id="detailPaymentDate">—</strong>
+                </div>
 
-				<label>Search Refund <input type="search"
-					placeholder="Refund reference or order number">
-				</label> <label>Refund Status <select>
-						<option>All Statuses</option>
-						<option>Pending</option>
-						<option>Processing</option>
-						<option>Completed</option>
-						<option>Failed</option>
-				</select>
-				</label> <label>Sort By <select>
-						<option>Newest First</option>
-						<option>Oldest First</option>
-						<option>Amount: Highest</option>
-						<option>Amount: Lowest</option>
-				</select>
-				</label>
+                <div class="detail-row">
+                    <span>Verification</span>
+                    <strong id="detailVerification">—</strong>
+                </div>
 
-				<div class="actions">
+            </article>
 
-					<button type="submit">SEARCH REFUNDS</button>
+        </div>
 
-					<button type="reset" class="secondary" onclick="clearRefunds()">CLEAR
-						FILTERS</button>
+        <article class="amount-card">
 
-				</div>
+            <h3>Payment Amount Breakdown</h3>
 
-			</form>
+            <div class="detail-row">
+                <span>Subtotal</span>
+                <strong id="detailSubtotal">—</strong>
+            </div>
 
-			<div class="table-wrapper">
+            <div class="detail-row">
+                <span>Applied Promotion</span>
+                <strong id="detailPromotion">—</strong>
+            </div>
 
-				<table>
-					<thead>
-						<tr>
-							<th>Refund Reference</th>
-							<th>Order Number</th>
-							<th>Original Payment</th>
-							<th>Refund Amount</th>
-							<th>Refund Method</th>
-							<th>Refund Reason</th>
-							<th>Date</th>
-							<th>Status</th>
-							<th>Action</th>
-						</tr>
-					</thead>
+            <div class="detail-row">
+                <span>Discount Per Cookie</span>
+                <strong id="detailDiscount">—</strong>
+            </div>
 
-					<tbody>
-						<tr>
-							<td colspan="9" id="refundMessage">Refund records are not
-								connected yet.</td>
-						</tr>
-					</tbody>
-				</table>
+            <div class="detail-row">
+                <span>Delivery Fee</span>
+                <strong id="detailDelivery">—</strong>
+            </div>
 
-			</div>
+            <div class="detail-row">
+                <span>HST</span>
+                <strong id="detailTax">—</strong>
+            </div>
 
-		</section>
+            <div class="detail-row total">
+                <span>Total Order Amount</span>
+                <strong id="detailTotal">—</strong>
+            </div>
 
-		<section class="panel">
+            <div class="detail-row">
+                <span>Actual Amount Paid</span>
+                <strong id="detailPaid">—</strong>
+            </div>
 
-			<h2>Payment Status Reference</h2>
+            <div class="detail-row">
+                <span>Outstanding Payment</span>
+                <strong id="detailOutstanding">—</strong>
+            </div>
 
-			<div class="status-grid">
+            <div class="detail-row">
+                <span>Successful Refund Amount</span>
+                <strong id="detailRefunded">—</strong>
+            </div>
 
-				<article>
-					<span class="pill paid">PAID</span>
-					<p>The required payment has been received and verified.</p>
-				</article>
+            <div class="detail-row">
+                <span>Remaining Refundable Balance</span>
+                <strong id="detailRefundable">—</strong>
+            </div>
 
-				<article>
-					<span class="pill unpaid">UNPAID</span>
-					<p>No verified payment has been received.</p>
-				</article>
+        </article>
 
-				<article>
-					<span class="pill pending">PENDING</span>
-					<p>Payment is awaiting processing or verification.</p>
-				</article>
+        <h3>Payment and Refund Actions</h3>
 
-				<article>
-					<span class="pill failed">FAILED</span>
-					<p>The payment attempt was unsuccessful.</p>
-				</article>
+        <div class="status-grid">
 
-				<article>
-					<span class="pill refunded">REFUNDED</span>
-					<p>The applicable payment has been refunded.</p>
-				</article>
+            <article>
 
-				<article>
-					<span class="pill partial">PARTIALLY REFUNDED</span>
-					<p>Only part of the original payment has been refunded.</p>
-				</article>
+                <h3>Verify Online Payment</h3>
 
-			</div>
+                <p>Retrieve the latest payment status from Stripe.</p>
 
-			<div class="notice">Authorized staff may view payment status
-				according to their permissions. Financial transaction management and
-				refund processing remain restricted to authorized Owner/Admin
-				accounts.</div>
+                <div class="actions">
 
-			<div class="actions">
+                    <button id="verifyPayment"
+                            onclick="mutateSelected('refresh-payment')"
+                            disabled>
+                        VERIFY PAYMENT
+                    </button>
 
-				<a href="/owner/payment-management" class="button"> MANAGE
-					PAYMENT SETTINGS </a> <a href="/owner#employee-orders"
-					class="button secondary"> VIEW ORDER MANAGEMENT </a>
+                </div>
 
-			</div>
+            </article>
 
-		</section>
+            <article>
 
-	</main>
+                <h3>Record Pickup Payment</h3>
 
-	<dialog id="refundDialog">
+                <p>Record the full payment received when the customer pays at pickup.</p>
 
-	<h2>Review Refund Options</h2>
+                <div class="actions">
 
-	<div class="notice">Refund eligibility, original payment amount
-		and previous refunds must be verified before a refund can be
-		processed.</div>
+                    <button id="recordPickup"
+                            onclick="openPickupDialog()"
+                            disabled>
+                        RECORD PAYMENT
+                    </button>
 
-	<form onsubmit="previewRefund(event)">
+                </div>
 
-		<div class="grid">
+            </article>
 
-			<label>Order Number <input id="refundOrder" required>
-			</label> <label>Original Payment Status <input
-				value="Awaiting verification" readonly>
-			</label> <label>Original Amount Paid <input value="Not verified"
-				readonly>
-			</label> <label>Remaining Refundable Amount <input
-				value="Not verified" readonly>
-			</label> <label>Refund Type <select id="refundType">
-					<option value="full">Full Refund</option>
-					<option value="partial">Partial Refund</option>
-			</select>
-			</label> <label id="refundAmountField" hidden> Requested Refund
-				Amount ($) <input type="number" id="refundAmount" min="0.01"
-				step="0.01">
-			</label> <label class="full">Refund Method <input
-				value="Original eligible payment method" readonly>
-			</label> <label class="full">Refund Reason <select id="refundReason"
-				required>
-					<option value="">Select Reason</option>
-					<option>Customer Order Cancellation</option>
-					<option>Order Modification</option>
-					<option>Duplicate Payment</option>
-					<option>Incorrect Charge</option>
-					<option>Product or Service Issue</option>
-					<option>Other</option>
-			</select>
-			</label> <label class="full">Additional Notes <textarea
-					id="refundNotes" placeholder="Enter additional refund details"></textarea>
-			</label>
+            <article>
 
-		</div>
+                <h3>Manage Refund</h3>
 
-		<div class="actions">
+                <p>Process eligible full or partial online payment refunds.</p>
 
-			<button type="submit">REVIEW REFUND REQUEST</button>
+                <div class="actions">
 
-			<button type="button" class="secondary"
-				onclick="refundDialog.close()">CANCEL</button>
+                    <button id="openRefund"
+                            onclick="openRefundDialog()"
+                            disabled>
+                        PROCESS REFUND
+                    </button>
 
-		</div>
+                </div>
 
-	</form>
+            </article>
 
-	<section class="refund-preview" id="refundPreview" hidden>
+        </div>
 
-		<h3>Refund Request Preview</h3>
+        <div class="notice">
+            Online payments and refunds must be verified through Stripe.
+            Pickup payments must only be recorded after payment has actually
+            been received. Existing order prices are not changed by payment
+            status updates.
+        </div>
 
-		<p id="previewOrder"></p>
+        <p id="detailError" class="warning" role="alert" hidden></p>
 
-		<p id="previewType"></p>
+        <p id="detailMessage" role="status"></p>
 
-		<p id="previewAmount"></p>
+        <div class="actions">
 
-		<p id="previewReason"></p>
+            <button class="secondary" id="refreshRefund"
+                    onclick="mutateSelected('refund-history/refresh')"
+                    disabled>
+                REFRESH REFUND HISTORY
+            </button>
 
-		<p id="previewNotes"></p>
+            <button id="resumeRefund"
+                    onclick="resumeCancellationRefund()"
+                    disabled>
+                PROCESS PENDING CANCELLATION REFUND
+            </button>
 
-		<div class="warning">No refund has been processed. Unpaid orders
-			cannot receive payment refunds. The refund amount cannot exceed the
-			verified remaining refundable balance.</div>
+        </div>
 
-		<div class="actions">
+        <section>
 
-			<button disabled>CONFIRM REFUND</button>
+            <h3>Refund History</h3>
 
-			<button class="secondary" onclick="refundPreview.hidden=true">BACK
-				TO EDIT</button>
+            <p>Verified refunds associated with the selected payment.</p>
 
-		</div>
+            <div class="grid">
 
-	</section>
+                <label>Search Refund
+                    <input type="search" id="refundSearch"
+                           placeholder="Refund reference">
+                </label>
 
-	</dialog>
+                <label>Refund Status
+                    <select id="refundStatusFilter">
+                        <option value="">All Statuses</option>
+                        <option value="succeeded">Succeeded</option>
+                        <option value="pending">Pending</option>
+                        <option value="failed">Failed</option>
+                        <option value="canceled">Cancelled</option>
+                        <option value="requires_action">Requires Action</option>
+                    </select>
+                </label>
 
-	<footer>CookieGram — Payment Status Management</footer>
+                <label>Sort By
+                    <select id="refundSort">
+                        <option value="newest">Newest First</option>
+                        <option value="oldest">Oldest First</option>
+                        <option value="highest">Amount: Highest</option>
+                        <option value="lowest">Amount: Lowest</option>
+                    </select>
+                </label>
 
-	<script>
+            </div>
 
-/**
- * Loads payment records from the existing backend
- * and applies the selected search filters.
- *
- */
-async function loadPayments() {
+            <div class="table-wrapper">
 
-    const form = document.querySelector(
-        'form[onsubmit="searchPayments(event)"]'
-    );
+                <table>
 
-    const table = document.getElementById(
-        "paymentMessage"
-    ).closest("tbody");
+                    <thead>
 
-    const message = document.getElementById("paymentMessage");
+                        <tr>
+                            <th>Refund Reference</th>
+                            <th>Order Number</th>
+                            <th>Transaction Reference</th>
+                            <th>Refund Amount</th>
+                            <th>Refund Method</th>
+                            <th>Reason</th>
+                            <th>Refund Date</th>
+                            <th>Status</th>
+                        </tr>
 
-    // Remove previously displayed payment rows.
-    while (table.rows.length > 1) {
-        table.deleteRow(1);
+                    </thead>
+
+                    <tbody id="refundTable">
+
+                        <tr>
+                            <td colspan="8">Select a transaction.</td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Payment Management Settings</h2>
+
+        <p>Manage accepted payment methods, Stripe balances and payout information.</p>
+
+        <a href="/owner/payment-management" class="button">
+            PAYMENT MANAGEMENT
+        </a>
+
+    </section>
+
+</main>
+
+<dialog id="pickupDialog">
+
+    <h2>Record Pickup Payment</h2>
+
+    <form id="pickupForm">
+
+        <div class="grid">
+
+            <label>Order Number
+                <input id="pickupOrder" readonly>
+            </label>
+
+            <label>Required Payment
+                <input id="pickupRequired" readonly>
+            </label>
+
+            <label class="full">Amount Received ($)
+                <input type="number" id="pickupAmount"
+                       min="0.01" step="0.01" required>
+            </label>
+
+        </div>
+
+        <div class="notice">
+            Confirm that the customer has paid the full outstanding amount
+            before recording this payment.
+        </div>
+
+        <label>
+
+            <span>Payment Confirmation</span>
+
+            <span>
+                <input type="checkbox" id="pickupConfirmed"
+                       style="width:auto" required>
+                I confirm that the full payment has been received.
+            </span>
+
+        </label>
+
+        <p id="pickupError" class="warning" role="alert" hidden></p>
+
+        <div class="actions">
+
+            <button type="submit" id="confirmPickup">
+                CONFIRM PAYMENT
+            </button>
+
+            <button type="button" class="secondary"
+                    onclick="closeDialog('pickupDialog')">
+                CANCEL
+            </button>
+
+        </div>
+
+    </form>
+
+</dialog>
+
+<dialog id="refundDialog">
+
+    <h2>Process Customer Refund</h2>
+
+    <form id="refundForm">
+
+        <div class="grid">
+
+            <label>Order Number
+                <input id="refundOrder" readonly>
+            </label>
+
+            <label>Payment Status
+                <input id="refundPaymentStatus" readonly>
+            </label>
+
+            <label>Actual Amount Paid
+                <input id="refundPaid" readonly>
+            </label>
+
+            <label>Remaining Refundable Balance
+                <input id="refundRemaining" readonly>
+            </label>
+
+            <label>Refund Type
+                <select id="refundType" required>
+                    <option value="full">Full Remaining Refund</option>
+                    <option value="partial">Partial Refund</option>
+                </select>
+            </label>
+
+            <label id="refundAmountField" hidden>
+                Refund Amount ($)
+                <input type="number" id="refundAmount"
+                       min="0.01" step="0.01" disabled>
+            </label>
+
+            <label class="full">Refund Reason
+                <select id="refundReason" required>
+                    <option value="">Select a reason</option>
+                    <option value="Customer requested refund">
+                        Customer Requested Refund
+                    </option>
+                    <option value="Order issue">
+                        Order Issue
+                    </option>
+                    <option value="Product quality issue">
+                        Product Quality Issue
+                    </option>
+                    <option value="Incorrect charge">
+                        Incorrect Charge
+                    </option>
+                    <option value="Delivery issue">
+                        Delivery Issue
+                    </option>
+                    <option value="Other">
+                        Other
+                    </option>
+                </select>
+            </label>
+
+            <label class="full">Additional Notes
+                <textarea id="refundNotes" maxlength="500"
+                          placeholder="Enter additional refund details"></textarea>
+            </label>
+
+        </div>
+
+        <div class="actions">
+
+            <button type="submit" id="reviewRefund">
+                REVIEW REFUND
+            </button>
+
+            <button type="button" class="secondary"
+                    onclick="closeDialog('refundDialog')">
+                CANCEL
+            </button>
+
+        </div>
+
+    </form>
+
+    <section class="refund-preview" id="refundPreview" hidden>
+
+        <h3>Review Refund Information</h3>
+
+        <p id="refundPreviewText"></p>
+
+        <div class="warning">
+            Confirming this request will submit the refund to the payment
+            provider. Refund completion depends on the verified provider status.
+        </div>
+
+        <div class="actions">
+
+            <button id="confirmRefund"
+                    onclick="submitRefund()" disabled>
+                CONFIRM REFUND
+            </button>
+
+            <button class="secondary"
+                    onclick="invalidateRefund()">
+                BACK TO EDIT
+            </button>
+
+        </div>
+
+    </section>
+
+    <p id="refundError" class="warning" role="alert" hidden></p>
+
+</dialog>
+
+<footer>CookieGram — Payment Status Management</footer>
+
+<script>
+
+    const API = "/owner/api/payments";
+
+    let payments = [];
+
+    let selectedPayment = null;
+
+    let verifiedPayment = null;
+
+    let pendingRefund = null;
+
+    let paymentBusy = false;
+
+    let loadingPayments = false;
+
+    let loadingDetails = false;
+
+    let selectionVersion = 0;
+
+    let paymentsLoaded = false;
+
+    function el(id) {
+        return document.getElementById(id);
     }
 
-    message.parentElement.hidden = false;
-    message.textContent = "Loading payment records...";
+    function text(id, value) {
+        el(id).textContent = value ?? "—";
+    }
 
-    try {
+    function val(id) {
+        return el(id).value.trim();
+    }
 
-        const response = await fetch("/owner/api/payments", {
-            headers: { "Accept": "application/json" },
-            cache: "no-store"
-        });
+    function setValue(id, value) {
+        el(id).value = value ?? "";
+    }
 
-        if (!response.ok || response.redirected) {
-            throw new Error("Unable to retrieve payment records.");
+    function normalize(value) {
+        return String(value ?? "").trim().toLowerCase();
+    }
+
+    function showError(id, message = "") {
+
+        el(id).textContent = message;
+
+        el(id).hidden = !message;
+    }
+
+    function money(amount) {
+
+        if (amount === null ||
+                amount === undefined ||
+                amount === "" ||
+                !Number.isFinite(Number(amount))) {
+
+            return "Not available";
         }
 
-        const records = await response.json();
+        return new Intl.NumberFormat("en-CA", {
+            style: "currency",
+            currency: "CAD"
+        }).format(Number(amount));
+    }
 
-        const normalize = value =>
-            String(value ?? "").trim().toLowerCase();
+    function formatDate(value) {
 
-        const search = normalize(
-            form.querySelector('input[type="search"]').value
-        ).replace(/^#/, "");
+        if (!value) {
 
-        const selects = form.querySelectorAll("select");
+            return "Not recorded";
+        }
 
-        const status = selects[0].value;
-        const method = selects[1].value;
-        const orderType = selects[2].value;
-        const sort = selects[3].value;
+        const date = typeof value === "number"
+            ? new Date(value * 1000)
+            : new Date(value);
 
-        const from = document.getElementById("fromDate").value;
-        const to = document.getElementById("toDate").value;
+        if (Number.isNaN(date.getTime())) {
 
-        if (from && to && to < from) {
-            message.textContent =
-                "The end date cannot be before the start date.";
+            return String(value);
+        }
+
+        return date.toLocaleString("en-CA", {
+            timeZone: "America/Toronto",
+            year: "numeric",
+            month: "short",
+            day: "numeric",
+            hour: "numeric",
+            minute: "2-digit"
+        });
+    }
+
+    function dateKey(value) {
+
+        if (!value) {
+
+            return "";
+        }
+
+        const date = typeof value === "number"
+            ? new Date(value * 1000)
+            : new Date(value);
+
+        if (Number.isNaN(date.getTime())) {
+
+            return "";
+        }
+
+        const parts = new Intl.DateTimeFormat("en-CA", {
+            timeZone: "America/Toronto",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit"
+        }).formatToParts(date);
+
+        const year = parts.find(p => p.type === "year").value;
+
+        const month = parts.find(p => p.type === "month").value;
+
+        const day = parts.find(p => p.type === "day").value;
+
+        return year + "-" + month + "-" + day;
+    }
+
+    async function readResponse(response) {
+
+        if (response.redirected) {
+
+            throw new Error(
+                "Your session has expired. Please sign in again."
+            );
+        }
+
+        const type =
+            response.headers.get("content-type") || "";
+
+        const data = type.includes("application/json")
+            ? await response.json()
+            : {};
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.message ||
+                "Unable to complete the request: " +
+                response.status
+            );
+        }
+
+        if (!type.includes("application/json")) {
+
+            throw new Error(
+                "Unexpected server response."
+            );
+        }
+
+        return data;
+    }
+
+    async function request(url, method = "GET", body = null) {
+
+        const options = {
+            method,
+            credentials: "same-origin",
+            cache: "no-store",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        if (method !== "GET") {
+
+            const csrf = await readResponse(
+                await fetch("/owner/api/csrf", {
+                    credentials: "same-origin",
+                    cache: "no-store"
+                })
+            );
+
+            if (!csrf.token || !csrf.headerName) {
+
+                throw new Error(
+                    "Security token is unavailable."
+                );
+            }
+
+            options.headers[csrf.headerName] = csrf.token;
+
+            options.headers["Content-Type"] =
+                "application/json";
+
+            if (body !== null) {
+
+                options.body = JSON.stringify(body);
+            }
+        }
+
+        return readResponse(await fetch(url, options));
+    }
+
+    function paymentCategory(record) {
+
+        const payment = normalize(record.paymentStatus);
+
+        const refund = normalize(record.refundStatus);
+
+        if (refund === "partially refunded" ||
+                refund === "partial" ||
+                payment === "partially refunded") {
+
+            return "partial";
+        }
+
+        if (payment === "refunded" ||
+                refund === "refunded" ||
+                refund === "fully refunded") {
+
+            return "refunded";
+        }
+
+        if (payment === "paid") {
+
+            return "paid";
+        }
+
+        if (payment === "unpaid" ||
+                payment === "pay at pickup") {
+
+            return "unpaid";
+        }
+
+        if (payment.includes("pending") ||
+                payment.includes("awaiting")) {
+
+            return "pending";
+        }
+
+        if (payment.includes("failed") ||
+                payment.includes("cancel")) {
+
+            return "failed";
+        }
+
+        return "unknown";
+    }
+
+    function statusPill(value, category) {
+
+        const span = document.createElement("span");
+
+        const allowed = [
+            "paid",
+            "unpaid",
+            "pending",
+            "failed",
+            "refunded",
+            "partial"
+        ];
+
+        span.className = "pill " +
+            (allowed.includes(category) ? category : "unpaid");
+
+        span.textContent = value || "Not recorded";
+
+        return span;
+    }
+
+    function refundCategory(value) {
+
+        const status = normalize(value);
+
+        if (status === "succeeded" ||
+                status === "refunded" ||
+                status === "fully refunded") {
+
+            return "refunded";
+        }
+
+        if (status.includes("partial")) {
+
+            return "partial";
+        }
+
+        if (status.includes("pending") ||
+                status.includes("requires_action")) {
+
+            return "pending";
+        }
+
+        if (status.includes("failed") ||
+                status.includes("cancel")) {
+
+            return "failed";
+        }
+
+        return "unpaid";
+    }
+
+    function tableMessage(id, columns, message) {
+
+        const table = el(id);
+
+        table.replaceChildren();
+
+        const row = table.insertRow();
+
+        const cell = row.insertCell();
+
+        cell.colSpan = columns;
+
+        cell.textContent = message;
+    }
+
+    function addCell(row, value) {
+
+        const cell = row.insertCell();
+
+        cell.textContent = value ?? "—";
+
+        return cell;
+    }
+
+    function updateSummary() {
+
+        text("totalCount", payments.length);
+
+        text(
+            "paidCount",
+            payments.filter(
+                p => paymentCategory(p) === "paid"
+            ).length
+        );
+
+        text(
+            "unpaidCount",
+            payments.filter(
+                p => paymentCategory(p) === "unpaid"
+            ).length
+        );
+
+        text(
+            "pendingCount",
+            payments.filter(
+                p => paymentCategory(p) === "pending"
+            ).length
+        );
+
+        text(
+            "failedCount",
+            payments.filter(
+                p => paymentCategory(p) === "failed"
+            ).length
+        );
+
+        text(
+            "refundedCount",
+            payments.filter(
+                p => ["refunded", "partial"].includes(
+                    paymentCategory(p)
+                )
+            ).length
+        );
+    }
+
+    function renderPayments() {
+
+        if (!paymentsLoaded) {
+
             return;
         }
 
-        function paymentStatus(record) {
+        const search = normalize(val("search"));
 
-            const refund = normalize(record.refundStatus);
-            const payment = normalize(record.paymentStatus);
+        const status = val("statusFilter");
 
-            if (refund === "partially refunded") {
-                return "partial";
-            }
+        const method = val("methodFilter");
 
-            if (payment === "payment pending") {
-                return "pending";
-            }
+        const type = val("typeFilter");
 
-            if (payment === "payment failed") {
-                return "failed";
-            }
+        const from = val("fromDate");
 
-            return payment;
+        const to = val("toDate");
+
+        const sort = val("sortFilter");
+
+        showError("paymentError");
+
+        if (from && to && from > to) {
+
+            showError(
+                "paymentError",
+                "The end date cannot be before the start date."
+            );
+
+            return;
         }
 
-        // Update dashboard summary cards.
-        const counts = [
-            records.length,
-            records.filter(r => paymentStatus(r) === "paid").length,
-            records.filter(r => paymentStatus(r) === "unpaid").length,
-            records.filter(r => paymentStatus(r) === "pending").length,
-            records.filter(r => paymentStatus(r) === "failed").length,
-            records.filter(r => paymentStatus(r) === "refunded").length
-        ];
+        const filtered = payments.filter(record => {
 
-        document.querySelectorAll(".summary article strong")
-            .forEach((element, index) => {
-                element.textContent = counts[index];
-            });
-
-        // Apply search and filters.
-        const results = records.filter(record => {
-
-            const searchable = [
+            const searchable = normalize([
                 record.orderNumber,
                 record.customerName,
                 record.transactionReference
-            ].map(normalize).join(" ");
+            ].join(" "));
 
-            const date = String(
-                record.paymentDate ?? ""
-            ).substring(0, 10);
+            const date = dateKey(record.paymentDate);
 
-            return (!search || searchable.includes(search))
-
-                && (status === "all"
-                    || paymentStatus(record) === status)
-
-                && (method === "All Methods"
-                    || normalize(record.paymentMethod)
-                        === normalize(method))
-
-                && (orderType === "All Orders"
-                    || normalize(record.orderType)
-                        === normalize(orderType))
-
-                && (!from || (date && date >= from))
-
-                && (!to || (date && date <= to));
+            return (!search || searchable.includes(search)) &&
+                   (!status || paymentCategory(record) === status) &&
+                   (!method || normalize(record.paymentMethod) === normalize(method)) &&
+                   (!type || normalize(record.orderType) === normalize(type)) &&
+                   (!from || (date && date >= from)) &&
+                   (!to || (date && date <= to));
         });
 
-        // Sort matching payment records.
-        results.sort((a, b) => {
+        filtered.sort((a, b) => {
 
-            switch (sort) {
+            if (sort === "highest") {
 
-                case "Oldest First":
-                    return a.id - b.id;
-
-                case "Amount: Highest":
-                    return Number(b.totalAmount)
-                        - Number(a.totalAmount);
-
-                case "Amount: Lowest":
-                    return Number(a.totalAmount)
-                        - Number(b.totalAmount);
-
-                case "Customer: A–Z":
-                    return normalize(a.customerName)
-                        .localeCompare(normalize(b.customerName));
-
-                default:
-                    return b.id - a.id;
+                return Number(b.totalAmount || 0) -
+                       Number(a.totalAmount || 0);
             }
+
+            if (sort === "lowest") {
+
+                return Number(a.totalAmount || 0) -
+                       Number(b.totalAmount || 0);
+            }
+
+            const first =
+                new Date(a.paymentDate || 0).getTime() || 0;
+
+            const second =
+                new Date(b.paymentDate || 0).getTime() || 0;
+
+            return sort === "oldest"
+                ? first - second
+                : second - first;
         });
 
-        if (results.length === 0) {
-            message.textContent = "No matching payment records found.";
-            return;
+        const table = el("paymentTable");
+
+        table.replaceChildren();
+
+        if (!filtered.length) {
+
+            tableMessage(
+                "paymentTable",
+                9,
+                "No payment records match your search."
+            );
         }
 
-        message.parentElement.hidden = true;
-
-        const money = value =>
-            value == null
-                ? "—"
-                : "$" + Number(value).toFixed(2);
-
-        // Display the actual backend payment records.
-        results.forEach(record => {
+        filtered.forEach(record => {
 
             const row = table.insertRow();
 
-            const values = [
-                record.orderNumber,
-                record.customerName,
-                record.transactionReference,
-                money(record.totalAmount),
-                money(record.actualAmountPaid),
-                record.paymentMethod,
-                record.paymentDate,
-                paymentStatus(record) === "partial"
-                    ? "Partially Refunded"
-                    : record.paymentStatus,
-                "—"
-            ];
+            addCell(row, record.orderNumber);
 
-            values.forEach(value => {
-                row.insertCell().textContent = value ?? "-";
-            });
-            const action = row.cells[row.cells.length - 1];
+            addCell(row, record.customerName);
 
-            action.textContent = "";
+            addCell(row, record.orderType);
+
+            addCell(row, record.paymentMethod);
+
+            addCell(row, money(record.totalAmount));
+
+            addCell(row, formatDate(record.paymentDate));
+
+            row.insertCell().appendChild(
+                statusPill(
+                    record.paymentStatus,
+                    paymentCategory(record)
+                )
+            );
+
+            row.insertCell().appendChild(
+                statusPill(
+                    record.refundStatus || "Not recorded",
+                    refundCategory(record.refundStatus)
+                )
+            );
 
             const button = document.createElement("button");
 
             button.type = "button";
-            button.textContent = "VIEW";
 
-            button.onclick = () => showPaymentDetails(record.id);
+            button.textContent = "VIEW DETAILS";
 
-            action.appendChild(button);
+            button.disabled = paymentBusy;
+
+            button.onclick = () => {
+
+                showPaymentDetails(record.id);
+            };
+
+            row.insertCell().appendChild(button);
         });
 
-    } catch (error) {
-
-        message.parentElement.hidden = false;
-
-        message.textContent =
-            "Unable to load payment records. Please refresh and try again.";
-
-        console.error("Payment records could not be loaded.", error);
-    }
-}
-
-/**
- * Searches customer payment records.
- */
-function searchPayments(event) {
-
-    event.preventDefault();
-    loadPayments();
-}
-
-/**
- * Clears search filters and reloads payment records.
- */
-function clearFilters() {
-
-    setTimeout(loadPayments, 0);
-}
-
-// Automatically load records when the page opens.
-document.addEventListener("DOMContentLoaded", loadPayments);
-
-/**
- * Retrieves and displays the selected payment transaction.
- *
- * @param {number} id order identifier
- * @author Harleen Kaur
- */
-async function showPaymentDetails(id) {
-
-    const panel = document.querySelector(".details-grid")
-        .closest(".panel");
-
-    const money = value =>
-        value == null ? "—" : "$" + Number(value).toFixed(2);
-
-    function display(label, value) {
-
-        panel.querySelectorAll(".detail-row").forEach(row => {
-
-            if (row.querySelector("span").textContent.trim()
-                    === label) {
-
-                row.querySelector("strong").textContent =
-                    value ?? "—";
-            }
-        });
+        text(
+            "recordCount",
+            "Showing " + filtered.length +
+            " of " + payments.length +
+            " payment records."
+        );
     }
 
-    panel.querySelectorAll(".detail-row strong")
-        .forEach(element => element.textContent = "—");
+    async function loadPayments() {
 
-    try {
+        if (loadingPayments) {
 
-        const response = await fetch(
-            "/owner/api/payments/details?id=" + id,
-            {
-                headers: { "Accept": "application/json" },
-                cache: "no-store"
+            return;
+        }
+
+        loadingPayments = true;
+
+        el("refreshButton").disabled = true;
+
+        showError("paymentError");
+
+        text("paymentMessage", "Loading payment records...");
+
+        try {
+
+            const data = await request(API);
+
+            if (!Array.isArray(data)) {
+
+                throw new Error(
+                    "Invalid payment records received."
+                );
             }
+
+            payments = data;
+
+            paymentsLoaded = true;
+
+            updateSummary();
+
+            renderPayments();
+
+            text("paymentMessage", "Payment records updated.");
+
+        } catch (error) {
+
+            paymentsLoaded = false;
+
+            payments = [];
+
+            ["totalCount", "paidCount", "unpaidCount",
+             "pendingCount", "failedCount", "refundedCount"]
+                .forEach(id => text(id, "—"));
+
+            tableMessage(
+                "paymentTable",
+                9,
+                "Payment records are unavailable."
+            );
+
+            showError("paymentError", error.message);
+
+            text("paymentMessage", "");
+
+            text("recordCount", "");
+
+        } finally {
+
+            loadingPayments = false;
+
+            el("refreshButton").disabled = paymentBusy;
+        }
+    }
+
+    function isOnlinePayment() {
+
+        return selectedPayment &&
+            normalize(selectedPayment.paymentMethod) === "online card";
+    }
+
+    function isPickupPayment() {
+
+        return selectedPayment &&
+            normalize(selectedPayment.paymentMethod) === "pay at pickup";
+    }
+
+    function isCancelled() {
+
+        return selectedPayment &&
+            normalize(selectedPayment.orderStatus).includes("cancel");
+    }
+
+    function canRecordPickup() {
+
+        return isPickupPayment() &&
+            normalize(selectedPayment.paymentStatus) === "unpaid" &&
+            !isCancelled() &&
+            Number(selectedPayment.totalAmount) > 0;
+    }
+
+    function canResumeRefund() {
+
+        if (!selectedPayment ||
+                !isOnlinePayment() ||
+                !isCancelled()) {
+
+            return false;
+        }
+
+        const status = normalize(selectedPayment.refundStatus);
+
+        return Number(selectedPayment.refundAmount) > 0 &&
+            (
+                status.includes("pending") ||
+                status.includes("failed") ||
+                status.includes("required")
+            );
+    }
+
+    function updatePaymentActions() {
+
+        const disabled =
+            paymentBusy ||
+            loadingDetails ||
+            !selectedPayment;
+
+        el("verifyPayment").disabled =
+            disabled || !isOnlinePayment();
+
+        el("recordPickup").disabled =
+            disabled || !canRecordPickup();
+
+        el("openRefund").disabled =
+            disabled ||
+            verifiedPayment?.directRefundAllowed !== true ||
+            !(Number(verifiedPayment?.remainingRefundableBalance) > 0);
+
+        el("refreshRefund").disabled =
+            disabled || !isOnlinePayment();
+
+        el("resumeRefund").disabled =
+            disabled || !canResumeRefund();
+
+        el("refreshButton").disabled =
+            paymentBusy || loadingPayments;
+    }
+
+    function displayPayment(record) {
+
+        text("detailOrder", record.orderNumber);
+
+        text("detailCustomer", record.customerName);
+
+        text("detailType", record.orderType);
+
+        text("detailMethod", record.orderMethod);
+
+        text("detailOrderStatus", record.orderStatus);
+
+        text(
+            "detailReference",
+            record.transactionReference || "Not available"
         );
 
-        if (!response.ok || response.redirected) {
-            throw new Error("Unable to load transaction.");
+        text("detailPaymentMethod", record.paymentMethod);
+
+        text("detailPaymentStatus", record.paymentStatus);
+
+        text(
+            "detailPaymentDate",
+            formatDate(record.paymentDate)
+        );
+
+        text("detailSubtotal", money(record.subtotal));
+
+        text(
+            "detailPromotion",
+            record.promotionName || "No promotion"
+        );
+
+        text(
+            "detailDiscount",
+            money(record.discountPerUnit ?? 0)
+        );
+
+        text("detailDelivery", money(record.deliveryFee));
+
+        text("detailTax", money(record.hstAmount));
+
+        text("detailTotal", money(record.totalAmount));
+
+        text("detailPaid", money(record.actualAmountPaid));
+
+        text("detailRefunded", "Not verified");
+
+        text("detailRefundable", "Not verified");
+
+        text("detailVerification", "Checking...");
+
+        if (record.actualAmountPaid !== null &&
+                record.actualAmountPaid !== undefined &&
+                record.totalAmount !== null &&
+                record.totalAmount !== undefined &&
+                !isCancelled()) {
+
+            text(
+                "detailOutstanding",
+                money(
+                    Math.max(
+                        0,
+                        Number(record.totalAmount) -
+                        Number(record.actualAmountPaid)
+                    )
+                )
+            );
+
+        } else {
+
+            text("detailOutstanding", "Not applicable");
         }
 
-        const record = await response.json();
+        el("viewOrder").href =
+            "/owner/order?id=" +
+            encodeURIComponent(record.id);
+    }
 
-        display("Order Number", record.orderNumber);
-        display("Customer Name", record.customerName);
-        display("Order Type", record.orderType);
-        display("Order Status", record.orderStatus);
-        display("Order Date", record.orderDate);
+    async function showPaymentDetails(id, scroll = true) {
 
-        display("Transaction Reference", record.transactionReference);
-        display("Payment Method", record.paymentMethod);
-        display("Payment Status", record.paymentStatus);
-        display("Payment Date", record.paymentDate);
-        display("Payment Verification", "Stored payment record");
+        if (paymentBusy) {
 
-        display("Subtotal", money(record.subtotal));
-        display("Discount", money(record.discountPerUnit) + (
-            record.discountPerUnit != null ? " per unit" : ""
-        ));
-        display("HST", money(record.hstAmount));
-        display("Delivery Fee", money(record.deliveryFee));
-        display("Total Order Amount", money(record.totalAmount));
-        display("Amount Paid", money(record.actualAmountPaid));
-
-        if (record.actualAmountPaid != null
-                && record.totalAmount != null) {
-
-            display("Outstanding Amount", money(
-                Math.max(0,
-                    record.totalAmount - record.actualAmountPaid)
-            ));
+            return;
         }
 
-        // Retrieve verified financial details for online payments.
-        if (record.paymentMethod === "Online Card") {
+        const version = ++selectionVersion;
+
+        loadingDetails = true;
+
+        selectedPayment = null;
+
+        verifiedPayment = null;
+
+        pendingRefund = null;
+
+        updatePaymentActions();
+
+        showError("detailError");
+
+        text("detailMessage", "Loading transaction details...");
+
+        el("paymentDetails").hidden = false;
+
+        tableMessage(
+            "refundTable",
+            8,
+            "Loading verified refund information..."
+        );
+
+        try {
+
+            const record = await request(
+                API + "/details?id=" +
+                encodeURIComponent(id)
+            );
+
+            if (version !== selectionVersion) {
+
+                return;
+            }
+
+            selectedPayment = record;
+
+            displayPayment(record);
+
+            if (isOnlinePayment()) {
+
+                try {
+
+                    const verified = await request(
+                        API + "/details/verified?id=" +
+                        encodeURIComponent(id)
+                    );
+
+                    if (version !== selectionVersion) {
+
+                        return;
+                    }
+
+                    verifiedPayment = verified;
+
+                    text(
+                        "detailReference",
+                        verified.transactionReference ||
+                        "Not available"
+                    );
+
+                    text(
+                        "detailPaid",
+                        money(verified.actualAmountPaid)
+                    );
+
+                    text(
+                        "detailRefunded",
+                        money(verified.successfulRefundAmount)
+                    );
+
+                    text(
+                        "detailRefundable",
+                        money(verified.remainingRefundableBalance)
+                    );
+
+                    if (verified.actualAmountPaid !== undefined &&
+                            verified.actualAmountPaid !== null &&
+                            !isCancelled()) {
+
+                        text(
+                            "detailOutstanding",
+                            money(
+                                Math.max(
+                                    0,
+                                    Number(record.totalAmount) -
+                                    Number(verified.actualAmountPaid)
+                                )
+                            )
+                        );
+                    }
+
+                    text(
+                        "detailVerification",
+                        "Provider details retrieved"
+                    );
+
+                } catch (error) {
+
+                    if (version !== selectionVersion) {
+
+                        return;
+                    }
+
+                    verifiedPayment = null;
+
+                    text(
+                        "detailVerification",
+                        "Verification unavailable"
+                    );
+
+                    showError("detailError", error.message);
+                }
+
+            } else {
+
+                text(
+                    "detailVerification",
+                    "Recorded business payment"
+                );
+
+                text(
+                    "detailRefundable",
+                    "Online refunds not applicable"
+                );
+            }
+
+            renderRefundHistory();
+
+            text("detailMessage", "");
+
+            if (scroll) {
+
+                el("paymentDetails").scrollIntoView({
+                    block: "start"
+                });
+            }
+
+        } catch (error) {
+
+            if (version !== selectionVersion) {
+
+                return;
+            }
+
+            selectedPayment = null;
+
+            verifiedPayment = null;
+
+            el("paymentDetails").hidden = true;
+
+            showError("paymentError", error.message);
+
+        } finally {
+
+            if (version === selectionVersion) {
+
+                loadingDetails = false;
+
+                updatePaymentActions();
+            }
+        }
+    }
+
+    function closeDetails() {
+
+        if (paymentBusy) {
+
+            return;
+        }
+
+        selectionVersion++;
+
+        selectedPayment = null;
+
+        verifiedPayment = null;
+
+        pendingRefund = null;
+
+        loadingDetails = false;
+
+        el("paymentDetails").hidden = true;
+
+        updatePaymentActions();
+    }
+
+    async function mutateSelected(action, body = null) {
+
+        if (!selectedPayment ||
+                paymentBusy ||
+                loadingDetails) {
+
+            return;
+        }
+
+        const id = selectedPayment.id;
+
+        paymentBusy = true;
+
+        updatePaymentActions();
+
+        renderPayments();
+
+        showError("detailError");
+
+        text("detailMessage", "Processing request...");
+
+        let completed = false;
+
+        try {
+
+            await request(
+                API + "/" + action +
+                "?id=" + encodeURIComponent(id),
+                "POST",
+                body
+            );
+
+            completed = true;
+
+        } catch (error) {
+
+            showError("detailError", error.message);
+
+            text("detailMessage", "");
+
+        } finally {
+
+            paymentBusy = false;
+
+            updatePaymentActions();
+
+            renderPayments();
+        }
+
+        if (completed) {
+
+            await loadPayments();
+
+            await showPaymentDetails(id, false);
+
+            text(
+                "detailMessage",
+                "Request completed. Review the latest recorded payment and refund statuses."
+            );
+        }
+    }
+
+    function resumeCancellationRefund() {
+
+        if (!canResumeRefund() || paymentBusy) {
+
+            return;
+        }
+
+        const confirmed = window.confirm(
+            "Process the existing cancellation refund for order " +
+            selectedPayment.orderNumber + "?"
+        );
+
+        if (confirmed) {
+
+            mutateSelected("process-refund");
+        }
+    }
+
+    function closeDialog(id) {
+
+        if (!paymentBusy) {
+
+            el(id).close();
+        }
+    }
+
+    function openPickupDialog() {
+
+        if (!canRecordPickup() ||
+                paymentBusy ||
+                loadingDetails) {
+
+            return;
+        }
+
+        el("pickupForm").reset();
+
+        showError("pickupError");
+
+        setValue("pickupOrder", selectedPayment.orderNumber);
+
+        setValue(
+            "pickupRequired",
+            money(selectedPayment.totalAmount)
+        );
+
+        setValue(
+            "pickupAmount",
+            Number(selectedPayment.totalAmount).toFixed(2)
+        );
+
+        el("pickupDialog").showModal();
+    }
+
+    el("pickupForm").addEventListener(
+        "submit",
+        async function(event) {
+
+            event.preventDefault();
+
+            if (!canRecordPickup() || paymentBusy) {
+
+                return;
+            }
+
+            showError("pickupError");
+
+            const amount = Number(val("pickupAmount"));
+
+            const required =
+                Number(selectedPayment.totalAmount);
+
+            if (!Number.isFinite(amount) ||
+                    amount <= 0 ||
+                    Math.round(amount * 100) !==
+                    Math.round(required * 100)) {
+
+                showError(
+                    "pickupError",
+                    "The received amount must equal the full order total."
+                );
+
+                return;
+            }
+
+            if (!el("pickupConfirmed").checked) {
+
+                showError(
+                    "pickupError",
+                    "Please confirm that payment has been received."
+                );
+
+                return;
+            }
+
+            const id = selectedPayment.id;
+
+            paymentBusy = true;
+
+            el("confirmPickup").disabled = true;
+
+            updatePaymentActions();
+
+            let completed = false;
 
             try {
 
-                const verifiedResponse = await fetch(
-                    "/owner/api/payments/details/verified?id=" + id,
-                    {
-                        headers: { "Accept": "application/json" },
-                        cache: "no-store"
-                    }
+                await request(
+                    API + "/record-pickup?id=" +
+                    encodeURIComponent(id),
+                    "POST",
+                    { amount }
                 );
 
-                if (!verifiedResponse.ok
-                        || verifiedResponse.redirected) {
-                    throw new Error("Verification unavailable.");
-                }
+                el("pickupDialog").close();
 
-                const verified = await verifiedResponse.json();
-
-                display("Transaction Reference",
-                    verified.transactionReference);
-
-                display("Amount Paid",
-                    money(verified.actualAmountPaid));
-
-                display("Previously Refunded",
-                    money(verified.successfulRefundAmount));
-
-                display("Remaining Refundable Amount",
-                    money(verified.remainingRefundableBalance));
-
-                display("Payment Verification",
-                    "Retrieved from Stripe");
+                completed = true;
 
             } catch (error) {
 
-                display("Payment Verification",
-                    "Stripe verification unavailable");
+                showError("pickupError", error.message);
+
+            } finally {
+
+                paymentBusy = false;
+
+                el("confirmPickup").disabled = false;
+
+                updatePaymentActions();
+            }
+
+            if (completed) {
+
+                await loadPayments();
+
+                await showPaymentDetails(id, false);
+
+                text(
+                    "detailMessage",
+                    "Pickup payment recorded successfully."
+                );
             }
         }
+    );
 
-        panel.scrollIntoView({ behavior: "smooth" });
+    function invalidateRefund() {
 
-    } catch (error) {
+        if (paymentBusy) {
 
-        alert("Unable to load payment details. Please try again.");
+            return;
+        }
+
+        pendingRefund = null;
+
+        el("refundPreview").hidden = true;
+
+        el("confirmRefund").disabled = true;
+
+        showError("refundError");
     }
-}
-        function searchRefunds(event) {
-
-        event.preventDefault();
-
-        document.getElementById("refundMessage").textContent =
-            "Refund records must be loaded before searching.";
-    }
-
-    function clearRefunds() {
-
-        document.getElementById("refundMessage").textContent =
-            "Refund records are not connected yet.";
-    }
-
-    const refundType = document.getElementById("refundType");
-    const refundAmount = document.getElementById("refundAmount");
 
     function updateRefundFields() {
 
-        const partial = refundType.value === "partial";
+        const partial = val("refundType") === "partial";
 
-        document.getElementById("refundAmountField").hidden = !partial;
+        el("refundAmountField").hidden = !partial;
 
-        refundAmount.required = partial;
-        refundAmount.disabled = !partial;
+        el("refundAmount").disabled = !partial;
 
-        document.getElementById("refundPreview").hidden = true;
+        el("refundAmount").required = partial;
+
+        invalidateRefund();
     }
 
-    refundType.addEventListener("change", updateRefundFields);
+    function openRefundDialog() {
 
-    updateRefundFields();
+        if (!selectedPayment ||
+                verifiedPayment?.directRefundAllowed !== true ||
+                paymentBusy ||
+                loadingDetails) {
 
-    function previewRefund(event) {
+            return;
+        }
 
-        event.preventDefault();
+        const balance =
+            Number(verifiedPayment.remainingRefundableBalance);
 
-        document.getElementById("previewOrder").textContent =
-            "Order number: " +
-            document.getElementById("refundOrder").value;
+        if (!Number.isFinite(balance) || balance <= 0) {
 
-        document.getElementById("previewType").textContent =
-            "Refund type: " +
-            (refundType.value === "full"
-                ? "Full Refund" : "Partial Refund");
+            showError(
+                "detailError",
+                "No verified refundable balance is available."
+            );
 
-        document.getElementById("previewAmount").textContent =
-            "Requested amount: " +
-            (refundType.value === "full"
-                ? "Subject to verified refundable balance"
-                : "$" + Number(refundAmount.value).toFixed(2));
+            return;
+        }
 
-        document.getElementById("previewReason").textContent =
-            "Reason: " +
-            document.getElementById("refundReason").value;
+        el("refundForm").reset();
 
-        document.getElementById("previewNotes").textContent =
-            "Notes: " +
-            (document.getElementById("refundNotes").value || "None");
+        setValue("refundOrder", selectedPayment.orderNumber);
 
-        document.getElementById("refundPreview").hidden = false;
+        setValue(
+            "refundPaymentStatus",
+            selectedPayment.paymentStatus
+        );
+
+        setValue(
+            "refundPaid",
+            money(verifiedPayment.actualAmountPaid)
+        );
+
+        setValue(
+            "refundRemaining",
+            money(balance)
+        );
+
+        el("refundAmount").max = balance.toFixed(2);
+
+        updateRefundFields();
+
+        el("refundDialog").showModal();
     }
 
-    const requestedStatus =
-        new URLSearchParams(window.location.search).get("status");
+    el("refundType").addEventListener(
+        "change",
+        updateRefundFields
+    );
 
-    if ([
-        "paid", "unpaid", "pending",
-        "failed", "refunded", "partial"
-    ].includes(requestedStatus)) {
+    ["refundAmount", "refundReason", "refundNotes"]
+        .forEach(id => {
 
-        document.getElementById("statusFilter").value = requestedStatus;
+            el(id).addEventListener(
+                "input",
+                invalidateRefund
+            );
+        });
+
+    el("refundForm").addEventListener(
+        "submit",
+        function(event) {
+
+            event.preventDefault();
+
+            if (paymentBusy ||
+                    !selectedPayment ||
+                    verifiedPayment?.directRefundAllowed !== true) {
+
+                return;
+            }
+
+            showError("refundError");
+
+            const balance =
+                Number(verifiedPayment.remainingRefundableBalance);
+
+            const full = val("refundType") === "full";
+
+            const amount = full
+                ? balance
+                : Number(val("refundAmount"));
+
+            const reason = val("refundReason");
+
+            const notes = val("refundNotes");
+
+            if (!Number.isFinite(balance) ||
+                    !Number.isFinite(amount) ||
+                    amount <= 0 ||
+                    Math.round(amount * 100) >
+                    Math.round(balance * 100)) {
+
+                showError(
+                    "refundError",
+                    "Enter an amount within the verified refundable balance."
+                );
+
+                return;
+            }
+
+            if (!reason) {
+
+                showError(
+                    "refundError",
+                    "Please select a refund reason."
+                );
+
+                return;
+            }
+
+            if (reason === "Other" && !notes) {
+
+                showError(
+                    "refundError",
+                    "Please provide additional refund details."
+                );
+
+                return;
+            }
+
+            if (pendingRefund) {
+
+                return;
+            }
+
+            pendingRefund = {
+                amount: Number(amount.toFixed(2)),
+                reason: reason + (notes ? " — " + notes : ""),
+                requestId: crypto.randomUUID(),
+                requestedAt: new Date().toISOString(),
+                confirmed: true
+            };
+
+            text(
+                "refundPreviewText",
+                "Order: " + selectedPayment.orderNumber +
+                "\nRefund Type: " +
+                (full ? "Full Remaining Refund" : "Partial Refund") +
+                "\nRefund Amount: " + money(amount) +
+                "\nReason: " + reason +
+                "\nAdditional Notes: " + (notes || "None")
+            );
+
+            el("refundPreview").hidden = false;
+
+            el("confirmRefund").disabled = false;
+        }
+    );
+
+    async function submitRefund() {
+
+        if (!pendingRefund ||
+                !selectedPayment ||
+                paymentBusy ||
+                verifiedPayment?.directRefundAllowed !== true) {
+
+            return;
+        }
+
+        const id = selectedPayment.id;
+
+        paymentBusy = true;
+
+        el("confirmRefund").disabled = true;
+
+        el("reviewRefund").disabled = true;
+
+        el("refundType").disabled = true;
+
+        el("refundAmount").disabled = true;
+
+        el("refundReason").disabled = true;
+
+        el("refundNotes").disabled = true;
+
+        updatePaymentActions();
+
+        showError("refundError");
+
+        let completed = false;
+
+        try {
+
+            await request(
+                API + "/refund?id=" +
+                encodeURIComponent(id),
+                "POST",
+                pendingRefund
+            );
+
+            pendingRefund = null;
+
+            el("refundDialog").close();
+
+            completed = true;
+
+        } catch (error) {
+
+            showError(
+                "refundError",
+                error.message +
+                " Verify refund history before submitting another refund."
+            );
+
+            el("confirmRefund").disabled = false;
+
+        } finally {
+
+            paymentBusy = false;
+
+            el("reviewRefund").disabled = false;
+
+            el("refundType").disabled = false;
+
+            el("refundReason").disabled = false;
+
+            el("refundNotes").disabled = false;
+
+            el("refundAmount").disabled =
+                val("refundType") !== "partial";
+
+            updatePaymentActions();
+        }
+
+        if (completed) {
+
+            await loadPayments();
+
+            await showPaymentDetails(id, false);
+
+            text(
+                "detailMessage",
+                "Refund request submitted. Review the verified refund history for its current status."
+            );
+        }
     }
+
+    function renderRefundHistory() {
+
+        if (!selectedPayment) {
+
+            tableMessage(
+                "refundTable",
+                8,
+                "Select a payment transaction."
+            );
+
+            return;
+        }
+
+        if (!verifiedPayment) {
+
+            tableMessage(
+                "refundTable",
+                8,
+                isOnlinePayment()
+                    ? "Verified refund history is unavailable."
+                    : "Online refund history is not applicable."
+            );
+
+            return;
+        }
+
+        if (!Array.isArray(verifiedPayment.refundHistory)) {
+
+            tableMessage(
+                "refundTable",
+                8,
+                "Refund history was not provided."
+            );
+
+            return;
+        }
+
+        const search = normalize(val("refundSearch"));
+
+        const status = normalize(val("refundStatusFilter"));
+
+        const sort = val("refundSort");
+
+        const records = verifiedPayment.refundHistory.filter(
+            record => {
+
+                const searchable = normalize([
+                    record.refundReference,
+                    selectedPayment.orderNumber
+                ].join(" "));
+
+                return (!search || searchable.includes(search)) &&
+                       (!status || normalize(record.status) === status);
+            }
+        );
+
+        records.sort((a, b) => {
+
+            if (sort === "highest") {
+
+                return Number(b.amount || 0) -
+                       Number(a.amount || 0);
+            }
+
+            if (sort === "lowest") {
+
+                return Number(a.amount || 0) -
+                       Number(b.amount || 0);
+            }
+
+            return sort === "oldest"
+                ? String(a.refundDate || "").localeCompare(
+                    String(b.refundDate || "")
+                )
+                : String(b.refundDate || "").localeCompare(
+                    String(a.refundDate || "")
+                );
+        });
+
+        const table = el("refundTable");
+
+        table.replaceChildren();
+
+        if (!records.length) {
+
+            tableMessage(
+                "refundTable",
+                8,
+                "No verified refunds match your search."
+            );
+
+            return;
+        }
+
+        records.forEach(record => {
+
+            const row = table.insertRow();
+
+            addCell(row, record.refundReference);
+
+            addCell(row, selectedPayment.orderNumber);
+
+            addCell(row, verifiedPayment.transactionReference);
+
+            addCell(row, money(record.amount));
+
+            addCell(row, record.method);
+
+            addCell(row, record.reason);
+
+            addCell(row, formatDate(record.refundDate));
+
+            row.insertCell().appendChild(
+                statusPill(
+                    record.status,
+                    refundCategory(record.status)
+                )
+            );
+        });
+    }
+
+    el("filterForm").addEventListener(
+        "submit",
+        function(event) {
+
+            event.preventDefault();
+
+            renderPayments();
+        }
+    );
+
+    el("filterForm").addEventListener(
+        "reset",
+        function() {
+
+            setTimeout(renderPayments, 0);
+        }
+    );
+
+    ["search", "statusFilter", "methodFilter",
+     "typeFilter", "fromDate", "toDate", "sortFilter"]
+        .forEach(id => {
+
+            el(id).addEventListener(
+                id === "search" ? "input" : "change",
+                renderPayments
+            );
+        });
+
+    ["refundSearch", "refundStatusFilter", "refundSort"]
+        .forEach(id => {
+
+            el(id).addEventListener(
+                id === "refundSearch" ? "input" : "change",
+                renderRefundHistory
+            );
+        });
+
+    ["pickupDialog", "refundDialog"].forEach(id => {
+
+        el(id).addEventListener(
+            "cancel",
+            function(event) {
+
+                if (paymentBusy) {
+
+                    event.preventDefault();
+                }
+            }
+        );
+    });
+
+    loadPayments();
+
 </script>
 
 </body>

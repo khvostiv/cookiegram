@@ -23,47 +23,54 @@
 
 <main>
 
+    <p id="pageMessage" role="status" aria-live="polite"></p>
+
     <div class="summary">
-        <article>Total Promotions<strong>—</strong></article>
-        <article>Active Promotions<strong>—</strong></article>
-        <article>Upcoming Promotions<strong>—</strong></article>
-        <article>Expired Promotions<strong>—</strong></article>
-        <article>Inactive Promotions<strong>—</strong></article>
+        <article>Total Promotions<strong id="totalCount">—</strong></article>
+        <article>Active Promotions<strong id="activeCount">—</strong></article>
+        <article>Upcoming Promotions<strong id="upcomingCount">—</strong></article>
+        <article>Expired Promotions<strong id="expiredCount">—</strong></article>
+        <article>Inactive Promotions<strong id="inactiveCount">—</strong></article>
     </div>
 
     <section class="panel">
 
         <div class="heading">
+
             <h2>Promotions and Flash Sales</h2>
 
             <div class="actions">
-                <button onclick="openPromotion()">
+
+                <button id="addButton" onclick="openPromotion()" disabled>
                     + ADD PROMOTION
                 </button>
 
-                <button class="secondary" onclick="location.reload()">
+                <button class="secondary" onclick="loadData()">
                     REFRESH
                 </button>
+
             </div>
+
         </div>
 
-        <form class="grid" onsubmit="searchPromotions(event)">
+        <form class="grid" id="filterForm">
 
             <label>Search Promotion
-                <input type="search" placeholder="Promotion name">
+                <input type="search" id="search"
+                       placeholder="Promotion name">
             </label>
 
             <label>Promotion Type
-                <select>
-                    <option>All Types</option>
-                    <option>Promotion</option>
-                    <option>Flash Sale</option>
+                <select id="filterType">
+                    <option value="">All Types</option>
+                    <option value="PROMOTION">Promotion</option>
+                    <option value="FLASH_SALE">Flash Sale</option>
                 </select>
             </label>
 
             <label>Status
-                <select>
-                    <option>All Statuses</option>
+                <select id="filterStatus">
+                    <option value="">All Statuses</option>
                     <option>Active</option>
                     <option>Inactive</option>
                     <option>Upcoming</option>
@@ -72,26 +79,28 @@
             </label>
 
             <label>Sort By
-                <select>
-                    <option>Name: A–Z</option>
-                    <option>Name: Z–A</option>
-                    <option>Start Date: Earliest</option>
-                    <option>Start Date: Latest</option>
-                    <option>End Date: Earliest</option>
-                    <option>Discount: Highest</option>
+                <select id="sort">
+                    <option value="name">Name: A–Z</option>
+                    <option value="nameDesc">Name: Z–A</option>
+                    <option value="startAsc">Start Date: Earliest</option>
+                    <option value="startDesc">Start Date: Latest</option>
+                    <option value="endAsc">End Date: Earliest</option>
+                    <option value="discount">Discount Value: Highest</option>
                 </select>
             </label>
 
             <button type="submit">SEARCH</button>
 
-            <button type="reset" class="secondary"
-                    onclick="clearFilters()">CLEAR FILTERS</button>
+            <button type="reset" class="secondary">
+                CLEAR FILTERS
+            </button>
 
         </form>
 
         <div class="table-wrapper">
 
             <table>
+
                 <thead>
                     <tr>
                         <th>Promotion Name</th>
@@ -105,13 +114,12 @@
                     </tr>
                 </thead>
 
-                <tbody>
+                <tbody id="promotionTable">
                     <tr>
-                        <td colspan="8" id="tableMessage">
-                            Promotion records are not connected yet.
-                        </td>
+                        <td colspan="8">Loading promotions...</td>
                     </tr>
                 </tbody>
+
             </table>
 
         </div>
@@ -125,29 +133,54 @@
         <div class="grid">
 
             <label>Select Promotion
-                <select>
+                <select id="selectedPromotion">
                     <option value="">Select Promotion</option>
                 </select>
             </label>
 
             <label>Current Status
-                <input value="Unavailable" readonly>
+                <input id="currentStatus" value="—" readonly>
             </label>
 
         </div>
 
         <div class="actions">
-            <button disabled>VIEW DETAILS</button>
-            <button disabled>EDIT PROMOTION</button>
-            <button disabled>ACTIVATE</button>
-            <button disabled>DEACTIVATE</button>
-            <button disabled>REMOVE PROMOTION</button>
+
+            <button id="viewButton" disabled
+                    onclick="managePromotion('view')">
+                VIEW DETAILS
+            </button>
+
+            <button id="editButton" disabled
+                    onclick="managePromotion('edit')">
+                EDIT PROMOTION
+            </button>
+
+            <button id="activateButton" disabled
+                    onclick="managePromotion('activate')">
+                ACTIVATE
+            </button>
+
+            <button id="deactivateButton" disabled
+                    onclick="managePromotion('deactivate')">
+                DEACTIVATE
+            </button>
+
+            <button id="removeButton" disabled
+                    onclick="managePromotion('remove')">
+                REMOVE PROMOTION
+            </button>
+
         </div>
 
         <div class="notice">
-            Active promotions are displayed to eligible logged-in customers
-            during their scheduled promotional period. Inactive and expired
-            promotions are hidden from customers.
+
+            Active promotions apply during their scheduled period
+            to eligible products and customers. Upcoming promotions
+            become effective automatically at their start time.
+            Inactive and expired promotions do not apply discounts.
+            Multiple discounts are not combined.
+
         </div>
 
     </section>
@@ -156,9 +189,9 @@
 
 <dialog id="promotionDialog">
 
-    <h2>Add Promotion or Flash Sale</h2>
+    <h2 id="dialogTitle">Add Promotion or Flash Sale</h2>
 
-    <form id="promotionForm" onsubmit="previewPromotion(event)">
+    <form id="promotionForm">
 
         <div class="grid">
 
@@ -169,31 +202,26 @@
             <label>Promotion Type
                 <select id="promotionType" required>
                     <option value="">Select Type</option>
-                    <option>Promotion</option>
-                    <option>Flash Sale</option>
+                    <option value="PROMOTION">Promotion</option>
+                    <option value="FLASH_SALE">Flash Sale</option>
                 </select>
             </label>
 
             <label class="full">Description
-                <textarea id="description" required></textarea>
+                <textarea id="description"
+                          maxlength="2000" required></textarea>
             </label>
 
             <label>Discount Type
                 <select id="discountType">
-                    <option value="percentage">Percentage Discount</option>
-                    <option value="fixed">Fixed Amount Discount</option>
-                    <option value="special">Special Offer</option>
+                    <option value="PERCENTAGE">Percentage Discount</option>
+                    <option value="FIXED_AMOUNT">Fixed Amount Discount</option>
                 </select>
             </label>
 
             <label id="discountLabel">Discount Value
                 <input type="number" id="discountValue"
                        min="0.01" max="100" step="0.01" required>
-            </label>
-
-            <label class="full" id="specialOfferLabel" hidden>
-                Special Offer Details
-                <textarea id="specialOffer"></textarea>
             </label>
 
             <label>Applicable Products
@@ -205,9 +233,7 @@
 
             <label id="productSelection" hidden>
                 Select Products
-                <select id="products" multiple>
-                    <option>Chocolate Chip Cookie Pizza</option>
-                </select>
+                <select id="products" multiple size="5"></select>
             </label>
 
             <label>Start Date and Time
@@ -220,10 +246,18 @@
 
             <label>Promotion Status
                 <select id="promotionStatus">
-                    <option>Active</option>
-                    <option>Inactive</option>
+                    <option value="true">Active</option>
+                    <option value="false">Inactive</option>
                 </select>
             </label>
+
+        </div>
+
+        <div class="notice">
+
+            All promotion dates and times use Eastern Time — Toronto.
+            Select Active to schedule automatic activation.
+            Existing promotion activation is managed separately.
 
         </div>
 
@@ -234,7 +268,9 @@
             <button type="submit">PREVIEW PROMOTION</button>
 
             <button type="button" class="secondary"
-                    onclick="promotionDialog.close()">CANCEL</button>
+                    onclick="closePromotion()">
+                CANCEL
+            </button>
 
         </div>
 
@@ -257,15 +293,23 @@
         <p id="previewStatus"></p>
 
         <div class="notice">
-            This is a customer-facing preview. Saving and publishing
-            require backend integration.
+
+            Review the promotion before saving.
+            Eligible product prices will be calculated automatically
+            during the promotional period.
+
         </div>
+
+        <p id="saveError" class="error" role="alert"></p>
 
         <div class="actions">
 
-            <button disabled>SAVE PROMOTION</button>
+            <button id="saveButton" onclick="savePromotion()">
+                SAVE PROMOTION
+            </button>
 
-            <button class="secondary" onclick="preview.hidden=true">
+            <button class="secondary" id="backButton"
+                    onclick="backToEdit()">
                 BACK TO EDIT
             </button>
 
@@ -275,133 +319,1230 @@
 
 </dialog>
 
+<dialog id="detailsDialog">
+
+    <h2>Promotion Details</h2>
+
+    <p id="detailType"></p>
+
+    <h3 id="detailName"></h3>
+
+    <strong id="detailDiscount"></strong>
+
+    <p id="detailDescription"></p>
+
+    <p id="detailProducts"></p>
+
+    <p id="detailDates"></p>
+
+    <p id="detailStatus"></p>
+
+    <div class="actions">
+
+        <button onclick="document.getElementById('detailsDialog').close()">
+            CLOSE
+        </button>
+
+    </div>
+
+</dialog>
+
+<dialog id="confirmationDialog">
+
+    <h2 id="confirmationTitle"></h2>
+
+    <p id="confirmationMessage"></p>
+
+    <p id="confirmationError" class="error" role="alert"></p>
+
+    <div class="actions">
+
+        <button id="confirmButton" onclick="confirmAction()">
+            CONFIRM
+        </button>
+
+        <button class="secondary" id="cancelButton"
+                onclick="cancelAction()">
+            CANCEL
+        </button>
+
+    </div>
+
+</dialog>
+
 <footer>CookieGram — Promotions and Flash Sales</footer>
 
 <script>
+
+    const API = "/owner/api/promotions";
+
     const promotionDialog = document.getElementById("promotionDialog");
+
     const promotionForm = document.getElementById("promotionForm");
-    const discountType = document.getElementById("discountType");
-    const discountValue = document.getElementById("discountValue");
-    const specialOffer = document.getElementById("specialOffer");
-    const applicableProducts = document.getElementById("applicableProducts");
-    const products = document.getElementById("products");
+
     const preview = document.getElementById("preview");
 
-    function updateDiscountFields() {
-        const special = discountType.value === "special";
+    let promotions = [];
+    let catalogue = [];
+    let editingId = null;
+    let pendingPromotion = null;
+    let pendingAction = null;
+    let busy = false;
+    let loaded = false;
 
-        document.getElementById("discountLabel").hidden = special;
-        document.getElementById("specialOfferLabel").hidden = !special;
+    function element(id) {
+        return document.getElementById(id);
+    }
 
-        discountValue.required = !special;
-        discountValue.disabled = special;
-        specialOffer.required = special;
-        specialOffer.disabled = !special;
+    function value(id) {
+        return element(id).value.trim();
+    }
 
-        if (discountType.value === "percentage") {
-            discountValue.max = 100;
-        } else {
-            discountValue.removeAttribute("max");
+    function display(id, text) {
+        element(id).textContent = text ?? "";
+    }
+
+    function showMessage(message, error = false) {
+
+        display("pageMessage", message);
+
+        element("pageMessage").style.color =
+            error ? "#a51f3b" : "#23643b";
+
+        element("pageMessage").style.fontWeight = "600";
+    }
+
+    async function readResponse(response) {
+
+        if (response.redirected) {
+
+            throw new Error(
+                "Your session has expired. Please sign in again."
+            );
+        }
+
+        const contentType =
+            response.headers.get("content-type") || "";
+
+        const data = contentType.includes("application/json")
+            ? await response.json()
+            : {};
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.message ||
+                "Unable to complete the request. Please try again."
+            );
+        }
+
+        if (!contentType.includes("application/json")) {
+
+            throw new Error("Unexpected server response.");
+        }
+
+        return data;
+    }
+
+    async function request(url, method = "GET", body = null) {
+
+        const options = {
+            method,
+            credentials: "same-origin",
+            cache: "no-store",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        if (method !== "GET") {
+
+            const csrf = await readResponse(
+                await fetch("/owner/api/csrf", {
+                    credentials: "same-origin",
+                    cache: "no-store"
+                })
+            );
+
+            if (!csrf.token || !csrf.headerName) {
+
+                throw new Error("Security token is unavailable.");
+            }
+
+            options.headers[csrf.headerName] = csrf.token;
+
+            if (body !== null) {
+
+                options.headers["Content-Type"] =
+                    "application/json";
+
+                options.body = JSON.stringify(body);
+            }
+        }
+
+        return readResponse(await fetch(url, options));
+    }
+
+    function torontoNow() {
+
+        const parts = new Intl.DateTimeFormat("en-CA", {
+            timeZone: "America/Toronto",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hourCycle: "h23"
+        }).formatToParts(new Date());
+
+        const result = {};
+
+        parts.forEach(part => {
+            result[part.type] = part.value;
+        });
+
+        return result.year + "-" +
+               result.month + "-" +
+               result.day + "T" +
+               result.hour + ":" +
+               result.minute + ":" +
+               result.second;
+    }
+
+    function promotionStatus(promotion) {
+
+        const now = torontoNow();
+
+        if (promotion.endDateTime <= now) {
+            return "Expired";
+        }
+
+        if (!promotion.active) {
+            return "Inactive";
+        }
+
+        if (promotion.startDateTime > now) {
+            return "Upcoming";
+        }
+
+        return "Active";
+    }
+
+    function typeLabel(type) {
+
+        return type === "FLASH_SALE"
+            ? "Flash Sale"
+            : "Promotion";
+    }
+
+    function discountLabel(promotion) {
+
+        const amount = Number(promotion.discountValue);
+
+        return promotion.discountType === "PERCENTAGE"
+            ? amount + "% OFF"
+            : "$" + amount.toFixed(2) + " OFF";
+    }
+
+    function formatDate(date) {
+
+        if (!date) {
+            return "—";
+        }
+
+        return date.replace("T", " ").slice(0, 16) + " ET";
+    }
+
+    function productNames(promotion) {
+
+        if (promotion.allProducts) {
+            return "All Products";
+        }
+
+        return (promotion.productIds || []).map(id => {
+
+            const product = catalogue.find(
+                item => String(item.id) === String(id)
+            );
+
+            return product
+                ? product.name
+                : "Unavailable product #" + id;
+
+        }).join(", ");
+    }
+
+    function renderSummary() {
+
+        display("totalCount", promotions.length);
+
+        const counts = {
+            Active: 0,
+            Upcoming: 0,
+            Expired: 0,
+            Inactive: 0
+        };
+
+        promotions.forEach(promotion => {
+
+            counts[promotionStatus(promotion)]++;
+        });
+
+        display("activeCount", counts.Active);
+        display("upcomingCount", counts.Upcoming);
+        display("expiredCount", counts.Expired);
+        display("inactiveCount", counts.Inactive);
+    }
+
+    function selectedRecord() {
+
+        return promotions.find(
+            promotion =>
+                String(promotion.id) === value("selectedPromotion")
+        );
+    }
+
+    function updateManageButtons() {
+
+        const promotion = selectedRecord();
+
+        const unavailable = !promotion || busy || !loaded;
+
+        element("addButton").disabled = busy || !loaded;
+
+        element("viewButton").disabled = unavailable;
+
+        element("editButton").disabled = unavailable;
+
+        element("removeButton").disabled = unavailable;
+
+        element("activateButton").disabled =
+            unavailable ||
+            promotion.active ||
+            promotionStatus(promotion) === "Expired";
+
+        element("deactivateButton").disabled =
+            unavailable || !promotion.active;
+
+        element("currentStatus").value = promotion
+            ? promotionStatus(promotion)
+            : "—";
+    }
+
+    function renderSelection() {
+
+        const select = element("selectedPromotion");
+
+        const previous = select.value;
+
+        select.replaceChildren(
+            new Option("Select Promotion", "")
+        );
+
+        promotions.forEach(promotion => {
+
+            select.add(
+                new Option(
+                    promotion.name,
+                    String(promotion.id)
+                )
+            );
+        });
+
+        if (promotions.some(
+            promotion => String(promotion.id) === previous
+        )) {
+
+            select.value = previous;
+        }
+
+        updateManageButtons();
+    }
+
+    function renderProducts(selectedIds = []) {
+
+        const select = element("products");
+
+        const ids = selectedIds.map(String);
+
+        select.replaceChildren();
+
+        catalogue.forEach(product => {
+
+            const option = new Option(
+                product.name +
+                " — $" + Number(product.price).toFixed(2),
+                String(product.id)
+            );
+
+            option.selected =
+                ids.includes(String(product.id));
+
+            select.add(option);
+        });
+
+        ids.forEach(id => {
+
+            if (!catalogue.some(
+                product => String(product.id) === id
+            )) {
+
+                const option = new Option(
+                    "Unavailable product #" + id,
+                    id
+                );
+
+                option.selected = true;
+
+                select.add(option);
+            }
+        });
+    }
+
+    function renderTable() {
+
+        const search = value("search").toLowerCase();
+
+        const type = value("filterType");
+
+        const status = value("filterStatus");
+
+        const sort = value("sort");
+
+        const rows = promotions.filter(promotion => {
+
+            const text =
+                (promotion.name + " " +
+                 (promotion.description || "")).toLowerCase();
+
+            return (!search || text.includes(search)) &&
+                   (!type || promotion.promotionType === type) &&
+                   (!status || promotionStatus(promotion) === status);
+        });
+
+        rows.sort((a, b) => {
+
+            switch (sort) {
+
+                case "nameDesc":
+                    return b.name.localeCompare(a.name);
+
+                case "startAsc":
+                    return a.startDateTime.localeCompare(b.startDateTime);
+
+                case "startDesc":
+                    return b.startDateTime.localeCompare(a.startDateTime);
+
+                case "endAsc":
+                    return a.endDateTime.localeCompare(b.endDateTime);
+
+                case "discount":
+                    return a.discountType.localeCompare(b.discountType) ||
+                        Number(b.discountValue) - Number(a.discountValue);
+
+                default:
+                    return a.name.localeCompare(b.name);
+            }
+        });
+
+        const table = element("promotionTable");
+
+        table.replaceChildren();
+
+        if (!rows.length) {
+
+            const row = table.insertRow();
+
+            const cell = row.insertCell();
+
+            cell.colSpan = 8;
+
+            cell.textContent = "No matching promotions found.";
+
+            return;
+        }
+
+        rows.forEach(promotion => {
+
+            const row = table.insertRow();
+
+            const fields = [
+                promotion.name,
+                typeLabel(promotion.promotionType),
+                promotion.description || "—",
+                discountLabel(promotion),
+                formatDate(promotion.startDateTime),
+                formatDate(promotion.endDateTime),
+                promotionStatus(promotion)
+            ];
+
+            fields.forEach(field => {
+
+                row.insertCell().textContent = field;
+            });
+
+            const actions = row.insertCell();
+
+            const view = document.createElement("button");
+
+            view.type = "button";
+
+            view.textContent = "VIEW";
+
+            view.className = "secondary";
+
+            view.disabled = busy || !loaded;
+
+            view.addEventListener("click", () => {
+
+                viewPromotion(promotion.id);
+            });
+
+            const edit = document.createElement("button");
+
+            edit.type = "button";
+
+            edit.textContent = "EDIT";
+
+            edit.disabled = busy || !loaded;
+
+            edit.addEventListener("click", () => {
+
+                openPromotion(promotion.id);
+            });
+
+            actions.append(view, document.createTextNode(" "), edit);
+        });
+    }
+
+    async function loadData() {
+
+        if (busy) {
+            return;
+        }
+
+        busy = true;
+
+        loaded = false;
+
+        updateManageButtons();
+
+        try {
+
+            showMessage("Loading promotions...");
+
+            const results = await Promise.all([
+                request(API),
+                request("/owner/api/products")
+            ]);
+
+            promotions = results[0];
+
+            catalogue = results[1];
+
+            loaded = true;
+
+            renderSummary();
+
+            renderSelection();
+
+            renderProducts();
+
+            showMessage("Promotions loaded successfully.");
+
+        } catch (error) {
+
+            showMessage(error.message, true);
+
+            const table = element("promotionTable");
+
+            table.replaceChildren();
+
+            const cell = table.insertRow().insertCell();
+
+            cell.colSpan = 8;
+
+            cell.textContent =
+                "Unable to load promotion records. Select Refresh.";
+
+        } finally {
+
+            busy = false;
+
+            updateManageButtons();
+
+            if (loaded) {
+
+                renderTable();
+            }
         }
     }
 
-    function updateProductFields() {
-        const selected = applicableProducts.value === "selected";
+    function updateDiscountFields() {
 
-        document.getElementById("productSelection").hidden = !selected;
-        products.required = selected;
-        products.disabled = !selected;
+        const percentage =
+            value("discountType") === "PERCENTAGE";
+
+        element("discountValue").max =
+            percentage ? "100" : "99999999.99";
     }
 
-    discountType.addEventListener("change", updateDiscountFields);
+    function updateProductFields() {
 
-    applicableProducts.addEventListener("change", updateProductFields);
+        const selected =
+            value("applicableProducts") === "selected";
 
-    function openPromotion() {
+        element("productSelection").hidden = !selected;
+
+        element("products").required = selected;
+
+        element("products").disabled = !selected;
+    }
+
+    element("discountType").addEventListener(
+        "change",
+        updateDiscountFields
+    );
+
+    element("applicableProducts").addEventListener(
+        "change",
+        updateProductFields
+    );
+
+    async function openPromotion(id = null) {
+
+        if (busy || !loaded) {
+            return;
+        }
+
+        editingId = id;
+
+        pendingPromotion = null;
+
         promotionForm.reset();
+
+        promotionForm.hidden = false;
+
         preview.hidden = true;
-        document.getElementById("formError").textContent = "";
+
+        display("formError", "");
+
+        display("saveError", "");
+
+        renderProducts();
+
+        element("promotionStatus").disabled = false;
+
+        display(
+            "dialogTitle",
+            id === null
+                ? "Add Promotion or Flash Sale"
+                : "Edit Promotion"
+        );
+
+        if (id !== null) {
+
+            busy = true;
+
+            updateManageButtons();
+
+            try {
+
+                const promotion = await request(API + "/" + id);
+
+                element("promotionName").value =
+                    promotion.name;
+
+                element("description").value =
+                    promotion.description || "";
+
+                element("promotionType").value =
+                    promotion.promotionType;
+
+                element("discountType").value =
+                    promotion.discountType;
+
+                element("discountValue").value =
+                    promotion.discountValue;
+
+                element("applicableProducts").value =
+                    promotion.allProducts ? "all" : "selected";
+
+                element("startDate").value =
+                    promotion.startDateTime.slice(0, 16);
+
+                element("endDate").value =
+                    promotion.endDateTime.slice(0, 16);
+
+                element("promotionStatus").value =
+                    String(promotion.active);
+
+                element("promotionStatus").disabled = true;
+
+                renderProducts(promotion.productIds || []);
+
+            } catch (error) {
+
+                showMessage(error.message, true);
+
+                return;
+
+            } finally {
+
+                busy = false;
+
+                updateManageButtons();
+            }
+        }
 
         updateDiscountFields();
+
         updateProductFields();
 
         promotionDialog.showModal();
     }
 
-    function searchPromotions(event) {
-        event.preventDefault();
+    function closePromotion() {
 
-        document.getElementById("tableMessage").textContent =
-            "Promotion records must be loaded before searching.";
+        if (!busy) {
+
+            pendingPromotion = null;
+
+            promotionDialog.close();
+        }
     }
 
-    function clearFilters() {
-        document.getElementById("tableMessage").textContent =
-            "Promotion records are not connected yet.";
+    function backToEdit() {
+
+        if (!busy) {
+
+            pendingPromotion = null;
+
+            preview.hidden = true;
+
+            promotionForm.hidden = false;
+
+            display("saveError", "");
+        }
     }
 
-    function previewPromotion(event) {
+    function collectPromotion() {
+
+        const allProducts =
+            value("applicableProducts") === "all";
+
+        return {
+            name: value("promotionName"),
+            description: value("description"),
+            promotionType: value("promotionType"),
+            discountType: value("discountType"),
+            discountValue: Number(value("discountValue")),
+            startDateTime: value("startDate") + ":00",
+            endDateTime: value("endDate") + ":00",
+            active: value("promotionStatus") === "true",
+            allProducts,
+            productIds: allProducts
+                ? []
+                : Array.from(element("products").selectedOptions)
+                    .map(option => Number(option.value))
+        };
+    }
+
+    function validatePromotion(promotion) {
+
+        if (!promotion.name) {
+            return "Promotion name is required.";
+        }
+
+        if (!promotion.description) {
+            return "Promotion description is required.";
+        }
+
+        if (!["PROMOTION", "FLASH_SALE"].includes(
+            promotion.promotionType
+        )) {
+
+            return "Select a valid promotion type.";
+        }
+
+        if (!["PERCENTAGE", "FIXED_AMOUNT"].includes(
+            promotion.discountType
+        )) {
+
+            return "Select a valid discount type.";
+        }
+
+        if (!Number.isFinite(promotion.discountValue) ||
+                promotion.discountValue <= 0 ||
+                promotion.discountValue > 99999999.99) {
+
+            return "Enter a valid discount greater than zero.";
+        }
+
+        if (promotion.discountType === "PERCENTAGE" &&
+                promotion.discountValue > 100) {
+
+            return "Percentage discount cannot exceed 100%.";
+        }
+
+        if (!value("startDate") || !value("endDate")) {
+
+            return "Start and end dates are required.";
+        }
+
+        if (promotion.endDateTime <= promotion.startDateTime) {
+
+            return "End date and time must be after the start date and time.";
+        }
+
+        if (promotion.endDateTime <= torontoNow()) {
+
+            return "The promotion end date must be in the future.";
+        }
+
+        if (!promotion.allProducts && !promotion.productIds.length) {
+
+            return "Select at least one applicable product.";
+        }
+
+        if (!promotion.allProducts &&
+                promotion.productIds.some(id =>
+                    !catalogue.some(product =>
+                        String(product.id) === String(id)
+                    )
+                )) {
+
+            return "Remove unavailable products from the selection.";
+        }
+
+        return "";
+    }
+
+    promotionForm.addEventListener("submit", function (event) {
+
         event.preventDefault();
 
-        const start = document.getElementById("startDate").value;
-        const end = document.getElementById("endDate").value;
-        const error = document.getElementById("formError");
-
-        preview.hidden = true;
-        error.textContent = "";
-
-        if (new Date(end) <= new Date(start)) {
-            error.textContent =
-                "End date and time must be after the start date and time.";
+        if (busy) {
             return;
         }
 
-        if (new Date(end) <= new Date()) {
-            error.textContent =
-                "The promotion end date must be in the future.";
+        display("formError", "");
+
+        const promotion = collectPromotion();
+
+        const error = validatePromotion(promotion);
+
+        if (error) {
+
+            display("formError", error);
+
             return;
         }
 
-        let offer;
+        pendingPromotion = promotion;
 
-        if (discountType.value === "percentage") {
-            offer = Number(discountValue.value) + "% OFF";
-        } else if (discountType.value === "fixed") {
-            offer = "$" + Number(discountValue.value).toFixed(2) + " OFF";
-        } else {
-            offer = specialOffer.value;
-        }
+        display("previewName", promotion.name);
 
-        const selectedProducts = Array.from(products.selectedOptions)
-            .map(option => option.textContent)
-            .join(", ");
+        display("previewType", typeLabel(promotion.promotionType));
 
-        document.getElementById("previewName").textContent =
-            document.getElementById("promotionName").value;
+        display("previewDiscount", discountLabel(promotion));
 
-        document.getElementById("previewType").textContent =
-            document.getElementById("promotionType").value;
+        display("previewDescription", promotion.description);
 
-        document.getElementById("previewDiscount").textContent = offer;
+        display(
+            "previewProducts",
+            "Applicable products: " + productNames(promotion)
+        );
 
-        document.getElementById("previewDescription").textContent =
-            document.getElementById("description").value;
+        display(
+            "previewDates",
+            formatDate(promotion.startDateTime) + " — " +
+            formatDate(promotion.endDateTime)
+        );
 
-        document.getElementById("previewProducts").textContent =
-            "Applicable products: " +
-            (applicableProducts.value === "all"
-                ? "All Products" : selectedProducts);
+        display(
+            "previewStatus",
+            "Expected status: " + promotionStatus(promotion)
+        );
 
-        document.getElementById("previewDates").textContent =
-            new Date(start).toLocaleString() + " — " +
-            new Date(end).toLocaleString();
-
-        document.getElementById("previewStatus").textContent =
-            "Requested status: " +
-            document.getElementById("promotionStatus").value;
+        promotionForm.hidden = true;
 
         preview.hidden = false;
+
+        display("saveError", "");
+    });
+
+    async function savePromotion() {
+
+        if (!pendingPromotion || busy) {
+            return;
+        }
+
+        if (pendingPromotion.endDateTime <= torontoNow()) {
+
+            display(
+                "saveError",
+                "The promotion has expired. Return to edit its dates."
+            );
+
+            return;
+        }
+
+        busy = true;
+
+        element("saveButton").disabled = true;
+
+        element("backButton").disabled = true;
+
+        element("saveButton").textContent = "SAVING...";
+
+        display("saveError", "");
+
+        let success = false;
+
+        try {
+
+            await request(
+                editingId === null
+                    ? API
+                    : API + "/" + editingId,
+                editingId === null ? "POST" : "PUT",
+                pendingPromotion
+            );
+
+            pendingPromotion = null;
+
+            promotionDialog.close();
+
+            success = true;
+
+        } catch (error) {
+
+            display("saveError", error.message);
+
+        } finally {
+
+            busy = false;
+
+            element("saveButton").disabled = false;
+
+            element("backButton").disabled = false;
+
+            element("saveButton").textContent = "SAVE PROMOTION";
+        }
+
+        if (success) {
+
+            await loadData();
+
+            if (loaded) {
+
+                showMessage("Promotion saved successfully.");
+            }
+        }
     }
+
+    async function viewPromotion(id) {
+
+        if (busy || !loaded) {
+            return;
+        }
+
+        busy = true;
+
+        updateManageButtons();
+
+        try {
+
+            const promotion = await request(API + "/" + id);
+
+            display("detailName", promotion.name);
+
+            display("detailType", typeLabel(promotion.promotionType));
+
+            display("detailDiscount", discountLabel(promotion));
+
+            display("detailDescription", promotion.description);
+
+            display(
+                "detailProducts",
+                "Applicable products: " + productNames(promotion)
+            );
+
+            display(
+                "detailDates",
+                formatDate(promotion.startDateTime) + " — " +
+                formatDate(promotion.endDateTime)
+            );
+
+            display(
+                "detailStatus",
+                "Status: " + promotionStatus(promotion)
+            );
+
+            element("detailsDialog").showModal();
+
+        } catch (error) {
+
+            showMessage(error.message, true);
+
+        } finally {
+
+            busy = false;
+
+            updateManageButtons();
+        }
+    }
+
+    function managePromotion(action) {
+
+        const promotion = selectedRecord();
+
+        if (!promotion || busy || !loaded) {
+            return;
+        }
+
+        if (action === "view") {
+
+            viewPromotion(promotion.id);
+
+            return;
+        }
+
+        if (action === "edit") {
+
+            openPromotion(promotion.id);
+
+            return;
+        }
+
+        if (action === "activate" &&
+                promotionStatus(promotion) === "Expired") {
+
+            showMessage(
+                "An expired promotion cannot be activated.",
+                true
+            );
+
+            return;
+        }
+
+        pendingAction = {
+            id: promotion.id,
+            action
+        };
+
+        const title = {
+            activate: "Activate Promotion",
+            deactivate: "Deactivate Promotion",
+            remove: "Remove Promotion"
+        };
+
+        const message = {
+            activate:
+                "Activate " + promotion.name +
+                "? Discounts will apply during its scheduled period.",
+
+            deactivate:
+                "Deactivate " + promotion.name +
+                "? Its discount will no longer apply to new purchases.",
+
+            remove:
+                "Remove " + promotion.name +
+                "? This promotion will be archived and removed from the active promotion list."
+        };
+
+        display("confirmationTitle", title[action]);
+
+        display("confirmationMessage", message[action]);
+
+        display("confirmationError", "");
+
+        element("confirmationDialog").showModal();
+    }
+
+    async function confirmAction() {
+
+        if (!pendingAction || busy) {
+            return;
+        }
+
+        busy = true;
+
+        element("confirmButton").disabled = true;
+
+        element("cancelButton").disabled = true;
+
+        display("confirmationError", "");
+
+        let success = false;
+
+        let message = "";
+
+        try {
+
+            const id = pendingAction.id;
+
+            const action = pendingAction.action;
+
+            if (action === "remove") {
+
+                await request(
+                    API + "/" + id,
+                    "DELETE"
+                );
+
+                message = "Promotion removed successfully.";
+
+            } else {
+
+                await request(
+                    API + "/" + id + "/activation",
+                    "PATCH",
+                    {
+                        active: action === "activate"
+                    }
+                );
+
+                message = action === "activate"
+                    ? "Promotion activated successfully."
+                    : "Promotion deactivated successfully.";
+            }
+
+            pendingAction = null;
+
+            element("confirmationDialog").close();
+
+            success = true;
+
+        } catch (error) {
+
+            display("confirmationError", error.message);
+
+        } finally {
+
+            busy = false;
+
+            element("confirmButton").disabled = false;
+
+            element("cancelButton").disabled = false;
+        }
+
+        if (success) {
+
+            await loadData();
+
+            if (loaded) {
+
+                showMessage(message);
+            }
+        }
+    }
+
+    function cancelAction() {
+
+        if (!busy) {
+
+            pendingAction = null;
+
+            element("confirmationDialog").close();
+        }
+    }
+
+    element("filterForm").addEventListener(
+        "submit",
+        function (event) {
+
+            event.preventDefault();
+
+            if (loaded) {
+
+                renderTable();
+            }
+        }
+    );
+
+    element("filterForm").addEventListener(
+        "reset",
+        function () {
+
+            setTimeout(() => {
+
+                if (loaded) {
+
+                    renderTable();
+                }
+
+            }, 0);
+        }
+    );
+
+    ["search", "filterType", "filterStatus", "sort"]
+        .forEach(id => {
+
+            element(id).addEventListener(
+                id === "search" ? "input" : "change",
+                function () {
+
+                    if (loaded) {
+
+                        renderTable();
+                    }
+                }
+            );
+        });
+
+    element("selectedPromotion").addEventListener(
+        "change",
+        updateManageButtons
+    );
+
+    promotionDialog.addEventListener(
+        "cancel",
+        function (event) {
+
+            if (busy) {
+
+                event.preventDefault();
+
+            } else {
+
+                pendingPromotion = null;
+            }
+        }
+    );
+
+    element("confirmationDialog").addEventListener(
+        "cancel",
+        function (event) {
+
+            if (busy) {
+
+                event.preventDefault();
+
+            } else {
+
+                pendingAction = null;
+            }
+        }
+    );
+
+    setInterval(function () {
+
+        if (loaded && !busy) {
+
+            renderSummary();
+
+            renderTable();
+
+            updateManageButtons();
+        }
+
+    }, 30000);
+
+    loadData();
+
 </script>
 
 </body>

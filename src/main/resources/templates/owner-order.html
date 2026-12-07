@@ -1,362 +1,603 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-
 <head>
     <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Order Details | CookieGram</title>
-
-    <link rel="stylesheet"
-          th:href="@{/css/owner-order.css}"
-          href="/css/owner-order.css">
+    <link rel="stylesheet" th:href="@{/css/owner-order.css}" href="/css/owner-order.css">
 </head>
-
 
 <body class="owner-order-page">
 
-    <header class="owner-order-header">
+<header class="owner-order-header">
+    <div class="owner-order-header-inner">
+        <a href="/owner" class="owner-order-logo">CookieGram</a>
+        <div class="owner-order-portal">OWNER / ADMIN</div>
+        <nav class="owner-order-navigation" aria-label="Owner navigation">
+            <a href="/owner">ORDERS</a>
+            <form th:action="@{/logout}" method="post">
+                <button type="submit">LOGOUT</button>
+            </form>
+        </nav>
+    </div>
+</header>
 
-        <div class="owner-order-header-inner">
-
-            <a th:href="@{/owner}"
-               href="/owner"
-               class="owner-order-logo">
-                CookieGram
-            </a>
-
-            <div class="owner-order-portal">
-                OWNER / ADMIN
+<main>
+    <section class="owner-order-hero">
+        <div class="owner-order-hero-inner">
+            <div>
+                <p class="owner-order-eyebrow">ORDER MANAGEMENT</p>
+                <h1>Order<br><span>Details</span></h1>
+                <p class="owner-order-intro">
+                    Review customer information, payment, fulfillment and staff assignments.
+                </p>
             </div>
 
-            <nav class="owner-order-navigation"
-                 aria-label="Owner navigation">
+            <div class="owner-order-summary-card">
+                <p>ORDER NUMBER</p>
+                <strong th:text="'#' + ${order.orderNumber}"></strong>
 
-                <a th:href="@{/owner}"
-                   href="/owner">
-                    ORDERS
-                </a>
+                <div class="owner-order-summary-row">
+                    <span>STATUS</span>
+                    <b class="owner-order-status"
+                       th:text="${order.status}"></b>
+                </div>
 
-                <form th:action="@{/logout}"
-                      action="/logout"
-                      method="post">
+                <div class="owner-order-summary-row">
+                    <span>REQUIRED DATE</span>
+                    <b th:text="${order.requiredDate}"></b>
+                </div>
 
-                    <button type="submit">
-                        LOGOUT
-                    </button>
+                <div class="owner-order-summary-row">
+                    <span>PAYMENT</span>
+                    <b th:text="${order.paymentStatus}"></b>
+                </div>
+            </div>
+        </div>
+    </section>
 
-                </form>
+    <section class="owner-order-content">
 
-            </nav>
+        <p role="status" th:if="${successMessage}"
+           th:text="${successMessage}"></p>
+
+        <div class="owner-order-section-heading">
+            <p>01 / ORDER INFORMATION</p>
+            <h2>What the customer ordered.</h2>
+        </div>
+
+        <div class="owner-order-information-grid">
+
+            <article class="owner-order-card owner-order-product">
+                <span class="owner-order-card-number">01</span>
+                <p class="owner-order-card-label">PRODUCT</p>
+                <h3 th:text="${order.productName}"></h3>
+
+                <div class="owner-order-data-row">
+                    <span>Quantity</span>
+                    <strong th:text="${order.quantity}"></strong>
+                </div>
+
+                <div class="owner-order-data-row">
+                    <span>Icing Color</span>
+                    <strong th:text="${order.icingColor}"></strong>
+                </div>
+
+                <div class="owner-order-data-row">
+                    <span>Icing Message</span>
+                    <strong th:text="${order.cookieMessage}"></strong>
+                </div>
+
+                <div class="owner-order-data-row">
+                    <span>Method</span>
+                    <strong th:text="${order.orderMethod}"></strong>
+                </div>
+
+                <div class="owner-order-data-row">
+                    <span>Required Date</span>
+                    <strong th:text="${order.requiredDate}"></strong>
+                </div>
+
+                <div class="owner-order-data-row">
+                    <span>Required Time</span>
+                    <strong th:text="${order.requiredTime}"></strong>
+                </div>
+            </article>
+
+            <article class="owner-order-card">
+                <span class="owner-order-card-number">02</span>
+                <p class="owner-order-card-label">CUSTOMER</p>
+                <h3>Customer Information</h3>
+
+                <div class="owner-order-data-row">
+                    <span>Name</span>
+                    <strong th:text="${order.firstName + ' ' + order.lastName}"></strong>
+                </div>
+
+                <div class="owner-order-data-row">
+                    <span>Email</span>
+                    <strong th:text="${order.email}"></strong>
+                </div>
+
+                <div class="owner-order-data-row">
+                    <span>Phone</span>
+                    <strong th:text="${order.phone}"></strong>
+                </div>
+
+                <div class="owner-order-data-row">
+                    <span>Customer Type</span>
+                    <strong th:text="${order.customer == null ? 'Guest' : 'Registered'}"></strong>
+                </div>
+
+                <div class="owner-order-data-row">
+                    <span>Fulfillment</span>
+                    <strong th:text="${order.orderMethod}"></strong>
+                </div>
+            </article>
+
+            <article class="owner-order-card"
+                     th:if="${order.orderMethod == 'GTA Delivery'}">
+                <span class="owner-order-card-number">03</span>
+                <p class="owner-order-card-label">DELIVERY</p>
+                <h3>Delivery Information</h3>
+
+                <div class="owner-order-data-row">
+                    <span>Street</span>
+                    <strong th:text="${order.deliveryStreet}"></strong>
+                </div>
+
+                <div class="owner-order-data-row">
+                    <span>Unit</span>
+                    <strong th:text="${order.deliveryUnit}"></strong>
+                </div>
+
+                <div class="owner-order-data-row">
+                    <span>City</span>
+                    <strong th:text="${order.deliveryCity}"></strong>
+                </div>
+
+                <div class="owner-order-data-row">
+                    <span>Province</span>
+                    <strong th:text="${order.deliveryProvince}"></strong>
+                </div>
+
+                <div class="owner-order-data-row">
+                    <span>Postal Code</span>
+                    <strong th:text="${order.deliveryPostalCode}"></strong>
+                </div>
+
+                <div class="owner-order-data-row"
+                     th:if="${order.deliveryIssueReason != null}">
+                    <span>Delivery Issue</span>
+                    <strong th:text="${order.deliveryIssueReason}"></strong>
+                </div>
+
+                <div class="owner-order-data-row"
+                     th:if="${order.deliveryIssueNotes != null}">
+                    <span>Issue Notes</span>
+                    <strong th:text="${order.deliveryIssueNotes}"></strong>
+                </div>
+            </article>
+
+            <article class="owner-order-card" th:if="${order.giftOrder}">
+                <span class="owner-order-card-number">04</span>
+                <p class="owner-order-card-label">GIFT ORDER</p>
+                <h3>Recipient Information</h3>
+
+                <div class="owner-order-data-row">
+                    <span>Recipient</span>
+                    <strong th:text="${order.recipientName}"></strong>
+                </div>
+
+                <div class="owner-order-data-row">
+                    <span>Phone</span>
+                    <strong th:text="${order.recipientPhone}"></strong>
+                </div>
+
+                <div class="owner-order-data-row">
+                    <span>Gift Message</span>
+                    <strong th:text="${order.giftMessage}"></strong>
+                </div>
+
+                <div class="owner-order-data-row">
+                    <span>Instructions</span>
+                    <strong th:text="${order.giftInstructions}"></strong>
+                </div>
+            </article>
+
+            <article class="owner-order-card">
+                <span class="owner-order-card-number">05</span>
+                <p class="owner-order-card-label">PAYMENT</p>
+                <h3>Payment Information</h3>
+
+                <div class="owner-order-data-row">
+                    <span>Payment Method</span>
+                    <strong th:text="${order.paymentMethod}"></strong>
+                </div>
+
+                <div class="owner-order-data-row">
+                    <span>Payment Status</span>
+                    <strong th:text="${order.paymentStatus}"></strong>
+                </div>
+
+                <div class="owner-order-data-row">
+                    <span>Subtotal</span>
+                    <strong th:text="${order.subtotal == null ? 'Unavailable' : '$' + #numbers.formatDecimal(order.subtotal, 1, 2)}"></strong>
+                </div>
+
+                <div class="owner-order-data-row">
+                    <span>Delivery Fee</span>
+                    <strong th:text="${order.deliveryFee == null ? 'Unavailable' : '$' + #numbers.formatDecimal(order.deliveryFee, 1, 2)}"></strong>
+                </div>
+
+                <div class="owner-order-data-row">
+                    <span>HST</span>
+                    <strong th:text="${order.hstAmount == null ? 'Unavailable' : '$' + #numbers.formatDecimal(order.hstAmount, 1, 2)}"></strong>
+                </div>
+
+                <div class="owner-order-data-row">
+                    <span>Total</span>
+                    <strong th:text="${order.totalAmount == null ? 'Unavailable' : '$' + #numbers.formatDecimal(order.totalAmount, 1, 2)}"></strong>
+                </div>
+
+                <div class="owner-order-data-row">
+                    <span>Refund Status</span>
+                    <strong th:text="${order.refundStatus == null ? 'Not applicable' : order.refundStatus}"></strong>
+                </div>
+
+                <div class="owner-order-actions">
+                    <a href="/owner/payment-status" class="owner-order-back">
+                        PAYMENT MANAGEMENT
+                    </a>
+                </div>
+            </article>
+
+            <article class="owner-order-card"
+                     th:if="${order.status == 'Cancelled'}">
+                <span class="owner-order-card-number">06</span>
+                <p class="owner-order-card-label">CANCELLATION</p>
+                <h3>Cancellation Information</h3>
+
+                <div class="owner-order-data-row">
+                    <span>Reason</span>
+                    <strong th:text="${order.cancellationReason}"></strong>
+                </div>
+
+                <div class="owner-order-data-row">
+                    <span>Comments</span>
+                    <strong th:text="${order.cancellationComments}"></strong>
+                </div>
+
+                <div class="owner-order-data-row">
+                    <span>Refund Amount</span>
+                    <strong th:text="${order.refundAmount == null ? 'Unavailable' : '$' + #numbers.formatDecimal(order.refundAmount, 1, 2)}"></strong>
+                </div>
+
+                <div class="owner-order-data-row">
+                    <span>Refund Status</span>
+                    <strong th:text="${order.refundStatus}"></strong>
+                </div>
+            </article>
 
         </div>
 
-    </header>
+        <div class="owner-order-section-heading">
+            <p>02 / STAFF MANAGEMENT</p>
+            <h2>Order assignments.</h2>
+        </div>
 
+        <article class="owner-order-card"
+                 id="assignmentCard"
+                 th:attr="data-order-id=${order.id},
+                          data-status=${order.status},
+                          data-method=${order.orderMethod},
+                          data-payment=${order.paymentStatus}">
 
-    <main>
+            <p>Assign available staff members to this order.</p>
 
-        <section class="owner-order-hero">
-
-            <div class="owner-order-hero-inner">
-
-                <div>
-
-                    <p class="owner-order-eyebrow">
-                        ORDER MANAGEMENT
-                    </p>
-
-                    <h1>
-                        Order<br>
-                        <span>Details</span>
-                    </h1>
-
-                    <p class="owner-order-intro">
-                        Review the complete CookieGram order,
-                        customer information and fulfillment details
-                        before updating its status.
-                    </p>
-
-                </div>
-
-
-                <div class="owner-order-summary-card">
-
-                    <p>
-                        ORDER NUMBER
-                    </p>
-
-                    <strong th:text="'#' + ${order.orderNumber}">
-                        #CG-1000
-                    </strong>
-
-
-                    <div class="owner-order-summary-row">
-
-                        <span>
-                            STATUS
-                        </span>
-
-                        <b class="owner-order-status"
-                           th:text="${#strings.toUpperCase(order.status)}">
-                            PENDING
-                        </b>
-
-                    </div>
-
-
-                    <div class="owner-order-summary-row">
-
-                        <span>
-                            REQUIRED DATE
-                        </span>
-
-                        <b th:text="${order.requiredDate}">
-                            2026-10-11
-                        </b>
-
-                    </div>
-
-                </div>
-
+            <div class="owner-order-data-row">
+                <label for="bakerStaff">Baker</label>
+                <select id="bakerStaff" disabled>
+                    <option value="">Unassigned</option>
+                </select>
+                <button type="button" id="saveBaker"
+                        class="owner-order-update" disabled>
+                    SAVE
+                </button>
             </div>
 
-        </section>
-
-
-        <section class="owner-order-content">
-
-            <div class="owner-order-section-heading">
-
-                <p>
-                    01 / ORDER INFORMATION
-                </p>
-
-                <h2>
-                    What the customer ordered.
-                </h2>
-
+            <div class="owner-order-data-row">
+                <label for="orderTakingStaff">Order-Taking Staff</label>
+                <select id="orderTakingStaff" disabled>
+                    <option value="">Unassigned</option>
+                </select>
+                <button type="button" id="saveOrderTaking"
+                        class="owner-order-update" disabled>
+                    SAVE
+                </button>
             </div>
 
-
-            <div class="owner-order-information-grid">
-
-
-                <!-- PRODUCT INFORMATION -->
-
-                <article class="owner-order-card owner-order-product">
-
-                    <span class="owner-order-card-number">
-                        01
-                    </span>
-
-                    <p class="owner-order-card-label">
-                        PRODUCT
-                    </p>
-
-                    <h3 th:text="${order.productName}">
-                        Chocolate Chip Cookie Pizza
-                    </h3>
-
-
-                    <div class="owner-order-data-row">
-
-                        <span>
-                            Quantity
-                        </span>
-
-                        <strong th:text="${order.quantity}">
-                            1
-                        </strong>
-
-                    </div>
-
-
-                    <div class="owner-order-data-row">
-
-                        <span>
-                            Icing Color
-                        </span>
-
-                        <strong th:text="${order.icingColor}">
-                            Pink
-                        </strong>
-
-                    </div>
-
-
-                    <div class="owner-order-data-row">
-
-                        <span>
-                            Icing Message
-                        </span>
-
-                        <strong th:text="${order.cookieMessage}">
-                            Happy Birthday!
-                        </strong>
-
-                    </div>
-
-
-                    <div class="owner-order-data-row">
-
-                        <span>
-                            Method
-                        </span>
-
-                        <strong th:text="${order.orderMethod}">
-                            Pickup
-                        </strong>
-
-                    </div>
-
-
-                    <div class="owner-order-data-row">
-
-                        <span>
-                            Required Time
-                        </span>
-
-                        <strong th:text="${order.requiredTime}">
-                            2:00 PM
-                        </strong>
-
-                    </div>
-
-                </article>
-
-
-
-                <!-- CUSTOMER INFORMATION -->
-
-                <article class="owner-order-card">
-
-                    <span class="owner-order-card-number">
-                        02
-                    </span>
-
-                    <p class="owner-order-card-label">
-                        CUSTOMER
-                    </p>
-
-                    <h3>
-                        Customer Information
-                    </h3>
-
-
-                    <div class="owner-order-data-row">
-
-                        <span>
-                            Name
-                        </span>
-
-                        <strong th:text="${order.firstName + ' ' + order.lastName}">
-                            Sample Customer
-                        </strong>
-
-                    </div>
-
-
-                    <div class="owner-order-data-row">
-
-                        <span>
-                            Email
-                        </span>
-
-                        <strong th:text="${order.email}">
-                            customer@example.com
-                        </strong>
-
-                    </div>
-
-
-                    <div class="owner-order-data-row">
-
-                        <span>
-                            Phone
-                        </span>
-
-                        <strong th:text="${order.phone}">
-                            905-555-0100
-                        </strong>
-
-                    </div>
-
-
-                    <div class="owner-order-data-row">
-
-                        <span>
-                            Fulfillment
-                        </span>
-
-                        <strong th:text="${order.orderMethod}">
-                            Pickup
-                        </strong>
-
-                    </div>
-
-                </article>
-
+            <div class="owner-order-data-row"
+                 th:if="${order.orderMethod == 'GTA Delivery'}">
+                <label for="deliveryStaff">Delivery Staff</label>
+                <select id="deliveryStaff" disabled>
+                    <option value="">Unassigned</option>
+                </select>
+                <button type="button" id="saveDelivery"
+                        class="owner-order-update" disabled>
+                    SAVE
+                </button>
             </div>
 
-
-            <p class="owner-order-demo-note">
-                Order information loaded from the CookieGram backend database.
+            <p id="assignmentMessage" role="status">
+                Loading staff assignments...
             </p>
 
+            <button type="button" id="refreshAssignments"
+                    class="owner-order-back">
+                REFRESH ASSIGNMENTS
+            </button>
+        </article>
 
-            <div class="owner-order-actions">
-
-                <a th:href="@{/owner}"
-                   href="/owner"
-                   class="owner-order-back">
-
-                    ← BACK TO ORDERS
-
-                </a>
-
-
-                <a th:href="@{/owner/order/status(id=${order.id})}"
-                   href="/owner/order/status"
-                   class="owner-order-update">
-
-                    UPDATE STATUS
-
-                    <span>
-                        →
-                    </span>
-
-                </a>
-
-            </div>
-
-        </section>
-
-    </main>
-
-
-    <footer class="owner-order-footer">
-
-        <div>
-
-            <strong>
-                CookieGram
-            </strong>
-
-            <span>
-                Order Management
-            </span>
-
+        <div class="owner-order-section-heading">
+            <p>03 / ORDER TRACKING</p>
+            <h2>Order status history.</h2>
         </div>
 
-        <p>
-            CookieGram Owner / Admin Portal
+        <article class="owner-order-card">
+            <p th:if="${statusHistory == null or #lists.isEmpty(statusHistory)}">
+                No status history recorded.
+            </p>
+
+            <div th:each="entry : ${statusHistory}"
+                 class="owner-order-data-row">
+                <div>
+                    <strong th:text="${entry.newStatus}"></strong>
+                    <p th:text="${entry.changedAt}"></p>
+                </div>
+                <span th:text="${entry.reason}"></span>
+            </div>
+        </article>
+
+        <p class="owner-order-demo-note">
+            Order information loaded from the CookieGram backend database.
         </p>
 
-    </footer>
+        <div class="owner-order-actions">
+            <a href="/owner" class="owner-order-back">
+                ← BACK TO ORDERS
+            </a>
+
+            <a th:if="${order.status != 'Cancelled'
+                       and order.status != 'Payment Cancelled'
+                       and order.status != 'Completed'
+                       and order.status != 'Out for Delivery'
+                       and order.status != 'Delivery Unsuccessful'
+                       and order.paymentStatus != 'Payment Cancelled'}"
+               th:href="@{/owner/order/status(id=${order.id})}"
+               class="owner-order-update">
+                UPDATE STATUS <span>→</span>
+            </a>
+        </div>
+
+    </section>
+</main>
+
+<footer class="owner-order-footer">
+    <div>
+        <strong>CookieGram</strong>
+        <span>Order Management</span>
+    </div>
+    <p>CookieGram Owner / Admin Portal</p>
+</footer>
+
+<script>
+    const card = document.getElementById('assignmentCard');
+    const orderId = card.dataset.orderId;
+    const message = document.getElementById('assignmentMessage');
+    const assignmentUrl = '/owner/api/orders/' + orderId + '/assignment';
+
+    const roles = [
+        {
+            role: 'BAKER',
+            permission: 'MANAGE_PREPARATION',
+            select: 'bakerStaff',
+            button: 'saveBaker',
+            field: 'bakerStaffId'
+        },
+        {
+            role: 'ORDER_TAKING',
+            permission: 'MANAGE_ORDERS',
+            select: 'orderTakingStaff',
+            button: 'saveOrderTaking',
+            field: 'orderTakingStaffId'
+        },
+        {
+            role: 'DELIVERY',
+            permission: 'MANAGE_DELIVERY',
+            select: 'deliveryStaff',
+            button: 'saveDelivery',
+            field: 'deliveryStaffId'
+        }
+    ];
+
+    let assignments = {};
+    let staffMembers = [];
+    let busy = false;
+
+    async function request(url, options = {}) {
+        const response = await fetch(url, {
+            credentials: 'same-origin',
+            ...options
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            throw new Error(data.message || 'Unable to complete the request.');
+        }
+
+        return data;
+    }
+
+    function canAssign(role) {
+        const status = card.dataset.status.toLowerCase();
+        const payment = card.dataset.payment.toLowerCase();
+
+        if ([
+            'completed',
+            'cancelled',
+            'payment cancelled',
+            'out for delivery'
+        ].includes(status) || payment === 'payment cancelled') {
+            return false;
+        }
+
+        if (role === 'DELIVERY') {
+            return card.dataset.method === 'GTA Delivery'
+                && payment === 'paid';
+        }
+
+        return true;
+    }
+
+    function renderAssignments() {
+        roles.forEach(config => {
+            const select = document.getElementById(config.select);
+            const button = document.getElementById(config.button);
+
+            if (!select || !button) return;
+
+            select.replaceChildren(new Option('Unassigned', ''));
+
+            const assignedId = assignments[config.field];
+
+            staffMembers
+                .filter(member =>
+                    member.active &&
+                    member.role === config.role &&
+                    Array.isArray(member.permissions) &&
+                    member.permissions.includes(config.permission)
+                )
+                .forEach(member => {
+                    select.add(new Option(
+                        member.firstName + ' ' + member.lastName,
+                        String(member.id)
+                    ));
+                });
+
+            if (assignedId != null) {
+                const value = String(assignedId);
+
+                if (![...select.options].some(option => option.value === value)) {
+                    const member = staffMembers.find(
+                        item => String(item.id) === value
+                    );
+
+                    select.add(new Option(
+                        member
+                            ? member.firstName + ' ' + member.lastName
+                            : 'Assigned staff #' + value,
+                        value
+                    ));
+                }
+
+                select.value = value;
+            }
+
+            select.disabled = busy || !canAssign(config.role);
+            button.disabled = busy || !canAssign(config.role);
+        });
+    }
+
+    async function loadAssignments() {
+        busy = true;
+        renderAssignments();
+
+        try {
+            const results = await Promise.all([
+                request(assignmentUrl),
+                request('/owner/api/staff')
+            ]);
+
+            assignments = results[0];
+            staffMembers = results[1];
+
+            busy = false;
+            renderAssignments();
+
+            message.textContent =
+                'Current staff assignments loaded successfully.';
+
+        } catch (error) {
+            message.textContent = error.message;
+            busy = false;
+
+            roles.forEach(config => {
+                const select = document.getElementById(config.select);
+                const button = document.getElementById(config.button);
+
+                if (select) select.disabled = true;
+                if (button) button.disabled = true;
+            });
+        }
+    }
+
+    async function saveAssignment(config) {
+        if (busy || !canAssign(config.role)) return;
+
+        const select = document.getElementById(config.select);
+        const selectedId = select.value ? Number(select.value) : null;
+
+        if (!window.confirm('Confirm this staff assignment change?')) {
+            renderAssignments();
+            return;
+        }
+
+        busy = true;
+        renderAssignments();
+
+        try {
+            const csrf = await request('/owner/api/csrf');
+
+            assignments = await request(assignmentUrl, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    [csrf.headerName]: csrf.token
+                },
+                body: JSON.stringify({
+                    role: config.role,
+                    staffId: selectedId
+                })
+            });
+
+            busy = false;
+            renderAssignments();
+
+            message.textContent =
+                'Staff assignment saved successfully.';
+
+        } catch (error) {
+            busy = false;
+            renderAssignments();
+            message.textContent = error.message;
+        }
+    }
+
+    roles.forEach(config => {
+        const button = document.getElementById(config.button);
+
+        if (button) {
+            button.addEventListener('click', () => saveAssignment(config));
+        }
+    });
+
+    document.getElementById('refreshAssignments')
+        .addEventListener('click', loadAssignments);
+
+    loadAssignments();
+</script>
 
 </body>
-
 </html>

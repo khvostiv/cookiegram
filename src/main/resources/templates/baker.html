@@ -1,134 +1,555 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Baker Orders | CookieGram</title>
-<link rel="stylesheet" th:href="@{/css/baker.css}" href="/css/baker.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Baker Dashboard | CookieGram</title>
+    <link rel="stylesheet" th:href="@{/css/baker.css}" href="/css/baker.css">
 </head>
-
 <body>
 
-	<header class="baker-header">
-		<a class="logo" th:href="@{/baker}" href="/baker">CookieGram</a> <span>BAKER
-			PORTAL</span>
+<header class="baker-header">
+    <a class="logo" th:href="@{/baker}" href="/baker">CookieGram</a>
+    <span>BAKER PORTAL</span>
+    <form th:action="@{/logout}" action="/logout" method="post">
+        <button type="submit">LOGOUT</button>
+    </form>
+</header>
 
-		<form th:action="@{/logout}" action="/logout" method="post">
-			<button type="submit">LOGOUT</button>
-		</form>
-	</header>
+<section class="hero">
+    <div class="hero-content">
+        <p class="eyebrow">COOKIEGRAM BAKER</p>
+        <h1>Baker <span>Dashboard.</span></h1>
+        <p class="hero-text">
+            Let's make someone's day sweeter! Manage your assigned
+            orders and create something special.
+        </p>
 
-	<section class="hero">
-		<p>COOKIEGRAM BAKER</p>
-		<h1>
-			Orders to<br> <span>Prepare.</span>
-		</h1>
+        <div class="hero-actions">
+            <a href="#preparationQueue" class="button primary">
+                VIEW ORDERS →
+            </a>
+            <a href="/baker/inquiries" class="button dark">
+                CUSTOMER INQUIRIES
+            </a>
+        </div>
+    </div>
 
-		<p class="hero-text">View assigned preparation orders and open an
-			order to see the information required for preparation.</p>
-	</section>
+    <div class="hero-decoration" aria-hidden="true">
+        <span>🍪</span>
+        <span>♥</span>
+        <span>✦</span>
+    </div>
+</section>
 
-	<main class="orders">
+<main class="orders">
 
-		<div class="section-heading">
-			<div>
-				<p>01 / PREPARATION QUEUE</p>
-				<h2>Welcome, Baker.</h2>
-			</div>
+    <section class="dashboard-overview">
 
-			<div class="total-box">
-				<span>MATCHING ORDERS</span> <strong
-					th:text="${#lists.size(orders)}">0</strong>
-			</div>
-		</div>
+        <div class="section-heading">
+            <div>
+                <p>01 / YOUR WORKSPACE</p>
+                <h2>Welcome, Baker.</h2>
+                <span class="section-description">
+                    Your preparation orders at a glance.
+                </span>
+            </div>
 
-		<div class="tools">
+            <button type="button" class="button refresh-button" id="refreshOrders">
+                ↻ REFRESH ORDERS
+            </button>
+        </div>
 
-			<form th:action="@{/baker}" method="get">
+        <div class="summary-grid">
 
-				<label for="orderNumber">ORDER #</label> <input type="text"
-					id="orderNumber" name="orderNumber" placeholder="Search order"
-					th:value="${searchedOrderNumber}"> <label for="status">STATUS</label>
-				<select id="status" name="status">
-					<option value="">All Statuses</option>
+            <article class="summary-card assigned-card">
+                <div class="card-icon" aria-hidden="true">📋</div>
+                <strong id="assignedCount">0</strong>
+                <span>ASSIGNED ORDERS</span>
+                <p>Orders in your current view</p>
+            </article>
 
-					<option value="Pending"
-						th:selected="${selectedStatus == 'Pending'}">Pending</option>
+            <article class="summary-card pending-card">
+                <div class="card-icon" aria-hidden="true">⏰</div>
+                <strong id="pendingCount">0</strong>
+                <span>TO PREPARE</span>
+                <p>Waiting for preparation</p>
+            </article>
 
-					<option value="Preparing"
-						th:selected="${selectedStatus == 'Preparing'}">Preparing
-					</option>
+            <article class="summary-card preparing-card">
+                <div class="card-icon" aria-hidden="true">👩‍🍳</div>
+                <strong id="preparingCount">0</strong>
+                <span>PREPARING</span>
+                <p>Preparation in progress</p>
+            </article>
 
-					<option value="Ready" th:selected="${selectedStatus == 'Ready'}">
-						Ready</option>
+            <article class="summary-card ready-card">
+                <div class="card-icon" aria-hidden="true">✓</div>
+                <strong id="readyCount">0</strong>
+                <span>READY ORDERS</span>
+                <p>Preparation completed</p>
+            </article>
 
-					<option value="Completed"
-						th:selected="${selectedStatus == 'Completed'}">Completed
-					</option>
-				</select> <label for="orderMethod">METHOD</label> <select id="orderMethod"
-					name="orderMethod">
-					<option value="">All Methods</option>
+            <article class="summary-card bulk-card">
+                <div class="card-icon" aria-hidden="true">📦</div>
+                <strong id="bulkCount">0</strong>
+                <span>BULK ORDERS</span>
+                <p>13 or more cookies</p>
+            </article>
 
-					<option value="Pickup"
-						th:selected="${selectedOrderMethod == 'Pickup'}">Pickup</option>
+            <a href="/baker/inquiries" class="summary-card inquiry-card">
+                <div class="card-icon" aria-hidden="true">💬</div>
+                <strong>View →</strong>
+                <span>CUSTOMER INQUIRIES</span>
+                <p>View and respond to inquiries</p>
+            </a>
 
-					<option value="GTA Delivery"
-						th:selected="${selectedOrderMethod == 'GTA Delivery'}">
-						GTA Delivery</option>
-				</select> <label for="requiredDate">DATE</label> <input type="date"
-					id="requiredDate" name="requiredDate" th:value="${selectedDate}">
+        </div>
 
-				<button type="submit">FILTER</button>
+    </section>
 
-				<a th:href="@{/baker}"> CLEAR FILTERS </a>
+    <section id="preparationQueue" class="preparation-section">
 
-			</form>
+        <div class="section-heading">
+            <div>
+                <p>02 / PREPARATION QUEUE</p>
+                <h2>Preparation Orders.</h2>
+                <span class="section-description">
+                    Find an order and manage its preparation.
+                </span>
+            </div>
 
-		</div>
+            <div class="total-box">
+                <span>MATCHING ORDERS</span>
+                <strong id="matchingOrders"
+                        th:text="${#lists.size(orders)}">0</strong>
+            </div>
+        </div>
 
-		<div class="table-wrapper">
-			<table>
-				<thead>
-					<tr>
-						<th>ORDER #</th>
-						<th>REQUIRED DATE</th>
-						<th>QUANTITY</th>
-						<th>STATUS</th>
-						<th>ACTION</th>
-					</tr>
-				</thead>
+        <div class="tools">
 
-				<tbody id="orderTable">
+            <div class="tools-heading">
+                <div class="search-icon" aria-hidden="true">⌕</div>
+                <div>
+                    <h3>Find an Order</h3>
+                    <p>Search and filter your preparation orders.</p>
+                </div>
+            </div>
 
-					<tr th:each="order : ${orders}">
+            <form th:action="@{/baker}" method="get" class="filter-form">
 
-						<td th:text="${order.orderNumber}">CG-1000</td>
+                <div class="field">
+                    <label for="orderNumber">ORDER NUMBER</label>
+                    <input type="text"
+                           id="orderNumber"
+                           name="orderNumber"
+                           placeholder="Search order number"
+                           th:value="${searchedOrderNumber}">
+                </div>
 
-						<td th:text="${order.requiredDate}">2026-10-12</td>
+                <div class="field">
+                    <label for="status">ORDER STATUS</label>
+                    <select id="status" name="status">
 
-						<td th:text="${order.quantity}">1</td>
+                        <option value="">All Statuses</option>
 
-						<td><span class="status"
-							th:classappend="${#strings.equalsIgnoreCase(order.status, 'Pending')} ? ' pending' :
-                                  (${#strings.equalsIgnoreCase(order.status, 'Preparing')} ? ' preparing' :
-                                  (${#strings.equalsIgnoreCase(order.status, 'Ready')} ? ' ready' : ''))"
-							th:text="${#strings.toUpperCase(order.status)}"> PENDING </span>
-						</td>
+                        <option value="Pending"
+                                th:selected="${selectedStatus == 'Pending'}">
+                            Pending
+                        </option>
 
-						<td><a th:href="@{/baker/order(id=${order.id})}"> VIEW →
-						</a></td>
+                        <option value="Order Placed"
+                                th:selected="${selectedStatus == 'Order Placed'}">
+                            Order Placed
+                        </option>
 
-					</tr>
+                        <option value="Preparing"
+                                th:selected="${selectedStatus == 'Preparing'}">
+                            Preparing
+                        </option>
 
-				</tbody>
-			</table>
-		</div>
+                        <option value="Ready"
+                                th:selected="${selectedStatus == 'Ready'}">
+                            Ready
+                        </option>
 
-	</main>
+                        <option value="Completed"
+                                th:selected="${selectedStatus == 'Completed'}">
+                            Completed
+                        </option>
 
-	<footer>
-		<strong>CookieGram</strong> <span>BAKER ORDER PREPARATION</span>
-	</footer>
+                        <option value="Cancelled"
+                                th:selected="${selectedStatus == 'Cancelled'}">
+                            Cancelled
+                        </option>
+
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="orderMethod">ORDER METHOD</label>
+                    <select id="orderMethod" name="orderMethod">
+
+                        <option value="">All Methods</option>
+
+                        <option value="Pickup"
+                                th:selected="${selectedOrderMethod == 'Pickup'}">
+                            Pickup
+                        </option>
+
+                        <option value="GTA Delivery"
+                                th:selected="${selectedOrderMethod == 'GTA Delivery'}">
+                            GTA Delivery
+                        </option>
+
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="requiredDate">REQUIRED DATE</label>
+                    <input type="date"
+                           id="requiredDate"
+                           name="requiredDate"
+                           th:value="${selectedDate}">
+                </div>
+
+                <div class="filter-actions">
+
+                    <button type="submit" class="button primary">
+                        APPLY FILTERS
+                    </button>
+
+                    <a th:href="@{/baker}"
+                       href="/baker"
+                       class="button secondary">
+                        CLEAR FILTERS
+                    </a>
+
+                </div>
+
+            </form>
+
+            <div class="additional-tools">
+
+                <div class="field">
+                    <label for="orderType">ORDER TYPE</label>
+                    <select id="orderType">
+                        <option value="all">All Types</option>
+                        <option value="standard">Standard Order</option>
+                        <option value="gift">Gift Order</option>
+                        <option value="bulk">Bulk Order</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="sortOrders">SORT BY</label>
+                    <select id="sortOrders">
+                        <option value="default">Default</option>
+                        <option value="earliest">Required Date: Earliest</option>
+                        <option value="latest">Required Date: Latest</option>
+                        <option value="quantity">Highest Quantity</option>
+                    </select>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="table-heading">
+            <h3>Assigned Orders</h3>
+            <p id="queueMessage" role="status"></p>
+        </div>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>ORDER #</th>
+                        <th>PRODUCT</th>
+                        <th>ORDER TYPE</th>
+                        <th>REQUIRED DATE</th>
+                        <th>REQUIRED TIME</th>
+                        <th>QUANTITY</th>
+                        <th>METHOD</th>
+                        <th>STATUS</th>
+                        <th>ACTION</th>
+                    </tr>
+                </thead>
+
+                <tbody id="orderTable">
+
+                    <tr th:each="order : ${orders}"
+                        class="preparation-row"
+                        th:attr="data-date=${order.requiredDate},
+                                 data-time=${order.requiredTime},
+                                 data-quantity=${order.quantity},
+                                 data-status=${order.status},
+                                 data-type=${order.quantity > 12 ? 'bulk' : (order.giftOrder ? 'gift' : 'standard')}">
+
+                        <td class="order-number"
+                            th:text="${order.orderNumber}">
+                        </td>
+
+                        <td th:text="${order.productName}"></td>
+
+                        <td>
+                            <span class="order-type"
+                                  th:classappend="${order.quantity > 12 ? ' bulk-type' : (order.giftOrder ? ' gift-type' : ' standard-type')}"
+                                  th:text="${order.quantity > 12 ? 'Bulk' : (order.giftOrder ? 'Gift' : 'Standard')}">
+                            </span>
+                        </td>
+
+                        <td th:text="${order.requiredDate}"></td>
+
+                        <td th:text="${order.requiredTime}"></td>
+
+                        <td th:text="${order.quantity}"></td>
+
+                        <td th:text="${order.orderMethod}"></td>
+
+                        <td>
+                            <span class="status"
+                                  th:classappend="${order.status == 'Preparing' ? ' preparing' : (order.status == 'Ready' ? ' ready' : (order.status == 'Pending' or order.status == 'Order Placed' or order.status == 'Awaiting Payment' ? ' pending' : (order.status == 'Cancelled' or order.status == 'Payment Cancelled' ? ' cancelled' : (order.status == 'Completed' ? ' completed' : ''))))}"
+                                  th:text="${#strings.toUpperCase(order.status)}">
+                            </span>
+                        </td>
+
+                        <td>
+                            <a class="view-button"
+                               th:href="@{/baker/order(id=${order.id})}">
+                                VIEW →
+                            </a>
+                        </td>
+
+                    </tr>
+
+                    <tr id="emptyOrders" hidden>
+
+                        <td colspan="9" class="empty-state">
+
+                            <div class="empty-symbol" aria-hidden="true">
+                                🍪
+                            </div>
+
+                            <h3 id="emptyTitle">
+                                No orders to display.
+                            </h3>
+
+                            <p id="emptyDescription">
+                                New preparation orders will appear here.
+                            </p>
+
+                            <a href="/baker" class="button secondary">
+                                VIEW ALL ORDERS
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <section class="help-section">
+
+        <div class="section-heading">
+            <div>
+                <p>03 / CUSTOMER SUPPORT</p>
+                <h2>Customer Inquiries.</h2>
+            </div>
+        </div>
+
+        <div class="help-card">
+
+            <div class="help-icon" aria-hidden="true">💬</div>
+
+            <div class="help-content">
+
+                <span class="eyebrow">COOKIEGRAM TEAM</span>
+
+                <h3>Every little detail matters.</h3>
+
+                <p>
+                    View inquiries assigned to you by the owner
+                    and respond to questions related to cookie preparation.
+                </p>
+
+            </div>
+
+            <a href="/baker/inquiries" class="button primary">
+                VIEW INQUIRIES →
+            </a>
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    <strong>CookieGram</strong>
+    <span>BAKER ORDER PREPARATION</span>
+</footer>
+
+<script>
+
+    const table = document.getElementById('orderTable');
+
+    const rows = Array.from(
+        document.querySelectorAll('.preparation-row')
+    );
+
+    const typeFilter = document.getElementById('orderType');
+
+    const sortFilter = document.getElementById('sortOrders');
+
+    const emptyOrders = document.getElementById('emptyOrders');
+
+    const matchingOrders = document.getElementById('matchingOrders');
+
+    const queueMessage = document.getElementById('queueMessage');
+
+    function normalize(value) {
+        return String(value || '').trim().toLowerCase();
+    }
+
+    function dateTime(row) {
+        return (row.dataset.date || '') +
+            ' ' + (row.dataset.time || '');
+    }
+
+    function updateSummary() {
+
+        document.getElementById('assignedCount').textContent =
+            rows.length;
+
+        document.getElementById('pendingCount').textContent =
+            rows.filter(row =>
+                ['pending', 'order placed', 'awaiting payment']
+                    .includes(normalize(row.dataset.status))
+            ).length;
+
+        document.getElementById('preparingCount').textContent =
+            rows.filter(row =>
+                normalize(row.dataset.status) === 'preparing'
+            ).length;
+
+        document.getElementById('readyCount').textContent =
+            rows.filter(row =>
+                normalize(row.dataset.status) === 'ready'
+            ).length;
+
+        document.getElementById('bulkCount').textContent =
+            rows.filter(row =>
+                row.dataset.type === 'bulk'
+            ).length;
+    }
+
+    function updateOrders() {
+
+        const selectedType = typeFilter.value;
+
+        const sorted = [...rows];
+
+        if (sortFilter.value === 'earliest') {
+            sorted.sort((a, b) =>
+                dateTime(a).localeCompare(dateTime(b))
+            );
+        }
+
+        if (sortFilter.value === 'latest') {
+            sorted.sort((a, b) =>
+                dateTime(b).localeCompare(dateTime(a))
+            );
+        }
+
+        if (sortFilter.value === 'quantity') {
+            sorted.sort((a, b) =>
+                Number(b.dataset.quantity) -
+                Number(a.dataset.quantity)
+            );
+        }
+
+        let visible = 0;
+
+        sorted.forEach(row => {
+
+            const matches =
+                selectedType === 'all' ||
+                row.dataset.type === selectedType;
+
+            row.hidden = !matches;
+
+            if (matches) {
+                visible++;
+            }
+
+            table.appendChild(row);
+        });
+
+        table.appendChild(emptyOrders);
+
+        emptyOrders.hidden = visible !== 0;
+
+        matchingOrders.textContent = visible;
+
+        queueMessage.textContent =
+            'Showing ' + visible + ' of ' +
+            rows.length + ' preparation orders.';
+
+        const hasFilters =
+
+            document.getElementById('orderNumber').value.trim() !== '' ||
+
+            document.getElementById('status').value !== '' ||
+
+            document.getElementById('orderMethod').value !== '' ||
+
+            document.getElementById('requiredDate').value !== '' ||
+
+            selectedType !== 'all';
+
+        if (visible === 0) {
+
+            document.getElementById('emptyTitle').textContent =
+                hasFilters
+                    ? 'No orders match your filters.'
+                    : 'No orders assigned to you yet.';
+
+            document.getElementById('emptyDescription').textContent =
+                hasFilters
+                    ? 'Try changing or clearing your filters.'
+                    : 'Orders assigned by the owner will appear here.';
+        }
+    }
+
+    typeFilter.addEventListener('change', updateOrders);
+
+    sortFilter.addEventListener('change', updateOrders);
+
+    document.getElementById('refreshOrders')
+        .addEventListener('click', () => {
+            window.location.reload();
+        });
+
+    window.addEventListener('pageshow', event => {
+        if (event.persisted) {
+            window.location.reload();
+        }
+    });
+
+    updateSummary();
+
+    updateOrders();
+
+</script>
 
 </body>
 </html>

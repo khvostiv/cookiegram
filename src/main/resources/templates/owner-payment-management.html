@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -25,227 +24,289 @@
 <main>
 
     <div class="summary">
+
         <article>
             Stripe Connection
-            <strong class="small-value" id="connectionSummary">Checking...</strong>
+            <strong class="small-value" id="connectionSummary">
+                Checking...
+            </strong>
         </article>
+
         <article>
             Available Balance
             <strong id="availableBalance">—</strong>
         </article>
+
         <article>
             Pending Balance
             <strong id="pendingBalance">—</strong>
         </article>
+
         <article>
             Next Payout
-            <strong id="nextPayout">—</strong>
+            <strong class="small-value" id="nextPayout">
+                Not available
+            </strong>
         </article>
+
     </div>
 
     <section class="panel">
+
         <div class="heading">
+
             <div>
                 <h2>Stripe Account Connection</h2>
                 <p>Manage your secure payment processing account.</p>
             </div>
-            <span class="status" id="connectionStatus">CHECKING CONNECTION</span>
+
+            <span class="status" id="connectionStatus">
+                CHECKING CONNECTION
+            </span>
+
         </div>
 
         <div class="grid">
+
             <label>Business Account
                 <input value="CookieGram" readonly>
             </label>
 
             <label>Stripe Account ID
-                <input value="Awaiting backend integration" readonly>
+                <input id="stripeAccountId" value="Not verified" readonly>
             </label>
 
             <label>Account Verification
-                <input value="Awaiting verification" readonly>
+                <input id="stripeVerified" value="Not verified" readonly>
             </label>
 
             <label>Payment Processing Status
                 <input id="processingStatus" value="Checking..." readonly>
             </label>
+
         </div>
 
         <div class="actions">
-            <button disabled>CONNECT STRIPE ACCOUNT</button>
-            <button disabled>MANAGE STRIPE ACCOUNT</button>
-            <button class="secondary" onclick="refreshAll()">REFRESH STATUS</button>
+
+            <button id="stripeDashboard" disabled>
+                MANAGE STRIPE ACCOUNT
+            </button>
+
+            <button class="secondary" onclick="refreshAll()">
+                REFRESH STATUS
+            </button>
+
         </div>
 
         <div class="notice" id="stripeNotice" role="status">
-            Checking Stripe balance information.
+            Checking Stripe connection.
         </div>
+
     </section>
 
     <section class="panel">
+
         <h2>Accepted Payment Methods</h2>
+
         <p>Configure the payment methods available to customers.</p>
 
-        <form onsubmit="reviewPaymentMethods(event)">
+        <form id="paymentForm">
 
             <div class="payment-method">
+
                 <div>
                     <h3>Online Card Payment</h3>
                     <p>Secure credit and debit card payments through Stripe.</p>
                 </div>
+
                 <label class="switch">
                     <input type="checkbox" id="cardPayment"
-                           aria-label="Enable online card payment">
+                           aria-label="Enable online card payment"
+                           disabled>
                     <span class="slider"></span>
                 </label>
+
             </div>
 
             <div class="payment-method">
+
                 <div>
                     <h3>Pay at Pickup</h3>
                     <p>Allow eligible customers to pay when collecting their order.</p>
                 </div>
+
                 <label class="switch">
                     <input type="checkbox" id="pickupPayment"
-                           aria-label="Enable payment at pickup">
+                           aria-label="Enable payment at pickup"
+                           disabled>
                     <span class="slider"></span>
                 </label>
+
             </div>
 
             <div class="payment-method">
+
                 <div>
                     <h3>Apple Pay</h3>
-                    <p>Available only when supported and enabled through Stripe.</p>
+                    <p>Managed through supported Stripe payment configurations.</p>
                 </div>
+
                 <label class="switch">
                     <input type="checkbox" id="applePayment"
-                           aria-label="Enable Apple Pay" disabled>
+                           aria-label="Apple Pay" disabled>
                     <span class="slider"></span>
                 </label>
+
             </div>
 
             <div class="payment-method">
+
                 <div>
                     <h3>Google Pay</h3>
-                    <p>Available only when supported and enabled through Stripe.</p>
+                    <p>Managed through supported Stripe payment configurations.</p>
                 </div>
+
                 <label class="switch">
                     <input type="checkbox" id="googlePayment"
-                           aria-label="Enable Google Pay" disabled>
+                           aria-label="Google Pay" disabled>
                     <span class="slider"></span>
                 </label>
+
             </div>
 
             <div class="notice">
-                These controls are a settings preview and do not represent
-                saved payment settings. Saving requires backend integration.
+                At least one payment method must remain enabled.
+                Saved payment settings apply to eligible new customer orders.
+                Existing payment records are not changed.
             </div>
 
             <p id="paymentError" class="error" role="alert"></p>
 
+            <p id="paymentSuccess" role="status"></p>
+
             <div class="actions">
-                <button type="submit">REVIEW PAYMENT METHODS</button>
-                <button type="reset" class="secondary">CANCEL</button>
+
+                <button type="submit" id="reviewMethods" disabled>
+                    REVIEW PAYMENT METHODS
+                </button>
+
+                <button type="reset" class="secondary">
+                    CANCEL
+                </button>
+
             </div>
+
         </form>
+
     </section>
 
     <section class="panel">
+
         <h2>Bank Account and Payout Information</h2>
 
         <div class="bank-card">
+
             <p>REGISTERED PAYOUT ACCOUNT</p>
-            <h3>Bank Account Not Verified</h3>
-            <strong class="account-number">•••• •••• ••••</strong>
+
+            <h3 id="bankTitle">Bank Account Not Verified</h3>
+
+            <strong class="account-number" id="accountNumber">
+                •••• •••• ••••
+            </strong>
 
             <div class="grid">
+
                 <label>Bank Name
-                    <input value="Not available" readonly>
+                    <input id="bankName" value="Not available" readonly>
                 </label>
 
                 <label>Account Holder
-                    <input value="Not available" readonly>
+                    <input id="accountHolder" value="Not available" readonly>
                 </label>
 
                 <label>Currency
-                    <input value="CAD" readonly>
+                    <input id="bankCurrency" value="Not available" readonly>
                 </label>
 
                 <label>Verification Status
-                    <input value="Not verified" readonly>
+                    <input id="bankStatus" value="Not verified" readonly>
                 </label>
+
             </div>
+
         </div>
 
         <div class="actions">
-            <button disabled>ADD BANK ACCOUNT</button>
-            <button disabled>UPDATE BANK ACCOUNT</button>
+
+            <button id="manageBank" disabled>
+                MANAGE BANK ACCOUNT IN STRIPE
+            </button>
+
         </div>
 
         <div class="notice">
-            Bank account information must be managed through Stripe.
+            Bank account information must be managed securely through Stripe.
             Full account numbers and sensitive financial information
             are not displayed on this page.
         </div>
+
     </section>
 
     <section class="panel">
+
         <h2>Payout Settings</h2>
 
-        <form onsubmit="reviewPayout(event)">
-            <div class="grid">
+        <div class="grid">
 
-                <label>Payout Schedule
-                    <select id="payoutSchedule">
-                        <option value="daily">Daily</option>
-                        <option value="weekly">Weekly</option>
-                        <option value="monthly">Monthly</option>
-                        <option value="manual">Manual</option>
-                    </select>
-                </label>
+            <label>Payout Schedule
+                <input id="payoutSchedule" value="Not available" readonly>
+            </label>
 
-                <label>Payout Currency
-                    <input value="CAD — Canadian Dollar" readonly>
-                </label>
+            <label>Payout Currency
+                <input id="payoutCurrency" value="Not available" readonly>
+            </label>
 
-                <label id="weeklyField" hidden>
-                    Weekly Payout Day
-                    <select id="weeklyDay">
-                        <option>Monday</option>
-                        <option>Tuesday</option>
-                        <option>Wednesday</option>
-                        <option>Thursday</option>
-                        <option>Friday</option>
-                    </select>
-                </label>
+            <label id="weeklyField" hidden>
+                Weekly Payout Day
+                <input id="weeklyDay" readonly>
+            </label>
 
-                <label id="monthlyField" hidden>
-                    Monthly Payout Day
-                    <input type="number" id="monthlyDay"
-                           min="1" max="31" value="1">
-                </label>
+            <label id="monthlyField" hidden>
+                Monthly Payout Day
+                <input id="monthlyDay" readonly>
+            </label>
 
-            </div>
+        </div>
 
-            <div class="notice">
-                Payout schedule controls are a preview.
-                Saving requires backend integration.
-            </div>
+        <div class="notice">
+            Payout schedules are retrieved from Stripe.
+            Changes to payout schedules and manual payout requests
+            must be completed through the Stripe Dashboard.
+        </div>
 
-            <div class="actions">
-                <button type="submit">REVIEW PAYOUT SETTINGS</button>
-                <button type="button" disabled>REQUEST PAYOUT</button>
-                <button type="reset" class="secondary">CANCEL</button>
-            </div>
-        </form>
+        <div class="actions">
+
+            <button id="managePayout" disabled>
+                MANAGE PAYOUT SETTINGS IN STRIPE
+            </button>
+
+        </div>
+
     </section>
 
     <section class="panel">
+
         <div class="heading">
+
             <h2>Payout History</h2>
-            <button class="secondary" onclick="loadPayouts()">REFRESH PAYOUTS</button>
+
+            <button class="secondary" onclick="loadPayouts()">
+                REFRESH PAYOUTS
+            </button>
+
         </div>
 
-        <form class="grid" id="payoutFilter" onsubmit="searchPayouts(event)">
+        <form class="grid" id="payoutFilter">
 
             <label>Search Payout
                 <input type="search" id="payoutSearch"
@@ -281,16 +342,23 @@
             </label>
 
             <div class="actions">
+
                 <button type="submit">SEARCH</button>
-                <button type="reset" class="secondary"
-                        onclick="clearPayouts()">CLEAR FILTERS</button>
+
+                <button type="reset" class="secondary">
+                    CLEAR FILTERS
+                </button>
+
             </div>
+
         </form>
 
         <p id="payoutError" class="error" role="alert"></p>
 
         <div class="table-wrapper">
+
             <table>
+
                 <thead>
                     <tr>
                         <th>Payout Reference</th>
@@ -306,53 +374,76 @@
 
                 <tbody id="payoutTable">
                     <tr>
-                        <td colspan="8">Loading Stripe payout records...</td>
+                        <td colspan="8">
+                            Loading Stripe payout records...
+                        </td>
                     </tr>
                 </tbody>
+
             </table>
+
         </div>
 
         <div class="actions">
+
             <button id="loadMoreButton" class="secondary"
                     onclick="loadPayouts(true)" hidden>
                 LOAD MORE PAYOUTS
             </button>
+
         </div>
 
         <p id="payoutCount" role="status"></p>
+
     </section>
 
     <section class="panel">
+
         <h2>Customer Payment Transactions</h2>
+
         <p>Review order payments, transaction details and eligible refunds.</p>
+
         <a href="/owner/payment-status" class="button">
             VIEW PAYMENT STATUS MANAGEMENT
         </a>
+
     </section>
 
 </main>
 
 <dialog id="reviewDialog">
-    <h2 id="reviewTitle">Review Payment Settings</h2>
+
+    <h2>Review Payment Methods</h2>
+
     <p id="reviewMessage"></p>
 
     <div class="notice">
-        Financial settings must be verified through Stripe before saving.
-        No payment or payout changes have been applied.
+        Confirm your selected payment methods before applying the changes.
     </div>
 
+    <p id="saveError" class="error" role="alert"></p>
+
     <div class="actions">
-        <button disabled>CONFIRM AND SAVE</button>
-        <button class="secondary" onclick="reviewDialog.close()">
+
+        <button id="saveMethods" onclick="savePaymentMethods()">
+            CONFIRM AND SAVE
+        </button>
+
+        <button class="secondary" id="backButton"
+                onclick="closeReview()">
             BACK TO EDIT
         </button>
+
     </div>
+
 </dialog>
 
 <dialog id="payoutDialog">
+
     <h2>Payout Details</h2>
 
     <div class="grid">
+
         <label>Payout Reference
             <input id="detailReference" readonly>
         </label>
@@ -382,236 +473,836 @@
         </label>
 
         <label>Destination Account
-            <input value="Not provided by API" readonly>
+            <input id="detailDestination" readonly>
         </label>
+
     </div>
 
     <div class="actions">
-        <button class="secondary" onclick="payoutDialog.close()">CLOSE</button>
+
+        <button class="secondary"
+                onclick="document.getElementById('payoutDialog').close()">
+            CLOSE
+        </button>
+
     </div>
+
 </dialog>
 
 <footer>CookieGram — Payment Management</footer>
 
 <script>
-    const payoutSchedule = document.getElementById("payoutSchedule");
+
+    const API = "/owner/api/payments";
+
     const reviewDialog = document.getElementById("reviewDialog");
+
     const payoutDialog = document.getElementById("payoutDialog");
 
     let payouts = [];
+
     let hasMore = false;
+
     let payoutCursor = null;
+
     let loadingPayouts = false;
+
     let payoutsLoaded = false;
 
-    async function request(url) {
-        const response = await fetch(url, {
+    let savedMethods = null;
+
+    let pendingMethods = null;
+
+    let savingMethods = false;
+
+    let loadingMethods = false;
+
+    let refreshing = false;
+
+    let stripeLiveMode = null;
+
+    function element(id) {
+        return document.getElementById(id);
+    }
+
+    function value(id) {
+        return element(id).value.trim();
+    }
+
+    function display(id, text) {
+        element(id).textContent = text ?? "";
+    }
+
+    function setValue(id, text) {
+        element(id).value = text ?? "";
+    }
+
+    async function readResponse(response) {
+
+        if (response.redirected) {
+
+            throw new Error(
+                "Your session has expired. Please sign in again."
+            );
+        }
+
+        const type =
+            response.headers.get("content-type") || "";
+
+        const data = type.includes("application/json")
+            ? await response.json()
+            : {};
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.message ||
+                "Unable to complete the request: " +
+                response.status
+            );
+        }
+
+        if (!type.includes("application/json")) {
+
+            throw new Error(
+                "Unexpected server response. Please sign in again."
+            );
+        }
+
+        return data;
+    }
+
+    async function request(url, method = "GET", body = null) {
+
+        const options = {
+            method,
             credentials: "same-origin",
+            cache: "no-store",
             headers: {
                 "Accept": "application/json"
             }
-        });
+        };
 
-        if (!response.ok) {
-            let message = "Unable to retrieve information.";
+        if (method !== "GET") {
 
-            try {
-                const error = await response.json();
-                message = error.message || message;
-            } catch (error) {
-                message = "Request failed: " + response.status;
+            const csrf = await readResponse(
+                await fetch("/owner/api/csrf", {
+                    credentials: "same-origin",
+                    cache: "no-store"
+                })
+            );
+
+            if (!csrf.token || !csrf.headerName) {
+
+                throw new Error(
+                    "Security token is unavailable."
+                );
             }
 
-            throw new Error(message);
+            options.headers[csrf.headerName] = csrf.token;
+
+            options.headers["Content-Type"] =
+                "application/json";
+
+            if (body !== null) {
+
+                options.body = JSON.stringify(body);
+            }
         }
 
-        if (!response.headers.get("content-type")?.includes("application/json")) {
-            throw new Error("Please sign in as the owner again.");
-        }
-
-        return response.json();
+        return readResponse(await fetch(url, options));
     }
 
     function money(amount, currency = "cad") {
-        if (amount === null || amount === undefined) {
+
+        if (amount === null ||
+                amount === undefined ||
+                !Number.isFinite(Number(amount))) {
+
             return "—";
         }
 
-        return new Intl.NumberFormat("en-CA", {
-            style: "currency",
-            currency: currency.toUpperCase()
-        }).format(Number(amount) / 100);
+        try {
+
+            const formatter = new Intl.NumberFormat("en-CA", {
+                style: "currency",
+                currency: currency.toUpperCase()
+            });
+
+            const digits =
+                formatter.resolvedOptions().maximumFractionDigits;
+
+            return formatter.format(
+                Number(amount) / Math.pow(10, digits)
+            );
+
+        } catch (error) {
+
+            return "Not available";
+        }
     }
 
     function balanceText(items) {
-        if (!Array.isArray(items) || items.length === 0) {
+
+        if (!Array.isArray(items) || !items.length) {
+
             return "No balance reported";
         }
 
         return items.map(item =>
+
             money(item.amountMinor, item.currency) +
-            " " + item.currency.toUpperCase()
+            " " + String(item.currency || "").toUpperCase()
+
         ).join(" / ");
     }
 
     function formatDate(timestamp) {
+
         if (!timestamp) {
+
             return "Not available";
         }
 
-        return new Date(Number(timestamp) * 1000)
-            .toLocaleDateString("en-CA", {
-                year: "numeric",
-                month: "short",
-                day: "numeric",
-                timeZone: "UTC"
-            });
+        const date = new Date(Number(timestamp) * 1000);
+
+        if (Number.isNaN(date.getTime())) {
+
+            return "Not available";
+        }
+
+        return date.toLocaleDateString("en-CA", {
+            year: "numeric",
+            month: "short",
+            day: "numeric",
+            timeZone: "UTC"
+        });
     }
 
     function dateKey(timestamp) {
+
         if (!timestamp) {
+
             return "";
         }
 
-        return new Date(Number(timestamp) * 1000)
-            .toISOString().slice(0, 10);
+        const date = new Date(Number(timestamp) * 1000);
+
+        return Number.isNaN(date.getTime())
+            ? ""
+            : date.toISOString().slice(0, 10);
     }
 
     function statusText(status) {
+
         const labels = {
             pending: "Pending",
             in_transit: "In Transit",
             paid: "Paid",
             failed: "Failed",
-            canceled: "Cancelled"
+            canceled: "Cancelled",
+            verified: "Verified",
+            validated: "Validated",
+            new: "New",
+            errored: "Error"
         };
 
         return labels[status] || status || "Unknown";
     }
 
+    function capitalize(text) {
+
+        if (!text) {
+
+            return "Not available";
+        }
+
+        const result = String(text).replaceAll("_", " ");
+
+        return result.charAt(0).toUpperCase() +
+               result.slice(1);
+    }
+
     async function loadBalance() {
-        const connectionSummary =
-            document.getElementById("connectionSummary");
-
-        const connectionStatus =
-            document.getElementById("connectionStatus");
-
-        const processingStatus =
-            document.getElementById("processingStatus");
-
-        const stripeNotice =
-            document.getElementById("stripeNotice");
 
         try {
+
             const data = await request(
-                "/owner/api/payments/stripe/balance"
+                API + "/stripe/balance"
             );
 
-            connectionSummary.textContent =
-                data.liveMode ? "Live Mode" : "Test Mode";
+            stripeLiveMode = data.liveMode === true;
 
-            connectionStatus.textContent =
-                data.liveMode
+            display(
+                "connectionSummary",
+                stripeLiveMode ? "Live Mode" : "Test Mode"
+            );
+
+            display(
+                "connectionStatus",
+                stripeLiveMode
                     ? "STRIPE API CONNECTED"
-                    : "STRIPE TEST MODE CONNECTED";
+                    : "STRIPE TEST MODE CONNECTED"
+            );
 
-            processingStatus.value =
-                "Balance API connected";
+            setValue(
+                "processingStatus",
+                "Balance API connected"
+            );
 
-            document.getElementById("availableBalance").textContent =
-                balanceText(data.available);
+            display(
+                "availableBalance",
+                balanceText(data.available)
+            );
 
-            document.getElementById("pendingBalance").textContent =
-                balanceText(data.pending);
+            display(
+                "pendingBalance",
+                balanceText(data.pending)
+            );
 
-            stripeNotice.textContent = data.liveMode
-                ? "Stripe balance information retrieved successfully. Account verification requires additional integration."
-                : "Stripe Test Mode is connected. Displayed balances are simulated funds, not real money.";
+            display(
+                "stripeNotice",
+                stripeLiveMode
+                    ? "Stripe balance information retrieved successfully."
+                    : "Stripe Test Mode is connected. Displayed balances are simulated funds, not real money."
+            );
 
         } catch (error) {
-            connectionSummary.textContent = "Unavailable";
-            connectionStatus.textContent = "CONNECTION UNAVAILABLE";
-            processingStatus.value = "Not verified";
 
-            document.getElementById("availableBalance").textContent = "—";
-            document.getElementById("pendingBalance").textContent = "—";
+            display("connectionSummary", "Unavailable");
 
-            stripeNotice.textContent = error.message;
+            display(
+                "connectionStatus",
+                "CONNECTION UNAVAILABLE"
+            );
+
+            setValue("processingStatus", "Not verified");
+
+            display("availableBalance", "—");
+
+            display("pendingBalance", "—");
+
+            display("stripeNotice", error.message);
         }
     }
 
-    function showTableMessage(message) {
-        const table = document.getElementById("payoutTable");
-        table.replaceChildren();
+    function openStripeDashboard() {
 
-        const row = document.createElement("tr");
-        const cell = document.createElement("td");
+        if (stripeLiveMode === null) {
 
-        cell.colSpan = 8;
-        cell.textContent = message;
-
-        row.appendChild(cell);
-        table.appendChild(row);
-    }
-
-    function addCell(row, value) {
-        const cell = document.createElement("td");
-        cell.textContent = value ?? "—";
-        row.appendChild(cell);
-    }
-
-    function renderPayouts() {
-        if (!payoutsLoaded) {
             return;
         }
 
-        const search = document.getElementById("payoutSearch")
-            .value.trim().toLowerCase();
+        const url = stripeLiveMode
+            ? "https://dashboard.stripe.com"
+            : "https://dashboard.stripe.com/test";
 
-        const status = document.getElementById("payoutStatus").value;
-        const from = document.getElementById("fromDate").value;
-        const to = document.getElementById("toDate").value;
-        const sort = document.getElementById("payoutSort").value;
-        const error = document.getElementById("payoutError");
+        window.open(
+            url,
+            "_blank",
+            "noopener,noreferrer"
+        );
+    }
 
-        error.textContent = "";
+    async function loadAccount() {
 
-        if (from && to && to < from) {
-            error.textContent =
-                "The end date cannot be before the start date.";
+        ["stripeDashboard", "manageBank", "managePayout"]
+            .forEach(id => {
+
+                element(id).disabled = true;
+            });
+
+        setValue("stripeAccountId", "Not available");
+
+        setValue("stripeVerified", "Not verified");
+
+        display("bankTitle", "Bank Account Not Verified");
+
+        display("accountNumber", "•••• •••• ••••");
+
+        setValue("bankName", "Not available");
+
+        setValue("accountHolder", "Not available");
+
+        setValue("bankCurrency", "Not available");
+
+        setValue("bankStatus", "Not verified");
+
+        setValue("payoutSchedule", "Not available");
+
+        setValue("payoutCurrency", "Not available");
+
+        element("weeklyField").hidden = true;
+
+        element("monthlyField").hidden = true;
+
+        try {
+
+            const account = await request(
+                API + "/stripe/account"
+            );
+
+            if (typeof account.liveMode === "boolean") {
+
+                stripeLiveMode = account.liveMode;
+            }
+
+            setValue(
+                "stripeAccountId",
+                account.accountId || "Not available"
+            );
+
+            setValue(
+                "stripeVerified",
+                account.detailsSubmitted
+                    ? "Details submitted"
+                    : "Details incomplete"
+            );
+
+            if (typeof account.chargesEnabled === "boolean") {
+
+                setValue(
+                    "processingStatus",
+                    account.chargesEnabled
+                        ? "Payments enabled"
+                        : "Payments not enabled"
+                );
+            }
+
+            const bank = Array.isArray(account.payoutDestinations)
+                ? account.payoutDestinations[0]
+                : null;
+
+            if (bank) {
+
+                display(
+                    "bankTitle",
+                    bank.bankName || "Registered payout account"
+                );
+
+                display(
+                    "accountNumber",
+                    bank.last4
+                        ? "•••• " + bank.last4
+                        : "•••• ••••"
+                );
+
+                setValue(
+                    "bankName",
+                    bank.bankName || "Not available"
+                );
+
+                setValue(
+                    "accountHolder",
+                    bank.accountHolderName || "Not available"
+                );
+
+                setValue(
+                    "bankCurrency",
+                    bank.currency
+                        ? bank.currency.toUpperCase()
+                        : "Not available"
+                );
+
+                setValue(
+                    "bankStatus",
+                    statusText(bank.status)
+                );
+
+                setValue(
+                    "payoutCurrency",
+                    bank.currency
+                        ? bank.currency.toUpperCase()
+                        : "Not available"
+                );
+            }
+
+            setValue(
+                "payoutSchedule",
+                capitalize(account.payoutSchedule)
+            );
+
+            if (account.payoutSchedule === "weekly") {
+
+                element("weeklyField").hidden = false;
+
+                setValue(
+                    "weeklyDay",
+                    capitalize(account.weeklyAnchor)
+                );
+            }
+
+            if (account.payoutSchedule === "monthly") {
+
+                element("monthlyField").hidden = false;
+
+                setValue(
+                    "monthlyDay",
+                    account.monthlyAnchor || "Not available"
+                );
+            }
+
+            ["stripeDashboard", "manageBank", "managePayout"]
+                .forEach(id => {
+
+                    element(id).disabled =
+                        stripeLiveMode === null;
+
+                    element(id).onclick =
+                        openStripeDashboard;
+                });
+
+        } catch (error) {
+
+            setValue("stripeVerified", error.message);
+        }
+    }
+
+    function updateMethodControls() {
+
+        const disabled =
+            !savedMethods ||
+            loadingMethods ||
+            savingMethods;
+
+        element("cardPayment").disabled = disabled;
+
+        element("pickupPayment").disabled = disabled;
+
+        element("reviewMethods").disabled = disabled;
+    }
+
+    async function loadMethods() {
+
+        if (loadingMethods || savingMethods) {
+
+            return;
+        }
+
+        loadingMethods = true;
+
+        savedMethods = null;
+
+        updateMethodControls();
+
+        display("paymentError", "");
+
+        try {
+
+            const methods = await request(
+                API + "/methods"
+            );
+
+            if (typeof methods.onlineCardEnabled !== "boolean" ||
+                    typeof methods.payAtPickupEnabled !== "boolean") {
+
+                throw new Error(
+                    "Payment settings are unavailable."
+                );
+            }
+
+            savedMethods = methods;
+
+            element("cardPayment").checked =
+                methods.onlineCardEnabled;
+
+            element("cardPayment").defaultChecked =
+                methods.onlineCardEnabled;
+
+            element("pickupPayment").checked =
+                methods.payAtPickupEnabled;
+
+            element("pickupPayment").defaultChecked =
+                methods.payAtPickupEnabled;
+
+        } catch (error) {
+
+            display("paymentError", error.message);
+
+        } finally {
+
+            loadingMethods = false;
+
+            updateMethodControls();
+        }
+    }
+
+    element("paymentForm").addEventListener(
+        "submit",
+        function (event) {
+
+            event.preventDefault();
+
+            if (!savedMethods ||
+                    loadingMethods ||
+                    savingMethods) {
+
+                return;
+            }
+
+            display("paymentError", "");
+
+            display("paymentSuccess", "");
+
+            const card = element("cardPayment").checked;
+
+            const pickup = element("pickupPayment").checked;
+
+            if (!card && !pickup) {
+
+                display(
+                    "paymentError",
+                    "At least one payment method must remain enabled."
+                );
+
+                return;
+            }
+
+            pendingMethods = {
+                onlineCardEnabled: card,
+                payAtPickupEnabled: pickup
+            };
+
+            display(
+                "reviewMessage",
+                "Online Card Payment: " +
+                (card ? "Enabled" : "Disabled") +
+                ". Pay at Pickup: " +
+                (pickup ? "Enabled" : "Disabled") +
+                "."
+            );
+
+            display("saveError", "");
+
+            reviewDialog.showModal();
+        }
+    );
+
+    async function savePaymentMethods() {
+
+        if (!pendingMethods || savingMethods) {
+
+            return;
+        }
+
+        savingMethods = true;
+
+        updateMethodControls();
+
+        element("saveMethods").disabled = true;
+
+        element("backButton").disabled = true;
+
+        element("saveMethods").textContent = "SAVING...";
+
+        display("saveError", "");
+
+        let success = false;
+
+        try {
+
+            await request(
+                API + "/methods",
+                "PUT",
+                pendingMethods
+            );
+
+            pendingMethods = null;
+
+            reviewDialog.close();
+
+            success = true;
+
+        } catch (error) {
+
+            display("saveError", error.message);
+
+        } finally {
+
+            savingMethods = false;
+
+            element("saveMethods").disabled = false;
+
+            element("backButton").disabled = false;
+
+            element("saveMethods").textContent =
+                "CONFIRM AND SAVE";
+
+            updateMethodControls();
+        }
+
+        if (success) {
+
+            await loadMethods();
+
+            display(
+                "paymentSuccess",
+                savedMethods
+                    ? "Payment methods saved successfully."
+                    : "Payment settings saved. Refresh to verify the current settings."
+            );
+        }
+    }
+
+    function closeReview() {
+
+        if (!savingMethods) {
+
+            pendingMethods = null;
+
+            reviewDialog.close();
+        }
+    }
+
+    element("paymentForm").addEventListener(
+        "reset",
+        function (event) {
+
+            if (savingMethods || loadingMethods) {
+
+                event.preventDefault();
+
+                return;
+            }
+
+            display("paymentError", "");
+
+            display("paymentSuccess", "");
+
+            pendingMethods = null;
+        }
+    );
+
+    reviewDialog.addEventListener(
+        "cancel",
+        function (event) {
+
+            if (savingMethods) {
+
+                event.preventDefault();
+
+            } else {
+
+                pendingMethods = null;
+            }
+        }
+    );
+
+    function showTableMessage(message) {
+
+        const table = element("payoutTable");
+
+        table.replaceChildren();
+
+        const row = table.insertRow();
+
+        const cell = row.insertCell();
+
+        cell.colSpan = 8;
+
+        cell.textContent = message;
+    }
+
+    function addCell(row, text) {
+
+        row.insertCell().textContent = text ?? "—";
+    }
+
+    function updateNextPayout() {
+
+        const upcoming = payouts.filter(payout =>
+
+            ["pending", "in_transit"].includes(payout.status) &&
+            payout.arrivalDate
+
+        ).sort((a, b) =>
+
+            Number(a.arrivalDate) - Number(b.arrivalDate)
+        );
+
+        display(
+            "nextPayout",
+            upcoming.length
+                ? formatDate(upcoming[0].arrivalDate)
+                : "Not available"
+        );
+    }
+
+    function renderPayouts() {
+
+        if (!payoutsLoaded) {
+
+            return;
+        }
+
+        const search = value("payoutSearch").toLowerCase();
+
+        const status = value("payoutStatus");
+
+        const from = value("fromDate");
+
+        const to = value("toDate");
+
+        const sort = value("payoutSort");
+
+        display("payoutError", "");
+
+        if (from && to && from > to) {
+
+            display(
+                "payoutError",
+                "The end date cannot be before the start date."
+            );
+
             return;
         }
 
         const filtered = payouts.filter(payout => {
+
+            const reference =
+                String(payout.id || "").toLowerCase();
+
             const created = dateKey(payout.created);
 
-            return (!search ||
-                    String(payout.id).toLowerCase().includes(search)) &&
+            return (!search || reference.includes(search)) &&
                    (!status || payout.status === status) &&
-                   (!from || created >= from) &&
-                   (!to || created <= to);
+                   (!from || (created && created >= from)) &&
+                   (!to || (created && created <= to));
         });
 
         filtered.sort((a, b) => {
+
             if (sort === "oldest") {
+
                 return Number(a.created) - Number(b.created);
             }
 
-            if (sort === "highest") {
-                return Number(b.amountMinor) - Number(a.amountMinor);
-            }
+            if (sort === "highest" || sort === "lowest") {
 
-            if (sort === "lowest") {
-                return Number(a.amountMinor) - Number(b.amountMinor);
+                const currencyOrder =
+                    String(a.currency || "").localeCompare(
+                        String(b.currency || "")
+                    );
+
+                if (currencyOrder !== 0) {
+
+                    return currencyOrder;
+                }
+
+                return sort === "highest"
+                    ? Number(b.amountMinor) - Number(a.amountMinor)
+                    : Number(a.amountMinor) - Number(b.amountMinor);
             }
 
             return Number(b.created) - Number(a.created);
         });
 
-        const table = document.getElementById("payoutTable");
+        const table = element("payoutTable");
+
         table.replaceChildren();
 
-        if (filtered.length === 0) {
+        if (!filtered.length) {
+
             showTableMessage(
                 payouts.length === 0
                     ? "No Stripe payout records found."
@@ -620,63 +1311,98 @@
         }
 
         filtered.forEach(payout => {
-            const row = document.createElement("tr");
+
+            const row = table.insertRow();
 
             addCell(row, payout.id);
-            addCell(row, money(payout.amountMinor, payout.currency));
-            addCell(row, payout.currency.toUpperCase());
+
+            addCell(
+                row,
+                money(payout.amountMinor, payout.currency)
+            );
+
+            addCell(
+                row,
+                String(payout.currency || "").toUpperCase()
+            );
+
             addCell(row, "Not provided");
+
             addCell(row, formatDate(payout.created));
+
             addCell(row, formatDate(payout.arrivalDate));
+
             addCell(row, statusText(payout.status));
 
-            const action = document.createElement("td");
+            const action = row.insertCell();
+
             const button = document.createElement("button");
 
             button.type = "button";
+
             button.textContent = "VIEW";
-            button.addEventListener("click", () => viewPayout(payout));
+
+            button.addEventListener("click", () => {
+
+                viewPayout(payout);
+            });
 
             action.appendChild(button);
-            row.appendChild(action);
-            table.appendChild(row);
         });
 
-        document.getElementById("payoutCount").textContent =
-            "Showing " + filtered.length + " of " + payouts.length +
+        display(
+            "payoutCount",
+            "Showing " + filtered.length +
+            " of " + payouts.length +
             " loaded payout records." +
-            (hasMore ? " More records are available." : "");
+            (hasMore ? " More records are available." : "")
+        );
+
+        updateNextPayout();
     }
 
     async function loadPayouts(append = false) {
+
         if (loadingPayouts) {
+
             return;
         }
 
         loadingPayouts = true;
 
-        const moreButton = document.getElementById("loadMoreButton");
-        const error = document.getElementById("payoutError");
+        const moreButton = element("loadMoreButton");
 
         moreButton.disabled = true;
-        error.textContent = "";
+
+        display("payoutError", "");
 
         if (!append) {
+
             payouts = [];
+
             payoutCursor = null;
+
             hasMore = false;
+
             payoutsLoaded = false;
 
-            document.getElementById("payoutCount").textContent = "";
+            display("payoutCount", "");
 
-            showTableMessage("Loading Stripe payout records...");
+            display("nextPayout", "Checking...");
+
+            showTableMessage(
+                "Loading Stripe payout records..."
+            );
         }
 
         try {
-            let url = "/owner/api/payments/stripe/payouts";
+
+            let url = API + "/stripe/payouts";
 
             if (append && payoutCursor) {
-                url += "?after=" + encodeURIComponent(payoutCursor);
+
+                url += "?after=" +
+                    encodeURIComponent(payoutCursor);
             }
 
             const data = await request(url);
@@ -686,157 +1412,161 @@
                 : [];
 
             records.forEach(record => {
-                if (!payouts.some(existing => existing.id === record.id)) {
+
+                if (!payouts.some(
+                    existing => existing.id === record.id
+                )) {
+
                     payouts.push(record);
                 }
             });
 
-            if (records.length > 0) {
-                payoutCursor = records[records.length - 1].id;
+            if (records.length) {
+
+                payoutCursor =
+                    records[records.length - 1].id;
             }
 
-            hasMore = data.hasMore === true && records.length > 0;
+            hasMore =
+                data.hasMore === true &&
+                records.length > 0;
+
             payoutsLoaded = true;
 
             renderPayouts();
 
-        } catch (errorResponse) {
-            error.textContent = errorResponse.message;
+        } catch (error) {
+
+            display("payoutError", error.message);
 
             if (!append) {
-                showTableMessage("Stripe payout history is unavailable.");
+
+                showTableMessage(
+                    "Stripe payout history is unavailable."
+                );
+
+                display("nextPayout", "Not available");
             }
 
         } finally {
+
             loadingPayouts = false;
+
             moreButton.hidden = !hasMore;
+
             moreButton.disabled = !hasMore;
         }
     }
 
     function viewPayout(payout) {
-        document.getElementById("detailReference").value =
-            payout.id || "Not available";
 
-        document.getElementById("detailAmount").value =
-            money(payout.amountMinor, payout.currency);
+        setValue(
+            "detailReference",
+            payout.id || "Not available"
+        );
 
-        document.getElementById("detailCurrency").value =
-            payout.currency.toUpperCase();
+        setValue(
+            "detailAmount",
+            money(payout.amountMinor, payout.currency)
+        );
 
-        document.getElementById("detailStatus").value =
-            statusText(payout.status);
+        setValue(
+            "detailCurrency",
+            String(payout.currency || "").toUpperCase()
+        );
 
-        document.getElementById("detailCreated").value =
-            formatDate(payout.created);
+        setValue(
+            "detailStatus",
+            statusText(payout.status)
+        );
 
-        document.getElementById("detailArrival").value =
-            formatDate(payout.arrivalDate);
+        setValue(
+            "detailCreated",
+            formatDate(payout.created)
+        );
 
-        document.getElementById("detailMethod").value =
-            payout.method || "Not available";
+        setValue(
+            "detailArrival",
+            formatDate(payout.arrivalDate)
+        );
+
+        setValue(
+            "detailMethod",
+            capitalize(payout.method)
+        );
+
+        setValue(
+            "detailDestination",
+            "Not provided by API"
+        );
 
         payoutDialog.showModal();
     }
 
-    function openReview(title, message) {
-        document.getElementById("reviewTitle").textContent = title;
-        document.getElementById("reviewMessage").textContent = message;
-        reviewDialog.showModal();
-    }
+    element("payoutFilter").addEventListener(
+        "submit",
+        function (event) {
 
-    function reviewPaymentMethods(event) {
-        event.preventDefault();
+            event.preventDefault();
 
-        const card = document.getElementById("cardPayment").checked;
-        const pickup = document.getElementById("pickupPayment").checked;
-        const error = document.getElementById("paymentError");
+            if (!payoutsLoaded) {
 
-        error.textContent = "";
+                display(
+                    "payoutError",
+                    "Payout records are unavailable. Refresh payouts first."
+                );
 
-        if (!card && !pickup) {
-            error.textContent = "Select at least one payment method.";
-            return;
+                return;
+            }
+
+            renderPayouts();
         }
+    );
 
-        const methods = [];
+    element("payoutFilter").addEventListener(
+        "reset",
+        function () {
 
-        if (card) {
-            methods.push("Online Card Payment");
+            setTimeout(renderPayouts, 0);
         }
+    );
 
-        if (pickup) {
-            methods.push("Pay at Pickup");
-        }
+    ["payoutSearch", "payoutStatus", "payoutSort",
+     "fromDate", "toDate"].forEach(id => {
 
-        openReview(
-            "Review Payment Methods",
-            "Requested payment methods: " + methods.join(", ")
+        element(id).addEventListener(
+            id === "payoutSearch" ? "input" : "change",
+            renderPayouts
         );
-    }
-
-    function updatePayoutFields() {
-        const weekly = payoutSchedule.value === "weekly";
-        const monthly = payoutSchedule.value === "monthly";
-
-        document.getElementById("weeklyField").hidden = !weekly;
-        document.getElementById("monthlyField").hidden = !monthly;
-
-        document.getElementById("weeklyDay").disabled = !weekly;
-        document.getElementById("monthlyDay").disabled = !monthly;
-        document.getElementById("monthlyDay").required = monthly;
-    }
-
-    payoutSchedule.addEventListener("change", updatePayoutFields);
-
-    payoutSchedule.form.addEventListener("reset", function () {
-        setTimeout(updatePayoutFields, 0);
     });
 
-    function reviewPayout(event) {
-        event.preventDefault();
+    async function refreshAll() {
 
-        let schedule = payoutSchedule.value;
+        if (refreshing || savingMethods) {
 
-        if (schedule === "weekly") {
-            schedule += " — " +
-                document.getElementById("weeklyDay").value;
-        } else if (schedule === "monthly") {
-            schedule += " — Day " +
-                document.getElementById("monthlyDay").value;
-        }
-
-        openReview(
-            "Review Payout Settings",
-            "Requested payout schedule: " + schedule
-        );
-    }
-
-    function searchPayouts(event) {
-        event.preventDefault();
-
-        if (!payoutsLoaded) {
-            document.getElementById("payoutError").textContent =
-                "Payout records are unavailable. Refresh payouts first.";
             return;
         }
 
-        renderPayouts();
+        refreshing = true;
+
+        try {
+
+            await Promise.all([
+                loadBalance(),
+                loadMethods(),
+                loadPayouts()
+            ]);
+
+            await loadAccount();
+
+        } finally {
+
+            refreshing = false;
+        }
     }
 
-    function clearPayouts() {
-        setTimeout(renderPayouts, 0);
-    }
-
-    async function refreshAll() {
-        await Promise.all([
-            loadBalance(),
-            loadPayouts()
-        ]);
-    }
-
-    updatePayoutFields();
     refreshAll();
+
 </script>
 
 </body>

@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
     <title>Contact Us | CookieGram</title>
     <link rel="stylesheet" href="/css/customer.css">
     <link rel="stylesheet" href="/css/customer-support.css">
@@ -39,15 +41,11 @@
             <form id="questionForm">
 
                 <div class="support-field">
-                    <label for="name">Your Name *</label>
-                    <input id="name" maxlength="100"
-                           autocomplete="name" required>
-                </div>
-
-                <div class="support-field">
-                    <label for="email">Email Address *</label>
+                    <label for="email">Your Account Email</label>
                     <input id="email" type="email"
-                           autocomplete="email" required>
+                           th:value="${#httpServletRequest == null ? '' : ''}"
+                           readonly>
+                    <small>Your inquiry will be linked to your signed-in account.</small>
                 </div>
 
                 <div class="support-field">
@@ -69,7 +67,7 @@
 
                 <div class="support-field">
                     <label for="orderNumber">Order Number (Optional)</label>
-                    <input id="orderNumber"
+                    <input id="orderNumber" maxlength="100"
                            placeholder="If your question relates to an order">
                 </div>
 
@@ -84,14 +82,6 @@
                     <textarea id="question" maxlength="3000"
                               placeholder="Tell us how we can help..."
                               required></textarea>
-                </div>
-
-                <div class="support-field">
-                    <label for="attachments">Add Photos (Optional)</label>
-                    <input type="file" id="attachments"
-                           accept="image/jpeg,image/png,image/webp"
-                           multiple>
-                    <small>Up to 3 photos, maximum 5 MB each.</small>
                 </div>
 
                 <div id="notice" class="support-notice"
@@ -112,27 +102,51 @@
 
             <h2>Review Your Message</h2>
 
-            <p><strong>Name:</strong> <span id="previewName"></span></p>
-            <p><strong>Email:</strong> <span id="previewEmail"></span></p>
             <p><strong>Category:</strong> <span id="previewCategory"></span></p>
             <p><strong>Order:</strong> <span id="previewOrder"></span></p>
 
             <h3 id="previewSubject"></h3>
             <p id="previewQuestion" style="white-space:pre-wrap"></p>
-            <p id="previewAttachments"></p>
 
             <div class="support-notice">
-                Your contact information will be used to respond to your inquiry.
-                Submission requires secure contact verification.
+                Our team will respond through your inquiry history.
             </div>
 
+            <div class="support-notice" id="submitNotice"
+                 role="alert" hidden></div>
+
             <div class="support-actions">
-                <button class="support-secondary" id="edit">
+                <button type="button" class="support-secondary" id="edit">
                     ← EDIT MESSAGE
                 </button>
-                <button class="support-button" disabled>
+                <button type="button" class="support-button" id="send">
                     SEND MESSAGE
                 </button>
+            </div>
+
+        </section>
+
+        <section class="support-panel" id="questionSuccess" hidden>
+
+            <h2>Thank You for Contacting Us!</h2>
+
+            <p>Your inquiry has been submitted successfully.</p>
+
+            <p>
+                <strong>Inquiry Reference:</strong>
+                <span id="successReference"></span>
+            </p>
+
+            <p>You can check your inquiry status and responses at any time.</p>
+
+            <div class="support-actions">
+                <a class="support-button" id="trackLink"
+                   href="/track-inquiry">
+                    TRACK MY INQUIRY →
+                </a>
+                <a class="support-secondary" href="/faq">
+                    BACK TO FAQs
+                </a>
             </div>
 
         </section>
@@ -160,57 +174,53 @@
 <script>
     const el = id => document.getElementById(id);
 
+    const csrfToken = document.querySelector('meta[name="_csrf"]').content;
+    const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
+
+    let payload = null;
+
+    el("email").closest(".support-field").hidden = true;
+
     el("orderNumber").value =
         new URLSearchParams(location.search).get("orderNumber") || "";
+
+    function notice(id, message) {
+        el(id).textContent = message;
+        el(id).hidden = !message;
+    }
 
     el("questionForm").addEventListener("submit", event => {
         event.preventDefault();
 
-        const files = [...el("attachments").files];
+        const category = el("category").value;
+        const subject = el("subject").value.trim();
+        const question = el("question").value.trim();
+        const orderNumber = el("orderNumber").value.trim();
 
-        const validFiles = files.length <= 3 &&
-            files.every(file =>
-                ["image/jpeg", "image/png", "image/webp"].includes(file.type)
-                && file.size <= 5 * 1024 * 1024
-            );
-
-        if (!validFiles) {
-            el("notice").hidden = false;
-            el("notice").textContent =
-                "Please select up to 3 supported photos under 5 MB each.";
+        if (!category || !subject || !question) {
+            notice("notice", "Please complete all required fields.");
             return;
         }
 
-        if (!el("name").value.trim() ||
-            !el("subject").value.trim() ||
-            !el("question").value.trim()) {
-
-            el("notice").hidden = false;
-            el("notice").textContent =
-                "Please complete all required fields.";
-            return;
-        }
-
-        el("notice").hidden = true;
-
-        const values = {
-            previewName: el("name").value,
-            previewEmail: el("email").value,
-            previewCategory: el("category").value,
-            previewOrder: el("orderNumber").value || "Not provided",
-            previewSubject: el("subject").value,
-            previewQuestion: el("question").value,
-            previewAttachments: files.length ?
-                "Attachments: " + files.map(file => file.name).join(", ") :
-                "No attachments"
+        payload = {
+            category: category,
+            subject: subject,
+            message: orderNumber
+                ? "Order Number: " + orderNumber + "\n\n" + question
+                : question
         };
 
-        Object.entries(values).forEach(([id, value]) => {
-            el(id).textContent = value;
-        });
+        el("previewCategory").textContent = category;
+        el("previewOrder").textContent = orderNumber || "Not provided";
+        el("previewSubject").textContent = subject;
+        el("previewQuestion").textContent = question;
+
+        notice("notice", "");
+        notice("submitNotice", "");
 
         el("questionEditor").hidden = true;
         el("questionPreview").hidden = false;
+
         el("questionPreview").scrollIntoView({behavior: "smooth"});
     });
 
@@ -218,6 +228,62 @@
         el("questionPreview").hidden = true;
         el("questionEditor").hidden = false;
         el("questionEditor").scrollIntoView({behavior: "smooth"});
+    });
+
+    el("send").addEventListener("click", async () => {
+
+        if (!payload) return;
+
+        el("send").disabled = true;
+        el("edit").disabled = true;
+        el("send").textContent = "SENDING...";
+
+        notice("submitNotice", "");
+
+        try {
+
+            const response = await fetch("/customer/api/inquiries", {
+                method: "POST",
+                credentials: "same-origin",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json",
+                    [csrfHeader]: csrfToken
+                },
+                body: JSON.stringify(payload)
+            });
+
+            if (response.redirected || response.status === 401) {
+                throw new Error("Please sign in again to submit your inquiry.");
+            }
+
+            const data = await response.json().catch(() => ({}));
+
+            if (!response.ok) {
+                throw new Error(data.message || "Unable to send your inquiry.");
+            }
+
+            el("successReference").textContent = data.id;
+
+            el("trackLink").href =
+                "/track-inquiry?reference=" + encodeURIComponent(data.id);
+
+            el("questionPreview").hidden = true;
+            el("questionSuccess").hidden = false;
+
+            el("questionSuccess").scrollIntoView({behavior: "smooth"});
+
+        } catch (error) {
+
+            notice("submitNotice", error.message);
+
+        } finally {
+
+            el("send").disabled = false;
+            el("edit").disabled = false;
+            el("send").textContent = "SEND MESSAGE";
+
+        }
     });
 </script>
 

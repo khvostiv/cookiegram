@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,42 +7,34 @@
     <link rel="stylesheet" href="/css/owner-inventory.css">
 </head>
 <body>
-
 <header>
     <a href="/owner" class="logo">CookieGram</a>
     <strong>OWNER / ADMIN</strong>
     <a href="/owner">DASHBOARD</a>
 </header>
-
 <section class="hero">
     <p>COOKIEGRAM BUSINESS MANAGEMENT</p>
     <h1>Inventory <span>Management</span></h1>
     <p>Manage ingredients, packaging, supplies and stock availability.</p>
     <a href="/owner" class="button">← BACK TO DASHBOARD</a>
 </section>
-
 <main>
-
     <div class="summary">
         <article>Total Items<strong id="totalItems">—</strong></article>
         <article>In Stock<strong id="inStock">—</strong></article>
         <article>Low Stock<strong id="lowStock">—</strong></article>
         <article>Out of Stock<strong id="outOfStock">—</strong></article>
     </div>
-
     <p id="pageMessage" role="status"></p>
-
     <section class="panel" id="inventoryList">
         <div class="heading">
             <h2>Inventory List</h2>
             <button onclick="openItemForm(false)">+ ADD ITEM</button>
         </div>
-
         <form class="grid" id="filterForm">
             <label>Search Item
                 <input type="search" id="search" placeholder="Enter item name">
             </label>
-
             <label>Category
                 <select id="categoryFilter">
                     <option value="">All Categories</option>
@@ -52,7 +43,6 @@
                     <option>Supplies</option>
                 </select>
             </label>
-
             <label>Stock Status
                 <select id="stockFilter">
                     <option value="">All Items</option>
@@ -61,7 +51,6 @@
                     <option value="OUT_OF_STOCK">Out of Stock</option>
                 </select>
             </label>
-
             <label>Sort By
                 <select id="sort">
                     <option value="name">Name: A–Z</option>
@@ -70,11 +59,9 @@
                     <option value="quantityDesc">Quantity: High to Low</option>
                 </select>
             </label>
-
             <button type="submit">SEARCH</button>
             <button type="reset" class="secondary">CLEAR FILTERS</button>
         </form>
-
         <div class="table-wrapper">
             <table>
                 <thead>
@@ -93,22 +80,18 @@
             </table>
         </div>
     </section>
-
     <section class="panel" id="managePanel">
         <h2>Manage Existing Inventory</h2>
-
         <div class="grid">
             <label>Select Inventory Item
                 <select id="selectedItem">
                     <option value="">Select Inventory Item</option>
                 </select>
             </label>
-
             <label>Current Stock Status
                 <input id="selectedStatus" readonly>
             </label>
         </div>
-
         <div class="actions">
             <button class="itemAction" onclick="viewItem()" disabled>VIEW DETAILS</button>
             <button class="itemAction" onclick="openItemForm(true)" disabled>EDIT ITEM</button>
@@ -116,23 +99,19 @@
             <button class="itemAction" onclick="openStockForm('adjust')" disabled>ADJUST STOCK</button>
             <button class="itemAction" onclick="removeItem()" disabled>REMOVE ITEM</button>
         </div>
-
         <div class="notice">
             Inventory items required by active products or reserved for orders may be protected from removal.
         </div>
     </section>
-
     <section class="panel">
         <div class="heading">
             <h2>Stock Alerts</h2>
             <button onclick="refreshAll()">REFRESH</button>
         </div>
-
         <div class="actions">
             <button onclick="filterStock('LOW_STOCK')">VIEW LOW STOCK</button>
             <button onclick="filterStock('OUT_OF_STOCK')">VIEW OUT OF STOCK</button>
         </div>
-
         <div class="table-wrapper">
             <table>
                 <thead>
@@ -148,39 +127,31 @@
             </table>
         </div>
     </section>
-
     <section class="panel">
         <div class="heading">
             <h2>Product Ingredient Requirements</h2>
             <button onclick="openRequirement()">+ ADD REQUIREMENT</button>
         </div>
-
         <div class="grid">
             <label>Select Product
                 <select id="productSelect">
                     <option value="">Select Product</option>
                 </select>
             </label>
-
             <label>Inventory Verification
                 <input id="productStockStatus" readonly>
             </label>
-
             <label>Product Quantity
                 <input id="checkQuantity" type="number" min="1" max="2147483647" step="1" value="1">
             </label>
-
             <label>Effective Product Availability
                 <input id="effectiveAvailability" readonly>
             </label>
         </div>
-
         <div class="actions">
             <button onclick="loadRequirements()">CHECK INVENTORY</button>
         </div>
-
         <p id="ingredientMessage" role="status"></p>
-
         <div class="table-wrapper">
             <table>
                 <thead>
@@ -196,25 +167,21 @@
                 <tbody id="requirementsBody"></tbody>
             </table>
         </div>
-
         <div class="actions">
             <a href="/owner/product-availability" class="button">MANAGE PRODUCT AVAILABILITY</a>
             <a href="/owner/products" class="button secondary">MANAGE PRODUCTS</a>
         </div>
     </section>
-
     <section class="panel">
         <div class="heading">
             <h2>Inventory Transaction History</h2>
             <button onclick="loadHistory()">REFRESH HISTORY</button>
         </div>
-
         <label>Filter by Inventory Item
             <select id="historyItem">
                 <option value="">All Items</option>
             </select>
         </label>
-
         <div class="table-wrapper">
             <table>
                 <thead>
@@ -227,6 +194,9 @@
                         <th>New Quantity</th>
                         <th>Unit</th>
                         <th>Reason</th>
+                        <th>Supplier</th>
+                        <th>Restock Date</th>
+                        <th>Notes</th>
                         <th>Performed By</th>
                     </tr>
                 </thead>
@@ -234,18 +204,14 @@
             </table>
         </div>
     </section>
-
 </main>
-
 <dialog id="itemDialog">
     <h2 id="itemFormTitle">Add Inventory Item</h2>
-
     <form id="itemForm">
         <div class="grid">
             <label>Item Name
                 <input id="itemName" required maxlength="100">
             </label>
-
             <label>Category
                 <select id="itemCategory" required>
                     <option value="">Select Category</option>
@@ -254,11 +220,9 @@
                     <option>Supplies</option>
                 </select>
             </label>
-
             <label>Current Quantity
                 <input id="quantity" type="number" min="0" max="999999999.999" step="0.001" required>
             </label>
-
             <label>Unit
                 <select id="unit" required>
                     <option value="">Select Unit</option>
@@ -269,164 +233,131 @@
                     <option value="pieces">Pieces</option>
                 </select>
             </label>
-
             <label>Low-Stock Threshold
                 <input id="threshold" type="number" min="0" max="999999999.999" step="0.001" required>
             </label>
-
             <label>Availability
                 <select id="itemAvailability">
                     <option value="true">Active</option>
                     <option value="false">Inactive</option>
                 </select>
             </label>
-
             <label class="full">Description
-                <textarea disabled placeholder="Description recording is awaiting backend integration"></textarea>
+                <textarea id="itemDescription" maxlength="1000" placeholder="Inventory item description"></textarea>
             </label>
         </div>
-
         <div class="actions">
             <button type="submit">REVIEW ITEM</button>
             <button type="button" class="secondary" onclick="el('itemDialog').close()">CANCEL</button>
         </div>
     </form>
-
     <section id="itemPreview" class="preview" hidden>
         <h3>Inventory Item Preview</h3>
         <div id="previewDetails"></div>
-
         <div class="actions">
             <button id="saveItemButton" onclick="saveItem()">SAVE ITEM</button>
             <button class="secondary" onclick="el('itemPreview').hidden=true">BACK TO EDIT</button>
         </div>
     </section>
-
     <p id="itemMessage" role="status"></p>
 </dialog>
-
 <dialog id="viewDialog">
     <h2>Inventory Item Details</h2>
     <div id="viewDetails"></div>
     <button class="secondary" onclick="el('viewDialog').close()">CLOSE</button>
 </dialog>
-
 <dialog id="restockDialog">
     <h2 id="stockTitle">Restock Inventory Item</h2>
-
     <form id="stockForm">
         <div class="grid">
             <label>Select Item
                 <select id="stockItem" required></select>
             </label>
-
             <label>Current Quantity
                 <input id="currentQuantity" readonly>
             </label>
-
             <label id="stockAmountLabel">Restock Quantity</label>
             <input id="restockQuantity" type="number" step="0.001" required aria-labelledby="stockAmountLabel">
-
             <label>Updated Quantity
                 <input id="updatedQuantity" readonly>
             </label>
-
             <label>Unit
                 <input id="stockUnit" readonly>
             </label>
-
-            <label>Restock Date
-                <input value="Automatically recorded by server" readonly>
+            <label id="restockDateLabel">Restock Date
+                <input id="restockDate" type="date">
             </label>
-
-            <label>Supplier
-                <input disabled placeholder="Awaiting backend integration">
+            <label id="supplierLabel">Supplier
+                <input id="supplier" maxlength="255" placeholder="Supplier name">
             </label>
-
+            <label class="full">Reason
+                <textarea id="stockReason" maxlength="1000" placeholder="Optional reason"></textarea>
+            </label>
             <label class="full">Notes
-                <textarea disabled placeholder="Awaiting backend integration"></textarea>
+                <textarea id="stockNotes" maxlength="1000" placeholder="Optional notes"></textarea>
             </label>
         </div>
-
         <div class="actions">
             <button type="submit" id="reviewStockButton">REVIEW RESTOCK</button>
             <button type="button" class="secondary" onclick="el('restockDialog').close()">CANCEL</button>
         </div>
     </form>
-
     <section class="preview" id="stockPreview" hidden>
         <h3>Confirm Stock Change</h3>
         <p id="stockPreviewText"></p>
-
         <div class="actions">
             <button id="confirmStockButton" onclick="saveStock()">CONFIRM CHANGE</button>
             <button class="secondary" onclick="el('stockPreview').hidden=true">BACK TO EDIT</button>
         </div>
     </section>
-
     <p id="stockMessage" role="status"></p>
 </dialog>
-
 <dialog id="requirementDialog">
     <h2>Product Ingredient Requirement</h2>
-
     <form id="requirementForm">
         <div class="grid">
             <label>Select Product
                 <select id="requirementProduct" required></select>
             </label>
-
             <label>Select Inventory Item
                 <select id="requirementItem" required></select>
             </label>
-
             <label>Required Quantity Per Product
                 <input id="requiredQuantity" type="number" min="0.001" max="999999999.999" step="0.001" required>
             </label>
-
             <label>Unit
                 <input id="requirementUnit" readonly>
             </label>
         </div>
-
         <div class="actions">
             <button type="submit">REVIEW REQUIREMENT</button>
             <button type="button" class="secondary" onclick="el('requirementDialog').close()">CANCEL</button>
         </div>
     </form>
-
     <section class="preview" id="requirementPreview" hidden>
         <h3>Confirm Product Requirement</h3>
         <p id="requirementPreviewText"></p>
-
         <div class="actions">
             <button id="saveRequirementButton" onclick="saveRequirement()">SAVE REQUIREMENT</button>
             <button class="secondary" onclick="el('requirementPreview').hidden=true">BACK TO EDIT</button>
         </div>
     </section>
-
     <p id="requirementMessage" role="status"></p>
 </dialog>
-
 <dialog id="removeDialog">
     <h2>Confirm Removal</h2>
     <p id="removeMessage"></p>
-
     <div class="actions">
         <button id="confirmRemoveButton" onclick="confirmRemoval()">CONFIRM REMOVE</button>
         <button class="secondary" onclick="el('removeDialog').close()">CANCEL</button>
     </div>
-
     <p id="removeError" role="status"></p>
 </dialog>
-
 <footer>CookieGram — Inventory Management</footer>
-
 <script>
     const el = id => document.getElementById(id);
     const inventoryApi = "/owner/api/inventory";
     const productApi = "/owner/api/products";
-
     let items = [];
     let products = [];
     let editingId = null;
@@ -440,44 +371,34 @@
 
     async function request(url, method = "GET", body = null) {
         const headers = {"Accept": "application/json"};
-
         if (method !== "GET") {
             const tokenResponse = await fetch("/owner/api/csrf", {
                 credentials: "same-origin",
                 headers: {"Accept": "application/json"}
             });
-
             if (!tokenResponse.ok || tokenResponse.redirected) {
                 throw new Error("Unable to verify your session. Please log in again.");
             }
-
             const csrf = await tokenResponse.json();
             headers[csrf.headerName] = csrf.token;
             headers["Content-Type"] = "application/json";
         }
-
         const options = {
             method,
             headers,
             credentials: "same-origin"
         };
-
         if (body !== null) {
             options.body = JSON.stringify(body);
         }
-
         const response = await fetch(url, options);
-
         if (response.redirected) {
             throw new Error("Your session has expired. Please log in again.");
         }
-
         const data = await response.json().catch(() => null);
-
         if (!response.ok) {
             throw new Error(data?.message || "Request failed: " + response.status);
         }
-
         return data;
     }
 
@@ -500,13 +421,10 @@
     function fillSelect(id, records, placeholder) {
         const select = el(id);
         const previous = select.value;
-
         select.replaceChildren(new Option(placeholder, ""));
-
         records.forEach(record => {
             select.add(new Option(record.name, record.id));
         });
-
         if (records.some(record => String(record.id) === previous)) {
             select.value = previous;
         }
@@ -514,12 +432,10 @@
 
     function addRow(bodyId, values) {
         const row = el(bodyId).insertRow();
-
         values.forEach(value => {
             const cell = row.insertCell();
             cell.textContent = value ?? "—";
         });
-
         return row;
     }
 
@@ -541,7 +457,6 @@
 
     function showDetails(container, details) {
         container.replaceChildren();
-
         details.forEach(text => {
             const p = document.createElement("p");
             p.textContent = text;
@@ -553,6 +468,7 @@
         return [
             "Item: " + item.name,
             "Category: " + item.category,
+            "Description: " + (item.description || "Not provided"),
             "Quantity: " + item.quantity + " " + item.unit,
             "Low-stock threshold: " + item.lowStockThreshold,
             "Stock status: " + statusText(item.stockStatus),
@@ -567,7 +483,6 @@
             request(inventoryApi + "/alerts"),
             request(productApi)
         ]);
-
         const errors = [];
 
         if (results[0].status === "fulfilled") {
@@ -585,7 +500,6 @@
 
         if (results[1].status === "fulfilled") {
             const summary = results[1].value;
-
             ["totalItems", "inStock", "lowStock", "outOfStock"].forEach(key => {
                 message(key, summary[key] ?? "—");
             });
@@ -653,7 +567,6 @@
                 statusText(item.stockStatus),
                 item.available ? "Active" : "Inactive"
             ]);
-
             actionButton(row.insertCell(), "SELECT", () => selectItem(item.id));
         });
     }
@@ -666,11 +579,9 @@
 
     function updateSelected() {
         const item = selected();
-
         el("selectedStatus").value = item
             ? statusText(item.stockStatus)
             : "";
-
         document.querySelectorAll(".itemAction").forEach(button => {
             button.disabled = !item;
         });
@@ -698,7 +609,6 @@
                 item.lowStockThreshold,
                 statusText(item.stockStatus)
             ]);
-
             actionButton(row.insertCell(), "RESTOCK", () => {
                 el("selectedItem").value = String(item.id);
                 updateSelected();
@@ -722,7 +632,6 @@
 
     async function openItemForm(edit) {
         const item = selected();
-
         if (edit && !item) return;
 
         el("itemForm").reset();
@@ -737,8 +646,8 @@
         if (edit) {
             try {
                 const current = await request(inventoryApi + "/" + item.id);
-
                 el("itemName").value = current.name;
+                el("itemDescription").value = current.description || "";
                 el("itemCategory").value = current.category;
                 el("quantity").value = current.quantity;
                 el("unit").value = current.unit;
@@ -768,6 +677,7 @@
         pendingItem = {
             name,
             category: el("itemCategory").value,
+            description: el("itemDescription").value.trim(),
             quantity,
             unit: el("unit").value,
             lowStockThreshold: threshold,
@@ -797,7 +707,6 @@
 
         try {
             const edit = editingId !== null;
-
             const saved = await request(
                 edit ? inventoryApi + "/" + editingId : inventoryApi,
                 edit ? "PUT" : "POST",
@@ -831,6 +740,26 @@
         pendingStock = null;
 
         el("stockForm").reset();
+
+        const today = new Intl.DateTimeFormat("en-CA", {
+            timeZone: "America/Toronto",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit"
+        }).formatToParts(new Date());
+
+        const date = Object.fromEntries(today.map(part => [part.type, part.value]));
+        const isoDate = `${date.year}-${date.month}-${date.day}`;
+
+        el("restockDate").max = isoDate;
+        el("restockDate").value = mode === "restock" ? isoDate : "";
+
+        el("restockDateLabel").hidden = mode !== "restock";
+        el("supplierLabel").hidden = mode !== "restock";
+
+        el("restockDate").disabled = mode !== "restock";
+        el("supplier").disabled = mode !== "restock";
+
         el("stockItem").value = String(item.id);
 
         message("stockTitle", mode === "restock"
@@ -850,8 +779,8 @@
             : "-999999999.999";
 
         el("restockQuantity").max = "999999999.999";
-
         el("stockPreview").hidden = true;
+
         message("stockMessage", "");
 
         updateStockPreview();
@@ -894,12 +823,23 @@
         pendingStock = {
             id: item.id,
             mode: stockMode,
-            amount
+            amount,
+            unit: item.unit,
+            supplier: el("supplier").value.trim(),
+            restockDate: el("restockDate").value || null,
+            reason: el("stockReason").value.trim(),
+            notes: el("stockNotes").value.trim()
         };
 
         message("stockPreviewText",
             item.name + ": " + item.quantity + " " + item.unit +
-            " → " + updated + " " + item.unit
+            " → " + updated + " " + item.unit +
+            (stockMode === "restock"
+                ? " | Supplier: " + (pendingStock.supplier || "Not provided") +
+                  " | Date: " + (pendingStock.restockDate || "Today")
+                : "") +
+            " | Reason: " + (pendingStock.reason || "Default") +
+            " | Notes: " + (pendingStock.notes || "None")
         );
 
         message("stockMessage", "");
@@ -919,14 +859,27 @@
                 inventoryApi + "/" + change.id + "/" + change.mode,
                 "PATCH",
                 change.mode === "restock"
-                    ? {quantity: change.amount}
-                    : {adjustment: change.amount}
+                    ? {
+                        quantity: change.amount,
+                        unit: change.unit,
+                        supplier: change.supplier,
+                        restockDate: change.restockDate,
+                        reason: change.reason,
+                        notes: change.notes
+                    }
+                    : {
+                        adjustment: change.amount,
+                        unit: change.unit,
+                        reason: change.reason,
+                        notes: change.notes
+                    }
             );
 
             el("restockDialog").close();
             pendingStock = null;
 
             message("pageMessage", "Stock updated successfully.");
+
             await refreshAll();
 
         } catch (error) {
@@ -947,6 +900,7 @@
 
         message("removeMessage", "Remove " + item.name + "? Historical records will be preserved.");
         message("removeError", "");
+
         el("removeDialog").showModal();
     }
 
@@ -963,6 +917,7 @@
             pendingRemoval = null;
 
             message("pageMessage", "Record removed successfully.");
+
             await refreshAll();
 
         } catch (error) {
@@ -978,6 +933,7 @@
 
         el("productStockStatus").value = "";
         el("effectiveAvailability").value = "";
+
         message("ingredientMessage", "");
 
         if (!productId) {
@@ -1037,6 +993,7 @@
                     );
 
                     message("removeError", "");
+
                     el("removeDialog").showModal();
                 });
             });
@@ -1069,7 +1026,9 @@
         updateRequirementUnit();
 
         pendingRequirement = null;
+
         el("requirementPreview").hidden = true;
+
         message("requirementMessage", "");
 
         el("requirementDialog").showModal();
@@ -1129,10 +1088,13 @@
             );
 
             el("requirementDialog").close();
+
             el("productSelect").value = String(requirement.productId);
+
             pendingRequirement = null;
 
             message("pageMessage", "Product ingredient requirement saved successfully.");
+
             await refreshAll();
 
         } catch (error) {
@@ -1157,7 +1119,7 @@
             el("historyBody").replaceChildren();
 
             if (!history.length) {
-                emptyTable("historyBody", 9, "No inventory transactions found.");
+                emptyTable("historyBody", 12, "No inventory transactions found.");
                 return;
             }
 
@@ -1175,13 +1137,17 @@
                     transaction.newQuantity,
                     transaction.unit,
                     transaction.reason,
+                    transaction.supplier || "—",
+                    transaction.restockDate || "—",
+                    transaction.notes || "—",
                     transaction.performedBy
                 ]);
             });
 
         } catch (error) {
             if (sequence !== historyRequest) return;
-            emptyTable("historyBody", 9, error.message);
+
+            emptyTable("historyBody", 12, error.message);
         }
     }
 
@@ -1196,6 +1162,7 @@
 
     el("selectedItem").addEventListener("change", updateSelected);
     el("stockItem").addEventListener("change", updateStockPreview);
+    el("stockForm").addEventListener("input", updateStockPreview);
     el("restockQuantity").addEventListener("input", updateStockPreview);
     el("productSelect").addEventListener("change", loadRequirements);
     el("historyItem").addEventListener("change", loadHistory);
@@ -1213,6 +1180,5 @@
 
     refreshAll();
 </script>
-
 </body>
 </html>

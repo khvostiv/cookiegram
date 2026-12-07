@@ -23,6 +23,8 @@
 
 <main>
 
+    <p id="pageMessage" role="status" aria-live="polite"></p>
+
     <form id="aboutForm">
 
         <section class="panel">
@@ -36,13 +38,13 @@
                 </label>
 
                 <label>Owner Title
-                    <input id="ownerTitle" value="Founder and Owner"
-                           maxlength="100" required>
+                    <input id="ownerTitle"
+                           maxlength="150" required>
                 </label>
 
                 <label class="full">Owner Introduction
                     <textarea id="ownerIntroduction"
-                              maxlength="2000" required
+                              maxlength="3000" required
                               placeholder="Introduce yourself to CookieGram customers"></textarea>
                 </label>
 
@@ -51,15 +53,18 @@
             <div class="image-section">
 
                 <div class="image-box">
+
                     <img id="ownerImagePreview" alt="" hidden>
+
                     <span id="ownerPlaceholder">Owner photo preview</span>
+
                 </div>
 
                 <div class="image-controls">
 
                     <label>Upload or Replace Owner Photo
                         <input type="file" id="ownerImage"
-                               accept="image/jpeg,image/png,image/webp">
+                               accept="image/jpeg,image/png">
                     </label>
 
                     <label>Image Description (Alternative Text)
@@ -70,7 +75,9 @@
 
                     <button type="button" class="secondary"
                             onclick="removeImage('owner')">
+
                         REMOVE PHOTO
+
                     </button>
 
                     <p id="ownerImageError" class="error" role="alert"></p>
@@ -88,7 +95,7 @@
             <div class="grid">
 
                 <label class="full">About Page Heading
-                    <input id="aboutHeading" value="Our CookieGram Story"
+                    <input id="aboutHeading"
                            maxlength="150" required>
                 </label>
 
@@ -104,7 +111,7 @@
 
                 <label>Established Year
                     <input type="number" id="establishedYear"
-                           min="1900" placeholder="YYYY">
+                           min="1900" step="1" placeholder="YYYY">
                 </label>
 
                 <label>Business Tagline
@@ -116,15 +123,18 @@
             <div class="image-section">
 
                 <div class="image-box">
+
                     <img id="businessImagePreview" alt="" hidden>
+
                     <span id="businessPlaceholder">Business photo preview</span>
+
                 </div>
 
                 <div class="image-controls">
 
                     <label>Upload or Replace Business Photo
                         <input type="file" id="businessImage"
-                               accept="image/jpeg,image/png,image/webp">
+                               accept="image/jpeg,image/png">
                     </label>
 
                     <label>Image Description (Alternative Text)
@@ -135,7 +145,9 @@
 
                     <button type="button" class="secondary"
                             onclick="removeImage('business')">
+
                         REMOVE PHOTO
+
                     </button>
 
                     <p id="businessImageError" class="error" role="alert"></p>
@@ -153,15 +165,18 @@
             <div class="grid">
 
                 <label class="full">Our Mission
-                    <textarea id="mission" maxlength="2000" required></textarea>
+                    <textarea id="mission"
+                              maxlength="2000" required></textarea>
                 </label>
 
                 <label class="full">Our Vision
-                    <textarea id="vision" maxlength="2000"></textarea>
+                    <textarea id="vision"
+                              maxlength="2000"></textarea>
                 </label>
 
                 <label class="full">Our Values
-                    <textarea id="values" maxlength="2000" required></textarea>
+                    <textarea id="values"
+                              maxlength="2000" required></textarea>
                 </label>
 
                 <label class="full">Message to Customers
@@ -181,28 +196,42 @@
 
                 <label>Requested Publication Status
                     <select id="publicationStatus">
-                        <option>Draft</option>
-                        <option>Published</option>
+                        <option value="Published">Published</option>
                     </select>
                 </label>
 
                 <label>Current Publication Status
-                    <input value="Not loaded" readonly>
+                    <input id="currentPublicationStatus"
+                           value="Loading..." readonly>
                 </label>
 
             </div>
 
             <div class="notice">
+
                 Review all content and photos before publishing.
                 Only public business information should appear
                 on the customer About CookieGram page.
+                Saving will update the public business information.
+
             </div>
+
+            <p id="formError" class="error" role="alert"></p>
 
             <div class="actions">
 
-                <button type="submit">PREVIEW ABOUT PAGE</button>
+                <button type="submit" id="previewButton" disabled>
 
-                <button type="reset" class="secondary">RESET CHANGES</button>
+                    PREVIEW ABOUT PAGE
+
+                </button>
+
+                <button type="reset" class="secondary"
+                        id="resetButton" disabled>
+
+                    RESET CHANGES
+
+                </button>
 
                 <a href="/owner" class="button secondary">CANCEL</a>
 
@@ -278,19 +307,27 @@
     <p id="previewPublication"></p>
 
     <div class="notice">
-        Preview only. About CookieGram content has not been saved
-        or published.
+
+        Review your changes carefully.
+        Selecting Save and Publish will update the saved
+        About CookieGram information.
+
     </div>
+
+    <p id="saveError" class="error" role="alert"></p>
 
     <div class="actions">
 
-        <button disabled>SAVE AND PUBLISH</button>
+        <button type="button" id="saveButton">
 
-        <button disabled>SAVE AS DRAFT</button>
+            SAVE AND PUBLISH
 
-        <button class="secondary"
-                onclick="document.getElementById('aboutDialog').close()">
+        </button>
+
+        <button type="button" class="secondary" id="closePreview">
+
             BACK TO EDIT
+
         </button>
 
     </div>
@@ -300,160 +337,734 @@
 <footer>CookieGram — About CookieGram Management</footer>
 
 <script>
+
+    const API = "/owner/api/business";
+
     const form = document.getElementById("aboutForm");
+    const dialog = document.getElementById("aboutDialog");
+    const previewButton = document.getElementById("previewButton");
+    const resetButton = document.getElementById("resetButton");
+    const saveButton = document.getElementById("saveButton");
+    const closePreview = document.getElementById("closePreview");
+
+    const fields = [
+        "ownerName",
+        "ownerTitle",
+        "ownerIntroduction",
+        "ownerAlt",
+        "aboutHeading",
+        "businessDescription",
+        "businessHistory",
+        "establishedYear",
+        "tagline",
+        "businessAlt",
+        "mission",
+        "vision",
+        "values",
+        "customerMessage"
+    ];
 
     const images = {
-        owner: null,
-        business: null
+
+        owner: {
+            url: null,
+            file: null,
+            previewUrl: null
+        },
+
+        business: {
+            url: null,
+            file: null,
+            previewUrl: null
+        }
     };
 
-    document.getElementById("establishedYear").max =
-        new Date().getFullYear();
+    let savedSettings = null;
+    let saving = false;
+
+    function element(id) {
+
+        return document.getElementById(id);
+    }
 
     function value(id) {
-        return document.getElementById(id).value.trim();
+
+        return element(id).value.trim();
     }
 
     function display(id, text) {
-        document.getElementById(id).textContent = text;
+
+        element(id).textContent = text ?? "";
+    }
+
+    function showMessage(message, error = false) {
+
+        display("pageMessage", message);
+
+        element("pageMessage").style.color =
+            error ? "#a51f3b" : "#23643b";
+
+        element("pageMessage").style.fontWeight = "600";
+    }
+
+    element("establishedYear").max =
+        new Date().getFullYear();
+
+    async function getCsrf() {
+
+        const response = await fetch("/owner/api/csrf", {
+
+            credentials: "same-origin",
+            cache: "no-store"
+
+        });
+
+        if (!response.ok || response.redirected) {
+
+            throw new Error(
+                "Your session has expired. Please sign in again."
+            );
+        }
+
+        const csrf = await response.json();
+
+        if (!csrf.token || !csrf.headerName) {
+
+            throw new Error("Security token is unavailable.");
+        }
+
+        return csrf;
+    }
+
+    async function readResponse(response) {
+
+        if (response.redirected) {
+
+            throw new Error("Please sign in again.");
+        }
+
+        const contentType =
+            response.headers.get("content-type") || "";
+
+        let data = {};
+
+        if (contentType.includes("application/json")) {
+
+            data = await response.json();
+        }
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.message ||
+                "Unable to complete the request. Please try again."
+            );
+        }
+
+        if (!contentType.includes("application/json")) {
+
+            throw new Error("Unexpected server response.");
+        }
+
+        return data;
+    }
+
+    async function request(url, method = "GET", body = null) {
+
+        const options = {
+
+            method,
+            credentials: "same-origin",
+            cache: "no-store",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        if (method !== "GET") {
+
+            const csrf = await getCsrf();
+
+            options.headers[csrf.headerName] = csrf.token;
+
+            options.headers["Content-Type"] =
+                "application/json";
+
+            if (body !== null) {
+
+                options.body = JSON.stringify(body);
+            }
+        }
+
+        return readResponse(
+            await fetch(url, options)
+        );
+    }
+
+    function releasePreview(type) {
+
+        if (images[type].previewUrl) {
+
+            URL.revokeObjectURL(images[type].previewUrl);
+
+            images[type].previewUrl = null;
+        }
+    }
+
+    function imageSource(type) {
+
+        return images[type].previewUrl
+            || images[type].url
+            || null;
+    }
+
+    function updateImagePreview(type) {
+
+        const preview = element(type + "ImagePreview");
+
+        const placeholder = element(type + "Placeholder");
+
+        const altInput = element(type + "Alt");
+
+        const source = imageSource(type);
+
+        if (source) {
+
+            preview.src = source;
+
+            preview.alt =
+                altInput.value.trim() || "Photo preview";
+
+            preview.hidden = false;
+
+            placeholder.hidden = true;
+
+            altInput.required = true;
+
+        } else {
+
+            preview.hidden = true;
+
+            preview.removeAttribute("src");
+
+            placeholder.hidden = false;
+
+            altInput.required = false;
+        }
+    }
+
+    function populateForm(settings) {
+
+        fields.forEach(id => {
+
+            if (id === "businessDescription") {
+
+                element(id).value =
+                    settings.businessDescription
+                    ?? settings.aboutBusiness
+                    ?? "";
+
+            } else {
+
+                element(id).value = settings[id] ?? "";
+            }
+        });
+
+        if (!value("ownerTitle")) {
+
+            element("ownerTitle").value =
+                "Founder and Owner";
+        }
+
+        if (!value("aboutHeading")) {
+
+            element("aboutHeading").value =
+                "Our CookieGram Story";
+        }
+
+        ["owner", "business"].forEach(type => {
+
+            releasePreview(type);
+
+            images[type].file = null;
+
+            images[type].url =
+                settings[type + "PhotoUrl"] || null;
+
+            element(type + "Image").value = "";
+
+            display(type + "ImageError", "");
+
+            updateImagePreview(type);
+        });
+
+        element("publicationStatus").value = "Published";
+
+        const hasContent = Boolean(
+
+            settings.ownerName
+            || settings.aboutBusiness
+            || settings.businessDescription
+            || settings.aboutHeading
+            || settings.ownerPhotoUrl
+            || settings.businessPhotoUrl
+        );
+
+        element("currentPublicationStatus").value =
+            hasContent ? "Public content saved" : "No content saved";
+
+        display("formError", "");
+
+        display("saveError", "");
+    }
+
+    async function loadSettings() {
+
+        previewButton.disabled = true;
+
+        resetButton.disabled = true;
+
+        try {
+
+            showMessage("Loading About CookieGram information...");
+
+            savedSettings = await request(API);
+
+            populateForm(savedSettings);
+
+            previewButton.disabled = false;
+
+            resetButton.disabled = false;
+
+            showMessage("About CookieGram information loaded.");
+
+        } catch (error) {
+
+            element("currentPublicationStatus").value =
+                "Unable to load";
+
+            showMessage(error.message, true);
+        }
     }
 
     function loadImage(type) {
 
-        const input = document.getElementById(type + "Image");
-        const file = input.files[0];
-        const error = document.getElementById(type + "ImageError");
+        if (saving) {
+            return;
+        }
 
-        error.textContent = "";
+        const input = element(type + "Image");
+
+        const file = input.files[0];
+
+        display(type + "ImageError", "");
 
         if (!file) {
             return;
         }
 
-        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+        if (!["image/jpeg", "image/png"].includes(file.type)) {
 
-            error.textContent = "Select a JPG, PNG or WebP image.";
+            display(
+                type + "ImageError",
+                "Select a JPG or PNG image."
+            );
+
             input.value = "";
+
             return;
         }
 
         if (file.size > 5 * 1024 * 1024) {
 
-            error.textContent = "Image size must not exceed 5 MB.";
+            display(
+                type + "ImageError",
+                "Image size must not exceed 5 MB."
+            );
+
             input.value = "";
+
             return;
         }
 
-        const reader = new FileReader();
+        releasePreview(type);
 
-        reader.onload = function () {
+        images[type].file = file;
 
-            images[type] = reader.result;
+        images[type].previewUrl =
+            URL.createObjectURL(file);
 
-            const preview =
-                document.getElementById(type + "ImagePreview");
-
-            preview.src = reader.result;
-            preview.alt = value(type + "Alt") || "Selected photo preview";
-            preview.hidden = false;
-
-            document.getElementById(type + "Placeholder").hidden = true;
-            document.getElementById(type + "Alt").required = true;
-
-        };
-
-        reader.readAsDataURL(file);
+        updateImagePreview(type);
     }
 
     function removeImage(type) {
 
-        images[type] = null;
+        if (saving) {
+            return;
+        }
 
-        document.getElementById(type + "Image").value = "";
-        document.getElementById(type + "Alt").value = "";
-        document.getElementById(type + "Alt").required = false;
+        releasePreview(type);
 
-        const preview =
-            document.getElementById(type + "ImagePreview");
+        images[type].file = null;
 
-        preview.hidden = true;
-        preview.removeAttribute("src");
+        images[type].url = null;
 
-        document.getElementById(type + "Placeholder").hidden = false;
-        document.getElementById(type + "ImageError").textContent = "";
+        element(type + "Image").value = "";
+
+        element(type + "Alt").value = "";
+
+        display(type + "ImageError", "");
+
+        updateImagePreview(type);
     }
 
-    document.getElementById("ownerImage")
-        .addEventListener("change", function () {
-            loadImage("owner");
-        });
+    ["owner", "business"].forEach(type => {
 
-    document.getElementById("businessImage")
-        .addEventListener("change", function () {
-            loadImage("business");
-        });
+        element(type + "Image").addEventListener(
+            "change",
+            function () {
+
+                loadImage(type);
+            }
+        );
+
+        element(type + "Alt").addEventListener(
+            "input",
+            function () {
+
+                updateImagePreview(type);
+            }
+        );
+    });
+
+    async function uploadImage(type) {
+
+        if (!images[type].file) {
+
+            return images[type].url;
+        }
+
+        const csrf = await getCsrf();
+
+        const data = new FormData();
+
+        data.append("file", images[type].file);
+
+        const response = await fetch(
+            API + "/about/photo",
+            {
+
+                method: "POST",
+
+                credentials: "same-origin",
+
+                headers: {
+
+                    "Accept": "application/json",
+
+                    [csrf.headerName]: csrf.token
+                },
+
+                body: data
+            }
+        );
+
+        const result = await readResponse(response);
+
+        if (!result.photoUrl) {
+
+            throw new Error("Uploaded photo URL is unavailable.");
+        }
+
+        images[type].url = result.photoUrl;
+
+        images[type].file = null;
+
+        releasePreview(type);
+
+        element(type + "Image").value = "";
+
+        updateImagePreview(type);
+
+        return result.photoUrl;
+    }
 
     function displayImage(type, id) {
 
-        const image = document.getElementById(id);
+        const image = element(id);
 
-        if (images[type]) {
+        const source = imageSource(type);
 
-            image.src = images[type];
+        if (source) {
+
+            image.src = source;
+
             image.alt = value(type + "Alt");
+
             image.hidden = false;
 
         } else {
 
             image.hidden = true;
+
             image.removeAttribute("src");
         }
+    }
+
+    function validateForm() {
+
+        const requiredFields = [
+
+            ["ownerName", "Owner display name"],
+            ["ownerTitle", "Owner title"],
+            ["ownerIntroduction", "Owner introduction"],
+            ["aboutHeading", "About page heading"],
+            ["businessDescription", "Business description"],
+            ["businessHistory", "Business history"],
+            ["mission", "Mission"],
+            ["values", "Values"]
+        ];
+
+        for (const [id, label] of requiredFields) {
+
+            if (!value(id)) {
+
+                return label + " is required.";
+            }
+        }
+
+        const year = value("establishedYear");
+
+        if (year) {
+
+            const number = Number(year);
+
+            if (!Number.isInteger(number)
+                    || number < 1900
+                    || number > new Date().getFullYear()) {
+
+                return "Enter a valid established year.";
+            }
+        }
+
+        if (imageSource("owner") && !value("ownerAlt")) {
+
+            return "Enter alternative text for the owner photo.";
+        }
+
+        if (imageSource("business") && !value("businessAlt")) {
+
+            return "Enter alternative text for the business photo.";
+        }
+
+        return "";
+    }
+
+    function collectSettings() {
+
+        const settings = {};
+
+        fields.forEach(id => {
+
+            settings[id] = value(id);
+        });
+
+        settings.ownerPhotoUrl = images.owner.url;
+
+        settings.businessPhotoUrl = images.business.url;
+
+        if (!images.owner.url) {
+
+            settings.ownerAlt = "";
+        }
+
+        if (!images.business.url) {
+
+            settings.businessAlt = "";
+        }
+
+        return settings;
+    }
+
+    function renderPreview() {
+
+        display("previewHeading", value("aboutHeading"));
+
+        display("previewTagline", value("tagline"));
+
+        display("previewOwnerName", value("ownerName"));
+
+        display("previewOwnerTitle", value("ownerTitle"));
+
+        display("previewIntroduction", value("ownerIntroduction"));
+
+        display("previewDescription", value("businessDescription"));
+
+        display("previewHistory", value("businessHistory"));
+
+        display(
+            "previewYear",
+            value("establishedYear")
+                ? "Established in " + value("establishedYear")
+                : ""
+        );
+
+        display("previewMission", value("mission"));
+
+        display("previewVision", value("vision"));
+
+        display("previewValues", value("values"));
+
+        display(
+            "previewCustomerMessage",
+            value("customerMessage")
+        );
+
+        display(
+            "previewPublication",
+            "Requested publication status: Published"
+        );
+
+        displayImage("owner", "previewOwnerPhoto");
+
+        displayImage("business", "previewBusinessPhoto");
     }
 
     form.addEventListener("submit", function (event) {
 
         event.preventDefault();
 
-        display("previewHeading", value("aboutHeading"));
-        display("previewTagline", value("tagline"));
+        if (!savedSettings || saving) {
+            return;
+        }
 
-        display("previewOwnerName", value("ownerName"));
-        display("previewOwnerTitle", value("ownerTitle"));
-        display("previewIntroduction", value("ownerIntroduction"));
+        display("formError", "");
 
-        display("previewDescription", value("businessDescription"));
-        display("previewHistory", value("businessHistory"));
+        const error = validateForm();
 
-        display("previewYear",
-            value("establishedYear")
-                ? "Established in " + value("establishedYear")
-                : "");
+        if (error) {
 
-        display("previewMission", value("mission"));
-        display("previewVision", value("vision"));
-        display("previewValues", value("values"));
-        display("previewCustomerMessage", value("customerMessage"));
+            display("formError", error);
 
-        display("previewPublication",
-            "Requested publication status: " + value("publicationStatus"));
+            return;
+        }
 
-        displayImage("owner", "previewOwnerPhoto");
-        displayImage("business", "previewBusinessPhoto");
+        renderPreview();
 
-        document.getElementById("aboutDialog").showModal();
+        display("saveError", "");
 
+        dialog.showModal();
     });
 
-    form.addEventListener("reset", function () {
+    saveButton.addEventListener("click", async function () {
 
-        setTimeout(function () {
+        if (saving || !savedSettings) {
+            return;
+        }
 
-            removeImage("owner");
-            removeImage("business");
+        const error = validateForm();
 
-        }, 0);
+        if (error) {
 
+            display("saveError", error);
+
+            return;
+        }
+
+        saving = true;
+
+        saveButton.disabled = true;
+
+        closePreview.disabled = true;
+
+        previewButton.disabled = true;
+
+        resetButton.disabled = true;
+
+        saveButton.textContent = "SAVING...";
+
+        display("saveError", "");
+
+        try {
+
+            await uploadImage("owner");
+
+            await uploadImage("business");
+
+            const settings = collectSettings();
+
+            const updated = await request(
+
+                API + "/about",
+
+                "PUT",
+
+                settings
+            );
+
+            savedSettings = updated;
+
+            populateForm(updated);
+
+            dialog.close();
+
+            showMessage(
+                "About CookieGram information saved successfully."
+            );
+
+        } catch (error) {
+
+            renderPreview();
+
+            display("saveError", error.message);
+
+        } finally {
+
+            saving = false;
+
+            saveButton.disabled = false;
+
+            closePreview.disabled = false;
+
+            previewButton.disabled = false;
+
+            resetButton.disabled = false;
+
+            saveButton.textContent = "SAVE AND PUBLISH";
+        }
     });
+
+    closePreview.addEventListener("click", function () {
+
+        if (!saving) {
+
+            dialog.close();
+        }
+    });
+
+    dialog.addEventListener("cancel", function (event) {
+
+        if (saving) {
+
+            event.preventDefault();
+        }
+    });
+
+    form.addEventListener("reset", function (event) {
+
+        event.preventDefault();
+
+        if (saving || !savedSettings) {
+            return;
+        }
+
+        populateForm(savedSettings);
+
+        showMessage("Unsaved changes discarded.");
+    });
+
+    loadSettings();
+
 </script>
 
 </body>

@@ -10,53 +10,28 @@ import org.springframework.web.bind.annotation.RestController;
 import com.cookiegram.service.ProductService;
 import com.cookiegram.service.ProductIngredientService;
 import com.cookiegram.service.CustomerSupportService;
+import com.cookiegram.service.PromotionService;
 
-/**
- * Provides public access to the CookieGram product catalogue.
- *
- * Supports registered customers, guest customers,
- * product searching, filtering, and bulk order selection.
- *
- * Does not expose archived products or internal inventory records.
- *
- */
 @RestController
 public class PublicProductController {
 
     private final ProductService productService;
     private final ProductIngredientService ingredientService;
     private final CustomerSupportService customerSupportService;
+    private final PromotionService promotionService;
 
-    /**
-     * Constructs the public product controller.
-     *
-     * @param productService product management service
-     * @param ingredientService inventory verification service
-     * @param customerSupportService customer review service
-     */
     public PublicProductController(
             ProductService productService,
             ProductIngredientService ingredientService,
-            CustomerSupportService customerSupportService) {
+            CustomerSupportService customerSupportService,
+            PromotionService promotionService) {
 
         this.productService = productService;
         this.ingredientService = ingredientService;
         this.customerSupportService = customerSupportService;
+        this.promotionService = promotionService;
     }
 
-    /**
-     * Represents public product information.
-     *
-     * @param id product identifier
-     * @param name product name
-     * @param description product description
-     * @param category product category
-     * @param price configured product price
-     * @param imageUrl product photo URL
-     * @param altText image alternative text
-     * @param available manual and inventory-based availability
-     * @param averageRating average published customer rating
-     */
     public record PublicProduct(
             Long id,
             String name,
@@ -66,20 +41,13 @@ public class PublicProductController {
             String imageUrl,
             String altText,
             boolean available,
-            Double averageRating) {
+            Double averageRating,
+            BigDecimal originalPrice,
+            BigDecimal discountAmount,
+            Long promotionId,
+            String promotionName) {
     }
 
-    /**
-     * Retrieves non-archived products for customer browsing.
-     *
-     * Product availability is determined using both
-     * manual availability and current inventory.
-     *
-     * Only published customer reviews contribute to ratings.
-     *
-     * @param availableOnly whether to return only available products
-     * @return list of public product information
-     */
     @GetMapping("/customer/api/products")
     public List<PublicProduct> getProducts(
             @RequestParam(
@@ -108,16 +76,24 @@ public class PublicProductController {
                             .findFirst()
                             .orElse(null);
 
+                    PromotionService.PriceDetails pricing =
+                            promotionService.calculatePromotionalPrice(
+                                    product.getId());
+
                     return new PublicProduct(
                             product.getId(),
                             product.getName(),
                             product.getDescription(),
                             product.getCategory(),
-                            product.getPrice(),
+                            pricing.finalPrice(),
                             product.getPhotoUrl(),
                             product.getAltText(),
                             available,
-                            averageRating
+                            averageRating,
+                            pricing.originalPrice(),
+                            pricing.discountAmount(),
+                            pricing.promotionId(),
+                            pricing.promotionName()
                     );
                 })
                 .filter(product ->

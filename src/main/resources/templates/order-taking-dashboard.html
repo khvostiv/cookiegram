@@ -11,7 +11,6 @@
 <header class="baker-header">
     <a class="logo" th:href="@{/order-taking}">CookieGram</a>
     <span>ORDER-TAKING STAFF PORTAL</span>
-
     <div class="header-actions">
         <details class="staff-menu">
             <summary>☰ MENU</summary>
@@ -27,7 +26,6 @@
                 <a th:href="@{/order-taking/inquiries}">Assigned Inquiries</a>
             </nav>
         </details>
-
         <form th:action="@{/logout}" method="post">
             <button type="submit">LOGOUT</button>
         </form>
@@ -44,55 +42,47 @@
 </section>
 
 <main class="orders">
-
     <div class="section-heading">
         <div>
             <p>01 / STAFF DASHBOARD</p>
             <h2>Welcome, Order Staff.</h2>
         </div>
+        <button class="secondary-button" onclick="loadDashboard()">REFRESH</button>
     </div>
 
     <div class="summary-grid">
         <div class="summary-card">
             <span>TOTAL ORDERS</span>
-            <strong>—</strong>
+            <strong id="totalOrders">—</strong>
         </div>
-
         <div class="summary-card">
             <span>NEW ORDERS</span>
-            <strong>—</strong>
+            <strong id="newOrders">—</strong>
         </div>
-
         <div class="summary-card">
             <span>UPCOMING ORDERS</span>
-            <strong>—</strong>
+            <strong id="upcomingOrders">—</strong>
         </div>
-
         <div class="summary-card">
             <span>PICKUP ORDERS</span>
-            <strong>—</strong>
+            <strong id="pickupOrders">—</strong>
         </div>
-
         <div class="summary-card">
             <span>DELIVERY ORDERS</span>
-            <strong>—</strong>
+            <strong id="deliveryOrders">—</strong>
         </div>
-
         <div class="summary-card">
             <span>PENDING PAYMENTS</span>
             <strong id="pendingPayments">—</strong>
         </div>
-
         <div class="summary-card">
-            <span>MODIFIED ORDERS</span>
-            <strong>—</strong>
+            <span>READY FOR PICKUP</span>
+            <strong id="readyOrders">—</strong>
         </div>
-
         <div class="summary-card">
             <span>CANCELLED ORDERS</span>
-            <strong>—</strong>
+            <strong id="cancelledOrders">—</strong>
         </div>
-
         <div class="summary-card">
             <span>ASSIGNED INQUIRIES</span>
             <strong id="inquiryCount">—</strong>
@@ -101,9 +91,10 @@
 
     <section class="panel">
         <h2>Notifications and Updates</h2>
-        <div class="notice" role="status">
-            Live order notifications are currently unavailable.
+        <div class="notice" id="dashboardNotice" role="status">
+            Loading customer orders...
         </div>
+        <div id="updates"></div>
     </section>
 
     <div class="section-heading">
@@ -114,73 +105,54 @@
     </div>
 
     <div class="quick-grid">
-
         <article class="quick-card">
             <h3>Order Management</h3>
             <p>View customer orders, order details and current order statuses.</p>
-            <a class="primary-button" th:href="@{/order-taking/orders}">
-                MANAGE ORDERS →
-            </a>
+            <a class="primary-button" th:href="@{/order-taking/orders}">MANAGE ORDERS →</a>
         </article>
 
         <article class="quick-card">
             <h3>Create Customer Order</h3>
-            <p>Assist registered and guest customers with placing new orders.</p>
-            <a class="primary-button" href="/order-taking/orders#create-order">
-                CREATE ORDER →
-            </a>
+            <p>Assist customers with placing new pickup orders.</p>
+            <a class="primary-button" href="/order-taking/orders#create-order">CREATE ORDER →</a>
         </article>
 
         <article class="quick-card">
             <h3>Changes and Cancellations</h3>
-            <p>Review order modifications, cancellation requests and applicable policies.</p>
-            <a class="primary-button" href="/order-taking/orders#changes">
-                VIEW REQUESTS →
-            </a>
+            <p>Review current order information and cancellation details.</p>
+            <a class="primary-button" href="/order-taking/orders#changes">VIEW REQUESTS →</a>
         </article>
 
         <article class="quick-card">
             <h3>Payment Status</h3>
             <p>View payment and refund statuses for customer orders.</p>
-            <a class="primary-button" th:href="@{/order-taking/payment-status}">
-                VIEW PAYMENTS →
-            </a>
+            <a class="primary-button" th:href="@{/order-taking/payment-status}">VIEW PAYMENTS →</a>
         </article>
 
         <article class="quick-card">
             <h3>Pickup Management</h3>
             <p>Verify pickup orders and coordinate customer collection.</p>
-            <a class="primary-button" href="/order-taking/payment-status#pickup">
-                MANAGE PICKUPS →
-            </a>
+            <a class="primary-button" href="/order-taking/payment-status#pickup">MANAGE PICKUPS →</a>
         </article>
 
         <article class="quick-card">
             <h3>Product Availability</h3>
             <p>Check product availability before assisting customers.</p>
-            <a class="primary-button" href="/order-taking/orders#products">
-                VIEW PRODUCTS →
-            </a>
+            <a class="primary-button" href="/order-taking/orders#products">VIEW PRODUCTS →</a>
         </article>
 
         <article class="quick-card">
             <h3>Bulk Orders</h3>
-            <p>View bulk order information and customer requests.</p>
-            <a class="primary-button" href="/order-taking/orders#bulk-orders">
-                VIEW BULK ORDERS →
-            </a>
+            <p>View confirmed bulk order information.</p>
+            <a class="primary-button" href="/order-taking/orders#bulk-orders">VIEW BULK ORDERS →</a>
         </article>
 
         <article class="quick-card">
             <h3>Assigned Inquiries</h3>
             <p>Respond to assigned customer questions and follow-up requests.</p>
-            <a class="primary-button" th:href="@{/order-taking/inquiries}">
-                VIEW INQUIRIES →
-            </a>
+            <a class="primary-button" th:href="@{/order-taking/inquiries}">VIEW INQUIRIES →</a>
         </article>
-
     </div>
-
 </main>
 
 <footer>
@@ -189,42 +161,118 @@
 </footer>
 
 <script>
-    async function loadSummary(url, elementId, filter) {
-        const element = document.getElementById(elementId);
+    const $ = id => document.getElementById(id);
+    const lower = value => String(value ?? "").toLowerCase();
+
+    async function getRecords(url) {
+        const response = await fetch(url, {
+            headers: {"Accept": "application/json"},
+            cache: "no-store"
+        });
+
+        if (!response.ok) {
+            throw new Error("Unable to load records.");
+        }
+
+        const data = await response.json();
+
+        if (!Array.isArray(data)) {
+            throw new Error("Invalid response.");
+        }
+
+        return data;
+    }
+
+    function active(order) {
+        return !["completed", "cancelled", "payment cancelled"]
+            .includes(lower(order.status));
+    }
+
+    async function loadDashboard() {
+        $("dashboardNotice").textContent = "Loading customer orders...";
 
         try {
-            const response = await fetch(url, {
-                headers: {"Accept": "application/json"}
+            const orders = await getRecords("/order-taking/api/orders");
+
+            const today = new Intl.DateTimeFormat("en-CA", {
+                timeZone: "America/Toronto",
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit"
+            }).format(new Date());
+
+            const newOrders = orders.filter(order =>
+                ["pending", "order placed", "awaiting payment"]
+                    .includes(lower(order.status))
+            );
+
+            const ready = orders.filter(order =>
+                lower(order.orderMethod) === "pickup" &&
+                lower(order.status) === "ready"
+            );
+
+            const cancelled = orders.filter(order =>
+                ["cancelled", "payment cancelled"].includes(lower(order.status))
+            );
+
+            $("totalOrders").textContent = orders.length;
+            $("newOrders").textContent = newOrders.length;
+            $("upcomingOrders").textContent = orders.filter(order =>
+                active(order) && order.requiredDate >= today
+            ).length;
+
+            $("pickupOrders").textContent = orders.filter(order =>
+                lower(order.orderMethod) === "pickup"
+            ).length;
+
+            $("deliveryOrders").textContent = orders.filter(order =>
+                lower(order.orderMethod) === "gta delivery"
+            ).length;
+
+            $("pendingPayments").textContent = orders.filter(order =>
+                active(order) &&
+                ["payment pending", "pending", "unpaid", "awaiting payment"]
+                    .includes(lower(order.paymentStatus))
+            ).length;
+
+            $("readyOrders").textContent = ready.length;
+            $("cancelledOrders").textContent = cancelled.length;
+
+            $("updates").replaceChildren();
+
+            const messages = [
+                `${newOrders.length} orders awaiting preparation.`,
+                `${ready.length} orders ready for pickup.`,
+                `${cancelled.length} cancelled orders on record.`
+            ];
+
+            messages.forEach(message => {
+                const p = document.createElement("p");
+                p.textContent = message;
+                $("updates").appendChild(p);
             });
 
-            if (!response.ok) {
-                throw new Error("Unable to load records");
-            }
-
-            const records = await response.json();
-
-            if (!Array.isArray(records)) {
-                throw new Error("Invalid response");
-            }
-
-            element.textContent = records.filter(filter).length;
+            $("dashboardNotice").textContent =
+                "Last updated: " + new Date().toLocaleString("en-CA");
 
         } catch (error) {
-            element.textContent = "—";
+            ["totalOrders", "newOrders", "upcomingOrders", "pickupOrders",
+             "deliveryOrders", "pendingPayments", "readyOrders", "cancelledOrders"]
+                .forEach(id => $(id).textContent = "—");
+
+            $("updates").replaceChildren();
+            $("dashboardNotice").textContent = "Unable to load orders. Please refresh.";
+        }
+
+        try {
+            const inquiries = await getRecords("/staff/api/inquiries");
+            $("inquiryCount").textContent = inquiries.length;
+        } catch (error) {
+            $("inquiryCount").textContent = "—";
         }
     }
 
-    loadSummary(
-        "/staff/api/payment-status",
-        "pendingPayments",
-        record => String(record.paymentStatus).toLowerCase() === "payment pending"
-    );
-
-    loadSummary(
-        "/staff/api/inquiries",
-        "inquiryCount",
-        record => true
-    );
+    loadDashboard();
 </script>
 
 </body>

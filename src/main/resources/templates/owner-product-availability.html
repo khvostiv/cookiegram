@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -23,7 +22,9 @@
 </section>
 
 <main>
+
     <div class="summary">
+
         <article>
             Total Products
             <strong id="totalProducts">—</strong>
@@ -41,11 +42,13 @@
 
         <article>
             Inventory Restrictions
-            <strong id="restrictedProducts">N/A</strong>
+            <strong id="restrictedProducts">—</strong>
         </article>
+
     </div>
 
     <section class="panel">
+
         <div class="heading">
             <h2>Manage Product Availability</h2>
             <button type="button" onclick="loadProducts()">REFRESH</button>
@@ -54,6 +57,7 @@
         <p id="pageMessage" role="status"></p>
 
         <form class="grid" id="filterForm">
+
             <label>Search Product
                 <input type="search" id="search"
                        placeholder="Enter product name">
@@ -70,7 +74,8 @@
                     <option value="">All Products</option>
                     <option value="true">Available</option>
                     <option value="false">Unavailable</option>
-                    <option disabled>Inventory Restricted — Pending</option>
+                    <option value="restricted">Inventory Restricted</option>
+                    <option value="manualOff">Manually Disabled</option>
                 </select>
             </label>
 
@@ -84,11 +89,15 @@
             </label>
 
             <button type="submit">SEARCH</button>
+
             <button type="reset" class="secondary">CLEAR FILTERS</button>
+
         </form>
 
         <div class="table-wrapper">
+
             <table>
+
                 <thead>
                     <tr>
                         <th>Photo</th>
@@ -106,15 +115,21 @@
                         <td colspan="7">Loading products...</td>
                     </tr>
                 </tbody>
+
             </table>
+
         </div>
+
     </section>
 
     <section class="panel" id="controlSection">
+
         <h2>Product Availability Control</h2>
 
         <form id="availabilityForm">
+
             <div class="grid">
+
                 <label>Select Product
                     <select id="product" required>
                         <option value="">Select Product</option>
@@ -122,13 +137,15 @@
                 </label>
 
                 <label>Current Availability
-                    <input id="currentAvailability" readonly
+                    <input id="currentAvailability"
+                           readonly
                            value="Select a product">
                 </label>
 
                 <label>Inventory Verification
-                    <input id="inventoryVerification" readonly
-                           value="Not connected">
+                    <input id="inventoryVerification"
+                           readonly
+                           value="Select a product">
                 </label>
 
                 <label>Requested Availability
@@ -139,10 +156,14 @@
                 </label>
 
                 <label class="full">Reason for Availability Change
-                    <textarea id="reason" disabled
-                              placeholder="Reason recording is awaiting backend integration"></textarea>
+                    <textarea id="reason"
+                              maxlength="500"
+                              placeholder="Enter the reason for this availability change (optional)"></textarea>
                 </label>
+
             </div>
+
+            <p id="previousReason"></p>
 
             <div class="notice" id="availabilityNotice">
                 Select a product to manage its availability.
@@ -151,41 +172,63 @@
             <p id="formMessage" role="alert"></p>
 
             <div class="actions">
+
                 <button id="reviewButton" type="submit" disabled>
                     REVIEW CHANGES
                 </button>
 
-                <button type="reset" class="secondary">CANCEL</button>
+                <button type="reset" class="secondary">
+                    CANCEL
+                </button>
+
             </div>
+
         </form>
+
     </section>
 
     <section class="panel">
+
         <h2>Availability Rules</h2>
 
         <div class="rules">
+
             <article>
                 <h3>Manual Product OFF</h3>
-                <p>Products manually switched OFF remain unavailable until the Owner/Admin enables them again.</p>
+                <p>
+                    Products manually switched OFF remain unavailable
+                    until the Owner/Admin enables them again.
+                </p>
             </article>
 
             <article>
                 <h3>Inventory Restrictions</h3>
-                <p>Products with insufficient required ingredients should not be activated. Automatic inventory verification is awaiting integration.</p>
+                <p>
+                    Products with insufficient required ingredients
+                    cannot be activated. Inventory is automatically
+                    verified before activation.
+                </p>
             </article>
 
             <article>
                 <h3>Restocking</h3>
-                <p>Restocking must not override a manually disabled product.</p>
+                <p>
+                    Restocking does not override a manually disabled product.
+                </p>
             </article>
 
             <article>
                 <h3>Existing Orders</h3>
-                <p>Existing confirmed orders must remain available for preparation and fulfillment.</p>
+                <p>
+                    Existing confirmed orders remain available
+                    for preparation and fulfillment.
+                </p>
             </article>
+
         </div>
 
         <div class="actions">
+
             <a href="/owner/inventory" class="button">
                 MANAGE INVENTORY
             </a>
@@ -193,474 +236,1106 @@
             <a href="/owner/products" class="button secondary">
                 MANAGE PRODUCT DETAILS
             </a>
+
         </div>
+
     </section>
+
 </main>
 
 <dialog id="confirmationDialog">
+
     <h2>Confirm Availability Change</h2>
 
     <div class="preview">
-        <p><strong>Product:</strong> <span id="confirmProduct"></span></p>
 
-        <p><strong>Current Availability:</strong>
+        <p>
+            <strong>Product:</strong>
+            <span id="confirmProduct"></span>
+        </p>
+
+        <p>
+            <strong>Current Availability:</strong>
             <span id="confirmCurrent"></span>
         </p>
 
-        <p><strong>Requested Availability:</strong>
+        <p>
+            <strong>Requested Availability:</strong>
             <span id="confirmRequested"></span>
         </p>
+
+        <p>
+            <strong>Inventory Status:</strong>
+            <span id="confirmInventory"></span>
+        </p>
+
+        <p>
+            <strong>Reason:</strong>
+            <span id="confirmReason"></span>
+        </p>
+
     </div>
 
     <p id="confirmationMessage"></p>
 
-    <label id="inventoryCheckLabel" hidden>
-        <span class="check-row">
-            <input type="checkbox" id="inventoryCheck">
-            I have manually verified sufficient inventory and required ingredients.
-        </span>
-    </label>
-
     <p id="confirmationError" role="alert"></p>
 
     <div class="actions">
-        <button id="confirmButton" type="button"
-                onclick="confirmChange()">CONFIRM CHANGE</button>
 
-        <button id="backButton" type="button" class="secondary"
-                onclick="el('confirmationDialog').close()">BACK TO EDIT</button>
+        <button id="confirmButton"
+                type="button"
+                onclick="confirmChange()">
+            CONFIRM CHANGE
+        </button>
+
+        <button id="backButton"
+                type="button"
+                class="secondary"
+                onclick="closeConfirmation()">
+            BACK TO EDIT
+        </button>
+
     </div>
+
 </dialog>
 
 <footer>CookieGram — Product Availability</footer>
 
 <script>
+
     const el = id => document.getElementById(id);
+
     const api = "/owner/api/products";
 
     let products = [];
+
     let pendingChange = null;
+
     let saving = false;
 
+    let loading = false;
+
+    let dataReady = false;
+
     async function request(url, method = "GET", data = null) {
+
         const headers = {
             "Accept": "application/json"
         };
 
         if (method !== "GET") {
+
             const csrfResponse = await fetch("/owner/api/csrf", {
+
                 credentials: "same-origin",
-                headers: { "Accept": "application/json" }
+
+                headers: {
+                    "Accept": "application/json"
+                }
+
             });
 
             if (!csrfResponse.ok || csrfResponse.redirected) {
+
                 throw new Error("Unable to verify your login session.");
+
             }
 
             const csrf = await csrfResponse.json();
+
             headers[csrf.headerName] = csrf.token;
+
         }
 
         const options = {
+
             method,
+
             headers,
-            credentials: "same-origin"
+
+            credentials: "same-origin",
+
+            cache: "no-store"
+
         };
 
         if (data !== null) {
+
             headers["Content-Type"] = "application/json";
+
             options.body = JSON.stringify(data);
+
         }
 
         const response = await fetch(url, options);
-        const contentType = response.headers.get("content-type") || "";
+
+        const contentType =
+            response.headers.get("content-type") || "";
 
         if (response.redirected) {
-            throw new Error("Your session may have expired. Please log in again.");
+
+            throw new Error(
+                "Your session may have expired. Please log in again."
+            );
+
         }
 
         if (!contentType.includes("application/json")) {
-            throw new Error("Server request failed. Status: " + response.status);
+
+            throw new Error(
+                "Server request failed. Status: " + response.status
+            );
+
         }
 
         const result = await response.json();
 
         if (!response.ok) {
-            throw new Error(result.message || "Request failed.");
+
+            throw new Error(
+                result.message || "Request failed."
+            );
+
         }
 
         return result;
+
     }
 
     function statusText(available) {
+
         return available ? "Available" : "Unavailable";
+
     }
 
     function money(value) {
+
         return "$" + Number(value).toFixed(2);
+
     }
 
     function selectedProduct() {
+
         return products.find(product =>
+
             String(product.id) === el("product").value
+
         );
+
+    }
+
+    function inventoryText(product) {
+
+        if (!product.inventoryStatus) {
+
+            return "Unable to verify";
+
+        }
+
+        return product.inventoryStatus.sufficientStock
+
+            ? "Sufficient inventory"
+
+            : "Insufficient inventory";
+
+    }
+
+    function effectiveStatus(product) {
+
+        if (!product.inventoryStatus) {
+
+            return "Not verified";
+
+        }
+
+        return statusText(product.inventoryStatus.orderable);
+
+    }
+
+    function manualStatus(product) {
+
+        return product.inventoryStatus?.manualAvailable
+
+            ? "ON"
+
+            : "OFF";
+
     }
 
     function addCell(row, value) {
+
         const cell = document.createElement("td");
+
         cell.textContent = value;
+
         row.appendChild(cell);
+
         return cell;
+
     }
 
     function renderProducts(items) {
+
         const tbody = el("productRows");
+
         tbody.replaceChildren();
 
         if (!items.length) {
+
             const row = document.createElement("tr");
+
             const cell = addCell(row, "No products found.");
+
             cell.colSpan = 7;
+
             tbody.appendChild(row);
+
             return;
+
         }
 
         items.forEach(product => {
+
             const row = document.createElement("tr");
+
             const photoCell = document.createElement("td");
 
             let photoUrl = "";
 
             if (product.photoUrl) {
+
                 try {
+
                     const url = new URL(
+
                         product.photoUrl,
+
                         window.location.origin
+
                     );
 
                     if (url.protocol === "http:" ||
+
                         url.protocol === "https:") {
+
                         photoUrl = url.href;
+
                     }
+
                 } catch (error) {
+
                     photoUrl = "";
+
                 }
+
             }
 
             if (photoUrl) {
+
                 const image = document.createElement("img");
+
                 image.src = photoUrl;
+
                 image.alt = product.altText || product.name;
+
                 image.className = "product-photo";
 
                 image.addEventListener("error", () => {
+
                     photoCell.textContent = "No photo";
+
                 });
 
                 photoCell.appendChild(image);
+
             } else {
+
                 photoCell.textContent = "No photo";
+
             }
 
             row.appendChild(photoCell);
 
             addCell(row, product.name);
+
             addCell(row, product.category || "Uncategorized");
+
             addCell(row, money(product.price));
-            addCell(row, "Not verified");
+
+            addCell(row, inventoryText(product));
 
             const statusCell = document.createElement("td");
+
             const status = document.createElement("span");
 
-            status.className = product.available
+            status.className = product.inventoryStatus?.orderable
+
                 ? "status available"
+
                 : "status unavailable";
 
-            status.textContent = statusText(product.available);
+            status.textContent = effectiveStatus(product);
 
             statusCell.appendChild(status);
+
+            if (product.inventoryStatus) {
+
+                const manual = document.createElement("div");
+
+                manual.textContent =
+                    "Manual: " + manualStatus(product);
+
+                statusCell.appendChild(manual);
+
+            }
+
             row.appendChild(statusCell);
 
             const actionCell = document.createElement("td");
+
             const button = document.createElement("button");
 
             button.type = "button";
+
             button.textContent = "SELECT";
 
+            button.disabled = !product.inventoryStatus;
+
             button.addEventListener("click", () => {
+
                 el("product").value = String(product.id);
+
                 updateSelection();
+
                 el("controlSection").scrollIntoView({
+
                     behavior: "smooth"
+
                 });
+
             });
 
             actionCell.appendChild(button);
+
             row.appendChild(actionCell);
+
             tbody.appendChild(row);
+
         });
+
     }
 
-    function updateSummary() {
-        const available = products.filter(
-            product => product.available
-        ).length;
+    function updateSummary(summary) {
 
-        el("totalProducts").textContent = products.length;
-        el("availableProducts").textContent = available;
+        el("totalProducts").textContent =
+            summary.totalProducts;
+
+        el("availableProducts").textContent =
+            summary.availableProducts;
+
         el("unavailableProducts").textContent =
-            products.length - available;
+            summary.unavailableProducts;
 
-        el("restrictedProducts").textContent = "N/A";
+        el("restrictedProducts").textContent =
+            summary.inventoryRestrictedProducts;
+
+    }
+
+    function clearSummary() {
+
+        el("totalProducts").textContent = "—";
+
+        el("availableProducts").textContent = "—";
+
+        el("unavailableProducts").textContent = "—";
+
+        el("restrictedProducts").textContent = "—";
+
     }
 
     function populateSelectors() {
+
         const selected = el("product").value;
+
         const selectedCategory = el("category").value;
 
         el("product").replaceChildren(
+
             new Option("Select Product", "")
+
         );
 
         products.forEach(product => {
-            el("product").add(
-                new Option(product.name, product.id)
+
+            const option = new Option(
+
+                product.name,
+
+                product.id
+
             );
+
+            option.disabled = !product.inventoryStatus;
+
+            el("product").add(option);
+
         });
 
         const categories = new Set([
+
             "Cookie Pizza",
+
             "Cookies",
+
             "Gift Products"
+
         ]);
 
         products.forEach(product => {
+
             if (product.category) {
+
                 categories.add(product.category);
+
             }
+
         });
 
         el("category").replaceChildren(
+
             new Option("All Categories", "")
+
         );
 
         [...categories].sort().forEach(category => {
-            el("category").add(new Option(category, category));
+
+            el("category").add(
+
+                new Option(category, category)
+
+            );
+
         });
 
         el("product").value = selected;
+
         el("category").value = selectedCategory;
 
         if (!el("product").value) {
+
             el("product").value = "";
+
         }
 
         if (!el("category").value) {
+
             el("category").value = "";
+
         }
 
         updateSelection();
+
     }
 
     async function loadProducts() {
-        try {
-            products = await request(api);
 
-            updateSummary();
-            populateSelectors();
-            await searchProducts();
-        } catch (error) {
-            el("pageMessage").textContent = error.message;
-        }
-    }
+        if (loading) return false;
 
-    async function searchProducts() {
-        const params = new URLSearchParams();
+        loading = true;
 
-        const search = el("search").value.trim();
-        const category = el("category").value;
-        const available = el("availability").value;
+        dataReady = false;
 
-        if (search) params.set("search", search);
-        if (category) params.set("category", category);
-        if (available) params.set("available", available);
+        el("reviewButton").disabled = true;
 
-        params.set("sort", el("sort").value);
+        el("pageMessage").textContent = "Loading product availability...";
 
         try {
-            const result = await request(
-                api + "/search?" + params.toString()
+
+            const [catalogue, summary] = await Promise.all([
+
+                request(api),
+
+                request(api + "/availability-summary")
+
+            ]);
+
+            const statuses = new Map(
+
+                summary.products.map(status => [
+
+                    String(status.productId),
+
+                    status
+
+                ])
+
             );
 
-            renderProducts(result);
+            products = catalogue.map(product => ({
+
+                ...product,
+
+                inventoryStatus:
+                    statuses.get(String(product.id)) || null
+
+            }));
+
+            dataReady = true;
+
+            updateSummary(summary);
+
+            populateSelectors();
+
+            searchProducts();
+
+            el("pageMessage").textContent = "";
+
+            return true;
+
         } catch (error) {
+
+            products = [];
+
+            clearSummary();
+
+            populateSelectors();
+
+            const tbody = el("productRows");
+
+            tbody.replaceChildren();
+
+            const row = document.createElement("tr");
+
+            const cell = addCell(
+
+                row,
+
+                "Unable to load product availability. Please refresh."
+
+            );
+
+            cell.colSpan = 7;
+
+            tbody.appendChild(row);
+
             el("pageMessage").textContent = error.message;
+
+            return false;
+
+        } finally {
+
+            loading = false;
+
+            updateNotice();
+
         }
+
+    }
+
+    function searchProducts() {
+
+        if (!dataReady) return;
+
+        const search =
+            el("search").value.trim().toLowerCase();
+
+        const category =
+            el("category").value;
+
+        const availability =
+            el("availability").value;
+
+        const sort =
+            el("sort").value;
+
+        const result = products.filter(product => {
+
+            const status = product.inventoryStatus;
+
+            if (search &&
+
+                !product.name.toLowerCase().includes(search)) {
+
+                return false;
+
+            }
+
+            if (category && product.category !== category) {
+
+                return false;
+
+            }
+
+            if (availability === "true" &&
+
+                status?.orderable !== true) {
+
+                return false;
+
+            }
+
+            if (availability === "false" &&
+
+                status?.orderable !== false) {
+
+                return false;
+
+            }
+
+            if (availability === "restricted" &&
+
+                status?.inventoryRestricted !== true) {
+
+                return false;
+
+            }
+
+            if (availability === "manualOff" &&
+
+                status?.manualAvailable !== false) {
+
+                return false;
+
+            }
+
+            return true;
+
+        });
+
+        result.sort((a, b) => {
+
+            if (sort === "nameDesc") {
+
+                return b.name.localeCompare(a.name);
+
+            }
+
+            if (sort === "priceAsc") {
+
+                return Number(a.price) - Number(b.price);
+
+            }
+
+            if (sort === "priceDesc") {
+
+                return Number(b.price) - Number(a.price);
+
+            }
+
+            return a.name.localeCompare(b.name);
+
+        });
+
+        renderProducts(result);
+
     }
 
     function updateNotice() {
+
         const product = selectedProduct();
 
+        const status = product?.inventoryStatus;
+
+        const requestedAvailable =
+            el("requestedStatus").value === "ON";
+
+        el("reviewButton").disabled =
+
+            !dataReady ||
+
+            loading ||
+
+            saving ||
+
+            !status ||
+
+            requestedAvailable === status?.manualAvailable ||
+
+            (requestedAvailable && !status?.sufficientStock);
+
         if (!product) {
+
             el("availabilityNotice").textContent =
                 "Select a product to manage its availability.";
+
             return;
+
         }
 
-        if (el("requestedStatus").value === "OFF") {
+        if (!status) {
+
             el("availabilityNotice").textContent =
-                "Switching this product OFF sets its manual availability to unavailable.";
-        } else {
-            el("availabilityNotice").textContent =
-                "Automatic inventory verification is not connected. Check sufficient inventory manually before activating this product.";
+                "Inventory verification is unavailable. Please refresh.";
+
+            return;
+
         }
+
+        if (requestedAvailable && !status.sufficientStock) {
+
+            el("availabilityNotice").textContent =
+                "This product cannot be activated because required inventory is insufficient. Restock the required ingredients before activating it.";
+
+            return;
+
+        }
+
+        if (requestedAvailable === status.manualAvailable) {
+
+            el("availabilityNotice").textContent =
+                "The requested manual availability is already applied.";
+
+            return;
+
+        }
+
+        if (!requestedAvailable) {
+
+            el("availabilityNotice").textContent =
+                "Switching this product OFF prevents new orders. Existing confirmed orders remain unchanged.";
+
+            return;
+
+        }
+
+        el("availabilityNotice").textContent =
+            "Required inventory is sufficient. The server will verify inventory again before activating this product.";
+
     }
 
     function updateSelection() {
+
         const product = selectedProduct();
 
-        el("formMessage").textContent = "";
-        el("reviewButton").disabled = !product;
+        const status = product?.inventoryStatus;
 
-        if (!product) {
-            el("currentAvailability").value = "Select a product";
-            el("inventoryVerification").value = "Not connected";
+        el("formMessage").textContent = "";
+
+        el("reason").value = "";
+
+        el("previousReason").textContent = "";
+
+        el("reason").disabled = !status;
+
+        el("requestedStatus").disabled = !status;
+
+        if (!product || !status) {
+
+            el("currentAvailability").value =
+                "Select a product";
+
+            el("inventoryVerification").value =
+                "Select a product";
+
             updateNotice();
+
             return;
+
         }
 
         el("currentAvailability").value =
-            statusText(product.available);
+
+            effectiveStatus(product) +
+
+            " — Manual " +
+
+            manualStatus(product);
 
         el("inventoryVerification").value =
-            "Manual verification required";
+            inventoryText(product);
 
         el("requestedStatus").value =
-            product.available ? "OFF" : "ON";
+
+            status.manualAvailable ? "OFF" : "ON";
+
+        el("previousReason").textContent =
+
+            status.availabilityReason
+
+                ? "Previous availability reason: " +
+                  status.availabilityReason
+
+                : "No previous availability reason recorded.";
 
         updateNotice();
+
     }
 
     el("filterForm").addEventListener("submit", event => {
+
         event.preventDefault();
-        el("pageMessage").textContent = "";
+
         searchProducts();
+
     });
 
     el("filterForm").addEventListener("reset", () => {
-        el("pageMessage").textContent = "";
+
         setTimeout(searchProducts, 0);
+
     });
+
+    el("sort").addEventListener("change", searchProducts);
 
     el("product").addEventListener("change", updateSelection);
 
-    el("requestedStatus").addEventListener("change", updateNotice);
+    el("requestedStatus").addEventListener("change", () => {
+
+        el("formMessage").textContent = "";
+
+        updateNotice();
+
+    });
 
     el("availabilityForm").addEventListener("reset", () => {
+
         pendingChange = null;
+
         setTimeout(updateSelection, 0);
+
     });
 
     el("availabilityForm").addEventListener("submit", event => {
+
         event.preventDefault();
+
+        if (saving || loading || !dataReady) return;
 
         const product = selectedProduct();
 
-        if (!product) {
+        const status = product?.inventoryStatus;
+
+        if (!product || !status) {
+
             el("formMessage").textContent =
-                "Please select a product.";
+                "Please select a product with verified inventory.";
+
             return;
+
         }
 
-        const available = el("requestedStatus").value === "ON";
+        const available =
+            el("requestedStatus").value === "ON";
 
-        if (available === product.available) {
+        const reason =
+            el("reason").value.trim();
+
+        if (available === status.manualAvailable) {
+
             el("formMessage").textContent =
-                "The requested availability is already applied.";
+                "The requested manual availability is already applied.";
+
             return;
+
+        }
+
+        if (available && !status.sufficientStock) {
+
+            el("formMessage").textContent =
+                "Insufficient inventory. Restock required ingredients before activating this product.";
+
+            return;
+
+        }
+
+        if (reason.length > 500) {
+
+            el("formMessage").textContent =
+                "Availability reason cannot exceed 500 characters.";
+
+            return;
+
         }
 
         pendingChange = {
+
             id: product.id,
-            available: available
+
+            available,
+
+            reason
+
         };
 
-        el("confirmProduct").textContent = product.name;
+        el("confirmProduct").textContent =
+            product.name;
 
         el("confirmCurrent").textContent =
-            statusText(product.available);
+
+            effectiveStatus(product) +
+
+            " — Manual " +
+
+            manualStatus(product);
 
         el("confirmRequested").textContent =
-            statusText(available);
 
-        el("confirmationMessage").textContent = available
-            ? "Confirm sufficient inventory manually before activating this product. Automatic inventory checks are not connected."
-            : "This change will set the product's manual availability to unavailable.";
+            available
 
-        el("inventoryCheckLabel").hidden = !available;
-        el("inventoryCheck").checked = false;
+                ? "ON — Available"
+
+                : "OFF — Unavailable";
+
+        el("confirmInventory").textContent =
+            inventoryText(product);
+
+        el("confirmReason").textContent =
+            reason || "Not provided";
+
+        el("confirmationMessage").textContent =
+
+            available
+
+                ? "The server will verify required inventory again before activating this product."
+
+                : "This product will become unavailable for new customer orders. Existing confirmed orders will remain unchanged.";
 
         el("confirmationError").textContent = "";
-        el("confirmButton").disabled = available;
+
+        el("confirmButton").disabled = false;
+
         el("backButton").disabled = false;
 
         el("confirmationDialog").showModal();
+
     });
 
-    el("inventoryCheck").addEventListener("change", () => {
-        el("confirmButton").disabled =
-            saving || !el("inventoryCheck").checked;
-    });
+    function closeConfirmation() {
+
+        if (saving) return;
+
+        pendingChange = null;
+
+        el("confirmationDialog").close();
+
+    }
 
     el("confirmationDialog").addEventListener("cancel", event => {
-        if (saving) event.preventDefault();
+
+        event.preventDefault();
+
+        closeConfirmation();
+
     });
 
     async function confirmChange() {
+
         if (!pendingChange || saving) return;
 
-        if (pendingChange.available &&
-            !el("inventoryCheck").checked) {
-            el("confirmationError").textContent =
-                "Please verify inventory before continuing.";
-            return;
-        }
-
         saving = true;
+
         el("confirmButton").disabled = true;
+
         el("backButton").disabled = true;
-        el("inventoryCheck").disabled = true;
-        el("confirmationError").textContent = "";
+
+        el("confirmationError").textContent =
+            "Verifying availability...";
 
         try {
-            const updated = await request(
-                api + "/" + pendingChange.id + "/availability",
-                "PATCH",
-                {
-                    available: pendingChange.available
-                }
+
+            const latestSummary = await request(
+
+                api + "/availability-summary"
+
             );
+
+            const latestStatus = latestSummary.products.find(
+
+                status => String(status.productId) ===
+                          String(pendingChange.id)
+
+            );
+
+            if (!latestStatus) {
+
+                throw new Error(
+                    "This product is no longer available in the catalogue."
+                );
+
+            }
+
+            if (pendingChange.available &&
+
+                !latestStatus.sufficientStock) {
+
+                throw new Error(
+                    "Required inventory is now insufficient. Please restock the ingredients and refresh."
+                );
+
+            }
+
+            if (latestStatus.manualAvailable ===
+
+                pendingChange.available) {
+
+                throw new Error(
+                    "This availability setting has already been applied. Close this window and refresh."
+                );
+
+            }
+
+            const updated = await request(
+
+                api + "/" + pendingChange.id + "/availability",
+
+                "PATCH",
+
+                {
+
+                    available: pendingChange.available,
+
+                    reason: pendingChange.reason || null
+
+                }
+
+            );
+
+            const message =
+
+                updated.name +
+
+                " manual availability successfully switched " +
+
+                (updated.available ? "ON." : "OFF.");
 
             el("confirmationDialog").close();
 
-            el("pageMessage").textContent =
-                updated.name + " is now " +
-                statusText(updated.available).toLowerCase() + ".";
-
             pendingChange = null;
 
-            await loadProducts();
-        } catch (error) {
-            el("confirmationError").textContent = error.message;
-        } finally {
             saving = false;
+
+            const refreshed = await loadProducts();
+
+            el("pageMessage").textContent =
+
+                refreshed
+
+                    ? message
+
+                    : message +
+                      " Please refresh to verify the latest inventory status.";
+
+        } catch (error) {
+
+            el("confirmationError").textContent =
+                error.message;
+
+        } finally {
+
+            saving = false;
+
             el("confirmButton").disabled = false;
+
             el("backButton").disabled = false;
-            el("inventoryCheck").disabled = false;
+
+            updateNotice();
+
         }
+
     }
 
     loadProducts();
+
 </script>
 
 </body>

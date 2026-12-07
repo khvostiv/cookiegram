@@ -148,8 +148,8 @@
 
                     <label class="switch">
                         <input type="checkbox" id="storeToggle"
-                               aria-label="Preview store availability">
-
+                               aria-label="Change store availability"
+                               disabled>
                         <span class="slider"></span>
                     </label>
 
@@ -162,7 +162,7 @@
             <p id="currentDateTime" class="current-time"></p>
 
             <p id="storeStatus" class="store-status" role="status">
-                Store status is currently unavailable.
+                Loading store availability...
             </p>
 
             <p id="storeMessage">
@@ -170,8 +170,11 @@
             </p>
 
             <p class="small-note">
-                Preview control only. Actual store availability is not changed.
+                Switching the store OFF prevents new orders.
+                Existing orders remain accessible.
             </p>
+
+            <p id="storeActionMessage" role="status"></p>
 
             <a href="/owner/business-hours" class="card-link">
                 Manage Business Hours &rarr;
@@ -193,7 +196,8 @@
 
             <div class="summary-grid">
 
-                <a href="/owner#employee-orders" class="summary-item">
+                <a href="/owner#employee-orders"
+                   data-filter="all" class="summary-item">
                     <strong id="totalOrders">—</strong>
                     <span>Total Orders</span>
                 </a>
@@ -217,7 +221,7 @@
                 </a>
 
                 <a href="/owner/bulk-orders" class="summary-item">
-                    <strong>—</strong>
+                    <strong id="pendingBulkOrders">—</strong>
                     <span>Pending Bulk Orders</span>
                 </a>
 
@@ -274,7 +278,8 @@
 
                     <div class="employee-search-control">
 
-                        <input type="search" id="employee-order-search"
+                        <input type="search"
+                               id="employee-order-search"
                                placeholder="Enter order number">
 
                         <button type="button" id="employee-search-button">
@@ -294,12 +299,15 @@
                     <select id="employee-status-filter">
                         <option value="all">All Orders</option>
                         <option value="pending">Pending</option>
+                        <option value="awaiting payment">Awaiting Payment</option>
                         <option value="preparing">Preparing</option>
                         <option value="ready">Ready</option>
                         <option value="out for delivery">Out for Delivery</option>
+                        <option value="delivery unsuccessful">Delivery Unsuccessful</option>
                         <option value="delivered">Delivered</option>
                         <option value="completed">Completed</option>
                         <option value="cancelled">Cancelled</option>
+                        <option value="payment cancelled">Payment Cancelled</option>
                     </select>
 
                 </div>
@@ -315,6 +323,48 @@
                         <option value="pickup">Pickup</option>
                         <option value="delivery">Delivery</option>
                     </select>
+
+                </div>
+
+                <div class="employee-filter-box">
+
+                    <label for="owner-payment-filter">
+                        PAYMENT STATUS
+                    </label>
+
+                    <select id="owner-payment-filter">
+                        <option value="all">All Payments</option>
+                        <option value="paid">Paid</option>
+                        <option value="outstanding">Outstanding</option>
+                        <option value="failed">Failed</option>
+                        <option value="refunded">Refunded</option>
+                        <option value="payment cancelled">Payment Cancelled</option>
+                    </select>
+
+                </div>
+
+                <div class="employee-filter-box">
+
+                    <label for="owner-type-filter">
+                        ORDER TYPE
+                    </label>
+
+                    <select id="owner-type-filter">
+                        <option value="all">All Types</option>
+                        <option value="standard">Standard</option>
+                        <option value="gift">Gift</option>
+                        <option value="bulk">Bulk</option>
+                    </select>
+
+                </div>
+
+                <div class="employee-filter-box">
+
+                    <label for="owner-date-filter">
+                        REQUIRED DATE
+                    </label>
+
+                    <input type="date" id="owner-date-filter">
 
                 </div>
 
@@ -337,6 +387,11 @@
                 <button type="button" id="owner-clear-filters"
                         class="secondary-button">
                     CLEAR FILTERS
+                </button>
+
+                <button type="button" id="refreshOrders"
+                        class="secondary-button">
+                    REFRESH ORDERS
                 </button>
 
             </div>
@@ -368,11 +423,17 @@
                                      data-status=${order.status},
                                      data-method=${order.orderMethod},
                                      data-date=${order.requiredDate},
-                                     data-payment=${order.paymentStatus}">
+                                     data-time=${order.requiredTime},
+                                     data-payment=${order.paymentStatus},
+                                     data-type=${order.quantity > 12 ? 'bulk' : (order.giftOrder ? 'gift' : 'standard')}">
 
                             <td th:text="'#' + ${order.orderNumber}"></td>
 
-                            <td th:text="${order.requiredDate}"></td>
+                            <td>
+                                <span th:text="${order.requiredDate}"></span>
+                                <br>
+                                <small th:text="${order.requiredTime}"></small>
+                            </td>
 
                             <td th:text="${order.orderMethod}"></td>
 
@@ -395,6 +456,12 @@
                                 </a>
                             </td>
 
+                        </tr>
+
+                        <tr id="emptyOrders" hidden>
+                            <td colspan="6">
+                                No orders match the selected filters.
+                            </td>
                         </tr>
 
                     </tbody>
@@ -458,28 +525,48 @@
 
     const dashboard = document.getElementById("dashboardView");
     const ordersView = document.getElementById("ordersView");
-
-    const searchInput =
-        document.getElementById("employee-order-search");
-
-    const statusFilter =
-        document.getElementById("employee-status-filter");
-
-    const methodFilter =
-        document.getElementById("owner-method-filter");
-
-    const sortFilter =
-        document.getElementById("owner-sort-filter");
-
-    const tableBody =
-        document.getElementById("owner-order-table-body");
+    const searchInput = document.getElementById("employee-order-search");
+    const statusFilter = document.getElementById("employee-status-filter");
+    const methodFilter = document.getElementById("owner-method-filter");
+    const paymentFilter = document.getElementById("owner-payment-filter");
+    const typeFilter = document.getElementById("owner-type-filter");
+    const dateFilter = document.getElementById("owner-date-filter");
+    const sortFilter = document.getElementById("owner-sort-filter");
+    const tableBody = document.getElementById("owner-order-table-body");
+    const emptyOrders = document.getElementById("emptyOrders");
 
     const rows = Array.from(
         document.querySelectorAll(".owner-order-row")
     );
 
+    const storeToggle = document.getElementById("storeToggle");
+    const storeStatus = document.getElementById("storeStatus");
+    const storeMessage = document.getElementById("storeMessage");
+    const storeActionMessage = document.getElementById("storeActionMessage");
+
+    let manualStoreStatus = null;
+    let savingStore = false;
+
+    async function request(url, options = {}) {
+        const response = await fetch(url, {
+            credentials: "same-origin",
+            cache: "no-store",
+            ...options
+        });
+
+        const data = await response.json().catch(() => null);
+
+        if (!response.ok || data === null) {
+            throw new Error(
+                data?.message || "Unable to complete the request."
+            );
+        }
+
+        return data;
+    }
+
     function normalize(value) {
-        return (value || "").trim().toLowerCase();
+        return String(value ?? "").trim().toLowerCase();
     }
 
     function orderStatus(row) {
@@ -492,8 +579,21 @@
         return status;
     }
 
-    function showView() {
+    function paymentStatus(row) {
+        const payment = normalize(row.dataset.payment);
 
+        if (["unpaid", "pending", "payment pending"].includes(payment)) {
+            return "outstanding";
+        }
+
+        if (["failed", "payment failed"].includes(payment)) {
+            return "failed";
+        }
+
+        return payment;
+    }
+
+    function showView() {
         const showOrders =
             window.location.hash === "#employee-orders";
 
@@ -509,177 +609,256 @@
 
     window.addEventListener("hashchange", showView);
 
-    function updateSummary() {
+    async function updateSummary() {
+        try {
+            const orders = await request("/owner/api/payments");
 
-        document.getElementById("totalOrders").textContent =
-            rows.length;
-
-        document.getElementById("pendingOrders").textContent =
-            rows.filter(row => orderStatus(row) === "pending").length;
-
-        document.getElementById("preparingOrders").textContent =
-            rows.filter(row => orderStatus(row) === "preparing").length;
-
-        document.getElementById("readyOrders").textContent =
-            rows.filter(row => orderStatus(row) === "ready").length;
-
-        const paymentRecords = rows.filter(function (row) {
-
-            const payment = normalize(row.dataset.payment);
-
-            return payment !== "" && payment !== "unavailable";
-
-        });
-
-        function paymentCount(statuses) {
-
-            if (!paymentRecords.length) {
-                return "—";
+            if (!Array.isArray(orders)) {
+                throw new Error("Order summary unavailable.");
             }
 
-            const count = paymentRecords.filter(function (row) {
-                return statuses.includes(normalize(row.dataset.payment));
-            }).length;
+            const countStatus = statuses =>
+                orders.filter(order =>
+                    statuses.includes(normalize(order.orderStatus))
+                ).length;
 
-            return paymentRecords.length === rows.length
-                ? count
-                : count + "+";
+            const countPayment = statuses =>
+                orders.filter(order =>
+                    statuses.includes(normalize(order.paymentStatus))
+                ).length;
+
+            document.getElementById("totalOrders").textContent =
+                orders.length;
+
+            document.getElementById("pendingOrders").textContent =
+                countStatus(["pending", "order placed"]);
+
+            document.getElementById("preparingOrders").textContent =
+                countStatus(["preparing"]);
+
+            document.getElementById("readyOrders").textContent =
+                countStatus(["ready"]);
+
+            document.getElementById("paidOrders").textContent =
+                countPayment(["paid"]);
+
+            document.getElementById("pendingPayments").textContent =
+                orders.filter(order =>
+                    ["unpaid", "pending", "payment pending"]
+                        .includes(normalize(order.paymentStatus)) &&
+                    !["cancelled", "payment cancelled"]
+                        .includes(normalize(order.orderStatus))
+                ).length;
+
+            document.getElementById("failedPayments").textContent =
+                countPayment(["failed", "payment failed"]);
+
+            document.getElementById("refundedOrders").textContent =
+                countPayment(["refunded"]);
+
+        } catch (error) {
+            [
+                "totalOrders",
+                "pendingOrders",
+                "preparingOrders",
+                "readyOrders",
+                "paidOrders",
+                "pendingPayments",
+                "failedPayments",
+                "refundedOrders"
+            ].forEach(id => {
+                document.getElementById(id).textContent = "—";
+            });
         }
+    }
 
-        document.getElementById("paidOrders").textContent =
-            paymentCount(["paid"]);
+    async function loadBulkSummary() {
+        const output = document.getElementById("pendingBulkOrders");
 
-        document.getElementById("pendingPayments").textContent =
-            paymentCount(["unpaid", "pending", "payment pending"]);
+        try {
+            const requests = await request("/owner/api/bulk-orders");
 
-        document.getElementById("failedPayments").textContent =
-            paymentCount(["failed", "payment failed"]);
+            if (!Array.isArray(requests)) {
+                throw new Error("Bulk orders unavailable.");
+            }
 
-        document.getElementById("refundedOrders").textContent =
-            paymentCount(["refunded"]);
+            output.textContent = requests.filter(item =>
+                normalize(item.status) === "pending"
+            ).length;
+
+        } catch (error) {
+            output.textContent = "—";
+        }
     }
 
     function filterOrders() {
-
         const search = normalize(searchInput.value).replace("#", "");
         const selectedStatus = statusFilter.value;
         const selectedMethod = methodFilter.value;
+        const selectedPayment = paymentFilter.value;
+        const selectedType = typeFilter.value;
+        const selectedDate = dateFilter.value;
 
         let visible = 0;
 
         rows.forEach(function (row) {
+            const status = orderStatus(row);
+            const method = normalize(row.dataset.method);
 
             const matchesSearch =
                 normalize(row.dataset.order).includes(search);
 
             const matchesStatus =
                 selectedStatus === "all" ||
-                orderStatus(row) === selectedStatus;
+                status === selectedStatus ||
+                (
+                    selectedStatus === "delivered" &&
+                    status === "completed" &&
+                    method.includes("delivery")
+                );
 
             const matchesMethod =
                 selectedMethod === "all" ||
-                normalize(row.dataset.method).includes(selectedMethod);
+                method.includes(selectedMethod);
+
+            const matchesPayment =
+                selectedPayment === "all" ||
+                paymentStatus(row) === selectedPayment;
+
+            const matchesType =
+                selectedType === "all" ||
+                normalize(row.dataset.type) === selectedType;
+
+            const matchesDate =
+                !selectedDate ||
+                row.dataset.date === selectedDate;
 
             const matches =
-                matchesSearch && matchesStatus && matchesMethod;
+                matchesSearch &&
+                matchesStatus &&
+                matchesMethod &&
+                matchesPayment &&
+                matchesType &&
+                matchesDate;
 
             row.hidden = !matches;
 
             if (matches) {
                 visible++;
             }
-
         });
 
         sortOrders();
+
+        emptyOrders.hidden = visible !== 0;
 
         document.getElementById("owner-search-message").textContent =
             "Showing " + visible + " of " + rows.length + " orders.";
     }
 
     function sortOrders() {
-
         const sorted = [...rows];
         const sort = sortFilter.value;
 
-        if (sort === "date-asc") {
+        function dateTime(row) {
+            return (row.dataset.date || "") +
+                " " + (row.dataset.time || "");
+        }
 
+        if (sort === "date-asc") {
             sorted.sort((a, b) =>
-                (a.dataset.date || "").localeCompare(b.dataset.date || "")
+                dateTime(a).localeCompare(dateTime(b))
             );
 
         } else if (sort === "date-desc") {
-
             sorted.sort((a, b) =>
-                (b.dataset.date || "").localeCompare(a.dataset.date || "")
+                dateTime(b).localeCompare(dateTime(a))
             );
 
         } else if (sort === "number-asc") {
-
             sorted.sort((a, b) =>
                 (a.dataset.order || "").localeCompare(
-                    b.dataset.order || "", undefined, {numeric: true}
+                    b.dataset.order || "",
+                    undefined,
+                    {numeric: true}
                 )
             );
 
         } else if (sort === "number-desc") {
-
             sorted.sort((a, b) =>
                 (b.dataset.order || "").localeCompare(
-                    a.dataset.order || "", undefined, {numeric: true}
+                    a.dataset.order || "",
+                    undefined,
+                    {numeric: true}
                 )
             );
-
         }
 
         sorted.forEach(row => tableBody.appendChild(row));
+        tableBody.appendChild(emptyOrders);
+    }
+
+    function clearFilters() {
+        searchInput.value = "";
+        statusFilter.value = "all";
+        methodFilter.value = "all";
+        paymentFilter.value = "all";
+        typeFilter.value = "all";
+        dateFilter.value = "";
+        sortFilter.value = "default";
     }
 
     document.getElementById("employee-search-button")
         .addEventListener("click", filterOrders);
 
     searchInput.addEventListener("input", filterOrders);
-    statusFilter.addEventListener("change", filterOrders);
-    methodFilter.addEventListener("change", filterOrders);
-    sortFilter.addEventListener("change", filterOrders);
+
+    [
+        statusFilter,
+        methodFilter,
+        paymentFilter,
+        typeFilter,
+        dateFilter,
+        sortFilter
+    ].forEach(control => {
+        control.addEventListener("change", filterOrders);
+    });
 
     document.getElementById("owner-clear-filters")
         .addEventListener("click", function () {
-
-            searchInput.value = "";
-            statusFilter.value = "all";
-            methodFilter.value = "all";
-            sortFilter.value = "default";
-
+            clearFilters();
             filterOrders();
+        });
+
+    document.getElementById("refreshOrders")
+        .addEventListener("click", function () {
+            window.location.href = "/owner#employee-orders";
+            window.location.reload();
         });
 
     document.querySelectorAll("[data-filter]")
         .forEach(function (link) {
+            link.addEventListener("click", function (event) {
+                event.preventDefault();
 
-            link.addEventListener("click", function () {
-
-                searchInput.value = "";
-                methodFilter.value = "all";
+                clearFilters();
                 statusFilter.value = link.dataset.filter;
 
-                filterOrders();
-            });
+                window.location.hash = "employee-orders";
 
+                showView();
+            });
         });
 
     rows.forEach(function (row) {
-
         const status = row.querySelector(".order-status");
         const payment = row.querySelector(".payment-status");
 
         status.dataset.state = orderStatus(row);
         payment.dataset.state = normalize(row.dataset.payment);
-
     });
 
     function updateClock() {
-
         const now = new Date();
 
         document.getElementById("currentDateTime").textContent =
@@ -694,42 +873,165 @@
                 second: "2-digit",
                 hour12: true
             });
-
     }
 
-    document.getElementById("storeToggle")
-        .addEventListener("change", function () {
+    async function loadStoreStatus() {
+        storeToggle.disabled = true;
 
-            const status = document.getElementById("storeStatus");
-            const message = document.getElementById("storeMessage");
+        try {
+            const [settings, status] = await Promise.all([
+                request("/owner/api/business"),
+                request("/owner/api/business/status")
+            ]);
 
-            if (this.checked) {
-
-                status.textContent = "Manual ON — Preview";
-
-                message.textContent =
-                    "The store will accept new orders during configured business hours, unless a scheduled closure applies.";
-
-                status.className = "store-status status-open";
-
-            } else {
-
-                status.textContent = "Manual OFF — Preview";
-
-                message.textContent =
-                    "New orders will be unavailable until the store is switched ON. Existing orders remain accessible.";
-
-                status.className = "store-status status-closed";
-
+            if (typeof settings.acceptingOrders !== "boolean") {
+                throw new Error("Store configuration unavailable.");
             }
 
-        });
+            manualStoreStatus = settings.acceptingOrders;
+            storeToggle.checked = manualStoreStatus;
+
+            if (!manualStoreStatus) {
+                storeStatus.textContent = "STORE OFF";
+                storeStatus.className = "store-status status-closed";
+
+            } else if (status.scheduledClosure) {
+                storeStatus.textContent = "SCHEDULED CLOSURE";
+                storeStatus.className = "store-status status-closed";
+
+            } else if (status.currentlyOpen) {
+                storeStatus.textContent = "STORE OPEN";
+                storeStatus.className = "store-status status-open";
+
+            } else {
+                storeStatus.textContent =
+                    "STORE ON — OUTSIDE BUSINESS HOURS";
+
+                storeStatus.className = "store-status status-closed";
+            }
+
+            storeMessage.textContent =
+                status.message ||
+                "Store availability follows configured business hours.";
+
+            storeToggle.disabled = savingStore;
+
+            return true;
+
+        } catch (error) {
+            manualStoreStatus = null;
+
+            storeStatus.textContent = "STORE STATUS UNAVAILABLE";
+            storeStatus.className = "store-status";
+
+            storeMessage.textContent =
+                "Unable to retrieve current store availability.";
+
+            storeToggle.disabled = true;
+
+            return false;
+        }
+    }
+
+    storeToggle.addEventListener("change", async function () {
+        if (savingStore || manualStoreStatus === null) {
+            return;
+        }
+
+        const requestedStatus = this.checked;
+        let closureMessage = "";
+
+        if (!requestedStatus) {
+            const reason = window.prompt(
+                "Enter a message for customers while the store is OFF:",
+                "CookieGram is temporarily not accepting new orders."
+            );
+
+            if (reason === null) {
+                this.checked = manualStoreStatus;
+                return;
+            }
+
+            closureMessage = reason.trim();
+
+            if (!closureMessage || closureMessage.length > 1000) {
+                this.checked = manualStoreStatus;
+
+                storeActionMessage.textContent =
+                    "Enter a customer message between 1 and 1000 characters.";
+
+                return;
+            }
+        }
+
+        const confirmation = requestedStatus
+            ? "Switch the store ON? Scheduled closures and business hours will still apply."
+            : "Switch the store OFF? New orders will be prevented, but existing orders will remain available.";
+
+        if (!window.confirm(confirmation)) {
+            this.checked = manualStoreStatus;
+            return;
+        }
+
+        savingStore = true;
+        this.disabled = true;
+
+        storeActionMessage.textContent =
+            "Saving store availability...";
+
+        try {
+            const csrf = await request("/owner/api/csrf");
+
+            await request("/owner/api/business/ordering-status", {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json",
+                    [csrf.headerName]: csrf.token
+                },
+                body: JSON.stringify({
+                    acceptingOrders: requestedStatus,
+                    message: requestedStatus ? "" : closureMessage
+                })
+            });
+
+            savingStore = false;
+
+            const refreshed = await loadStoreStatus();
+
+            storeActionMessage.textContent = refreshed
+                ? "Store availability updated successfully."
+                : "Settings saved, but current availability could not be refreshed.";
+
+        } catch (error) {
+            savingStore = false;
+
+            await loadStoreStatus();
+
+            storeActionMessage.textContent = error.message;
+        }
+    });
 
     updateClock();
     setInterval(updateClock, 1000);
 
     updateSummary();
+    loadBulkSummary();
+    loadStoreStatus();
     showView();
+
+    window.addEventListener("pageshow", function (event) {
+        if (event.persisted) {
+            window.location.reload();
+        }
+    });
+
+    setInterval(function () {
+        if (!savingStore && !dashboard.hidden) {
+            loadStoreStatus();
+            updateSummary();
+            loadBulkSummary();
+        }
+    }, 60000);
 </script>
 
 </body>

@@ -1,13 +1,15 @@
-
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
     <title>My Account | CookieGram</title>
     <link rel="stylesheet" th:href="@{/css/customer.css}" href="/css/customer.css">
     <link rel="stylesheet" th:href="@{/css/customer-account.css}" href="/css/customer-account.css">
 </head>
+
 <body class="customer-page account-page">
 
 <header class="site-header">
@@ -26,13 +28,14 @@
 </header>
 
 <main>
+
     <section class="account-hero">
         <div class="account-hero-inner">
             <p class="customer-section-label">MY COOKIEGRAM</p>
             <h1>My Account</h1>
             <p>
                 Welcome back,
-                <strong th:text="${customer.firstName}">Cookie Lover</strong>!
+                <strong id="welcome-name" th:text="${customer.firstName}">Cookie Lover</strong>!
                 Manage your account and explore your CookieGram orders.
             </p>
         </div>
@@ -42,37 +45,73 @@
         <div class="account-layout">
 
             <aside class="account-sidebar">
+
                 <div class="account-sidebar-heading">
+
                     <span class="account-avatar"
+                          id="account-avatar"
                           th:text="${#strings.substring(customer.firstName, 0, 1).toUpperCase()}">C</span>
+
                     <div>
-                        <strong th:text="${customer.firstName + ' ' + customer.lastName}">CookieGram Customer</strong>
-                        <small th:text="${customer.email}">customer@example.com</small>
+                        <strong id="sidebar-name"
+                                th:text="${customer.firstName + ' ' + customer.lastName}">
+                            CookieGram Customer
+                        </strong>
+
+                        <small th:text="${customer.email}">
+                            customer@example.com
+                        </small>
                     </div>
+
                 </div>
 
                 <nav class="account-menu" aria-label="Account menu">
-                    <a class="active" th:href="@{/customer/account}" href="/customer/account">My Profile</a>
-                    <a th:href="@{/customer/orders}" href="/customer/orders">Recent Orders</a>
+
+                    <a class="active" th:href="@{/customer/account}" href="/customer/account">
+                        My Profile
+                    </a>
+
+                    <a th:href="@{/customer/orders}" href="/customer/orders">
+                        Recent Orders
+                    </a>
+
                     <a href="#payment-methods">Payment Methods</a>
                     <a href="#support">Support</a>
                     <a href="#manage-account">Manage Account</a>
                     <a href="#terms-privacy">Terms &amp; Privacy</a>
+
                 </nav>
 
-                <form th:action="@{/logout}" action="/logout" method="post" class="account-logout-form">
-                    <button type="submit" class="account-logout-button">Log Out</button>
+                <form th:action="@{/logout}"
+                      action="/logout"
+                      method="post"
+                      class="account-logout-form">
+
+                    <button type="submit" class="account-logout-button">
+                        Log Out
+                    </button>
+
                 </form>
+
             </aside>
 
             <div class="account-content">
 
                 <section class="account-panel" id="profile">
+
                     <div class="account-panel-heading">
+
                         <div>
                             <p class="customer-section-label">YOUR INFORMATION</p>
                             <h2>My Profile</h2>
                         </div>
+
+                        <button type="button"
+                                class="account-secondary-button"
+                                id="edit-profile-button">
+                            EDIT PROFILE
+                        </button>
+
                     </div>
 
                     <p class="account-panel-description">
@@ -80,29 +119,110 @@
                     </p>
 
                     <div class="account-profile-grid">
+
                         <div class="account-profile-field">
                             <span>FIRST NAME</span>
-                            <strong th:text="${customer.firstName}">First Name</strong>
+                            <strong id="profile-first-name"
+                                    th:text="${customer.firstName}">
+                                First Name
+                            </strong>
                         </div>
 
                         <div class="account-profile-field">
                             <span>LAST NAME</span>
-                            <strong th:text="${customer.lastName}">Last Name</strong>
+                            <strong id="profile-last-name"
+                                    th:text="${customer.lastName}">
+                                Last Name
+                            </strong>
                         </div>
 
                         <div class="account-profile-field">
                             <span>EMAIL ADDRESS</span>
-                            <strong th:text="${customer.email}">customer@example.com</strong>
+                            <strong th:text="${customer.email}">
+                                customer@example.com
+                            </strong>
                         </div>
 
                         <div class="account-profile-field">
                             <span>ACCOUNT TYPE</span>
                             <strong>Registered Customer</strong>
                         </div>
+
                     </div>
+
+                    <form id="profile-form"
+                          style="display:none;margin-top:24px;">
+
+                        <div class="account-profile-grid">
+
+                            <div class="account-profile-field">
+
+                                <label for="edit-first-name">
+                                    FIRST NAME
+                                </label>
+
+                                <input type="text"
+                                       id="edit-first-name"
+                                       th:value="${customer.firstName}"
+                                       maxlength="100"
+                                       autocomplete="given-name"
+                                       required
+                                       style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #dfcfc6;border-radius:6px;margin-top:8px;">
+
+                            </div>
+
+                            <div class="account-profile-field">
+
+                                <label for="edit-last-name">
+                                    LAST NAME
+                                </label>
+
+                                <input type="text"
+                                       id="edit-last-name"
+                                       th:value="${customer.lastName}"
+                                       maxlength="100"
+                                       autocomplete="family-name"
+                                       required
+                                       style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #dfcfc6;border-radius:6px;margin-top:8px;">
+
+                            </div>
+
+                        </div>
+
+                        <p class="account-panel-description"
+                           style="margin-top:12px;">
+                            Your registered email address remains unchanged.
+                        </p>
+
+                        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:18px;">
+
+                            <button type="submit"
+                                    class="account-primary-button"
+                                    id="save-profile-button">
+                                SAVE CHANGES
+                            </button>
+
+                            <button type="button"
+                                    class="account-secondary-button"
+                                    id="cancel-profile-button">
+                                CANCEL
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                    <p id="profile-feedback"
+                       role="status"
+                       aria-live="polite"
+                       hidden
+                       style="padding:12px;border-radius:6px;margin-top:16px;">
+                    </p>
+
                 </section>
 
                 <section class="account-panel" id="recent-orders">
+
                     <div class="account-panel-heading">
                         <div>
                             <p class="customer-section-label">YOUR COOKIEGRAMS</p>
@@ -116,9 +236,13 @@
                     </p>
 
                     <div class="account-feature-row">
+
                         <div>
                             <strong>Order History</strong>
-                            <p>See your order numbers, dates, totals, and current statuses.</p>
+                            <p>
+                                See your order numbers, dates, totals,
+                                and current statuses.
+                            </p>
                         </div>
 
                         <a class="account-primary-button"
@@ -126,10 +250,13 @@
                            href="/customer/orders">
                             VIEW MY ORDERS →
                         </a>
+
                     </div>
+
                 </section>
 
                 <section class="account-panel" id="payment-methods">
+
                     <div class="account-panel-heading">
                         <div>
                             <p class="customer-section-label">CHECKOUT</p>
@@ -147,9 +274,11 @@
                        href="/cookie-details">
                         START A NEW ORDER →
                     </a>
+
                 </section>
 
                 <section class="account-panel" id="support">
+
                     <div class="account-panel-heading">
                         <div>
                             <p class="customer-section-label">WE'RE HERE TO HELP</p>
@@ -158,18 +287,89 @@
                     </div>
 
                     <p class="account-panel-description">
-                        Need help with a CookieGram order? You can review your
-                        order details and current order status in Order History.
+                        Need help with a CookieGram order?
+                        Find answers, contact CookieGram or track your inquiries.
                     </p>
 
-                    <a class="account-secondary-button"
-                       th:href="@{/customer/orders}"
-                       href="/customer/orders">
-                        CHECK MY ORDERS →
-                    </a>
+                    <div class="account-feature-row">
+
+                        <div>
+                            <strong>Frequently Asked Questions</strong>
+                            <p>Find answers to common questions.</p>
+                        </div>
+
+                        <a class="account-secondary-button"
+                           th:href="@{/faq}"
+                           href="/faq">
+                            VIEW FAQ →
+                        </a>
+
+                    </div>
+
+                    <div class="account-feature-row">
+
+                        <div>
+                            <strong>Ask a Question</strong>
+                            <p>Send an inquiry to the CookieGram team.</p>
+                        </div>
+
+                        <a class="account-secondary-button"
+                           th:href="@{/ask-question}"
+                           href="/ask-question">
+                            CONTACT US →
+                        </a>
+
+                    </div>
+
+                    <div class="account-feature-row">
+
+                        <div>
+                            <strong>My Inquiries</strong>
+                            <p>View responses and track your inquiries.</p>
+                        </div>
+
+                        <a class="account-secondary-button"
+                           th:href="@{/track-inquiry}"
+                           href="/track-inquiry">
+                            TRACK INQUIRIES →
+                        </a>
+
+                    </div>
+
+                    <div class="account-feature-row">
+
+                        <div>
+                            <strong>My Reviews</strong>
+                            <p>Manage your reviews and view CookieGram responses.</p>
+                        </div>
+
+                        <a class="account-secondary-button"
+                           th:href="@{/my-reviews}"
+                           href="/my-reviews">
+                            VIEW MY REVIEWS →
+                        </a>
+
+                    </div>
+
+                    <div class="account-feature-row">
+
+                        <div>
+                            <strong>Order Support</strong>
+                            <p>Check your order details and current status.</p>
+                        </div>
+
+                        <a class="account-secondary-button"
+                           th:href="@{/customer/orders}"
+                           href="/customer/orders">
+                            CHECK MY ORDERS →
+                        </a>
+
+                    </div>
+
                 </section>
 
                 <section class="account-panel" id="manage-account">
+
                     <div class="account-panel-heading">
                         <div>
                             <p class="customer-section-label">ACCOUNT SETTINGS</p>
@@ -178,17 +378,122 @@
                     </div>
 
                     <p class="account-panel-description">
-                        Your registered account information is displayed in My Profile.
-                        Profile editing and password changes require additional account
-                        management support.
+                        Update your personal information and keep your account secure.
                     </p>
 
-                    <a class="account-secondary-button" href="#profile">
-                        VIEW MY PROFILE →
-                    </a>
+                    <div class="account-feature-row">
+
+                        <div>
+                            <strong>Personal Information</strong>
+                            <p>Update your first and last name.</p>
+                        </div>
+
+                        <button type="button"
+                                class="account-secondary-button"
+                                id="manage-profile-button">
+                            EDIT PROFILE →
+                        </button>
+
+                    </div>
+
+                    <div class="account-feature-row">
+
+                        <div>
+                            <strong>Change Password</strong>
+                            <p>Update your account password securely.</p>
+                        </div>
+
+                        <button type="button"
+                                class="account-secondary-button"
+                                id="change-password-button">
+                            CHANGE PASSWORD →
+                        </button>
+
+                    </div>
+
+                    <form id="password-form"
+                          style="display:none;margin-top:24px;">
+
+                        <div style="display:grid;gap:16px;">
+
+                            <div class="account-profile-field">
+
+                                <label for="current-password">
+                                    CURRENT PASSWORD
+                                </label>
+
+                                <input type="password"
+                                       id="current-password"
+                                       autocomplete="current-password"
+                                       required
+                                       style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #dfcfc6;border-radius:6px;margin-top:8px;">
+
+                            </div>
+
+                            <div class="account-profile-field">
+
+                                <label for="new-password">
+                                    NEW PASSWORD
+                                </label>
+
+                                <input type="password"
+                                       id="new-password"
+                                       autocomplete="new-password"
+                                       minlength="12"
+                                       required
+                                       style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #dfcfc6;border-radius:6px;margin-top:8px;">
+
+                                <small style="display:block;margin-top:8px;">
+                                    Use at least 12 characters.
+                                </small>
+
+                            </div>
+
+                            <div class="account-profile-field">
+
+                                <label for="confirm-password">
+                                    CONFIRM NEW PASSWORD
+                                </label>
+
+                                <input type="password"
+                                       id="confirm-password"
+                                       autocomplete="new-password"
+                                       required
+                                       style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #dfcfc6;border-radius:6px;margin-top:8px;">
+
+                            </div>
+
+                        </div>
+
+                        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:18px;">
+
+                            <button type="submit"
+                                    class="account-primary-button"
+                                    id="save-password-button">
+                                UPDATE PASSWORD
+                            </button>
+
+                            <button type="button"
+                                    class="account-secondary-button"
+                                    id="cancel-password-button">
+                                CANCEL
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                    <p id="password-feedback"
+                       role="status"
+                       aria-live="polite"
+                       hidden
+                       style="padding:12px;border-radius:6px;margin-top:16px;">
+                    </p>
+
                 </section>
 
                 <section class="account-panel" id="terms-privacy">
+
                     <div class="account-panel-heading">
                         <div>
                             <p class="customer-section-label">YOUR ACCOUNT</p>
@@ -201,11 +506,17 @@
                         after you sign in. Please contact CookieGram for questions
                         about account information or privacy.
                     </p>
+
                 </section>
 
                 <section class="account-order-cta">
-                    <p class="customer-section-label">MAKE SOMEONE'S DAY SWEETER</p>
+
+                    <p class="customer-section-label">
+                        MAKE SOMEONE'S DAY SWEETER
+                    </p>
+
                     <h2>Ready for another CookieGram?</h2>
+
                     <p>
                         Create a personalized pizza-sized chocolate chip cookie
                         with your own special icing message.
@@ -216,89 +527,133 @@
                        class="account-primary-button">
                         ORDER A COOKIE →
                     </a>
+
                 </section>
 
             </div>
+
         </div>
     </section>
 
     <section class="customer-information-strip">
+
         <div class="customer-information-inner">
+
             <div class="customer-information-item">
+
                 <span>01</span>
+
                 <div>
                     <strong>OPEN 7 DAYS</strong>
                     <p>9:00 AM – 6:00 PM</p>
                 </div>
+
             </div>
 
             <div class="customer-information-item">
+
                 <span>02</span>
+
                 <div>
                     <strong>PICKUP AVAILABLE</strong>
                     <p>Select pickup during your order.</p>
                 </div>
+
             </div>
 
             <div class="customer-information-item">
+
                 <span>03</span>
+
                 <div>
                     <strong>GTA DELIVERY</strong>
                     <p>Delivery is available for $10.</p>
                 </div>
+
             </div>
 
             <div class="customer-information-item">
+
                 <span>04</span>
+
                 <div>
                     <strong>ORDER CHANGES</strong>
                     <p>
                         Changes or cancellations may be requested
-                        up to 24 hours before production.
+                        up to 24 hours before pickup or delivery.
                     </p>
                 </div>
+
             </div>
+
         </div>
+
     </section>
 
     <section class="customer-bottom-navigation">
+
         <div class="customer-bottom-inner">
-            <a th:href="@{/cookie-details}" href="/cookie-details" class="customer-bottom-link">
+
+            <a th:href="@{/cookie-details}"
+               href="/cookie-details"
+               class="customer-bottom-link">
+
                 <span class="customer-bottom-icon">+</span>
+
                 <div>
                     <small>READY?</small>
                     <strong>ORDER A COOKIE</strong>
                 </div>
+
             </a>
 
-            <a th:href="@{/}" href="/" class="customer-bottom-link">
+            <a th:href="@{/}"
+               href="/"
+               class="customer-bottom-link">
+
                 <span class="customer-bottom-icon">C</span>
+
                 <div>
                     <small>COOKIEGRAM</small>
                     <strong>ABOUT US</strong>
                 </div>
+
             </a>
 
-            <a th:href="@{/}" href="/" class="customer-bottom-link">
+            <a th:href="@{/reviews}"
+               href="/reviews"
+               class="customer-bottom-link">
+
                 <span class="customer-bottom-icon">★</span>
+
                 <div>
                     <small>CUSTOMERS</small>
                     <strong>REVIEWS</strong>
                 </div>
+
             </a>
 
-            <a th:href="@{/}" href="/" class="customer-bottom-link">
+            <a th:href="@{/ask-question}"
+               href="/ask-question"
+               class="customer-bottom-link">
+
                 <span class="customer-bottom-icon">↗</span>
+
                 <div>
                     <small>QUESTIONS?</small>
                     <strong>CONTACT US</strong>
                 </div>
+
             </a>
+
         </div>
+
     </section>
+
 </main>
 
 <footer class="customer-footer">
+
     <div>
         <strong>CookieGram</strong>
         <span>Personalized cookies for special moments.</span>
@@ -308,16 +663,458 @@
         Pizza-sized chocolate chip cookies with
         personalized icing messages.
     </p>
+
 </footer>
 
 <script>
 document.addEventListener("DOMContentLoaded", function () {
+
     const cartCount = document.getElementById("customer-cart-count");
-    const storedQuantity = Number(sessionStorage.getItem("cookiegramQuantity"));
+
+    const storedQuantity = Number(
+        sessionStorage.getItem("cookiegramQuantity")
+    );
 
     if (cartCount) {
-        cartCount.textContent = storedQuantity > 0 ? storedQuantity : "0";
+
+        cartCount.textContent =
+            Number.isInteger(storedQuantity) &&
+            storedQuantity > 0 &&
+            storedQuantity <= 12
+                ? storedQuantity
+                : "0";
+
     }
+
+    const csrfToken = document.querySelector(
+        'meta[name="_csrf"]'
+    ).content;
+
+    const csrfHeader = document.querySelector(
+        'meta[name="_csrf_header"]'
+    ).content;
+
+    const profileForm = document.getElementById("profile-form");
+    const passwordForm = document.getElementById("password-form");
+
+    const editProfileButton = document.getElementById("edit-profile-button");
+    const manageProfileButton = document.getElementById("manage-profile-button");
+    const cancelProfileButton = document.getElementById("cancel-profile-button");
+    const saveProfileButton = document.getElementById("save-profile-button");
+
+    const changePasswordButton = document.getElementById("change-password-button");
+    const cancelPasswordButton = document.getElementById("cancel-password-button");
+    const savePasswordButton = document.getElementById("save-password-button");
+
+    const firstNameInput = document.getElementById("edit-first-name");
+    const lastNameInput = document.getElementById("edit-last-name");
+
+    const currentPasswordInput = document.getElementById("current-password");
+    const newPasswordInput = document.getElementById("new-password");
+    const confirmPasswordInput = document.getElementById("confirm-password");
+
+    const profileFeedback = document.getElementById("profile-feedback");
+    const passwordFeedback = document.getElementById("password-feedback");
+
+    let profileSaving = false;
+    let passwordSaving = false;
+
+    function showFeedback(element, message, success) {
+
+        element.textContent = message;
+        element.hidden = false;
+
+        element.style.backgroundColor =
+            success ? "#edf7ed" : "#fff1f3";
+
+        element.style.color =
+            success ? "#276738" : "#c72f4d";
+
+    }
+
+    function clearFeedback(element) {
+
+        element.textContent = "";
+        element.hidden = true;
+
+    }
+
+    async function request(url, method, data) {
+
+        const headers = {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+        };
+
+        headers[csrfHeader] = csrfToken;
+
+        const response = await fetch(url, {
+
+            method: method,
+            headers: headers,
+            credentials: "same-origin",
+            body: JSON.stringify(data)
+
+        });
+
+        if (response.redirected) {
+
+            throw new Error(
+                "Your session may have expired. Please sign in again."
+            );
+
+        }
+
+        const result = await response.json().catch(
+            function () {
+                return {};
+            }
+        );
+
+        if (!response.ok) {
+
+            throw new Error(
+                result.message ||
+                "Unable to complete your request. Please try again."
+            );
+
+        }
+
+        return result;
+
+    }
+
+    function openProfileForm() {
+
+        if (profileSaving) {
+            return;
+        }
+
+        clearFeedback(profileFeedback);
+
+        firstNameInput.value =
+            document.getElementById(
+                "profile-first-name"
+            ).textContent.trim();
+
+        lastNameInput.value =
+            document.getElementById(
+                "profile-last-name"
+            ).textContent.trim();
+
+        profileForm.style.display = "block";
+
+        document.getElementById("profile").scrollIntoView({
+
+            behavior: "smooth",
+            block: "start"
+
+        });
+
+        firstNameInput.focus();
+
+    }
+
+    editProfileButton.addEventListener(
+        "click",
+        openProfileForm
+    );
+
+    manageProfileButton.addEventListener(
+        "click",
+        openProfileForm
+    );
+
+    cancelProfileButton.addEventListener("click", function () {
+
+        if (profileSaving) {
+            return;
+        }
+
+        profileForm.style.display = "none";
+
+        clearFeedback(profileFeedback);
+
+    });
+
+    profileForm.addEventListener("submit", async function (event) {
+
+        event.preventDefault();
+
+        if (profileSaving) {
+            return;
+        }
+
+        clearFeedback(profileFeedback);
+
+        const firstName = firstNameInput.value.trim();
+        const lastName = lastNameInput.value.trim();
+
+        if (!firstName || !lastName) {
+
+            showFeedback(
+                profileFeedback,
+                "Please enter your first and last name.",
+                false
+            );
+
+            return;
+
+        }
+
+        if (firstName.length > 100 || lastName.length > 100) {
+
+            showFeedback(
+                profileFeedback,
+                "Names must contain 100 characters or fewer.",
+                false
+            );
+
+            return;
+
+        }
+
+        profileSaving = true;
+
+        saveProfileButton.disabled = true;
+        cancelProfileButton.disabled = true;
+        editProfileButton.disabled = true;
+        manageProfileButton.disabled = true;
+
+        saveProfileButton.textContent = "SAVING...";
+
+        try {
+
+            const account = await request(
+
+                "/customer/api/account",
+
+                "PUT",
+
+                {
+                    firstName: firstName,
+                    lastName: lastName
+                }
+
+            );
+
+            if (!account.firstName || !account.lastName) {
+
+                throw new Error(
+                    "Unable to verify the updated profile. Please refresh the page."
+                );
+
+            }
+
+            document.getElementById(
+                "profile-first-name"
+            ).textContent = account.firstName;
+
+            document.getElementById(
+                "profile-last-name"
+            ).textContent = account.lastName;
+
+            document.getElementById(
+                "welcome-name"
+            ).textContent = account.firstName;
+
+            document.getElementById(
+                "sidebar-name"
+            ).textContent =
+                account.firstName + " " + account.lastName;
+
+            document.getElementById(
+                "account-avatar"
+            ).textContent =
+                account.firstName.charAt(0).toUpperCase();
+
+            profileForm.style.display = "none";
+
+            showFeedback(
+                profileFeedback,
+                "Your profile has been updated successfully.",
+                true
+            );
+
+        } catch (error) {
+
+            showFeedback(
+                profileFeedback,
+                error.message,
+                false
+            );
+
+        } finally {
+
+            profileSaving = false;
+
+            saveProfileButton.disabled = false;
+            cancelProfileButton.disabled = false;
+            editProfileButton.disabled = false;
+            manageProfileButton.disabled = false;
+
+            saveProfileButton.textContent = "SAVE CHANGES";
+
+        }
+
+    });
+
+    changePasswordButton.addEventListener("click", function () {
+
+        if (passwordSaving) {
+            return;
+        }
+
+        clearFeedback(passwordFeedback);
+
+        passwordForm.reset();
+        passwordForm.style.display = "block";
+
+        currentPasswordInput.focus();
+
+    });
+
+    cancelPasswordButton.addEventListener("click", function () {
+
+        if (passwordSaving) {
+            return;
+        }
+
+        passwordForm.reset();
+        passwordForm.style.display = "none";
+
+        clearFeedback(passwordFeedback);
+
+    });
+
+    passwordForm.addEventListener("submit", async function (event) {
+
+        event.preventDefault();
+
+        if (passwordSaving) {
+            return;
+        }
+
+        clearFeedback(passwordFeedback);
+
+        const currentPassword = currentPasswordInput.value;
+        const newPassword = newPasswordInput.value;
+        const confirmPassword = confirmPasswordInput.value;
+
+        if (!currentPassword || !newPassword || !confirmPassword) {
+
+            showFeedback(
+                passwordFeedback,
+                "Please complete all password fields.",
+                false
+            );
+
+            return;
+
+        }
+
+        if (newPassword.length < 12) {
+
+            showFeedback(
+                passwordFeedback,
+                "Your new password must contain at least 12 characters.",
+                false
+            );
+
+            return;
+
+        }
+
+        if (new TextEncoder().encode(newPassword).length > 72) {
+
+            showFeedback(
+                passwordFeedback,
+                "Your new password exceeds the maximum supported length.",
+                false
+            );
+
+            return;
+
+        }
+
+        if (newPassword !== confirmPassword) {
+
+            showFeedback(
+                passwordFeedback,
+                "Your new passwords do not match.",
+                false
+            );
+
+            return;
+
+        }
+
+        if (currentPassword === newPassword) {
+
+            showFeedback(
+                passwordFeedback,
+                "Please choose a password different from your current password.",
+                false
+            );
+
+            return;
+
+        }
+
+        passwordSaving = true;
+
+        savePasswordButton.disabled = true;
+        cancelPasswordButton.disabled = true;
+        changePasswordButton.disabled = true;
+
+        savePasswordButton.textContent = "UPDATING...";
+
+        try {
+
+            await request(
+
+                "/customer/api/account/password",
+
+                "POST",
+
+                {
+                    currentPassword: currentPassword,
+                    newPassword: newPassword
+                }
+
+            );
+
+            passwordForm.reset();
+            passwordForm.style.display = "none";
+
+            showFeedback(
+                passwordFeedback,
+                "Your password has been updated successfully.",
+                true
+            );
+
+        } catch (error) {
+
+            showFeedback(
+                passwordFeedback,
+                error.message,
+                false
+            );
+
+        } finally {
+
+            passwordSaving = false;
+
+            savePasswordButton.disabled = false;
+            cancelPasswordButton.disabled = false;
+            changePasswordButton.disabled = false;
+
+            savePasswordButton.textContent = "UPDATE PASSWORD";
+
+        }
+
+    });
+
 });
 </script>
 

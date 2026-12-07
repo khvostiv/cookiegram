@@ -6,180 +6,494 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Set;
+import java.util.Map;
+import java.util.LinkedHashMap;
+import java.util.UUID;
+import java.util.HexFormat;
+import java.security.MessageDigest;
+import java.nio.charset.StandardCharsets;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import lombok.RequiredArgsConstructor;
+
 import com.cookiegram.model.BulkOrderRequest;
+import com.cookiegram.model.Order;
 import com.cookiegram.repository.*;
 
-/**
- * Records and reviews bulk requests before any inventory commitment. 
- */
 @Service
 @RequiredArgsConstructor
 public class BulkOrderService {
-	private final BulkOrderRequestRepository requests;
-	private final CustomerRepository customers;
-	private final ProductRepository products;
-	private final BusinessSettingsService settings;
-	private final ProductIngredientService ingredients;
-	private final OrderService orderService;
 
-	public record BulkInput(Long productId, Integer quantity, String occasion, String requirements,
-			LocalDate requiredDate, String requiredTime, String orderMethod) {
-	}
+    private final BulkOrderRequestRepository requests;
+    private final CustomerRepository customers;
+    private final ProductRepository products;
+    private final BusinessSettingsService settings;
+    private final ProductIngredientService ingredients;
+    private final OrderService orderService;
 
-	public record ReviewInput(String status, String ownerNotes) {
-	}
+    public record BulkInput(
+            Long productId,
+            Integer quantity,
+            String occasion,
+            String requirements,
+            LocalDate requiredDate,
+            String requiredTime,
+            String orderMethod) {
+    }
 
-	public record CustomerBulkView(Long id, Long productId, int quantity, String occasion, String requirements,
-			LocalDate requiredDate, String requiredTime, String orderMethod, String status, Long linkedOrderId) {
-	}
+    public record GuestBulkInput(
+            Long productId,
+            Integer quantity,
+            String occasion,
+            String requirements,
+            LocalDate requiredDate,
+            String requiredTime,
+            String orderMethod,
+            String firstName,
+            String lastName,
+            String email,
+            String phone) {
+    }
 
-	/** Restricts bulk requests to customer-visible information. */
-	public CustomerBulkView customerView(BulkOrderRequest r) {
-		return new CustomerBulkView(r.getId(), r.getProductId(), r.getQuantity(), r.getOccasion(), r.getRequirements(),
-				r.getRequiredDate(), r.getRequiredTime(), r.getOrderMethod(), r.getStatus(), r.getLinkedOrderId());
-	}
+    public record GuestBulkResult(
+            CustomerBulkView request,
+            String trackingToken) {
+    }
 
-	public record Availability(boolean productAndStockAvailable, boolean scheduleAvailable) {
-	}
+    public record ReviewInput(
+            String status,
+            String ownerNotes) {
+    }
 
-	/** Submits a bulk request; this is not a confirmed order or payment. */
-	@Transactional
-	public BulkOrderRequest submit(String email, BulkInput i) {
-		if (i.productId() == null || i.quantity() == null || i.quantity() <= 12 || i.quantity() > 1000)
-			throw new IllegalArgumentException("Bulk quantity must be between 13 and 1000.");
-		products.findByIdAndArchivedFalse(i.productId())
-				.orElseThrow(() -> new IllegalArgumentException("Product unavailable."));
-		if (!Set.of("Pickup", "GTA Delivery").contains(i.orderMethod() == null ? "" : i.orderMethod()))
-			throw new IllegalArgumentException("Invalid fulfilment method.");
-		LocalTime time = parseTime(i.requiredTime());
-		if (i.requiredDate() == null || ZonedDateTime.of(i.requiredDate(), time, ZoneId.of("America/Toronto"))
-				.isBefore(ZonedDateTime.now(ZoneId.of("America/Toronto")).plusHours(24)))
-			throw new IllegalArgumentException("Select a future date with at least 24 hours notice.");
-		settings.validateNewOrder(i.requiredDate(), time);
-		BulkOrderRequest r = new BulkOrderRequest();
-		r.setCustomerId(customerId(email));
-		r.setProductId(i.productId());
-		r.setQuantity(i.quantity());
-		r.setOccasion(required(i.occasion(), 150));
-		r.setRequirements(required(i.requirements(), 4000));
-		r.setRequiredDate(i.requiredDate());
-		r.setRequiredTime(time.toString());
-		r.setOrderMethod(i.orderMethod());
-		return requests.save(r);
-	}
+    public record CustomerBulkView(
+            Long id,
+            Long productId,
+            int quantity,
+            String occasion,
+            String requirements,
+            LocalDate requiredDate,
+            String requiredTime,
+            String orderMethod,
+            String status,
+            Long linkedOrderId,
+            String orderNumber,
+            String orderStatus,
+            String paymentStatus,
+            java.math.BigDecimal totalAmount) {
+    }
 
-	@Transactional(readOnly = true)
-	public List<BulkOrderRequest> list() {
-		return requests.findAll();
-	}
+    public CustomerBulkView customerView(BulkOrderRequest r) {
 
-	@Transactional(readOnly = true)
-	public List<BulkOrderRequest> customerList(String email) {
-		return requests.findByCustomerIdOrderByIdDesc(customerId(email));
-	}
+        Order order = r.getLinkedOrderId() == null
+                ? null
+                : orderService.getOrderById(r.getLinkedOrderId())
+                        .orElse(null);
 
-	@Transactional(readOnly = true)
-	public Availability availability(Long id) {
-		BulkOrderRequest r = find(id);
-		return new Availability(ingredients.isProductOrderable(r.getProductId(), r.getQuantity()),
-				settings.isFulfilmentAvailable(r.getRequiredDate(), parseTime(r.getRequiredTime())));
-	}
+        return new CustomerBulkView(
+                r.getId(),
+                r.getProductId(),
+                r.getQuantity(),
+                r.getOccasion(),
+                r.getRequirements(),
+                r.getRequiredDate(),
+                r.getRequiredTime(),
+                r.getOrderMethod(),
+                r.getStatus(),
+                r.getLinkedOrderId(),
+                order == null ? null : order.getOrderNumber(),
+                order == null ? null : order.getStatus(),
+                order == null ? null : order.getPaymentStatus(),
+                order == null ? null : order.getTotalAmount());
+    }
 
-	/** Records a review decision without claiming confirmation or payment. */
-	@Transactional
-	public BulkOrderRequest review(Long id, ReviewInput i) {
-		BulkOrderRequest r = requests.findByIdForUpdate(id)
-				.orElseThrow(() -> new IllegalArgumentException("Bulk request not found."));
-		if (r.getLinkedOrderId() != null || Set.of("Declined", "Cancelled").contains(r.getStatus()))
-			throw new IllegalArgumentException("Request is closed.");
-		if (i.status() == null || !Set.of("Pending", "Under Review", "Adjustments Requested", "Declined", "Cancelled")
-				.contains(i.status()))
-			throw new IllegalArgumentException(
-					"Only review statuses are supported until payment and inventory confirmation are integrated.");
-		r.setStatus(i.status());
-		r.setOwnerNotes(required(i.ownerNotes(), 2000));
-		return requests.save(r);
-	}
+    public record Availability(
+            boolean productAndStockAvailable,
+            boolean scheduleAvailable) {
+    }
 
-	private BulkOrderRequest find(Long id) {
-		return requests.findById(id).orElseThrow(() -> new IllegalArgumentException("Bulk request not found."));
-	}
+    private BulkOrderRequest prepareRequest(BulkInput i) {
 
-	private Long customerId(String email) {
-		return customers.findByEmailIgnoreCase(email).orElseThrow(() -> new SecurityException("Account unavailable."))
-				.getId();
-	}
+        if (i == null
+                || i.productId() == null
+                || i.quantity() == null
+                || i.quantity() < 13
+                || i.quantity() > 1000) {
 
-	private static LocalTime parseTime(String s) {
-		try {
-			return LocalTime.parse(s);
-		} catch (RuntimeException e) {
-			throw new IllegalArgumentException("Invalid fulfilment time.");
-		}
-	}
+            throw new IllegalArgumentException(
+                    "Bulk quantity must be between 13 and 1000.");
+        }
 
-	private static String required(String s, int max) {
-		if (s == null || s.isBlank() || s.trim().length() > max)
-			throw new IllegalArgumentException("Required field missing or too long.");
-		return s.trim();
-	}
+        products.findByIdAndArchivedFalse(i.productId())
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Product unavailable."));
 
-	public record ConfirmInput(String icingColor, String cookieMessage, String phone, String ownerNotes) {
-	}
+        if (!"Pickup".equals(i.orderMethod())) {
 
-	/**
-	 * Confirms a reviewed pickup request and allocates stock using the normal order
-	 * service.
-	 */
-	@Transactional
-	public BulkOrderRequest confirmPickup(Long id, ConfirmInput input) {
-		BulkOrderRequest r = requests.findByIdForUpdate(id)
-				.orElseThrow(() -> new IllegalArgumentException("Bulk request not found."));
-		if (r.getLinkedOrderId() != null)
-			return r;
-		if (!Set.of("Pending", "Under Review").contains(r.getStatus()) || !"Pickup".equals(r.getOrderMethod()))
-			throw new IllegalArgumentException("Only reviewed bulk pickup requests can be confirmed here.");
-		var c = customers.findById(r.getCustomerId())
-				.orElseThrow(() -> new IllegalArgumentException("Customer unavailable."));
-		var p = products.findByIdAndArchivedFalse(r.getProductId())
-				.orElseThrow(() -> new IllegalArgumentException("Product unavailable."));
-		com.cookiegram.model.Order o = new com.cookiegram.model.Order();
-		o.setCustomer(c);
-		o.setFirstName(c.getFirstName());
-		o.setLastName(c.getLastName());
-		o.setEmail(c.getEmail());
-		o.setPhone(input.phone());
-		o.setProductName(p.getName());
-		o.setQuantity(r.getQuantity());
-		o.setIcingColor(input.icingColor());
-		o.setCookieMessage(input.cookieMessage());
-		o.setOrderMethod("Pickup");
-		o.setRequiredDate(r.getRequiredDate());
-		o.setRequiredTime(r.getRequiredTime());
-		o = orderService.createApprovedBulkPickupOrder(o, "bulk-request-" + id);
-		r.setLinkedOrderId(o.getId());
-		r.setStatus("Confirmed");
-		r.setOwnerNotes(required(input.ownerNotes(), 2000));
-		return requests.save(r);
-	}
+            throw new IllegalArgumentException(
+                    "Bulk order confirmation currently supports pickup only.");
+        }
 
-	/** Reads the linked order's real status, not an independent copy. */
-	@Transactional(readOnly = true)
-	public java.util.Map<String, Object> linkedStatus(Long id) {
-		BulkOrderRequest r = find(id);
-		java.util.Map<String, Object> result = new java.util.LinkedHashMap<>();
-		result.put("requestStatus", r.getStatus());
-		result.put("linkedOrderId", r.getLinkedOrderId());
-		if (r.getLinkedOrderId() != null)
-			orderService.getOrderById(r.getLinkedOrderId()).ifPresent(o -> {
-				result.put("orderStatus", o.getStatus());
-				result.put("paymentStatus", o.getPaymentStatus());
-				result.put("totalAmount", o.getTotalAmount());
-			});
-		return result;
-	}
+        LocalTime time = parseTime(i.requiredTime());
 
+        ZoneId zone = ZoneId.of("America/Toronto");
+
+        if (i.requiredDate() == null
+                || ZonedDateTime.of(i.requiredDate(), time, zone)
+                        .isBefore(ZonedDateTime.now(zone).plusHours(24))) {
+
+            throw new IllegalArgumentException(
+                    "Select a future date with at least 24 hours notice.");
+        }
+
+        settings.validateNewOrder(
+                i.requiredDate(),
+                time,
+                i.orderMethod());
+
+        BulkOrderRequest r = new BulkOrderRequest();
+
+        r.setProductId(i.productId());
+        r.setQuantity(i.quantity());
+        r.setOccasion(required(i.occasion(), 150));
+        r.setRequirements(required(i.requirements(), 4000));
+        r.setRequiredDate(i.requiredDate());
+        r.setRequiredTime(
+                time.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm")));
+        r.setOrderMethod(i.orderMethod());
+        r.setStatus("Pending");
+
+        return r;
+    }
+
+    @Transactional
+    public BulkOrderRequest submit(String email, BulkInput i) {
+
+        BulkOrderRequest r = prepareRequest(i);
+
+        r.setCustomerId(customerId(email));
+
+        return requests.save(r);
+    }
+
+    @Transactional
+    public GuestBulkResult submitGuest(GuestBulkInput i) {
+
+        if (i == null) {
+            throw new IllegalArgumentException(
+                    "Bulk order information is required.");
+        }
+
+        BulkOrderRequest r = prepareRequest(
+                new BulkInput(
+                        i.productId(),
+                        i.quantity(),
+                        i.occasion(),
+                        i.requirements(),
+                        i.requiredDate(),
+                        i.requiredTime(),
+                        i.orderMethod()));
+
+        String firstName = required(i.firstName(), 60);
+        String lastName = required(i.lastName(), 60);
+        String email = required(i.email(), 254);
+        String phone = validatePhone(i.phone());
+
+        if (!email.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
+
+            throw new IllegalArgumentException(
+                    "Please enter a valid email address.");
+        }
+
+        String token = UUID.randomUUID().toString()
+                + UUID.randomUUID().toString();
+
+        r.setCustomerId(null);
+        r.setGuestFirstName(firstName);
+        r.setGuestLastName(lastName);
+        r.setGuestEmail(email);
+        r.setGuestPhone(phone);
+        r.setGuestTrackingTokenHash(hashToken(token));
+
+        BulkOrderRequest saved = requests.save(r);
+
+        return new GuestBulkResult(
+                customerView(saved),
+                token);
+    }
+
+    @Transactional(readOnly = true)
+    public CustomerBulkView trackGuest(String token) {
+
+        if (token == null || token.length() != 72) {
+
+            throw new IllegalArgumentException(
+                    "Please enter a valid tracking code.");
+        }
+
+        BulkOrderRequest r = requests
+                .findByGuestTrackingTokenHashAndCustomerIdIsNull(
+                        hashToken(token))
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Bulk request not found. Check your tracking code."));
+
+        return customerView(r);
+    }
+
+    private static String hashToken(String token) {
+
+        try {
+
+            MessageDigest digest =
+                    MessageDigest.getInstance("SHA-256");
+
+            return HexFormat.of().formatHex(
+                    digest.digest(
+                            token.getBytes(StandardCharsets.UTF_8)));
+
+        } catch (java.security.NoSuchAlgorithmException e) {
+
+            throw new IllegalStateException(
+                    "Tracking is currently unavailable.", e);
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public List<BulkOrderRequest> list() {
+
+        return requests.findAll();
+    }
+
+    @Transactional(readOnly = true)
+    public List<BulkOrderRequest> customerList(String email) {
+
+        return requests.findByCustomerIdOrderByIdDesc(
+                customerId(email));
+    }
+
+    @Transactional(readOnly = true)
+    public Availability availability(Long id) {
+
+        BulkOrderRequest r = find(id);
+
+        return new Availability(
+                ingredients.isProductOrderable(
+                        r.getProductId(),
+                        r.getQuantity()),
+                settings.isFulfilmentAvailable(
+                        r.getRequiredDate(),
+                        parseTime(r.getRequiredTime()),
+                        r.getOrderMethod()));
+    }
+
+    @Transactional
+    public BulkOrderRequest review(Long id, ReviewInput i) {
+
+        BulkOrderRequest r = requests.findByIdForUpdate(id)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Bulk request not found."));
+
+        if (r.getLinkedOrderId() != null
+                || Set.of("Declined", "Cancelled")
+                        .contains(r.getStatus())) {
+
+            throw new IllegalArgumentException(
+                    "Request is closed.");
+        }
+
+        if (i == null
+                || i.status() == null
+                || !Set.of(
+                        "Pending",
+                        "Under Review",
+                        "Adjustments Requested",
+                        "Declined",
+                        "Cancelled")
+                        .contains(i.status())) {
+
+            throw new IllegalArgumentException(
+                    "Please select a valid review status.");
+        }
+
+        r.setStatus(i.status());
+        r.setOwnerNotes(required(i.ownerNotes(), 2000));
+
+        return requests.save(r);
+    }
+
+    private BulkOrderRequest find(Long id) {
+
+        return requests.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Bulk request not found."));
+    }
+
+    private Long customerId(String email) {
+
+        if (email == null || email.isBlank()) {
+
+            throw new SecurityException(
+                    "Customer authentication is required.");
+        }
+
+        return customers.findByEmailIgnoreCase(email)
+                .orElseThrow(() -> new SecurityException(
+                        "Account unavailable."))
+                .getId();
+    }
+
+    private static LocalTime parseTime(String s) {
+
+        try {
+
+            LocalTime time = LocalTime.parse(s);
+
+            if (time.getSecond() != 0 || time.getNano() != 0) {
+                throw new IllegalArgumentException();
+            }
+
+            return time;
+
+        } catch (RuntimeException e) {
+
+            throw new IllegalArgumentException(
+                    "Invalid fulfilment time.");
+        }
+    }
+
+    private static String required(String s, int max) {
+
+        if (s == null
+                || s.isBlank()
+                || s.trim().length() > max) {
+
+            throw new IllegalArgumentException(
+                    "Required field missing or too long.");
+        }
+
+        return s.trim();
+    }
+
+    private static String validatePhone(String phone) {
+
+        if (phone == null
+                || phone.length() > 30
+                || !phone.matches("[0-9() +.\\-]+")) {
+
+            throw new IllegalArgumentException(
+                    "Please enter a valid 10-digit phone number.");
+        }
+
+        String normalized = phone.replaceAll("\\D", "");
+
+        if (normalized.length() != 10) {
+
+            throw new IllegalArgumentException(
+                    "Please enter a valid 10-digit phone number.");
+        }
+
+        return normalized;
+    }
+
+    public record ConfirmInput(
+            String icingColor,
+            String cookieMessage,
+            String phone,
+            String ownerNotes) {
+    }
+
+    @Transactional
+    public BulkOrderRequest confirmPickup(
+            Long id,
+            ConfirmInput input) {
+
+        BulkOrderRequest r = requests.findByIdForUpdate(id)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Bulk request not found."));
+
+        if (r.getLinkedOrderId() != null) {
+            return r;
+        }
+
+        if (input == null
+                || !Set.of("Pending", "Under Review")
+                        .contains(r.getStatus())
+                || !"Pickup".equals(r.getOrderMethod())) {
+
+            throw new IllegalArgumentException(
+                    "Only eligible bulk pickup requests can be confirmed.");
+        }
+
+        String notes = required(input.ownerNotes(), 2000);
+
+        var p = products.findByIdAndArchivedFalse(r.getProductId())
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Product unavailable."));
+
+        Order o = new Order();
+
+        if (r.getCustomerId() != null) {
+
+            var c = customers.findById(r.getCustomerId())
+                    .orElseThrow(() -> new IllegalArgumentException(
+                            "Customer unavailable."));
+
+            o.setCustomer(c);
+            o.setFirstName(c.getFirstName());
+            o.setLastName(c.getLastName());
+            o.setEmail(c.getEmail());
+            o.setPhone(validatePhone(input.phone()));
+
+        } else {
+
+            o.setCustomer(null);
+            o.setFirstName(r.getGuestFirstName());
+            o.setLastName(r.getGuestLastName());
+            o.setEmail(r.getGuestEmail());
+            o.setPhone(validatePhone(r.getGuestPhone()));
+        }
+
+        o.setProductName(p.getName());
+        o.setQuantity(r.getQuantity());
+        o.setIcingColor(input.icingColor());
+        o.setCookieMessage(input.cookieMessage());
+        o.setOrderMethod("Pickup");
+        o.setRequiredDate(r.getRequiredDate());
+        o.setRequiredTime(r.getRequiredTime());
+
+        o = orderService.createApprovedBulkPickupOrder(
+                o, "bulk-request-" + id);
+
+        r.setLinkedOrderId(o.getId());
+        r.setStatus("Confirmed");
+        r.setOwnerNotes(notes);
+
+        return requests.save(r);
+    }
+
+    @Transactional(readOnly = true)
+    public Map<String, Object> linkedStatus(Long id) {
+
+        BulkOrderRequest r = find(id);
+
+        Map<String, Object> result = new LinkedHashMap<>();
+
+        result.put("requestStatus", r.getStatus());
+        result.put("linkedOrderId", r.getLinkedOrderId());
+
+        if (r.getLinkedOrderId() != null) {
+
+            orderService.getOrderById(r.getLinkedOrderId())
+                    .ifPresent(o -> {
+
+                        result.put("orderNumber", o.getOrderNumber());
+                        result.put("orderStatus", o.getStatus());
+                        result.put("paymentStatus", o.getPaymentStatus());
+                        result.put("totalAmount", o.getTotalAmount());
+                    });
+        }
+
+        return result;
+    }
 }
