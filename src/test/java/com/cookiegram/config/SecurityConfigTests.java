@@ -1,5 +1,7 @@
 package com.cookiegram.config;
 
+import com.cookiegram.support.CookieGramTestData;
+import org.springframework.context.annotation.Import;
 import com.cookiegram.model.Staff;
 import com.cookiegram.repository.StaffRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -22,6 +24,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@Import(CookieGramTestData.class)
 class SecurityConfigTests {
 
 	@Autowired
