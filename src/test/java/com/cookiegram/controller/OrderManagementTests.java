@@ -1,78 +1,121 @@
 package com.cookiegram.controller;
 
+import com.cookiegram.config.StaffAccessFilter;
+import com.cookiegram.model.Order;
+import com.cookiegram.model.Staff;
+import com.cookiegram.repository.StaffRepository;
+import com.cookiegram.service.OrderService;
 import com.cookiegram.support.CookieGramTestData;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.test.web.servlet.MockMvc;
-
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import(CookieGramTestData.class)
+@Transactional
 class OrderManagementTests {
 
-	@Autowired
-	private MockMvc mockMvc;
+    @Autowired private MockMvc mockMvc;
+    @Autowired private StaffRepository staffRepository;
+    @Autowired private PasswordEncoder passwordEncoder;
+    @Autowired private OrderService orderService;
 
-	// Owner should be able to open the Order Management Dashboard
-	@Test
-	void ownerDashboardShouldLoad() throws Exception {
+    private Staff owner;
+    private Order order;
 
-		mockMvc.perform(get("/owner").with(user("owner@cookiegram.com").roles("OWNER"))).andExpect(status().isOk());
-	}
+    @BeforeEach
+    void setUp() {
+        owner = staffRepository.findByEmailIgnoreCase("ci-owner@cookiegram.test")
+                .orElseGet(Staff::new);
+        owner.setFirstName("CI");
+        owner.setLastName("Owner");
+        owner.setEmail("ci-owner@cookiegram.test");
+        owner.setPassword(passwordEncoder.encode("TestOwner123!"));
+        owner.setRole("OWNER");
+        owner.setActive(true);
+        owner = staffRepository.saveAndFlush(owner);
 
-	// Owner should be able to open Order Details
-	@Test
-	void ownerOrderDetailsShouldLoad() throws Exception {
+        Order newOrder = new Order();
+        newOrder.setIcingColor("Blue");
+        newOrder.setCookieMessage("Owner dashboard test");
+        newOrder.setQuantity(1);
+        newOrder.setOrderMethod("Pickup");
+        newOrder.setRequiredDate(LocalDate.now().plusDays(7));
+        newOrder.setFirstName("Test");
+        newOrder.setLastName("Customer");
+        newOrder.setEmail("owner-order@cookiegram.test");
+        newOrder.setPhone("4165551234");
+        order = orderService.createGuestOrder(newOrder);
+    }
 
-		mockMvc.perform(get("/owner/order").param("id", "1").with(user("owner@cookiegram.com").roles("OWNER")))
-				.andExpect(status().isOk());
-	}
+    private MockHttpServletRequestBuilder ownerGet(String path) {
+        return get(path)
+                .with(user(owner.getEmail()).roles("OWNER"))
+                .sessionAttr(StaffAccessFilter.SESSION_STAMP,
+                        StaffAccessFilter.securityStamp(owner));
+    }
 
-	// Owner should be able to open Update Order Status
-	@Test
-	void ownerOrderStatusPageShouldLoad() throws Exception {
+    @Test
+    void ownerDashboardShouldLoad() throws Exception {
+        mockMvc.perform(ownerGet("/owner")).andExpect(status().isOk());
+    }
 
-		mockMvc.perform(get("/owner/order/status").param("id", "1").with(user("owner@cookiegram.com").roles("OWNER")))
-				.andExpect(status().isOk());
-	}
+    @Test
+    void ownerOrderDetailsShouldLoad() throws Exception {
+        mockMvc.perform(ownerGet("/owner/order")
+                        .param("id", order.getId().toString()))
+                .andExpect(status().isOk());
+    }
 
-	// Customer should not be able to access Owner Dashboard
-	@Test
-	void customerShouldNotAccessOwnerDashboard() throws Exception {
+    @Test
+    void ownerOrderStatusPageShouldLoad() throws Exception {
+        mockMvc.perform(ownerGet("/owner/order/status")
+                        .param("id", order.getId().toString()))
+                .andExpect(status().isOk());
+    }
 
-		mockMvc.perform(get("/owner").with(user("customer@cookiegram.com").roles("CUSTOMER")))
-				.andExpect(status().isForbidden());
-	}
+    @Test
+    void customerShouldNotAccessOwnerDashboard() throws Exception {
+        mockMvc.perform(get("/owner")
+                .with(user("customer@cookiegram.com").roles("CUSTOMER")))
+                .andExpect(status().isForbidden());
+    }
 
-	// Customer should not be able to access Owner Order Details
-	@Test
-	void customerShouldNotAccessOwnerOrderDetails() throws Exception {
+    @Test
+    void customerShouldNotAccessOwnerOrderDetails() throws Exception {
+        mockMvc.perform(get("/owner/order")
+                .param("id", order.getId().toString())
+                .with(user("customer@cookiegram.com").roles("CUSTOMER")))
+                .andExpect(status().isForbidden());
+    }
 
-		mockMvc.perform(get("/owner/order").param("id", "1").with(user("customer@cookiegram.com").roles("CUSTOMER")))
-				.andExpect(status().isForbidden());
-	}
+    @Test
+    void customerShouldNotAccessOwnerOrderStatus() throws Exception {
+        mockMvc.perform(get("/owner/order/status")
+                .param("id", order.getId().toString())
+                .with(user("customer@cookiegram.com").roles("CUSTOMER")))
+                .andExpect(status().isForbidden());
+    }
 
-	// Customer should not be able to access Order Status page
-	@Test
-	void customerShouldNotAccessOwnerOrderStatus() throws Exception {
-
-		mockMvc.perform(
-				get("/owner/order/status").param("id", "1").with(user("customer@cookiegram.com").roles("CUSTOMER")))
-				.andExpect(status().isForbidden());
-	}
-
-	// User who is not logged in should be redirected to login
-	@Test
-	void unauthenticatedUserShouldBeRedirectedToLogin() throws Exception {
-
-		mockMvc.perform(get("/owner")).andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/login"));
-	}
+    @Test
+    void unauthenticatedUserShouldBeRedirectedToLogin() throws Exception {
+        mockMvc.perform(get("/owner"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login"));
+    }
 }
