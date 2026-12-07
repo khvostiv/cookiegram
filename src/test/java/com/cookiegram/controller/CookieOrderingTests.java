@@ -1,5 +1,7 @@
 package com.cookiegram.controller;
 
+import com.cookiegram.support.CookieGramTestData;
+import org.springframework.context.annotation.Import;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -14,6 +16,7 @@ import com.cookiegram.service.OrderService;
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@Import(CookieGramTestData.class)
 class CookieOrderingTests {
 
 	@Autowired 
