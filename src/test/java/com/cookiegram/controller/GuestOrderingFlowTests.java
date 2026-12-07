@@ -21,6 +21,8 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.Select;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.beans.factory.annotation.Autowired;
+import com.cookiegram.repository.ProductRepository;
 import org.springframework.boot.test.web.server.LocalServerPort;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
@@ -30,6 +32,8 @@ class GuestOrderingFlowTests {
 
 	@LocalServerPort
 	private int port;
+	@Autowired
+	private ProductRepository productRepository;
 	private WebDriver driver;
 	private WebDriverWait wait;
 	private String baseUrl;
@@ -65,6 +69,8 @@ class GuestOrderingFlowTests {
 	void cookiePersonalizationShouldWork() {
 		open("/cookie-details");
 
+		wait.until(ExpectedConditions.textToBe(By.id("cookie-total-price"), "$24.99"));
+
 		// Personalize cookie
 		jsClick(By.cssSelector("input[name='icingColor'][value='Blue']"));
 
@@ -79,6 +85,7 @@ class GuestOrderingFlowTests {
 		// Verify personalization
 		assertEquals("3", driver.findElement(By.id("cookie-quantity")).getAttribute("value"));
 		assertEquals("Congratulations!", driver.findElement(By.id("cookie-preview-message")).getText());
+		wait.until(ExpectedConditions.textToBe(By.id("cookie-total-price"), "$74.97"));
 		assertEquals("$74.97", driver.findElement(By.id("cookie-total-price")).getText());
 
 		// Add cookie to cart and verify saved choices
@@ -98,6 +105,7 @@ class GuestOrderingFlowTests {
 
 		// Verify initial cart
 		assertEquals("2", driver.findElement(By.id("cart-quantity")).getAttribute("value"));
+		wait.until(ExpectedConditions.textToBe(By.id("cart-total"), "$49.98"));
 		assertEquals("$49.98", driver.findElement(By.id("cart-total")).getText());
 
 		// Increase quantity
@@ -109,6 +117,7 @@ class GuestOrderingFlowTests {
 		// Decrease quantity
 		jsClick(By.id("cart-decrease"));
 		wait.until(ExpectedConditions.attributeToBe(By.id("cart-quantity"), "value", "2"));
+		wait.until(ExpectedConditions.textToBe(By.id("cart-total"), "$49.98"));
 		assertEquals("$49.98", driver.findElement(By.id("cart-total")).getText());
 
 		// Remove item and verify empty cart
@@ -206,12 +215,20 @@ class GuestOrderingFlowTests {
 		open("/");
 
 		JavascriptExecutor js = (JavascriptExecutor) driver;
+		String productId = productRepository
+				.findByNameIgnoreCase("Chocolate Chip Cookie Pizza")
+				.orElseThrow().getId().toString();
+
 		js.executeScript(
-				"sessionStorage.clear();" + "sessionStorage.setItem('cookiegramIcing', arguments[0]);"
+				"sessionStorage.clear();"
+						+ "sessionStorage.setItem('cookiegramIcing', arguments[0]);"
 						+ "sessionStorage.setItem('cookiegramMessage', arguments[1]);"
 						+ "sessionStorage.setItem('cookiegramQuantity', arguments[2]);"
+						+ "sessionStorage.setItem('cookiegramProductId', arguments[3]);"
+						+ "sessionStorage.setItem('cookiegramProductName', 'Chocolate Chip Cookie Pizza');"
+						+ "sessionStorage.setItem('cookiegramUnitPrice', '24.99');"
 						+ "sessionStorage.setItem('cookiegramOccasion', 'General');",
-				icing, message, String.valueOf(quantity));
+				icing, message, String.valueOf(quantity), productId);
 	}
 
 	private void setDate(String date) {
