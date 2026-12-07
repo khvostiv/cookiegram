@@ -145,12 +145,10 @@ class GuestOrderingFlowTests {
 		seedCart("Blue", "Test Date", 1);
 		open("/pickup-delivery");
 
-		// Verify date is required
+		// The page now prevents invalid submission by disabling Continue
+		// until both an available date and time are selected.
 		jsClick(By.id("pickup-option"));
-		jsClick(By.cssSelector("button.pickup-delivery-continue-button"));
-		wait.until(driver -> driver.findElement(By.id("date-error")).isDisplayed());
-
-		assertTrue(driver.findElement(By.id("date-error")).isDisplayed());
+		assertFalse(driver.findElement(By.id("pickup-continue-button")).isEnabled());
 		assertTrue(driver.getCurrentUrl().contains("/pickup-delivery"));
 
 		// Select future date and continue
