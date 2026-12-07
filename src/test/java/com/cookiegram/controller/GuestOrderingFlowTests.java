@@ -1,5 +1,7 @@
 package com.cookiegram.controller;
 
+import com.cookiegram.support.CookieGramTestData;
+import org.springframework.context.annotation.Import;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -23,6 +25,7 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
 		"spring.datasource.url=jdbc:h2:mem:seleniumdb;DB_CLOSE_DELAY=-1", "spring.jpa.hibernate.ddl-auto=create-drop" })
+@Import(CookieGramTestData.class)
 class GuestOrderingFlowTests {
 
 	@LocalServerPort
