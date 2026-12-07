@@ -1,5 +1,7 @@
 package com.cookiegram.service;
 
+import com.cookiegram.support.CookieGramTestData;
+import org.springframework.context.annotation.Import;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -13,6 +15,7 @@ import com.cookiegram.model.Order;
 
 @SpringBootTest
 @Transactional
+@Import(CookieGramTestData.class)
 class OrderServiceTests {
 
 	@Autowired
