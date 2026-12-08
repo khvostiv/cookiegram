@@ -58,10 +58,7 @@ public class SecurityConfig {
 
             if (customer != null) {
 
-                return User.withUsername(customer.getEmail())
-                        .password(customer.getPassword())
-                        .roles("CUSTOMER")
-                        .build();
+                return new CustomerSessionUser(customer);
             }
 
             throw new UsernameNotFoundException("User not found");
@@ -71,10 +68,13 @@ public class SecurityConfig {
     @Bean
     SecurityFilterChain securityFilterChain(
             HttpSecurity http,
-            StaffRepository staffRepository) throws Exception {
+            StaffRepository staffRepository,
+            CustomerRepository customerRepository) throws Exception {
 
         http.addFilterBefore(
                 new StaffAccessFilter(staffRepository),
+                org.springframework.security.web.access.intercept.AuthorizationFilter.class)
+            .addFilterBefore(new CustomerAccessFilter(customerRepository),
                 org.springframework.security.web.access.intercept.AuthorizationFilter.class)
 
             .authorizeHttpRequests(auth -> auth
@@ -394,7 +394,15 @@ public class SecurityConfig {
                 }
 
                 if (roles.contains("ROLE_CUSTOMER")) {
-
+                    if (!(authentication.getPrincipal() instanceof CustomerSessionUser customer)) {
+                        org.springframework.security.core.context.SecurityContextHolder.clearContext();
+                        var session = request.getSession(false);
+                        if (session != null) session.invalidate();
+                        response.sendRedirect("/login?error");
+                        return;
+                    }
+                    request.getSession(true).setAttribute(CustomerAccessFilter.SESSION_STAMP,
+                            customer.getSecurityStamp());
                     response.sendRedirect("/customer");
                     return;
                 }

@@ -12,6 +12,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.cookiegram.model.Customer;
 import com.cookiegram.model.Order;
 import com.cookiegram.service.CustomerPasswordResetService;
+import com.cookiegram.service.PasswordResetRateLimiter;
+import jakarta.servlet.http.HttpServletRequest;
 import com.cookiegram.service.CustomerService;
 import com.cookiegram.service.OrderService;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +26,7 @@ public class CustomerController {
 	private final CustomerService customerService;
 	private final OrderService orderService;
 	private final CustomerPasswordResetService passwordResetService;
+	private final PasswordResetRateLimiter passwordResetRateLimiter = new PasswordResetRateLimiter();
 
 	@PostMapping("/register")
 	public String registerCustomer(@RequestParam String firstName, @RequestParam String lastName,
@@ -45,11 +48,13 @@ public class CustomerController {
 	}
 
 	@PostMapping("/forgot-password")
-	public String requestPasswordReset(@RequestParam String email) {
-		try {
-			passwordResetService.requestPasswordReset(email);
-		} catch (MailException | IllegalStateException e) {
-			log.error("Password reset email could not be sent", e);
+	public String requestPasswordReset(@RequestParam String email, HttpServletRequest request) {
+		if (passwordResetRateLimiter.allow(request.getRemoteAddr(), email)) {
+			try {
+				passwordResetService.requestPasswordReset(email);
+			} catch (MailException | IllegalStateException e) {
+				log.error("Password reset email failed: {}", e.getClass().getSimpleName());
+			}
 		}
 		return "redirect:/forgot-password?requested";
 	}

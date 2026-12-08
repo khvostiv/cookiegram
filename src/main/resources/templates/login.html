@@ -102,11 +102,13 @@
             </div>
 
 
-			<div class="login-message login-success"
-			     th:if="${param.resetSuccess}">
-			    Your password has been changed successfully.
-			    Please log in with your new password.
-			</div>
+			<div class="login-message login-success" th:if="${param.resetSuccess}">
+                Your password has been changed successfully.
+                Please log in with your new password.
+            </div>
+            <div class="login-message" th:if="${param.sessionExpired}">
+                Your session has expired. Please sign in again.
+            </div>
 
 
             <form th:action="@{/login}"

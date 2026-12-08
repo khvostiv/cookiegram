@@ -14,6 +14,7 @@ import com.cookiegram.model.Staff;
 import com.cookiegram.model.Customer;
 import com.cookiegram.repository.StaffRepository;
 import com.cookiegram.repository.CustomerRepository;
+import com.cookiegram.repository.CustomerPasswordResetTokenRepository;
 import com.cookiegram.repository.CustomerInquiryRepository;
 
 import com.cookiegram.repository.OrderRepository;
@@ -39,6 +40,7 @@ public class AccountManagementService {
 
 	private final StaffRepository staff;
 	private final CustomerRepository customers;
+	private final CustomerPasswordResetTokenRepository customerResetTokens;
 	private final PasswordEncoder encoder;
 	private final CustomerInquiryRepository inquiries;
 	private final OrderRepository orders;
@@ -64,10 +66,11 @@ public class AccountManagementService {
 	 * @param inquiries customer inquiry repository
 	 */
 	public AccountManagementService(StaffRepository staff, CustomerRepository customers, PasswordEncoder encoder,
-			CustomerInquiryRepository inquiries, OrderRepository orders) {
+			CustomerInquiryRepository inquiries, OrderRepository orders, CustomerPasswordResetTokenRepository customerResetTokens) {
 
 		this.staff = staff;
 		this.customers = customers;
+		this.customerResetTokens = customerResetTokens;
 		this.encoder = encoder;
 		this.inquiries = inquiries;
 		this.orders = orders;
@@ -226,14 +229,24 @@ public class AccountManagementService {
 		return view(staff.save(s));
 	}
 
-	/**
-	 * Activates or deactivates a staff account. Prevents deactivation while active
-	 * assignments exist.
-	 *
-	 * @param id     staff identifier
-	 * @param active requested activation status
-	 * @return updated staff account
-	 */
+	// Resets an active employee password after verifying the owner's credentials.
+	@Transactional
+	public void resetStaffPassword(String ownerEmail, Long id, PasswordInput input) {
+		Staff authenticatedOwner = owner(ownerEmail);
+		verify(input, authenticatedOwner.getPassword());
+		Staff member = manageable(id);
+		if (!member.isActive()) {
+			throw new IllegalArgumentException("Activate the staff account before resetting its password.");
+		}
+		String newPassword = password(input.newPassword());
+		if (encoder.matches(newPassword, member.getPassword())) {
+			throw new IllegalArgumentException("Choose a different staff password.");
+		}
+		member.setPassword(encoder.encode(newPassword));
+		staff.save(member);
+	}
+
+	// Activates or deactivates staff; active assignments must be reassigned before deactivation.
 	@Transactional
 	public StaffView activation(Long id, boolean active) {
 
@@ -333,7 +346,8 @@ public class AccountManagementService {
 	@Transactional
 	public AccountView customerProfile(String email, ProfileInput input) {
 
-		Customer c = customer(email);
+		Customer c = customers.findByEmailForUpdate(email)
+				.orElseThrow(() -> new SecurityException("Account unavailable."));
 
 		c.setFirstName(required(input.firstName(), "First name", 100));
 
@@ -350,13 +364,18 @@ public class AccountManagementService {
 	 */
 	@Transactional
 	public void customerPassword(String email, PasswordInput input) {
-		Customer c = customer(email);
-
+		Customer c = customers.findByEmailForUpdate(email)
+				.orElseThrow(() -> new SecurityException("Account unavailable."));
 		verify(input, c.getPassword());
-
-		c.setPassword(encoder.encode(CustomerPasswordPolicy.validate(input.newPassword())));
-
+		String newPassword = CustomerPasswordPolicy.validate(input.newPassword());
+		if (encoder.matches(newPassword, c.getPassword())) {
+			throw new IllegalArgumentException("Choose a password different from your current password.");
+		}
+		c.setPassword(encoder.encode(newPassword));
 		customers.save(c);
+		var activeTokens = customerResetTokens.findByCustomerIdAndUsedFalse(c.getId());
+		activeTokens.forEach(token -> token.setUsed(true));
+		customerResetTokens.saveAll(activeTokens);
 	}
 
 	/**
@@ -510,7 +529,7 @@ public class AccountManagementService {
 	}
 
 	/**
-	 * Validates owner and customer password changes.
+	 * Validates owner and owner-managed staff password changes.
 	 *
 	 * @param value submitted password
 	 * @return validated password

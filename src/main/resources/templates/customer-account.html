@@ -921,11 +921,7 @@ document.addEventListener("DOMContentLoaded", function () {
             passwordForm.reset();
             passwordForm.style.display = "none";
 
-            showFeedback(
-                passwordFeedback,
-                "Your password has been updated successfully.",
-                true
-            );
+            window.location.assign("/login?resetSuccess");
 
         } catch (error) {
 

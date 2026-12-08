@@ -16,6 +16,9 @@ public interface CustomerPasswordResetTokenRepository extends JpaRepository<Cust
 	Optional<CustomerPasswordResetToken> findTopByCustomerIdOrderByCreatedAtDesc(Long customerId);
 	List<CustomerPasswordResetToken> findByCustomerIdAndUsedFalse(Long customerId);
 
+	@Query("SELECT t.customer.id FROM CustomerPasswordResetToken t WHERE t.tokenHash = :hash")
+	Optional<Long> findCustomerIdByTokenHash(@Param("hash") String hash);
+
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	@Query("SELECT t FROM CustomerPasswordResetToken t " + "WHERE t.tokenHash = :hash")
 	Optional<CustomerPasswordResetToken> findByHashForUpdate(@Param("hash") String hash);

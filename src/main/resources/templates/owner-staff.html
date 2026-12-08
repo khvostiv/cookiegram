@@ -136,6 +136,10 @@
                 EDIT STAFF
             </button>
 
+            <button id="resetStaffPasswordButton" type="button" onclick="openStaffPasswordReset()" disabled>
+                RESET PASSWORD
+            </button>
+
             <button id="activateButton" onclick="reviewActivation(true)" disabled>
                 ACTIVATE
             </button>
@@ -161,6 +165,30 @@
     </section>
 
 </main>
+
+<dialog id="staffPasswordResetDialog">
+    <h2>Reset Staff Password</h2>
+    <p id="staffPasswordResetTarget"></p>
+    <form id="staffPasswordResetForm" method="dialog" onsubmit="submitStaffPasswordReset(event)">
+        <div class="grid">
+            <label>Current Owner Password
+                <input id="staffResetOwnerPassword" type="password" autocomplete="current-password" required>
+            </label>
+            <label>New Staff Password
+                <input id="staffResetNewPassword" type="password" minlength="12" maxlength="72" autocomplete="new-password" required>
+            </label>
+            <label>Confirm New Staff Password
+                <input id="staffResetConfirmPassword" type="password" minlength="12" maxlength="72" autocomplete="new-password" required>
+            </label>
+        </div>
+        <p>Share the new password with the staff member through a secure channel.</p>
+        <p id="staffPasswordResetMessage" role="status"></p>
+        <div class="actions">
+            <button id="staffPasswordResetSubmit" type="submit">RESET PASSWORD</button>
+            <button id="staffPasswordResetCancel" type="button" class="secondary" onclick="closeStaffPasswordReset()">CANCEL</button>
+        </div>
+    </form>
+</dialog>
 
 <dialog id="staffDialog">
 
@@ -618,6 +646,62 @@
         return staffRecords.find(staff => staff.id === selectedId);
     }
 
+    let staffPasswordResetId = null;
+    let staffPasswordResetSaving = false;
+
+    function openStaffPasswordReset() {
+        const staff = getSelectedStaff();
+        if (!staff || staff.role === "OWNER" || !staff.active || staffPasswordResetSaving) return;
+        staffPasswordResetId = staff.id;
+        element("staffPasswordResetForm").reset();
+        element("staffPasswordResetMessage").textContent = "";
+        element("staffPasswordResetTarget").textContent = staff.firstName + " " + staff.lastName + " (" + staff.email + ")";
+        element("staffPasswordResetDialog").showModal();
+        element("staffResetOwnerPassword").focus();
+    }
+
+    function closeStaffPasswordReset() {
+        if (staffPasswordResetSaving) return;
+        element("staffPasswordResetForm").reset();
+        element("staffPasswordResetDialog").close();
+        staffPasswordResetId = null;
+    }
+
+    element("staffPasswordResetDialog").addEventListener("cancel", event => {
+        event.preventDefault();
+        closeStaffPasswordReset();
+    });
+
+    async function submitStaffPasswordReset(event) {
+        event.preventDefault();
+        if (staffPasswordResetSaving || staffPasswordResetId === null) return;
+        const currentPassword = element("staffResetOwnerPassword").value;
+        const newPassword = element("staffResetNewPassword").value;
+        const confirmation = element("staffResetConfirmPassword").value;
+        const message = element("staffPasswordResetMessage");
+        if (!currentPassword || !newPassword.trim() || newPassword.length < 12 ||
+            new TextEncoder().encode(newPassword).length > 72 || newPassword !== confirmation) {
+            message.textContent = "Enter your current password and matching new staff passwords (12 characters minimum, 72 UTF-8 bytes maximum).";
+            return;
+        }
+        staffPasswordResetSaving = true;
+        element("staffPasswordResetSubmit").disabled = true;
+        element("staffPasswordResetCancel").disabled = true;
+        let success = false;
+        try {
+            await request(API + "/" + staffPasswordResetId + "/password", "POST", { currentPassword, newPassword });
+            element("accountMessage").textContent = "Staff password reset successfully. Existing sessions will be rejected.";
+            success = true;
+        } catch (error) {
+            message.textContent = error.message || "Password reset failed.";
+        } finally {
+            staffPasswordResetSaving = false;
+            element("staffPasswordResetSubmit").disabled = false;
+            element("staffPasswordResetCancel").disabled = false;
+            if (success) closeStaffPasswordReset();
+        }
+    }
+
     function updateSelectedStaff() {
 
         const value = element("selectedStaff").value;
@@ -638,6 +722,7 @@
         element("viewButton").disabled = !staff;
 
         element("editButton").disabled = !manageable;
+        element("resetStaffPasswordButton").disabled = !manageable || !staff.active;
 
         element("activateButton").disabled =
             !manageable || staff.active;

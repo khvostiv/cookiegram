@@ -57,6 +57,13 @@ public class AccountManagementController {
 		return service.update(id, input);
 	}
 
+	@PostMapping("/owner/api/staff/{id}/password")
+	@ResponseBody
+	public Map<String, String> resetStaffPassword(Principal p, @PathVariable Long id, @RequestBody PasswordInput input) {
+		service.resetStaffPassword(p.getName(), id, input);
+		return Map.of("message", "Staff password updated.");
+	}
+
 	public record Activation(Boolean active) {
 	}
 
@@ -127,9 +134,11 @@ public class AccountManagementController {
 
 	@PostMapping("/customer/api/account/password")
 	@ResponseBody
-	public Map<String, String> customerPassword(Principal p, @RequestBody PasswordInput input) {
+	public Map<String, String> customerPassword(Principal p, @RequestBody PasswordInput input, HttpSession session) {
 		service.customerPassword(p.getName(), input);
-		return Map.of("message", "Password updated.");
+		org.springframework.security.core.context.SecurityContextHolder.clearContext();
+		session.invalidate();
+		return Map.of("message", "Password updated. Please sign in again.");
 	}
 
 	@ExceptionHandler(IllegalArgumentException.class)

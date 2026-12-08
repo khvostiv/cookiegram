@@ -46,7 +46,7 @@ public class CustomerPasswordResetService {
 			return;
 		}
 
-		var customerOptional = customerRepository.findByEmailIgnoreCase(email.trim().toLowerCase(Locale.ROOT));
+		var customerOptional = customerRepository.findByEmailForUpdate(email.trim().toLowerCase(Locale.ROOT));
 
 		// Do not reveal whether the email is registered.
 		if (customerOptional.isEmpty()) {
@@ -116,11 +116,15 @@ public class CustomerPasswordResetService {
 
 		CustomerPasswordPolicy.validate(newPassword);
 
-		CustomerPasswordResetToken token = tokenRepository.findByHashForUpdate(hashToken(rawToken))
+		String tokenHash = hashToken(rawToken);
+		Long customerId = tokenRepository.findCustomerIdByTokenHash(tokenHash)
+				.orElseThrow(() -> new IllegalArgumentException("Reset link is invalid or expired."));
+		Customer customer = customerRepository.findByIdForUpdate(customerId)
+				.orElseThrow(() -> new IllegalArgumentException("Reset link is invalid or expired."));
+		// Lock customer first, then token, consistently with other password operations.
+		tokenRepository.findByHashForUpdate(tokenHash)
 				.filter(t -> !t.isUsed()).filter(t -> Instant.now().isBefore(t.getExpiresAt()))
 				.orElseThrow(() -> new IllegalArgumentException("Reset link is invalid or expired."));
-
-		Customer customer = token.getCustomer();
 		customer.setPassword(passwordEncoder.encode(newPassword));
 		customerRepository.save(customer);
 
