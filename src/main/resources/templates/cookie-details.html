@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cookie Details | CookieGram</title>
     <link rel="stylesheet" th:href="@{/css/cookie-details.css}" href="/css/cookie-details.css">
+    <link rel="stylesheet" href="/css/product-photo.css">
 </head>
 
 <body class="cookie-details-page">
@@ -164,6 +165,10 @@
 
                 </div>
 
+                <figure id="details-product-photo" class="product-photo-frame" hidden>
+                    <img alt="">
+                    <figcaption>Actual product photo</figcaption>
+                </figure>
                 <div class="details-cookie">
 
                     <span class="details-chip chip-one"></span>
@@ -187,7 +192,7 @@
                     <span>01</span>
 
                     <p>
-                        Product image is a visual representation.
+                        The icing preview is a visual representation.
                         Final icing appearance may vary.
                     </p>
 
@@ -215,7 +220,7 @@
                     <div class="details-price-card">
 
                         <small>PRICE</small>
-                        <strong>$24.99</strong>
+                        <strong>—</strong>
                         <span>each</span>
 
                     </div>
@@ -436,7 +441,7 @@
                                 <small>PRODUCT TOTAL</small>
 
                                 <strong id="cookie-total-price">
-                                    $24.99
+                                    —
                                 </strong>
 
                             </div>
@@ -657,6 +662,7 @@
 
 </script>
 
+<script src="/js/product-photo.js"></script>
 <script th:src="@{/cookie-details.js}"
         src="/cookie-details.js"></script>
 

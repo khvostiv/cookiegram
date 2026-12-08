@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CookieGram</title>
     <link rel="stylesheet" th:href="@{/css/index.css}" href="/css/index.css">
+    <link rel="stylesheet" href="/css/product-photo.css">
 </head>
 <body>
 
@@ -39,7 +40,7 @@
                     <span>Chocolate Chip Cookie</span>
                 </h1>
 
-                <p class="product-price">$24.99</p>
+                <p class="product-price" data-featured-price>Loading price…</p>
 
                 <p class="product-message">
                     Personalized with your own icing message.
@@ -107,7 +108,11 @@
 
                 <p class="hero-cookie-label">MADE FOR YOUR MESSAGE</p>
 
-                <div class="main-cookie">
+                <figure id="home-product-photo" class="product-photo-frame" hidden>
+                    <img alt="">
+                    <figcaption>Actual product photo</figcaption>
+                </figure>
+                <div class="main-cookie" id="home-cookie-illustration">
                     <span class="chip chip-1"></span>
                     <span class="chip chip-2"></span>
                     <span class="chip chip-3"></span>
@@ -415,7 +420,7 @@
                 <a href="/reviews">Customer Reviews</a>
 
                 <span>Pickup Available</span>
-                <span>GTA Delivery — $10</span>
+                <span data-delivery-fee>GTA delivery — see current fee</span>
                 <span>Open 7 Days</span>
             </div>
 
@@ -495,6 +500,7 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 </script>
 
+<script src="/js/product-photo.js"></script>
 <script th:src="@{/business-sync.js}" src="/business-sync.js"></script>
 
 </body>

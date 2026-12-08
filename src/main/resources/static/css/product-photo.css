@@ -1,0 +1,27 @@
+.product-photo-frame {
+    width: min(100%, 320px);
+    margin: 0 auto 16px;
+    text-align: center;
+}
+.product-photo-frame img {
+    display: block;
+    width: 100%;
+    max-height: 280px;
+    object-fit: contain;
+    border-radius: 12px;
+}
+.product-photo-frame figcaption {
+    margin-top: 6px;
+    font-size: 12px;
+    color: #4a2c25;
+}
+.product-photo-frame[hidden], #home-cookie-illustration[hidden], #customer-cookie-illustration[hidden] {
+    display: none !important;
+}
+.cart-cookie-column .product-photo-frame {
+    max-width: 180px;
+    margin: 0;
+}
+.cart-cookie-column .product-photo-frame img {
+    max-height: 160px;
+}

@@ -264,19 +264,49 @@ document.addEventListener("DOMContentLoaded", async function () {
         }
     }
 
+    function applyFeaturedProduct(products) {
+        if (!Array.isArray(products)) return;
+        const product = products.find(item =>
+            String(item.name).trim().toLowerCase() === "chocolate chip cookie pizza"
+        ) || (products.length === 1 ? products[0] : null);
+        document.querySelectorAll("[data-featured-price]").forEach(element => {
+            const price = product && product.price;
+            element.textContent = price != null && Number.isFinite(Number(price))
+                ? money(Number(price)) : "See current prices in Shop";
+        });
+        if (window.CookieGramPhoto) {
+            window.CookieGramPhoto.show("home-product-photo", product, "home-cookie-illustration");
+            window.CookieGramPhoto.show("customer-product-photo", product, "customer-cookie-illustration");
+        }
+    }
+
+    function applyDeliveryFee(info) {
+        document.querySelectorAll("[data-delivery-fee]").forEach(element => {
+            const fee = info.deliveryFee;
+            const available = fee != null && Number.isFinite(Number(fee));
+            element.textContent = available
+                ? (element.hasAttribute("data-fee-only") ? money(Number(fee)) : "GTA delivery — " + money(Number(fee)))
+                : "See current delivery fee at checkout";
+        });
+    }
+
     const results = await Promise.allSettled([
         load("/api/business/information"),
         load("/api/business/hours"),
-        load("/api/business/status")
+        load("/api/business/status"),
+        load("/customer/api/products")
     ]);
 
     if (results[0].status === "fulfilled") {
         applyInformation(results[0].value);
+        applyDeliveryFee(results[0].value);
     }
 
     if (results[1].status === "fulfilled") {
         applyHours(results[1].value);
     }
+
+    applyFeaturedProduct(results[3].status === "fulfilled" ? results[3].value : []);
 
     if (results[2].status === "fulfilled") {
         applyStatus(results[2].value);

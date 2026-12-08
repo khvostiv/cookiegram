@@ -209,7 +209,7 @@ input {
 
 .cart-item-card {
     display: grid;
-    grid-template-columns: 260px 1fr;
+    grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
     overflow: hidden;
     background: #ffffff;
     border-radius: 17px;
@@ -217,6 +217,9 @@ input {
 }
 
 .cart-cookie-column {
+    flex-direction: column;
+    gap: 14px;
+    padding: 12px;
     min-height: 400px;
     display: flex;
     align-items: center;
@@ -226,8 +229,9 @@ input {
 
 .cart-cookie {
     position: relative;
-    width: 210px;
-    height: 210px;
+    width: min(100%, 210px);
+    height: auto;
+    aspect-ratio: 1;
     background: radial-gradient(
         circle at 37% 30%,
         #efb96e 0%,
@@ -294,10 +298,12 @@ input {
 }
 
 .cart-item-details {
-    padding: 30px;
+    min-width: 0;
+    padding: clamp(16px, 2vw, 30px);
 }
 
 .cart-item-top {
+    flex-wrap: wrap;
     padding-bottom: 22px;
     display: flex;
     justify-content: space-between;
@@ -314,6 +320,7 @@ input {
 }
 
 .cart-item-top h3 {
+    overflow-wrap: anywhere;
     max-width: 430px;
     margin: 0;
     color: #4a2c25;
@@ -395,8 +402,8 @@ input {
 .cart-item-actions {
     padding-top: 23px;
     display: grid;
-    grid-template-columns: auto 1fr auto;
-    gap: 25px;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 12px;
     align-items: end;
 }
 
@@ -436,6 +443,7 @@ input {
 
 .cart-edit-remove {
     display: flex;
+    flex-wrap: wrap;
     gap: 9px;
 }
 
@@ -808,7 +816,7 @@ input {
     }
 
     .cart-item-card {
-        grid-template-columns: 220px 1fr;
+        grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
     }
 }
 

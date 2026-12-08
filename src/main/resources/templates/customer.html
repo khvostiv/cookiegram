@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My CookieGram | CookieGram</title>
     <link rel="stylesheet" th:href="@{/css/customer.css}" href="/css/customer.css">
+    <link rel="stylesheet" href="/css/product-photo.css">
 </head>
 
 <body class="customer-page">
@@ -200,7 +201,11 @@
 
                 <p class="customer-small-label">OUR COOKIEGRAM</p>
 
-                <div class="customer-order-cookie">
+                <figure id="customer-product-photo" class="product-photo-frame" hidden>
+                    <img alt="">
+                    <figcaption>Actual product photo</figcaption>
+                </figure>
+                <div class="customer-order-cookie" id="customer-cookie-illustration">
 
                     <span class="order-chip order-chip-one"></span>
                     <span class="order-chip order-chip-two"></span>
@@ -236,12 +241,12 @@
 
                     <div>
                         <small>COOKIE PRICE</small>
-                        <strong>$24.99</strong>
+                        <strong data-featured-price>Loading price…</strong>
                     </div>
 
                     <div>
                         <small>GTA DELIVERY</small>
-                        <strong>$10</strong>
+                        <strong data-delivery-fee data-fee-only>—</strong>
                     </div>
 
                 </div>
@@ -277,8 +282,7 @@
                         <div>
                             <strong>PICKUP OR DELIVERY</strong>
                             <p>
-                                Pickup is available, with GTA delivery
-                                available for $10.
+                                <span data-delivery-fee>See current pickup and delivery options at checkout.</span>
                             </p>
                         </div>
 
@@ -430,7 +434,7 @@
 
                 <div>
                     <strong>GTA DELIVERY</strong>
-                    <p>Delivery is available for $10.</p>
+                    <p data-delivery-fee>See current delivery fee at checkout.</p>
                 </div>
 
             </div>
@@ -538,6 +542,7 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 </script>
 
+<script src="/js/product-photo.js"></script>
 <script th:src="@{/business-sync.js}" src="/business-sync.js"></script>
 
 </body>

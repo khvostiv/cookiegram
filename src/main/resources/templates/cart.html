@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Your Cart | CookieGram</title>
     <link rel="stylesheet" th:href="@{/css/cart.css}" href="/css/cart.css">
+    <link rel="stylesheet" href="/css/product-photo.css">
 </head>
 
 <body class="cart-page">
@@ -101,6 +102,10 @@
 
                     <div class="cart-cookie-column">
 
+                        <figure id="cart-product-photo" class="product-photo-frame" hidden>
+                    <img alt="">
+                    <figcaption>Actual product photo</figcaption>
+                </figure>
                         <div class="cart-cookie">
 
                             <span class="cart-chip chip-one"></span>
@@ -468,6 +473,7 @@
 
 </footer>
 
+<script src="/js/product-photo.js"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
 
@@ -847,6 +853,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function showEmptyCart() {
 
+        window.CookieGramPhoto.show("cart-product-photo", null);
         selectedProduct = null;
         unitPrice = null;
         originalPrice = null;
@@ -940,6 +947,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         selectedProduct = product;
         unitPrice = price;
+        window.CookieGramPhoto.show("cart-product-photo", product);
 
         const regularPrice =
             Number(product.originalPrice ?? price);
@@ -1118,6 +1126,7 @@ document.addEventListener("DOMContentLoaded", function () {
         } catch (error) {
 
             selectedProduct = null;
+            window.CookieGramPhoto.show("cart-product-photo", null);
             unitPrice = null;
             originalPrice = null;
             productAvailable = false;

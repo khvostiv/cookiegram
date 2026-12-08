@@ -409,6 +409,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         selectedProduct = product;
         unitPrice = Math.round(price * 100) / 100;
+        window.CookieGramPhoto.show("details-product-photo", product);
 
         if (productHeading) {
 
@@ -625,6 +626,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             selectedProduct = null;
             unitPrice = null;
+            window.CookieGramPhoto.show("details-product-photo", null);
             acceptingOrders = false;
 
             if (productPrice) {
