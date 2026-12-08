@@ -3,6 +3,7 @@ package com.cookiegram.selenium;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import java.math.BigDecimal;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -18,6 +19,8 @@ import org.openqa.selenium.chrome.ChromeDriver;
 public class PickupDeliveryTest {
 
 	static WebDriver browser;
+    static String pickupTotal;
+    static String deliveryTotal;
 
 	@BeforeAll
 	static void setUpDriver() {
@@ -25,11 +28,11 @@ public class PickupDeliveryTest {
 		browser = new ChromeDriver();
 		browser.get("http://localhost:8080");
 
-		JavascriptExecutor js = (JavascriptExecutor) browser;
-
-		js.executeScript("sessionStorage.setItem('cookiegramIcing', 'Green');"
-				+ "sessionStorage.setItem('cookiegramMessage', 'Enjoy!');"
-				+ "sessionStorage.setItem('cookiegramQuantity', '2');");
+        var product = LocalBrowserSupport.product(browser);
+        BigDecimal subtotal = LocalBrowserSupport.price(product).multiply(BigDecimal.valueOf(2));
+        pickupTotal = LocalBrowserSupport.money(subtotal);
+        deliveryTotal = LocalBrowserSupport.money(subtotal.add(LocalBrowserSupport.deliveryFee(browser)));
+        LocalBrowserSupport.seed(browser, product, "Green", "Enjoy!", 2);
 
 		browser.get("http://localhost:8080/pickup-delivery");
 	}
@@ -45,18 +48,18 @@ public class PickupDeliveryTest {
 		WebElement deliveryFeeRow = browser.findElement(By.id("delivery-fee-row"));
 
 		// Select GTA Delivery
-		js.executeScript("arguments[0].click();", deliveryOption);
-		assertEquals("$59.98", total.getText());
+		LocalBrowserSupport.click(browser, By.id("delivery-option"));
+		LocalBrowserSupport.total(browser, By.id("pickup-delivery-total"), deliveryTotal);
 		assertTrue(deliveryFeeRow.isDisplayed());
 
 		// Change to Pickup
-		js.executeScript("arguments[0].click();", pickupOption);
-		assertEquals("$49.98", total.getText());
+		LocalBrowserSupport.click(browser, By.id("pickup-option"));
+		LocalBrowserSupport.total(browser, By.id("pickup-delivery-total"), pickupTotal);
 		assertFalse(deliveryFeeRow.isDisplayed());
 
 		// Change back to Delivery
-		js.executeScript("arguments[0].click();", deliveryOption);
-		assertEquals("$59.98", total.getText());
+		LocalBrowserSupport.click(browser, By.id("delivery-option"));
+		LocalBrowserSupport.total(browser, By.id("pickup-delivery-total"), deliveryTotal);
 		assertTrue(deliveryFeeRow.isDisplayed());
 	}
 

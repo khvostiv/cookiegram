@@ -1,6 +1,8 @@
 package com.cookiegram.selenium;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import java.math.BigDecimal;
+import org.openqa.selenium.support.ui.ExpectedConditions;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -17,12 +19,17 @@ import org.openqa.selenium.chrome.ChromeDriver;
 public class CookiePersonalizationTest {
 
 	static WebDriver browser;
+    static BigDecimal unitPrice;
 
 	@BeforeAll
 	static void setUpDriver() {
 
 		browser = new ChromeDriver();
-		browser.get("http://localhost:8080/cookie-details");
+        browser.get("http://localhost:8080");
+        var product = LocalBrowserSupport.product(browser);
+        unitPrice = LocalBrowserSupport.price(product);
+        browser.get("http://localhost:8080/cookie-details?productId=" + product.get("id"));
+        LocalBrowserSupport.waitFor(browser).until(ExpectedConditions.elementToBeClickable(By.id("increase-quantity")));
 	}
 
 	@Test
@@ -50,13 +57,15 @@ public class CookiePersonalizationTest {
 		WebElement total = browser.findElement(By.id("cookie-total-price"));
 
 		assertEquals("3", quantity.getAttribute("value"));
-		assertEquals("$74.97", total.getText());
+		assertEquals(LocalBrowserSupport.money(unitPrice.multiply(BigDecimal.valueOf(3))), total.getText());
 
 		// Add cookie to cart
 		WebElement addToCart = browser.findElement(By.cssSelector(".details-add-cart-button"));
 
 		js.executeScript("arguments[0].click();", addToCart);
 
+		LocalBrowserSupport.waitFor(browser).until(ExpectedConditions.urlContains("/cart"));
+        LocalBrowserSupport.waitFor(browser).until(ExpectedConditions.textToBe(By.id("cart-icing"), "Blue"));
 		// Verify personalization in cart
 		WebElement cartIcing = browser.findElement(By.id("cart-icing"));
 

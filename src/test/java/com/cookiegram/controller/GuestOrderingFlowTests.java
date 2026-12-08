@@ -66,6 +66,7 @@ class GuestOrderingFlowTests {
 	void cookiePersonalizationShouldWork() {
 		open("/cookie-details");
 
+		wait.until(ExpectedConditions.elementToBeClickable(By.id("increase-quantity")));
 		// Personalize cookie
 		jsClick(By.cssSelector("input[name='icingColor'][value='Blue']"));
 
@@ -85,6 +86,7 @@ class GuestOrderingFlowTests {
 		// Add cookie to cart and verify saved choices
 		jsClick(By.cssSelector("button.details-add-cart-button"));
 		wait.until(ExpectedConditions.urlContains("/cart"));
+        wait.until(ExpectedConditions.textToBe(By.id("cart-icing"), "Blue"));
 
 		assertEquals("Blue", driver.findElement(By.id("cart-icing")).getText());
 		assertEquals("Congratulations!", driver.findElement(By.id("cart-message")).getText());
@@ -97,6 +99,7 @@ class GuestOrderingFlowTests {
 		seedCart("Pink", "Happy Birthday!", 2);
 		open("/cart");
 
+		wait.until(ExpectedConditions.textToBe(By.id("cart-total"), "$49.98"));
 		// Verify initial cart
 		assertEquals("2", driver.findElement(By.id("cart-quantity")).getAttribute("value"));
 		assertEquals("$49.98", driver.findElement(By.id("cart-total")).getText());
@@ -139,7 +142,7 @@ class GuestOrderingFlowTests {
 		open("/pickup-delivery");
 
 		// The current UI disables Continue until a valid date and time are selected.
-        wait.until(ExpectedConditions.elementToBeClickable(By.id("pickup-option")));
+        wait.until(d -> d.findElement(By.id("pickup-option")).isEnabled());
 		jsClick(By.id("pickup-option"));
         wait.until(ExpectedConditions.elementToBeClickable(By.id("required-date")));
 		assertFalse(driver.findElement(By.cssSelector("button.pickup-delivery-continue-button")).isEnabled());
@@ -165,7 +168,7 @@ class GuestOrderingFlowTests {
 		open("/pickup-delivery");
 
 		// Verify delivery fee
-        wait.until(ExpectedConditions.elementToBeClickable(By.id("delivery-option")));
+        wait.until(d -> d.findElement(By.id("delivery-option")).isEnabled());
 		jsClick(By.id("delivery-option"));
 		wait.until(ExpectedConditions.textToBe(By.id("pickup-delivery-total"), "$59.98"));
 

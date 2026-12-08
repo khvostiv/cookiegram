@@ -2,6 +2,8 @@ package com.cookiegram.selenium;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import java.math.BigDecimal;
+import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -17,6 +19,7 @@ import org.openqa.selenium.chrome.ChromeDriver;
 public class ShoppingCartTest {
 
 	static WebDriver browser;
+    static BigDecimal unitPrice;
 
 	@BeforeAll
 	static void setUpDriver() {
@@ -24,12 +27,9 @@ public class ShoppingCartTest {
 		browser = new ChromeDriver();
 		browser.get("http://localhost:8080");
 
-		JavascriptExecutor js = (JavascriptExecutor) browser;
-
-		js.executeScript("sessionStorage.setItem('cookiegramIcing', 'Pink');"
-				+ "sessionStorage.setItem('cookiegramMessage', 'Happy Birthday!');"
-				+ "sessionStorage.setItem('cookiegramQuantity', '2');"
-				+ "sessionStorage.setItem('cookiegramOccasion', 'Birthday');");
+        var product = LocalBrowserSupport.product(browser);
+        unitPrice = LocalBrowserSupport.price(product);
+        LocalBrowserSupport.seed(browser, product, "Pink", "Happy Birthday!", 2);
 
 		browser.get("http://localhost:8080/cart");
 	}
@@ -44,19 +44,22 @@ public class ShoppingCartTest {
 		WebElement decreaseButton = browser.findElement(By.id("cart-decrease"));
 		WebElement total = browser.findElement(By.id("cart-total"));
 
+		LocalBrowserSupport.total(browser, By.id("cart-total"), LocalBrowserSupport.money(unitPrice.multiply(BigDecimal.valueOf(2))));
 		// Verify initial cart
 		assertEquals("2", quantity.getAttribute("value"));
-		assertEquals("$49.98", total.getText());
+		LocalBrowserSupport.total(browser, By.id("cart-total"), LocalBrowserSupport.money(unitPrice.multiply(BigDecimal.valueOf(2))));
 
 		// Increase quantity
-		js.executeScript("arguments[0].click();", increaseButton);
+		LocalBrowserSupport.click(browser, By.id("cart-increase"));
+        LocalBrowserSupport.waitFor(browser).until(ExpectedConditions.attributeToBe(By.id("cart-quantity"), "value", "3"));
 		assertEquals("3", quantity.getAttribute("value"));
-		assertEquals("$74.97", total.getText());
+		LocalBrowserSupport.total(browser, By.id("cart-total"), LocalBrowserSupport.money(unitPrice.multiply(BigDecimal.valueOf(3))));
 
 		// Decrease quantity
-		js.executeScript("arguments[0].click();", decreaseButton);
+		LocalBrowserSupport.click(browser, By.id("cart-decrease"));
+        LocalBrowserSupport.waitFor(browser).until(ExpectedConditions.attributeToBe(By.id("cart-quantity"), "value", "2"));
 		assertEquals("2", quantity.getAttribute("value"));
-		assertEquals("$49.98", total.getText());
+		LocalBrowserSupport.total(browser, By.id("cart-total"), LocalBrowserSupport.money(unitPrice.multiply(BigDecimal.valueOf(2))));
 
 		// Remove item
 		WebElement removeButton = browser.findElement(By.id("remove-cart-item"));
@@ -64,6 +67,7 @@ public class ShoppingCartTest {
 
 		WebElement emptyCart = browser.findElement(By.id("cart-empty-state"));
 
+		LocalBrowserSupport.waitFor(browser).until(ExpectedConditions.visibilityOf(emptyCart));
 		assertTrue(emptyCart.isDisplayed());
 		assertEquals("$0.00", browser.findElement(By.id("cart-total")).getText());
 		assertEquals("0", browser.findElement(By.id("header-cart-count")).getText());

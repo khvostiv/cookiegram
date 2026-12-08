@@ -2,6 +2,8 @@ package com.cookiegram.selenium;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import org.openqa.selenium.support.ui.ExpectedConditions;
 import java.time.LocalDate;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -26,11 +28,8 @@ public class OrderDateTest {
 		browser = new ChromeDriver();
 		browser.get("http://localhost:8080");
 
-		JavascriptExecutor js = (JavascriptExecutor) browser;
-
-		js.executeScript("sessionStorage.setItem('cookiegramIcing', 'Blue');"
-				+ "sessionStorage.setItem('cookiegramMessage', 'Test Order');"
-				+ "sessionStorage.setItem('cookiegramQuantity', '1');");
+        var product = LocalBrowserSupport.product(browser);
+        LocalBrowserSupport.seed(browser, product, "Blue", "Test Order", 1);
 
 		browser.get("http://localhost:8080/pickup-delivery");
 	}
@@ -45,26 +44,28 @@ public class OrderDateTest {
 		WebElement continueButton = browser.findElement(By.cssSelector(".pickup-delivery-continue-button"));
 
 		// Select Pickup
-		js.executeScript("arguments[0].click();", pickupOption);
+		LocalBrowserSupport.click(browser, By.id("pickup-option"));
+        LocalBrowserSupport.waitFor(browser).until(ExpectedConditions.elementToBeClickable(By.id("required-date")));
 
 		
 		// Verify date is required
-		js.executeScript("arguments[0].click();", continueButton);
-		WebElement dateError = browser.findElement(By.id("date-error"));
-		assertTrue(dateError.isDisplayed());
+		assertFalse(continueButton.isEnabled());
 
 		// Select a future date
-		String futureDate = LocalDate.now().plusDays(7).toString();
+		String futureDate = LocalBrowserSupport.futureWeekday();
 
 		js.executeScript("arguments[0].value = arguments[1];"
 				+ "arguments[0].dispatchEvent(new Event('change', {bubbles:true}));", dateInput, futureDate);
 
-		WebElement timeDropdown = browser.findElement(By.id("required-time"));
-		Select timeSelect = new Select(timeDropdown);
-		timeSelect.selectByIndex(1);
+		LocalBrowserSupport.waitFor(browser).until(d -> {
+            var dropdown = d.findElement(By.id("required-time"));
+            return dropdown.isEnabled() && new Select(dropdown).getOptions().size() > 1;
+        });
+        new Select(browser.findElement(By.id("required-time"))).selectByIndex(1);
 		
 		// Continue with selected date
-		js.executeScript("arguments[0].click();", continueButton);
+		LocalBrowserSupport.click(browser, By.cssSelector(".pickup-delivery-continue-button"));
+        LocalBrowserSupport.waitFor(browser).until(ExpectedConditions.urlContains("/customer-information"));
 		String savedDate = (String) js.executeScript("return sessionStorage.getItem('cookiegramRequiredDate');");
 		assertEquals(futureDate, savedDate);
 		assertTrue(browser.getCurrentUrl().contains("/customer-information"));
