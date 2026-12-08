@@ -22,9 +22,6 @@ input {
     font-family: Arial, Helvetica, sans-serif;
 }
 
-
-/* HEADER */
-
 .customer-information-header {
     width: 100%;
     background: #ffffff;
@@ -64,9 +61,6 @@ input {
     letter-spacing: 1.3px;
     text-decoration: none;
 }
-
-
-/* HERO */
 
 .customer-information-hero {
     width: 100%;
@@ -146,9 +140,6 @@ input {
     font-weight: 800;
 }
 
-
-/* MAIN FORM AREA */
-
 .customer-information-content {
     width: 100%;
     padding: 70px 7% 85px;
@@ -164,9 +155,6 @@ input {
     gap: 28px;
     align-items: start;
 }
-
-
-/* FORM CARD */
 
 .customer-information-form-card {
     padding: 38px;
@@ -199,9 +187,6 @@ input {
     font-size: 11px;
     line-height: 1.65;
 }
-
-
-/* FORM */
 
 .customer-information-form {
     display: flex;
@@ -267,9 +252,6 @@ input {
     line-height: 1.5;
 }
 
-
-/* ERROR */
-
 .customer-information-error {
     margin: 22px 0 0;
     padding: 13px 15px;
@@ -279,9 +261,6 @@ input {
     font-size: 10px;
     font-weight: 800;
 }
-
-
-/* CONTINUE BUTTON */
 
 .customer-information-continue {
     width: 100%;
@@ -311,9 +290,6 @@ input {
     transform: translate(2px, 2px);
     box-shadow: 2px 2px 0 #4a2c25;
 }
-
-
-/* SIDE CARD */
 
 .customer-information-side-card {
     padding: 30px;
@@ -387,9 +363,6 @@ input {
     line-height: 1.5;
 }
 
-
-/* BOTTOM NAVIGATION */
-
 .customer-information-bottom {
     width: 100%;
     background: #d9c8eb;
@@ -455,9 +428,6 @@ input {
     font-weight: 900;
 }
 
-
-/* FOOTER */
-
 .customer-information-footer {
     width: 100%;
     padding: 45px 7%;
@@ -492,9 +462,6 @@ input {
     text-align: right;
     line-height: 1.6;
 }
-
-
-/* RESPONSIVE */
 
 @media (max-width: 900px) {
 

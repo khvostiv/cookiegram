@@ -56,11 +56,36 @@ public class BulkOrderRequest {
     @Column(nullable = false, length = 30)
     private String orderMethod;
 
+    @Column(length = 30)
+    private String contactPhone;
+
+    @Column(length = 255)
+    private String deliveryAddress;
+
+    @Column(length = 50)
+    private String deliveryUnit;
+
+    @Column(length = 100)
+    private String deliveryCity;
+
+    @Column(length = 50)
+    private String deliveryProvince;
+
+    @Column(length = 10)
+    private String deliveryPostalCode;
+
+    @Column(length = 1000)
+    private String deliveryInstructions;
+
     @Column(nullable = false, length = 30)
     private String status = "Pending";
 
     @Column(length = 2000)
     private String ownerNotes;
+
+    private Instant approvedAt;
+
+    private Instant paymentDeadline;
 
     private Long linkedOrderId;
 

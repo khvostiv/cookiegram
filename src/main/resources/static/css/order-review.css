@@ -1,8 +1,4 @@
 
-/* ==========================================
-   COOKIEGRAM - ORDER REVIEW & CHECKOUT
-   ========================================== */
-
 * {
     box-sizing: border-box;
 }
@@ -25,9 +21,6 @@ button {
     color: #38284d;
     font-family: Arial, Helvetica, sans-serif;
 }
-
-
-/* HEADER */
 
 .order-review-header {
     width: 100%;
@@ -68,9 +61,6 @@ button {
     letter-spacing: 1.3px;
     text-decoration: none;
 }
-
-
-/* HERO */
 
 .order-review-hero {
     padding: 55px 7%;
@@ -146,9 +136,6 @@ button {
     font-weight: 800;
 }
 
-
-/* CONTENT */
-
 .order-review-content {
     padding: 70px 7% 85px;
     background: #eee5d1;
@@ -168,9 +155,6 @@ button {
     flex-direction: column;
     gap: 20px;
 }
-
-
-/* CARDS */
 
 .order-review-card {
     padding: 30px;
@@ -224,9 +208,6 @@ button {
     text-decoration: none;
 }
 
-
-/* DETAILS */
-
 .order-review-details-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -257,9 +238,6 @@ button {
     font-size: 11px;
     line-height: 1.5;
 }
-
-
-/* ORDER SUMMARY */
 
 .order-review-summary {
     padding: 30px;
@@ -360,9 +338,6 @@ button {
     font-weight: 900;
 }
 
-
-/* CHECKOUT BUTTON */
-
 .order-review-complete-button {
     width: 100%;
     min-height: 56px;
@@ -398,9 +373,6 @@ button {
     font-size: 8px;
     line-height: 1.6;
 }
-
-
-/* INFORMATION STRIP */
 
 .order-review-information {
     padding: 65px 7%;
@@ -448,9 +420,6 @@ button {
     font-size: 9px;
     line-height: 1.6;
 }
-
-
-/* BOTTOM NAVIGATION */
 
 .order-review-bottom {
     background: #d9c8eb;
@@ -510,9 +479,6 @@ button {
     font-weight: 900;
 }
 
-
-/* FOOTER */
-
 .order-review-footer {
     padding: 45px 7%;
     display: flex;
@@ -546,11 +512,6 @@ button {
     text-align: right;
     line-height: 1.6;
 }
-
-
-/* ==========================================
-   NEW PAYMENT SECTION
-   ========================================== */
 
 .order-review-page [hidden] {
     display: none !important;
@@ -679,8 +640,6 @@ button {
     outline-offset: 3px;
 }
 
-
-/* RESPONSIVE DESIGN */
 
 @media (max-width: 900px) {
 

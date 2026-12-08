@@ -910,7 +910,6 @@ input {
     }
 }
 
-/* ENSURE HIDDEN CART ELEMENTS DISAPPEAR */
 
 [hidden] {
     display: none !important;

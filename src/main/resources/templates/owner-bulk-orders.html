@@ -1,1620 +1,3328 @@
 <!DOCTYPE html>
+
 <html lang="en">
+
 <head>
+
     <meta charset="UTF-8">
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Bulk Order Management | CookieGram</title>
+
     <link rel="stylesheet" href="/css/owner-bulk-orders.css">
+
 </head>
+
 <body>
 
+
+
 <header>
+
     <a href="/owner" class="logo">CookieGram</a>
+
     <strong>OWNER / ADMIN</strong>
+
     <a href="/owner">DASHBOARD</a>
+
 </header>
 
+
+
 <section class="hero">
+
     <p>COOKIEGRAM BUSINESS MANAGEMENT</p>
+
     <h1>Bulk Order <span>Management</span></h1>
+
     <p>Manage large orders, preparation schedules and staff assignments.</p>
+
     <a class="button" href="/owner">← BACK TO DASHBOARD</a>
+
 </section>
+
+
 
 <main>
 
+
+
     <p id="pageMessage" role="status" aria-live="polite"></p>
+
+
+
+    <section class="panel">
+        <h2>Bulk Order Settings</h2>
+        <p>Configure bulk requests for guest and registered customers.</p>
+        <form id="bulkSettingsForm">
+            <fieldset id="bulkSettingsFields" disabled style="border:0;padding:0;margin:0;min-width:0">
+                <div class="form-grid">
+                    <label>Accept Bulk Orders<select id="bulkOrdersEnabled"><option value="true">Enabled</option><option value="false">Disabled</option></select></label>
+                    <label>Minimum Quantity<input id="bulkMinimumQuantity" type="number" min="13" max="1000" required></label>
+                    <label>Maximum Quantity<input id="bulkMaximumQuantity" type="number" min="13" max="1000" required></label>
+                    <label>Advance Notice (Hours)<input id="bulkAdvanceNoticeHours" type="number" min="24" max="8760" required></label>
+                    <label>Bulk Pickup<select id="bulkPickupEnabled"><option value="true">Enabled</option><option value="false">Disabled</option></select></label>
+                    <label>Bulk GTA Delivery<select id="bulkDeliveryEnabled"><option value="true">Enabled</option><option value="false">Disabled</option></select></label>
+                    <label>Bulk Delivery Fee<input id="bulkFeeDisplay" readonly></label>
+                    <label>HST<input value="13%" readonly></label>
+                </div>
+                <div class="actions"><button type="submit">SAVE BULK SETTINGS</button></div>
+            </fieldset>
+            <div class="actions"><button type="button" class="secondary" id="reloadBulkSettings">RELOAD SETTINGS</button></div>
+            <p id="bulkSettingsMessage" role="status" aria-live="polite"></p>
+        </form>
+        <p class="notice">Global fulfillment settings also apply. Approved delivery requests require online payment before preparation.</p>
+    </section>
 
     <h2>Bulk Order Overview</h2>
 
+
+
     <div class="summary">
+
         <article>Total Requests<strong id="totalCount">—</strong></article>
+
         <article>Pending<strong id="pendingCount">—</strong></article>
+
         <article>Under Review<strong id="reviewCount">—</strong></article>
+
         <article>Adjustments Requested<strong id="adjustmentCount">—</strong></article>
+
+        <article>Approved<strong id="approvedCount">—</strong></article>
         <article>Confirmed<strong id="confirmedCount">—</strong></article>
+
         <article>Declined<strong id="declinedCount">—</strong></article>
+
         <article>Cancelled<strong id="cancelledCount">—</strong></article>
+
     </div>
 
+
+
     <section class="panel">
+
+
 
         <h2>Bulk Orders</h2>
 
+
+
         <form class="filters" id="filterForm">
 
+
+
             <label>Search
+
                 <input type="search" id="search"
+
                        placeholder="Request ID, customer, email or occasion">
+
             </label>
+
+
 
             <label>Customer Type
+
                 <select id="filterCustomer">
+
                     <option value="">All Customers</option>
+
                     <option value="registered">Registered Customers</option>
+
                     <option value="guest">Guest Customers</option>
+
                 </select>
+
             </label>
+
+
 
             <label>Status
+
                 <select id="filterStatus">
+
                     <option value="">All Statuses</option>
+
                     <option>Pending</option>
+
                     <option>Under Review</option>
+
                     <option>Adjustments Requested</option>
+
+                    <option>Approved</option>
                     <option>Confirmed</option>
+
                     <option>Declined</option>
+
                     <option>Cancelled</option>
+
                 </select>
+
             </label>
+
+
 
             <label>Payment
+
                 <select id="filterPayment">
+
                     <option value="">All Payments</option>
+
                 </select>
+
             </label>
 
+
+
             <label>Sort By
+
                 <select id="sort">
+
                     <option value="dateAsc">Required Date: Earliest</option>
+
                     <option value="dateDesc">Required Date: Latest</option>
+
                     <option value="quantityDesc">Quantity: Highest</option>
+
                     <option value="quantityAsc">Quantity: Lowest</option>
+
                 </select>
+
             </label>
+
+
 
             <button type="submit">SEARCH</button>
 
+
+
             <button type="reset" class="secondary">
+
                 CLEAR FILTERS
+
             </button>
 
+
+
             <button type="button" class="secondary"
+
                     onclick="loadOrders()">
+
                 REFRESH
+
             </button>
+
+
 
         </form>
 
+
+
         <div class="table-wrapper">
+
+
 
             <table>
 
+
+
                 <thead>
+
                     <tr>
+
                         <th>Request Number</th>
+
                         <th>Customer</th>
+
                         <th>Occasion</th>
+
                         <th>Quantity</th>
+
                         <th>Required Date</th>
+
                         <th>Status</th>
+
                         <th>Payment</th>
+
                         <th>Action</th>
+
                     </tr>
+
                 </thead>
 
+
+
                 <tbody id="orderTable">
+
                     <tr>
+
                         <td colspan="8">Loading bulk requests...</td>
+
                     </tr>
+
                 </tbody>
+
+
 
             </table>
 
+
+
         </div>
 
+
+
     </section>
+
+
 
     <section class="panel" id="reviewSection">
 
+
+
         <h2>Review and Manage Bulk Order</h2>
 
+
+
         <p id="selectionMessage">
+
             Select a bulk request from the table above.
+
         </p>
+
+
 
         <form id="reviewForm">
 
+
+
             <div class="form-grid">
 
+
+
                 <label>Request Number
+
                     <input id="requestNumber" readonly>
+
                 </label>
+
+
 
                 <label>Customer Type
+
                     <input id="customerType" readonly>
+
                 </label>
+
+
 
                 <label>Customer ID
+
                     <input id="customerId" readonly>
+
                 </label>
+
+
 
                 <label>Customer Name
+
                     <input id="customerName" readonly>
+
                 </label>
+
+
 
                 <label>Email Address
+
                     <input id="customerEmail" readonly>
+
                 </label>
+
+
 
                 <label>Phone Number
+
                     <input id="customerPhone" readonly>
+
                 </label>
+
+
 
                 <label>Occasion
+
                     <input id="occasion" readonly>
+
                 </label>
+
+
 
                 <label>Product
+
                     <input id="product" readonly>
+
                 </label>
+
+
 
                 <label>Quantity
+
                     <input type="number" id="quantity" readonly>
+
                 </label>
+
+
 
                 <label>Required Date
+
                     <input type="date" id="requiredDate" readonly>
+
                 </label>
+
+
 
                 <label>Required Time
+
                     <input id="requiredTime" readonly>
+
                 </label>
+
+
 
                 <label>Fulfillment Method
+
                     <input id="orderMethod" readonly>
+
                 </label>
 
-                <label class="full">Special Requirements
-                    <textarea id="requirements" readonly></textarea>
+
+
+                <label class="full" id="deliveryAddressLabel" hidden>Delivery Address
+                    <input id="deliveryAddressView" readonly>
                 </label>
+                <label class="full" id="deliveryInstructionsLabel" hidden>Delivery Instructions
+                    <textarea id="deliveryInstructionsView" readonly></textarea>
+                </label>
+                <label class="full">Special Requirements
+
+                    <textarea id="requirements" readonly></textarea>
+
+                </label>
+
+
 
                 <label>Payment Status
+
                     <input id="paymentStatus" readonly>
+
                 </label>
+
+
 
                 <label>Inventory Availability
+
                     <input id="inventoryStatus" readonly>
+
                 </label>
+
+
 
                 <label>Schedule Availability
+
                     <input id="scheduleStatus" readonly>
+
                 </label>
+
+
 
                 <label>Request Status
+
                     <input id="requestStatus" readonly>
+
                 </label>
+
+
 
                 <label class="full">Review Decision
+
                     <select id="reviewDecision" disabled>
+
                         <option>Under Review</option>
+
                         <option>Pending</option>
+
                         <option>Adjustments Requested</option>
+
                         <option>Declined</option>
+
                         <option>Cancelled</option>
+
                     </select>
+
                 </label>
+
+
 
                 <label class="full">Owner Notes
+
                     <textarea id="ownerNotes"
+
                               maxlength="2000"
+
                               required disabled></textarea>
+
                 </label>
 
+
+
             </div>
+
+
 
             <p id="reviewError" role="alert"></p>
 
+
+
             <div class="actions">
 
+
+
                 <button type="submit" id="reviewButton" disabled>
+
                     REVIEW DECISION
+
                 </button>
 
+
+
                 <button type="button" class="secondary"
+
                         onclick="clearSelection()">
+
                     CANCEL
+
                 </button>
+
+
 
             </div>
 
+
+
         </form>
+
+
 
     </section>
 
+
+
     <section class="panel">
+
+
 
         <h2>Inventory and Preparation Planning</h2>
 
+
+
         <p>
+
             Verify product availability and fulfillment schedules
+
             before confirming a bulk request.
+
         </p>
+
+
 
         <div class="table-wrapper">
 
+
+
             <table>
 
+
+
                 <thead>
+
                     <tr>
+
                         <th>Verification</th>
+
                         <th>Result</th>
+
                     </tr>
+
                 </thead>
 
+
+
                 <tbody>
+
                     <tr>
+
                         <td>Product and Required Inventory</td>
+
                         <td id="stockResult">Select a request</td>
+
                     </tr>
+
                     <tr>
+
                         <td>Required Date and Time</td>
+
                         <td id="scheduleResult">Select a request</td>
+
                     </tr>
+
                 </tbody>
+
+
 
             </table>
 
+
+
         </div>
+
+
 
         <div class="actions">
 
+
+
             <button type="button" id="availabilityButton"
+
                     onclick="checkAvailability()" disabled>
+
                 CHECK AVAILABILITY
+
             </button>
 
+
+
             <a class="button" href="/owner/inventory">
+
                 MANAGE INVENTORY
+
             </a>
 
+
+
         </div>
+
+
 
         <p id="availabilityError" role="alert"></p>
 
+
+
     </section>
+
+
 
     <section class="panel">
 
-        <h2>Confirm Bulk Pickup Order</h2>
+
+
+        <h2>Approve Bulk Order</h2>
+
+
 
         <p>
-            Confirm an eligible pickup request and allocate inventory
+
+            Approve an eligible pickup or delivery request and allocate inventory
+
             through the existing order system.
+
         </p>
+
+
 
         <form id="confirmForm">
 
+
+
             <div class="form-grid">
 
+
+
                 <label>Icing Colour
+
                     <select id="icingColor" required>
+
                         <option>White</option>
+
                         <option>Red</option>
+
                         <option>Blue</option>
+
                         <option>Pink</option>
+
                         <option>Yellow</option>
+
                         <option>Green</option>
+
                     </select>
+
                 </label>
+
+
 
                 <label>Customer Phone Number
+
                     <input type="tel" id="phone"
+
                            maxlength="30" required>
+
                 </label>
+
+
 
                 <label class="full">Personalized Message
+
                     <textarea id="cookieMessage"
+
                               maxlength="40" required></textarea>
+
                 </label>
+
+
 
                 <label class="full">Confirmation Notes
+
                     <textarea id="confirmationNotes"
+
                               maxlength="2000" required></textarea>
+
                 </label>
 
+
+
             </div>
+
+
 
             <div class="notice">
 
-                Confirming a pickup request creates a linked order.
+
+
+                Approving a request creates a linked order.
+
                 Payment and preparation status must be managed through
+
                 the existing order management system.
 
+
+
                 Registered customers can track their request through
+
                 My Bulk Orders. Guest customers can use their private
+
                 tracking code.
 
-                Bulk delivery confirmation is not currently supported.
+
+
+                Delivery approval does not record payment. Online payment must be completed before preparation.
+
+
 
             </div>
+
+
 
             <p id="confirmError" role="alert"></p>
 
+
+
             <div class="actions">
 
+
+
                 <button type="submit" id="confirmPickupButton" disabled>
-                    REVIEW AND CONFIRM PICKUP
+
+                    REVIEW AND APPROVE ORDER
+
                 </button>
 
+
+
                 <button type="reset" class="secondary">
+
                     CLEAR
+
                 </button>
+
+
 
             </div>
 
+
+
         </form>
 
+
+
     </section>
+
+
 
     <section class="panel">
 
+
+
         <h2>Preparation Progress and Staff Assignment</h2>
+
+
 
         <div class="form-grid">
 
+
+
             <label>Linked Order ID
+
                 <input id="linkedOrderId" readonly>
+
             </label>
+
+
 
             <label>Total Quantity
+
                 <input id="totalQuantity" readonly>
+
             </label>
+
+
 
             <label>Order Status
+
                 <input id="linkedOrderStatus" readonly>
+
             </label>
+
+
 
             <label>Payment Status
+
                 <input id="linkedPaymentStatus" readonly>
+
             </label>
+
+
 
             <label>Total Amount
+
                 <input id="totalAmount" readonly>
+
             </label>
 
+
+
         </div>
+
+
 
         <div class="notice">
 
-            Confirmed bulk pickup orders use the existing order
+
+
+            Approved bulk orders use the existing order
+
             management workflow for staff assignment, preparation,
+
             payment and fulfillment.
 
+
+
         </div>
+
+
 
         <div class="actions">
 
+
+
             <a class="button" href="/owner#employee-orders">
+
                 MANAGE ORDERS AND STAFF ASSIGNMENTS
+
             </a>
 
+
+
             <a class="button secondary" href="/owner/payment-status">
+
                 VIEW PAYMENT STATUS
+
             </a>
+
+
 
         </div>
 
+
+
     </section>
+
+
 
 </main>
 
+
+
 <dialog id="reviewDialog">
+
+
 
     <h2 id="dialogTitle">Review Required</h2>
 
+
+
     <p id="dialogMessage"></p>
+
+
 
     <p id="dialogError" role="alert"></p>
 
+
+
     <div class="actions">
 
+
+
         <button id="saveButton" onclick="saveAction()">
+
             CONFIRM
+
         </button>
 
+
+
         <button class="secondary" id="backButton"
+
                 onclick="closeDialog()">
+
             GO BACK
+
         </button>
+
+
 
     </div>
 
+
+
 </dialog>
+
+
 
 <footer>CookieGram — Bulk Order Management</footer>
 
+
+
 <script>
+
+
 
     const API = "/owner/api/bulk-orders";
 
+
+
     let orders = [];
+
     let products = [];
+
     let statuses = {};
+
     let selected = null;
+
     let availability = null;
+
     let pendingAction = null;
+
     let busy = false;
 
+
+
     function element(id) {
+
         return document.getElementById(id);
+
     }
+
+
 
     function value(id) {
+
         return element(id).value.trim();
+
     }
+
+
 
     function display(id, text) {
+
         element(id).textContent = text ?? "";
+
     }
 
+
+
     function setValue(id, text) {
+
         element(id).value = text ?? "";
+
     }
+
+
 
     function isGuest(order) {
 
+
+
         return order.customerId == null;
+
     }
+
+
 
     function customerName(order) {
 
+
+
         const firstName =
+
             order.guestFirstName ||
+
             order.customerFirstName ||
+
             order.firstName || "";
 
+
+
         const lastName =
+
             order.guestLastName ||
+
             order.customerLastName ||
+
             order.lastName || "";
 
+
+
         return order.customerName ||
+
             [firstName, lastName].filter(Boolean).join(" ");
+
     }
+
+
 
     function customerEmail(order) {
 
+
+
         return order.guestEmail ||
+
             order.customerEmail ||
+
             order.email || "";
+
     }
+
+
 
     function customerPhone(order) {
 
-        return order.guestPhone ||
+
+
+        return order.contactPhone || order.guestPhone ||
+
             order.customerPhone ||
+
             order.phone || "";
+
     }
+
+
 
     function customerLabel(order) {
 
+
+
         const name = customerName(order);
+
+
 
         if (isGuest(order)) {
 
+
+
             return name
+
                 ? name + " (Guest)"
+
                 : "Guest Customer";
+
         }
 
+
+
         return name
+
             ? name + " (Registered)"
+
             : "Customer #" + order.customerId;
+
     }
+
+
 
     function showMessage(message, error = false) {
 
+
+
         display("pageMessage", message);
 
+
+
         element("pageMessage").style.color =
+
             error ? "#a51f3b" : "#23643b";
 
+
+
         element("pageMessage").style.fontWeight = "600";
+
     }
+
+
 
     async function readResponse(response) {
 
+
+
         if (response.redirected) {
 
+
+
             throw new Error(
+
                 "Your session has expired. Please sign in again."
+
             );
+
         }
+
+
 
         const type = response.headers.get("content-type") || "";
 
+
+
         const data = type.includes("application/json")
+
             ? await response.json()
+
             : {};
+
+
 
         if (!response.ok) {
 
+
+
             throw new Error(
+
                 data.message || "Unable to complete the request."
+
             );
+
         }
+
+
 
         if (!type.includes("application/json")) {
 
+
+
             throw new Error("Unexpected server response.");
+
         }
 
+
+
         return data;
+
     }
+
+
 
     async function request(url, method = "GET", body = null) {
 
+
+
         const options = {
 
+
+
             method,
+
             credentials: "same-origin",
+
             cache: "no-store",
 
+
+
             headers: {
+
                 "Accept": "application/json"
+
             }
+
         };
+
+
 
         if (method !== "GET") {
 
+
+
             const csrf = await readResponse(
+
+
 
                 await fetch("/owner/api/csrf", {
 
+
+
                     credentials: "same-origin",
+
                     cache: "no-store"
+
                 })
+
             );
+
+
 
             if (!csrf.token || !csrf.headerName) {
 
+
+
                 throw new Error("Security token is unavailable.");
+
             }
+
+
 
             options.headers[csrf.headerName] = csrf.token;
 
+
+
             options.headers["Content-Type"] = "application/json";
+
+
 
             if (body !== null) {
 
+
+
                 options.body = JSON.stringify(body);
+
             }
+
         }
 
+
+
         return readResponse(await fetch(url, options));
+
     }
+
+
 
     function productName(id) {
 
+
+
         const product = products.find(
+
             p => String(p.id) === String(id)
+
         );
 
+
+
         return product
+
             ? product.name
+
             : "Product #" + id;
+
     }
+
+
 
     function paymentStatus(order) {
 
+
+
         if (!order.linkedOrderId) {
 
+
+
             return "Not Confirmed";
+
         }
 
+
+
         return statuses[order.id]?.paymentStatus ||
+
             "Unavailable";
+
     }
+
+
 
     function isClosed(order) {
 
+
+
         return !order ||
+
             Boolean(order.linkedOrderId) ||
-            ["Declined", "Cancelled", "Confirmed"]
+
+            ["Declined", "Cancelled", "Confirmed", "Approved"]
+
                 .includes(order.status);
+
     }
+
+
 
     function canConfirm() {
 
+
+
         return selected &&
+
             !isClosed(selected) &&
+
             ["Pending", "Under Review"]
+
                 .includes(selected.status) &&
-            selected.orderMethod === "Pickup" &&
+
+            ["Pickup", "GTA Delivery"].includes(selected.orderMethod) &&
+
             availability?.productAndStockAvailable === true &&
+
             availability?.scheduleAvailable === true;
+
     }
+
+
 
     function updateButtons() {
 
+
+
         const reviewDisabled =
+
             busy || isClosed(selected);
+
+
 
         element("reviewButton").disabled = reviewDisabled;
 
+
+
         element("reviewDecision").disabled = reviewDisabled;
+
+
 
         element("ownerNotes").disabled = reviewDisabled;
 
+
+
         element("availabilityButton").disabled =
+
             busy || !selected || isClosed(selected);
+
+
 
         element("confirmPickupButton").disabled =
+
             busy || !canConfirm();
 
+
+
         element("icingColor").disabled =
+
             busy || !selected || isClosed(selected);
+
+
 
         element("cookieMessage").disabled =
+
             busy || !selected || isClosed(selected);
+
+
 
         element("confirmationNotes").disabled =
+
             busy || !selected || isClosed(selected);
+
+
 
         element("phone").disabled =
+
             busy || !selected || isClosed(selected);
 
+
+
         element("phone").readOnly =
-            Boolean(selected && isGuest(selected)
+
+            Boolean(selected && (isGuest(selected) || selected.orderMethod === "GTA Delivery")
+
                 && customerPhone(selected));
+
+
 
         element("saveButton").disabled = busy;
 
+
+
         element("backButton").disabled = busy;
 
+
+
         document.querySelectorAll("#orderTable button")
+
             .forEach(button => {
 
+
+
                 button.disabled = busy;
+
             });
+
     }
+
+
 
     function renderSummary() {
 
+
+
         const fields = {
 
+
+
             pendingCount: "Pending",
+
             reviewCount: "Under Review",
+
             adjustmentCount: "Adjustments Requested",
+
+            approvedCount: "Approved",
             confirmedCount: "Confirmed",
+
             declinedCount: "Declined",
+
             cancelledCount: "Cancelled"
+
         };
+
+
 
         display("totalCount", orders.length);
 
+
+
         Object.entries(fields).forEach(([id, status]) => {
 
+
+
             display(
+
                 id,
+
                 orders.filter(order =>
+
                     order.status === status).length
+
             );
+
         });
+
     }
+
+
 
     function renderPaymentFilter() {
 
+
+
         const select = element("filterPayment");
+
+
 
         const previous = select.value;
 
+
+
         select.replaceChildren(
+
             new Option("All Payments", "")
+
         );
 
+
+
         const payments = new Set(
+
             orders.map(paymentStatus)
+
         );
+
+
 
         payments.forEach(payment => {
 
+
+
             select.add(new Option(payment, payment));
+
         });
+
+
 
         if (payments.has(previous)) {
 
+
+
             select.value = previous;
+
         }
+
     }
+
+
 
     function renderTable() {
 
+
+
         const search = value("search").toLowerCase();
+
+
 
         const customerType = value("filterCustomer");
 
+
+
         const status = value("filterStatus");
+
+
 
         const payment = value("filterPayment");
 
+
+
         const sort = value("sort");
+
+
 
         const rows = orders.filter(order => {
 
+
+
             const text = [
 
+
+
                 order.id,
+
                 order.customerId,
+
                 customerLabel(order),
+
                 customerEmail(order),
+
                 customerPhone(order),
+
                 order.occasion,
+
                 productName(order.productId)
+
+
 
             ].join(" ").toLowerCase();
 
+
+
             const type = isGuest(order)
+
                 ? "guest"
+
                 : "registered";
 
+
+
             return (!search || text.includes(search)) &&
+
                 (!customerType || type === customerType) &&
+
                 (!status || order.status === status) &&
+
                 (!payment || paymentStatus(order) === payment);
+
         });
+
+
 
         rows.sort((a, b) => {
 
+
+
             const first =
+
                 (a.requiredDate || "") + "T" +
+
                 (a.requiredTime || "");
 
+
+
             const second =
+
                 (b.requiredDate || "") + "T" +
+
                 (b.requiredTime || "");
+
+
 
             if (sort === "dateDesc") {
 
+
+
                 return second.localeCompare(first);
+
             }
+
+
 
             if (sort === "quantityDesc") {
 
+
+
                 return b.quantity - a.quantity;
+
             }
+
+
 
             if (sort === "quantityAsc") {
 
+
+
                 return a.quantity - b.quantity;
+
             }
 
+
+
             return first.localeCompare(second);
+
         });
+
+
 
         const table = element("orderTable");
 
+
+
         table.replaceChildren();
+
+
 
         if (!rows.length) {
 
+
+
             const cell = table.insertRow().insertCell();
+
+
 
             cell.colSpan = 8;
 
+
+
             cell.textContent = "No matching bulk requests found.";
 
+
+
             return;
+
         }
+
+
 
         rows.forEach(order => {
 
+
+
             const row = table.insertRow();
+
+
 
             [
 
+
+
                 "#" + order.id,
+
                 customerLabel(order),
+
                 order.occasion || "—",
+
                 order.quantity,
+
                 order.requiredDate + " " + order.requiredTime,
+
                 order.status,
+
                 paymentStatus(order)
+
+
 
             ].forEach(text => {
 
+
+
                 row.insertCell().textContent = text;
+
             });
+
+
 
             const cell = row.insertCell();
 
+
+
             const button = document.createElement("button");
+
+
 
             button.type = "button";
 
+
+
             button.textContent = "VIEW / REVIEW";
+
+
 
             button.disabled = busy;
 
+
+
             button.addEventListener("click", () => {
 
+
+
                 selectOrder(order.id);
+
             });
 
+
+
             cell.appendChild(button);
+
         });
+
     }
+
+
 
     async function loadOrders() {
 
+
+
         if (busy) {
 
+
+
             return;
+
         }
+
+
 
         const previousId = selected?.id;
 
+
+
         clearSelection();
+
+
 
         busy = true;
 
+
+
         updateButtons();
 
+
+
         try {
+
+
 
             showMessage("Loading bulk order requests...");
 
+
+
             const results = await Promise.all([
 
+
+
                 request(API),
+
                 request("/owner/api/products")
+
             ]);
+
+
 
             orders = results[0];
 
+
+
             products = results[1];
 
+
+
             statuses = {};
+
+
 
             await Promise.all(
 
+
+
                 orders.filter(order => order.linkedOrderId)
+
+
 
                     .map(async order => {
 
+
+
                         try {
+
+
 
                             statuses[order.id] = await request(
 
+
+
                                 API + "/" + order.id + "/status"
+
                             );
+
+
 
                         } catch (error) {
 
+
+
                             statuses[order.id] = {};
+
                         }
+
                     })
+
             );
+
+
 
             renderSummary();
 
+
+
             renderPaymentFilter();
+
+
 
             showMessage("Bulk order requests loaded.");
 
+
+
         } catch (error) {
+
+
 
             orders = [];
 
+
+
             products = [];
+
+
 
             statuses = {};
 
+
+
             showMessage(error.message, true);
+
+
 
             renderSummary();
 
+
+
             renderPaymentFilter();
+
+
 
         } finally {
 
+
+
             busy = false;
+
+
 
             renderTable();
 
+
+
             updateButtons();
+
         }
+
+
 
         if (previousId != null &&
 
+
+
             orders.some(order =>
+
                 String(order.id) === String(previousId))) {
 
+
+
             await selectOrder(previousId, false);
+
         }
+
     }
+
+
 
     function clearSelection() {
 
+
+
         if (busy) {
 
+
+
             return;
+
         }
+
+
 
         selected = null;
 
+
+
         availability = null;
 
+
+
         element("reviewForm").reset();
+        element("deliveryAddressLabel").hidden = true;
+        element("deliveryInstructionsLabel").hidden = true;
+
+
 
         element("confirmForm").reset();
 
+
+
         element("phone").readOnly = false;
+
+
 
         [
 
+
+
             "requestNumber",
+
             "customerType",
+
             "customerId",
+
             "customerName",
+
             "customerEmail",
+
             "customerPhone",
+
             "occasion",
+
             "product",
+
             "quantity",
+
             "requiredDate",
+
             "requiredTime",
+
             "orderMethod",
+
+            "deliveryAddressView",
+            "deliveryInstructionsView",
             "requirements",
+
             "paymentStatus",
+
             "inventoryStatus",
+
             "scheduleStatus",
+
             "requestStatus",
+
             "ownerNotes",
+
             "linkedOrderId",
+
             "totalQuantity",
+
             "linkedOrderStatus",
+
             "linkedPaymentStatus",
+
             "totalAmount",
+
             "phone",
+
             "cookieMessage",
+
             "confirmationNotes"
+
+
 
         ].forEach(id => setValue(id, ""));
 
+
+
         display(
+
+
 
             "selectionMessage",
 
+
+
             "Select a bulk request from the table above."
+
         );
+
+
 
         display("stockResult", "Select a request");
 
+
+
         display("scheduleResult", "Select a request");
+
+
 
         display("reviewError", "");
 
+
+
         display("confirmError", "");
+
+
 
         display("availabilityError", "");
 
+
+
         updateButtons();
+
     }
+
+
 
     async function selectOrder(id, scroll = true) {
 
+
+
         if (busy) {
 
+
+
             return;
+
         }
+
+
 
         clearSelection();
 
+
+
         selected = orders.find(
 
+
+
             order => String(order.id) === String(id)
+
         );
+
+
 
         if (!selected) {
 
+
+
             return;
+
         }
+
+
 
         const guest = isGuest(selected);
 
+
+
         setValue("requestNumber", "#" + selected.id);
 
+
+
         setValue(
+
             "customerType",
+
             guest ? "Guest Customer" : "Registered Customer"
+
         );
 
+
+
         setValue(
+
             "customerId",
+
             guest ? "Guest — No Account" : selected.customerId
+
         );
 
+
+
         setValue(
+
             "customerName",
+
             customerName(selected) || "Not available"
+
         );
 
+
+
         setValue(
+
             "customerEmail",
+
             customerEmail(selected) || "Not available"
+
         );
 
+
+
         setValue(
+
             "customerPhone",
+
             customerPhone(selected) || "Not available"
+
         );
+
+
 
         setValue("phone", customerPhone(selected));
 
+
+
         element("phone").readOnly =
-            guest && Boolean(customerPhone(selected));
+
+            (guest || selected.orderMethod === "GTA Delivery") && Boolean(customerPhone(selected));
+
+
 
         setValue("occasion", selected.occasion);
 
+
+
         setValue("product", productName(selected.productId));
+
+
 
         setValue("quantity", selected.quantity);
 
+
+
         setValue("requiredDate", selected.requiredDate);
+
+
 
         setValue("requiredTime", selected.requiredTime);
 
-        setValue("orderMethod", selected.orderMethod);
 
-        setValue("requirements", selected.requirements);
+
+        setValue("orderMethod", selected.orderMethod);
+        const delivery = selected.orderMethod === "GTA Delivery";
+        element("deliveryAddressLabel").hidden = !delivery;
+        element("deliveryInstructionsLabel").hidden = !delivery;
+        setValue("deliveryAddressView", delivery ? [selected.deliveryAddress, selected.deliveryUnit, selected.deliveryCity, selected.deliveryProvince, selected.deliveryPostalCode].filter(Boolean).join(", ") : "");
+        setValue("deliveryInstructionsView", delivery ? selected.deliveryInstructions || "None" : "");
+
+
+
+        setValue("deliveryAddressView",
+            "deliveryInstructionsView",
+            "requirements", selected.requirements);
+
+
 
         setValue("paymentStatus", paymentStatus(selected));
 
+
+
         setValue("requestStatus", selected.status);
+
+
 
         setValue("ownerNotes", selected.ownerNotes);
 
+
+
         setValue("totalQuantity", selected.quantity);
+
+
 
         if (["Pending", "Under Review", "Adjustments Requested"]
 
+
+
             .includes(selected.status)) {
 
+
+
             setValue("reviewDecision", selected.status);
+
         }
+
+
 
         display(
 
+
+
             "selectionMessage",
 
+
+
             "Reviewing bulk request #" + selected.id +
+
             " — " + customerLabel(selected)
+
         );
+
+
 
         const linked = statuses[selected.id] || {};
 
+
+
         setValue(
+
+
 
             "linkedOrderId",
 
+
+
             selected.linkedOrderId || "Not confirmed"
+
         );
 
+
+
         setValue(
+
+
 
             "linkedOrderStatus",
 
+
+
             linked.orderStatus || "Not available"
+
         );
 
+
+
         setValue(
+
+
 
             "linkedPaymentStatus",
 
+
+
             linked.paymentStatus || "Not available"
+
         );
+
+
 
         setValue(
 
+
+
             "totalAmount",
+
+
 
             linked.totalAmount != null
 
+
+
                 ? new Intl.NumberFormat("en-CA", {
+
                     style: "currency",
+
                     currency: "CAD"
+
                 }).format(Number(linked.totalAmount))
 
+
+
                 : "Not available"
+
         );
+
+
 
         if (!isClosed(selected)) {
 
+
+
             await checkAvailability();
+
+
 
         } else {
 
+
+
             setValue("inventoryStatus", "Request closed");
+
+
 
             setValue("scheduleStatus", "Request closed");
 
+
+
             display("stockResult", "Request closed");
 
+
+
             display("scheduleResult", "Request closed");
+
         }
 
-        if (selected.orderMethod !== "Pickup" &&
 
-            !isClosed(selected)) {
 
-            display(
 
-                "confirmError",
 
-                "Delivery requests can be reviewed, but delivery confirmation is not yet supported."
-            );
-        }
+
 
         if (selected.status === "Adjustments Requested") {
 
+
+
             display(
+
+
 
                 "confirmError",
 
+
+
                 "Return the request to Under Review after discussing the required adjustments with the customer."
+
             );
+
         }
 
+
+
         updateButtons();
+
+
 
         if (scroll) {
 
+
+
             element("reviewSection").scrollIntoView({
 
+
+
                 behavior: "smooth"
+
             });
+
         }
+
     }
+
+
 
     async function checkAvailability() {
 
+
+
         if (busy || !selected || isClosed(selected)) {
 
+
+
             return;
+
         }
 
+
+
         busy = true;
+
+
 
         availability = null;
 
+
+
         updateButtons();
+
+
 
         display("availabilityError", "");
 
+
+
         display("stockResult", "Checking...");
+
+
 
         display("scheduleResult", "Checking...");
 
+
+
         try {
+
+
 
             availability = await request(
 
+
+
                 API + "/" + selected.id + "/availability"
+
             );
+
+
 
             const stock = availability.productAndStockAvailable
 
+
+
                 ? "Available"
+
+
 
                 : "Insufficient inventory or unavailable product";
 
+
+
             const schedule = availability.scheduleAvailable
+
+
 
                 ? "Available"
 
+
+
                 : "Requested schedule unavailable";
+
+
 
             setValue("inventoryStatus", stock);
 
+
+
             setValue("scheduleStatus", schedule);
+
+
 
             display("stockResult", stock);
 
+
+
             display("scheduleResult", schedule);
 
+
+
         } catch (error) {
+
+
 
             availability = null;
 
+
+
             setValue("inventoryStatus", "Verification failed");
+
+
 
             setValue("scheduleStatus", "Verification failed");
 
+
+
             display("stockResult", "Verification failed");
+
+
 
             display("scheduleResult", "Verification failed");
 
+
+
             display("availabilityError", error.message);
+
+
 
         } finally {
 
+
+
             busy = false;
 
+
+
             updateButtons();
+
         }
+
     }
+
+
 
     function openDialog(title, message, action) {
 
+
+
         if (busy) {
 
+
+
             return;
+
         }
+
+
 
         pendingAction = action;
 
+
+
         display("dialogTitle", title);
+
+
 
         display("dialogMessage", message);
 
+
+
         display("dialogError", "");
 
+
+
         element("reviewDialog").showModal();
+
     }
+
+
 
     function closeDialog() {
 
+
+
         if (!busy) {
+
+
 
             pendingAction = null;
 
+
+
             element("reviewDialog").close();
+
         }
+
     }
+
+
 
     element("reviewForm").addEventListener(
 
+
+
         "submit",
+
+
 
         function (event) {
 
+
+
             event.preventDefault();
+
+
 
             if (busy || isClosed(selected)) {
 
+
+
                 return;
+
             }
+
+
 
             display("reviewError", "");
 
+
+
             const notes = value("ownerNotes");
+
+
 
             const status = value("reviewDecision");
 
+
+
             if (!notes || notes.length > 2000) {
 
+
+
                 display(
+
+
 
                     "reviewError",
 
+
+
                     "Enter review notes of up to 2000 characters."
+
                 );
 
+
+
                 return;
+
             }
 
+
+
             openDialog(
+
+
 
                 "Review Bulk Request",
 
+
+
                 "Update request #" + selected.id +
+
+
 
                 " to " + status + "?",
 
+
+
                 {
 
+
+
                     id: selected.id,
+
+
 
                     method: "PATCH",
 
+
+
                     url: API + "/" + selected.id,
 
+
+
                     body: {
+
+
 
                         status,
 
+
+
                         ownerNotes: notes
+
                     },
 
+
+
                     message: "Bulk request review saved successfully."
+
                 }
+
             );
+
         }
+
     );
+
+
 
     element("confirmForm").addEventListener(
 
+
+
         "submit",
+
+
 
         function (event) {
 
+
+
             event.preventDefault();
+
+
 
             if (busy || !canConfirm()) {
 
+
+
                 return;
+
             }
+
+
 
             display("confirmError", "");
 
+
+
             const phone = isGuest(selected) && customerPhone(selected)
+
+
 
                 ? customerPhone(selected)
 
+
+
                 : value("phone");
+
+
 
             const message = value("cookieMessage");
 
+
+
             const notes = value("confirmationNotes");
+
+
 
             if (!/^[+0-9() .-]{7,30}$/.test(phone) ||
 
-                phone.replace(/\D/g, "").length < 10 ||
 
-                phone.replace(/\D/g, "").length > 15) {
+
+                phone.replace(/\D/g, "").length !== 10 ||
+
+
+
+                phone.length > 30) {
+
+
 
                 display(
 
+
+
                     "confirmError",
 
+
+
                     "Enter a valid customer phone number."
+
                 );
 
+
+
                 return;
+
             }
+
+
 
             if (!message || message.length > 40) {
 
+
+
                 display(
+
+
 
                     "confirmError",
 
+
+
                     "Enter a personalized message of up to 40 characters."
+
                 );
 
+
+
                 return;
+
             }
+
+
 
             if (!notes || notes.length > 2000) {
 
+
+
                 display(
+
+
 
                     "confirmError",
 
+
+
                     "Confirmation notes are required."
+
                 );
 
+
+
                 return;
+
             }
+
+
 
             openDialog(
 
-                "Confirm Bulk Pickup Order",
+
+
+                "Approve Bulk Order",
+
+
 
                 "Confirm request #" + selected.id +
 
+
+
                 " for " + customerLabel(selected) +
+
+
 
                 " — " + selected.quantity +
 
-                " cookies? This creates a linked pickup order and allocates inventory.",
+
+
+                " cookies? This creates a linked " + selected.orderMethod + " order and allocates inventory." + (selected.orderMethod === "GTA Delivery" ? " Online payment is required before preparation." : ""),
+
+
 
                 {
 
+
+
                     id: selected.id,
+
+
 
                     method: "POST",
 
+
+
                     url: API + "/" + selected.id + "/confirm-pickup",
+
+
 
                     body: {
 
+
+
                         icingColor: value("icingColor"),
+
+
 
                         cookieMessage: message,
 
+
+
                         phone,
 
+
+
                         ownerNotes: notes
+
                     },
 
-                    message: "Bulk pickup order confirmed successfully."
+
+
+                    message: "Bulk order approval saved successfully."
+
                 }
+
             );
+
         }
+
     );
+
+
 
     element("confirmForm").addEventListener(
 
+
+
         "reset",
 
+
+
         function () {
+
+
 
             setTimeout(() => {
 
+
+
                 if (selected) {
+
+
 
                     setValue("phone", customerPhone(selected));
 
+
+
                     element("phone").readOnly =
-                        isGuest(selected) &&
+
+                        (isGuest(selected) || selected.orderMethod === "GTA Delivery") &&
+
                         Boolean(customerPhone(selected));
+
                 }
+
+
 
                 display("confirmError", "");
 
+
+
                 updateButtons();
 
+
+
             }, 0);
+
         }
+
     );
+
+
 
     async function saveAction() {
 
+
+
         if (busy || !pendingAction) {
 
+
+
             return;
+
         }
+
+
 
         busy = true;
 
+
+
         updateButtons();
+
+
 
         display("dialogError", "");
 
+
+
         element("saveButton").textContent = "SAVING...";
+
+
 
         let success = false;
 
+
+
         let message = "";
+
+
 
         try {
 
+
+
             if (pendingAction.method === "POST") {
+
+
 
                 const latest = await request(
 
+
+
                     API + "/" + pendingAction.id + "/availability"
+
                 );
+
+
 
                 if (!latest.productAndStockAvailable ||
 
+
+
                     !latest.scheduleAvailable) {
+
+
 
                     availability = null;
 
+
+
                     throw new Error(
 
+
+
                         "Inventory or schedule availability has changed."
+
                     );
+
                 }
+
             }
+
+
 
             await request(
 
+
+
                 pendingAction.url,
+
+
 
                 pendingAction.method,
 
+
+
                 pendingAction.body
+
             );
+
+
 
             message = pendingAction.message;
 
+
+
             pendingAction = null;
+
+
 
             element("reviewDialog").close();
 
+
+
             success = true;
+
+
 
         } catch (error) {
 
+
+
             display("dialogError", error.message);
+
+
 
         } finally {
 
+
+
             busy = false;
+
+
 
             element("saveButton").textContent = "CONFIRM";
 
+
+
             updateButtons();
+
         }
+
+
 
         if (success) {
 
+
+
             await loadOrders();
+
+
 
             if (orders.length) {
 
+
+
                 showMessage(message);
+
             }
+
         }
+
     }
 
+
+
     element("filterForm").addEventListener(
+
+
 
         "submit",
 
+
+
         function (event) {
+
+
 
             event.preventDefault();
 
+
+
             renderTable();
+
         }
+
     );
+
+
 
     element("filterForm").addEventListener(
 
+
+
         "reset",
+
+
 
         function () {
 
+
+
             setTimeout(renderTable, 0);
+
         }
+
     );
+
+
 
     [
 
+
+
         "search",
+
         "filterCustomer",
+
         "filterStatus",
+
         "filterPayment",
+
         "sort"
+
+
 
     ].forEach(id => {
 
+
+
         element(id).addEventListener(
+
+
 
             id === "search" ? "input" : "change",
 
+
+
             renderTable
+
         );
+
     });
+
+
 
     element("reviewDialog").addEventListener(
 
+
+
         "cancel",
+
+
 
         function (event) {
 
+
+
             if (busy) {
+
+
 
                 event.preventDefault();
 
+
+
             } else {
 
+
+
                 pendingAction = null;
+
             }
+
         }
+
     );
+
+
 
     updateButtons();
 
+
+
     loadOrders();
+
+
+
+    const bulkSettingsUrl = "/owner/api/business/bulk-order-settings";
+    const bulkBooleanFields = ["bulkOrdersEnabled", "bulkPickupEnabled", "bulkDeliveryEnabled"];
+    const bulkNumberFields = ["bulkMinimumQuantity", "bulkMaximumQuantity", "bulkAdvanceNoticeHours"];
+    let bulkSettingsBusy = false;
+
+    function showBulkSettings(data) {
+        for (const key of bulkBooleanFields) {
+            if (typeof data[key] !== "boolean") throw new Error("Invalid bulk settings response.");
+        }
+        for (const key of bulkNumberFields) {
+            if (!Number.isInteger(data[key])) throw new Error("Invalid bulk settings response.");
+        }
+        for (const key of [...bulkBooleanFields, ...bulkNumberFields]) setValue(key, String(data[key]));
+        setValue("bulkFeeDisplay", new Intl.NumberFormat("en-CA", {style:"currency", currency:"CAD"}).format(Number(data.bulkDeliveryFee)));
+    }
+
+    async function loadBulkSettings() {
+        if (bulkSettingsBusy) return;
+        bulkSettingsBusy = true;
+        element("bulkSettingsFields").disabled = true;
+        element("reloadBulkSettings").disabled = true;
+        display("bulkSettingsMessage", "Loading settings...");
+        try {
+            showBulkSettings(await request(bulkSettingsUrl));
+            element("bulkSettingsFields").disabled = false;
+            display("bulkSettingsMessage", "Bulk order settings loaded.");
+        } catch (error) {
+            display("bulkSettingsMessage", error.message);
+        } finally {
+            bulkSettingsBusy = false;
+            element("reloadBulkSettings").disabled = false;
+        }
+    }
+
+    element("reloadBulkSettings").addEventListener("click", loadBulkSettings);
+    element("bulkSettingsForm").addEventListener("submit", async event => {
+        event.preventDefault();
+        if (bulkSettingsBusy || !event.currentTarget.reportValidity()) return;
+        const body = {};
+        for (const key of bulkBooleanFields) body[key] = value(key) === "true";
+        for (const key of bulkNumberFields) body[key] = Number(value(key));
+        if (body.bulkMaximumQuantity < body.bulkMinimumQuantity) {
+            display("bulkSettingsMessage", "Maximum quantity must be at least the minimum quantity.");
+            return;
+        }
+        if (body.bulkOrdersEnabled && !body.bulkPickupEnabled && !body.bulkDeliveryEnabled) {
+            display("bulkSettingsMessage", "Enable at least one fulfillment method.");
+            return;
+        }
+        bulkSettingsBusy = true;
+        element("bulkSettingsFields").disabled = true;
+        element("reloadBulkSettings").disabled = true;
+        display("bulkSettingsMessage", "Saving settings...");
+        try {
+            showBulkSettings(await request(bulkSettingsUrl, "PUT", body));
+            display("bulkSettingsMessage", "Bulk order settings saved successfully.");
+        } catch (error) {
+            display("bulkSettingsMessage", error.message);
+        } finally {
+            bulkSettingsBusy = false;
+            element("bulkSettingsFields").disabled = false;
+            element("reloadBulkSettings").disabled = false;
+        }
+    });
+    loadBulkSettings();
 
 </script>
 
+
+
 </body>
+
 </html>

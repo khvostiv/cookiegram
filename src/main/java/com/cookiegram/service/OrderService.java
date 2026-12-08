@@ -1323,48 +1323,49 @@ public class OrderService {
         return savePreparedChange(order, previousQuantity);
     }
     @Transactional
-    public Order createApprovedBulkPickupOrder(
-            Order order,
-            String token) {
-        if (order == null
-                || order.getQuantity() <= 12
-                || !"Pickup".equalsIgnoreCase(order.getOrderMethod())) {
-            throw new IllegalArgumentException(
-                    "Only approved bulk pickup "
-                    + "orders are supported.");
+    public Order createApprovedBulkPickupOrder(Order order, String token) {
+        if (order == null || !"Pickup".equalsIgnoreCase(order.getOrderMethod())) {
+            throw new IllegalArgumentException("Only approved bulk pickup orders are supported.");
+        }
+        return createApprovedBulkOrder(order, token, "PAY_AT_PICKUP");
+    }
+
+    @Transactional
+    public Order createApprovedBulkOrder(Order order, String token, String paymentMethod) {
+        if (order == null || order.getQuantity() <= 12 || order.getId() != null) {
+            throw new IllegalArgumentException("A new approved bulk order is required.");
+        }
+        if (token == null || token.isBlank()) {
+            throw new IllegalArgumentException("Bulk checkout token is required.");
         }
         validateCheckoutOrder(order, 1000);
-        businessSettingsService.validateNewOrder(
-                order.getRequiredDate(),
-                LocalTime.parse(order.getRequiredTime()),
+        businessSettingsService.validateNewBulkOrder(order.getQuantity(),
+                order.getRequiredDate(), LocalTime.parse(order.getRequiredTime()),
                 order.getOrderMethod());
-        if (ZonedDateTime.of(
-                order.getRequiredDate(),
-                LocalTime.parse(order.getRequiredTime()),
-                BUSINESS_ZONE)
-                .isBefore(ZonedDateTime.now(BUSINESS_ZONE).plusHours(24))) {
-            throw new IllegalArgumentException(
-                    "Bulk pickup requires at least 24 hours notice.");
+        boolean online = "ONLINE_CARD".equalsIgnoreCase(paymentMethod);
+        if (!online && !"PAY_AT_PICKUP".equalsIgnoreCase(paymentMethod)) {
+            throw new IllegalArgumentException("Select a valid payment method.");
+        }
+        if (!online && !"Pickup".equalsIgnoreCase(order.getOrderMethod())) {
+            throw new IllegalArgumentException("GTA delivery requires online payment.");
         }
         if (orderRepository.findByCheckoutToken(token).isPresent()) {
-            throw new IllegalArgumentException(
-                    "Bulk request already confirmed.");
+            throw new IllegalArgumentException("Bulk request already confirmed.");
         }
         order.setCheckoutToken(token);
-        order.setPaymentMethod("Pay at Pickup");
+        order.setPaymentMethod(online ? "Online Card" : "Pay at Pickup");
         order.setPaymentStatus("Payment Pending");
-        order.setStatus("Order Placed");
+        order.setStatus(online ? "Awaiting Payment" : "Order Placed");
         paymentService.calculateBulkTotals(order);
+        if (online && (order.getTotalAmount() == null
+                || order.getTotalAmount().compareTo(new BigDecimal("0.50")) < 0)) {
+            throw new IllegalArgumentException("Online payment must be at least CAD 0.50.");
+        }
         Order saved = orderRepository.save(order);
-        saved.setOrderNumber(
-                String.format("CG-%04d", 999 + saved.getId()));
+        saved.setOrderNumber(String.format("CG-%04d", 999 + saved.getId()));
         saved = orderRepository.save(saved);
-        reserveOrderInventory(saved, true);
-        recordStatusHistory(
-                saved,
-                null,
-                saved.getStatus(),
-                "Bulk pickup order confirmed");
+        reserveOrderInventory(saved, !online);
+        recordStatusHistory(saved, null, saved.getStatus(), "Approved bulk order created");
         return saved;
     }
     @Transactional

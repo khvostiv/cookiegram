@@ -19,8 +19,6 @@ body {
 }
 
 
-/* HEADER */
-
 .site-header {
     width: 100%;
     position: relative;
@@ -98,8 +96,6 @@ body {
     font-size: 10px;
 }
 
-
-/* WELCOME */
 
 .customer-welcome-section {
     width: 100%;
@@ -180,9 +176,6 @@ body {
     transform: translate(2px, 2px);
     box-shadow: 3px 3px 0 #4a2c25;
 }
-
-
-/* WELCOME COOKIE */
 
 .customer-cookie-area {
     min-height: 500px;
@@ -274,9 +267,6 @@ body {
     display: block;
 }
 
-
-/* COMMON HEADINGS */
-
 .customer-section-heading {
     width: 100%;
     max-width: 1450px;
@@ -313,9 +303,6 @@ body {
     font-size: 12px;
     line-height: 1.65;
 }
-
-
-/* PROMOTIONS */
 
 .customer-promotions-section {
     width: 100%;
@@ -417,9 +404,6 @@ body {
     font-size: 12px;
     line-height: 1.6;
 }
-
-
-/* ORDER FEATURE */
 
 .customer-order-section {
     width: 100%;
@@ -639,9 +623,6 @@ body {
     text-decoration: none;
 }
 
-
-/* DASHBOARD */
-
 .customer-dashboard-section {
     width: 100%;
     padding: 80px 7%;
@@ -715,9 +696,6 @@ body {
     text-decoration: none;
 }
 
-
-/* INFO STRIP */
-
 .customer-information-strip {
     width: 100%;
     background: #eee5d1;
@@ -773,9 +751,6 @@ body {
     font-size: 10px;
     line-height: 1.55;
 }
-
-
-/* BOTTOM NAV */
 
 .customer-bottom-navigation {
     width: 100%;
@@ -844,9 +819,6 @@ body {
     letter-spacing: 0.6px;
 }
 
-
-/* FOOTER */
-
 .customer-footer {
     width: 100%;
     padding: 45px 7%;
@@ -885,9 +857,6 @@ body {
     font-size: 12px;
     line-height: 1.6;
 }
-
-
-/* RESPONSIVE */
 
 @media (max-width: 1100px) {
 

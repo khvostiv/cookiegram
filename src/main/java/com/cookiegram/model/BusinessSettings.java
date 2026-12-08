@@ -48,6 +48,30 @@ public class BusinessSettings {
             columnDefinition = "boolean default true")
     private boolean deliveryEnabled = true;
 
+    @Column(nullable = false,
+            columnDefinition = "boolean default true")
+    private boolean bulkOrdersEnabled = true;
+
+    @Column(nullable = false,
+            columnDefinition = "integer default 13")
+    private int bulkMinimumQuantity = 13;
+
+    @Column(nullable = false,
+            columnDefinition = "integer default 1000")
+    private int bulkMaximumQuantity = 1000;
+
+    @Column(nullable = false,
+            columnDefinition = "integer default 24")
+    private int bulkAdvanceNoticeHours = 24;
+
+    @Column(nullable = false,
+            columnDefinition = "boolean default true")
+    private boolean bulkPickupEnabled = true;
+
+    @Column(nullable = false,
+            columnDefinition = "boolean default true")
+    private boolean bulkDeliveryEnabled = true;
+
     @Column(columnDefinition = "time default '09:00:00'")
     private LocalTime pickupStartTime = LocalTime.of(9, 0);
 

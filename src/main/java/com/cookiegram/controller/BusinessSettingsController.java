@@ -38,10 +38,46 @@ public class BusinessSettingsController {
             String message) {
     }
 
+    public record BulkOrderSettingsRequest(
+            Boolean bulkOrdersEnabled,
+            Integer bulkMinimumQuantity,
+            Integer bulkMaximumQuantity,
+            Integer bulkAdvanceNoticeHours,
+            Boolean bulkPickupEnabled,
+            Boolean bulkDeliveryEnabled) {
+    }
+
     @GetMapping
     public BusinessSettings getSettings() {
 
         return settingsService.getSettings();
+    }
+
+    @GetMapping("/bulk-order-settings")
+    public Map<String, Object> getBulkOrderSettings() {
+
+        return settingsService.getBulkOrderSettings();
+    }
+
+    @PutMapping("/bulk-order-settings")
+    public Map<String, Object> updateBulkOrderSettings(
+            @RequestBody BulkOrderSettingsRequest request) {
+
+        if (request == null) {
+
+            throw new IllegalArgumentException(
+                    "Bulk order settings are required.");
+        }
+
+        settingsService.updateBulkOrderSettings(
+                request.bulkOrdersEnabled(),
+                request.bulkMinimumQuantity(),
+                request.bulkMaximumQuantity(),
+                request.bulkAdvanceNoticeHours(),
+                request.bulkPickupEnabled(),
+                request.bulkDeliveryEnabled());
+
+        return settingsService.getBulkOrderSettings();
     }
 
     @GetMapping("/hours")

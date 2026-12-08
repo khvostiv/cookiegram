@@ -400,6 +400,102 @@ public class BusinessSettingsService {
         return settingsRepository.save(settings);
     }
 
+    @Transactional
+    public BusinessSettings updateBulkOrderSettings(
+            Boolean enabled, Integer minimumQuantity,
+            Integer maximumQuantity, Integer advanceNoticeHours,
+            Boolean pickupEnabled, Boolean deliveryEnabled) {
+
+        if (enabled == null || minimumQuantity == null
+                || maximumQuantity == null || advanceNoticeHours == null
+                || pickupEnabled == null || deliveryEnabled == null) {
+            throw new IllegalArgumentException("All bulk order settings are required.");
+        }
+
+        if (minimumQuantity < 13 || maximumQuantity < minimumQuantity
+                || maximumQuantity > 1000) {
+            throw new IllegalArgumentException(
+                    "Bulk quantities must be between 13 and 1000, with maximum at least minimum.");
+        }
+
+        if (advanceNoticeHours < 24 || advanceNoticeHours > 8760) {
+            throw new IllegalArgumentException(
+                    "Bulk advance notice must be between 24 and 8760 hours.");
+        }
+
+        if (enabled && !pickupEnabled && !deliveryEnabled) {
+            throw new IllegalArgumentException(
+                    "Enable at least one bulk fulfilment method.");
+        }
+
+        BusinessSettings settings = getSettings();
+        settings.setBulkOrdersEnabled(enabled);
+        settings.setBulkMinimumQuantity(minimumQuantity);
+        settings.setBulkMaximumQuantity(maximumQuantity);
+        settings.setBulkAdvanceNoticeHours(advanceNoticeHours);
+        settings.setBulkPickupEnabled(pickupEnabled);
+        settings.setBulkDeliveryEnabled(deliveryEnabled);
+        return settingsRepository.save(settings);
+    }
+
+    @Transactional(readOnly = true)
+    public Map<String, Object> getBulkOrderSettings() {
+        return bulkOrderInformation(getSettings());
+    }
+
+    private Map<String, Object> bulkOrderInformation(BusinessSettings settings) {
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("bulkOrdersEnabled", settings.isBulkOrdersEnabled());
+        result.put("bulkMinimumQuantity", settings.getBulkMinimumQuantity());
+        result.put("bulkMaximumQuantity", settings.getBulkMaximumQuantity());
+        result.put("bulkAdvanceNoticeHours", settings.getBulkAdvanceNoticeHours());
+        result.put("bulkPickupEnabled", settings.isBulkPickupEnabled());
+        result.put("bulkDeliveryEnabled", settings.isBulkDeliveryEnabled());
+        result.put("bulkPickupAvailable", settings.isBulkOrdersEnabled()
+                && settings.isPickupEnabled() && settings.isBulkPickupEnabled());
+        result.put("bulkDeliveryAvailable", settings.isBulkOrdersEnabled()
+                && settings.isDeliveryEnabled() && settings.isBulkDeliveryEnabled());
+        result.put("bulkDeliveryFee", new java.math.BigDecimal("10.00"));
+        return result;
+    }
+
+    @Transactional(readOnly = true)
+    public void validateNewBulkOrder(int quantity, LocalDate date,
+            LocalTime time, String orderMethod) {
+        BusinessSettings settings = getSettings();
+        if (!settings.isBulkOrdersEnabled()) {
+            throw new IllegalArgumentException("Bulk orders are currently unavailable.");
+        }
+        if (quantity < settings.getBulkMinimumQuantity()
+                || quantity > settings.getBulkMaximumQuantity()) {
+            throw new IllegalArgumentException("Bulk quantity must be between "
+                    + settings.getBulkMinimumQuantity() + " and "
+                    + settings.getBulkMaximumQuantity() + ".");
+        }
+        if ("Pickup".equalsIgnoreCase(orderMethod)) {
+            if (!settings.isBulkPickupEnabled()) {
+                throw new IllegalArgumentException("Bulk pickup is unavailable.");
+            }
+        } else if ("GTA Delivery".equalsIgnoreCase(orderMethod)
+                || "Delivery".equalsIgnoreCase(orderMethod)) {
+            if (!settings.isBulkDeliveryEnabled()) {
+                throw new IllegalArgumentException("Bulk delivery is unavailable.");
+            }
+        } else {
+            throw new IllegalArgumentException("Select a valid fulfilment method.");
+        }
+        if (date == null || time == null) {
+            throw new IllegalArgumentException("Date and time are required.");
+        }
+        ZoneId zone = ZoneId.of(settings.getTimeZone());
+        if (ZonedDateTime.of(date, time, zone).isBefore(
+                ZonedDateTime.now(zone).plusHours(settings.getBulkAdvanceNoticeHours()))) {
+            throw new IllegalArgumentException("Bulk orders require at least "
+                    + settings.getBulkAdvanceNoticeHours() + " hours of advance notice.");
+        }
+        validateNewOrder(date, time, orderMethod);
+    }
+
     private void validateSchedule(
             LocalTime start,
             LocalTime end,
@@ -940,6 +1036,8 @@ public class BusinessSettingsService {
 
         information.put(
                 "hstRate", settings.getHstRate());
+
+        information.putAll(bulkOrderInformation(settings));
 
         information.putAll(
                 presentationInformation(settings));

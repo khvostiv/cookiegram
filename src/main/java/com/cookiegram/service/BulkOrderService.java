@@ -2,8 +2,6 @@ package com.cookiegram.service;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
-import java.time.ZoneId;
-import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Set;
 import java.util.Map;
@@ -40,7 +38,19 @@ public class BulkOrderService {
             String requirements,
             LocalDate requiredDate,
             String requiredTime,
-            String orderMethod) {
+            String orderMethod,
+            String contactPhone,
+            String deliveryAddress,
+            String deliveryUnit,
+            String deliveryCity,
+            String deliveryProvince,
+            String deliveryPostalCode,
+            String deliveryInstructions) {
+        public BulkInput(Long productId, Integer quantity, String occasion, String requirements,
+                         LocalDate requiredDate, String requiredTime, String orderMethod) {
+            this(productId, quantity, occasion, requirements, requiredDate, requiredTime,
+                    orderMethod, null, null, null, null, null, null, null);
+        }
     }
 
     public record GuestBulkInput(
@@ -54,7 +64,20 @@ public class BulkOrderService {
             String firstName,
             String lastName,
             String email,
-            String phone) {
+            String phone,
+            String contactPhone,
+            String deliveryAddress,
+            String deliveryUnit,
+            String deliveryCity,
+            String deliveryProvince,
+            String deliveryPostalCode,
+            String deliveryInstructions) {
+        public GuestBulkInput(Long productId, Integer quantity, String occasion, String requirements,
+                              LocalDate requiredDate, String requiredTime, String orderMethod,
+                              String firstName, String lastName, String email, String phone) {
+            this(productId, quantity, occasion, requirements, requiredDate, requiredTime,
+                    orderMethod, firstName, lastName, email, phone, null, null, null, null, null, null, null);
+        }
     }
 
     public record GuestBulkResult(
@@ -115,42 +138,24 @@ public class BulkOrderService {
 
     private BulkOrderRequest prepareRequest(BulkInput i) {
 
-        if (i == null
-                || i.productId() == null
-                || i.quantity() == null
-                || i.quantity() < 13
-                || i.quantity() > 1000) {
-
+        if (i == null || i.productId() == null || i.quantity() == null) {
             throw new IllegalArgumentException(
-                    "Bulk quantity must be between 13 and 1000.");
+                    "Product and bulk quantity are required.");
         }
 
         products.findByIdAndArchivedFalse(i.productId())
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Product unavailable."));
 
-        if (!"Pickup".equals(i.orderMethod())) {
-
+        if (!"Pickup".equals(i.orderMethod()) && !"GTA Delivery".equals(i.orderMethod())) {
             throw new IllegalArgumentException(
-                    "Bulk order confirmation currently supports pickup only.");
+                    "Please select Pickup or GTA Delivery.");
         }
 
         LocalTime time = parseTime(i.requiredTime());
 
-        ZoneId zone = ZoneId.of("America/Toronto");
-
-        if (i.requiredDate() == null
-                || ZonedDateTime.of(i.requiredDate(), time, zone)
-                        .isBefore(ZonedDateTime.now(zone).plusHours(24))) {
-
-            throw new IllegalArgumentException(
-                    "Select a future date with at least 24 hours notice.");
-        }
-
-        settings.validateNewOrder(
-                i.requiredDate(),
-                time,
-                i.orderMethod());
+        settings.validateNewBulkOrder(
+                i.quantity(), i.requiredDate(), time, i.orderMethod());
 
         BulkOrderRequest r = new BulkOrderRequest();
 
@@ -163,6 +168,21 @@ public class BulkOrderService {
                 time.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm")));
         r.setOrderMethod(i.orderMethod());
         r.setStatus("Pending");
+        if ("GTA Delivery".equals(i.orderMethod())) {
+            String address = required(i.deliveryAddress(), 255);
+            String unit = optional(i.deliveryUnit(), 50);
+            String city = required(i.deliveryCity(), 100);
+            String province = required(i.deliveryProvince(), 50);
+            String postal = DeliveryAddressValidator.validate(address, unit, city, province,
+                    required(i.deliveryPostalCode(), 10));
+            r.setContactPhone(validatePhone(i.contactPhone()));
+            r.setDeliveryAddress(address);
+            r.setDeliveryUnit(unit);
+            r.setDeliveryCity(city);
+            r.setDeliveryProvince(province);
+            r.setDeliveryPostalCode(postal);
+            r.setDeliveryInstructions(optional(i.deliveryInstructions(), 1000));
+        }
 
         return r;
     }
@@ -193,7 +213,9 @@ public class BulkOrderService {
                         i.requirements(),
                         i.requiredDate(),
                         i.requiredTime(),
-                        i.orderMethod()));
+                        i.orderMethod(),
+                        i.phone(), i.deliveryAddress(), i.deliveryUnit(), i.deliveryCity(),
+                        i.deliveryProvince(), i.deliveryPostalCode(), i.deliveryInstructions()));
 
         String firstName = required(i.firstName(), 60);
         String lastName = required(i.lastName(), 60);
@@ -375,6 +397,11 @@ public class BulkOrderService {
         return s.trim();
     }
 
+    private static String optional(String value, int max) {
+        if (value == null || value.isBlank()) return "";
+        return required(value, max);
+    }
+
     private static String validatePhone(String phone) {
 
         if (phone == null
@@ -419,10 +446,10 @@ public class BulkOrderService {
         if (input == null
                 || !Set.of("Pending", "Under Review")
                         .contains(r.getStatus())
-                || !"Pickup".equals(r.getOrderMethod())) {
+                || !("Pickup".equals(r.getOrderMethod()) || "GTA Delivery".equals(r.getOrderMethod()))) {
 
             throw new IllegalArgumentException(
-                    "Only eligible bulk pickup requests can be confirmed.");
+                    "Only eligible bulk requests can be confirmed.");
         }
 
         String notes = required(input.ownerNotes(), 2000);
@@ -443,7 +470,8 @@ public class BulkOrderService {
             o.setFirstName(c.getFirstName());
             o.setLastName(c.getLastName());
             o.setEmail(c.getEmail());
-            o.setPhone(validatePhone(input.phone()));
+            o.setPhone(validatePhone("GTA Delivery".equals(r.getOrderMethod())
+                    ? r.getContactPhone() : input.phone()));
 
         } else {
 
@@ -460,15 +488,24 @@ public class BulkOrderService {
         o.setQuantity(r.getQuantity());
         o.setIcingColor(input.icingColor());
         o.setCookieMessage(input.cookieMessage());
-        o.setOrderMethod("Pickup");
+        o.setOrderMethod(r.getOrderMethod());
+        boolean delivery = "GTA Delivery".equals(r.getOrderMethod());
+        if (delivery) {
+            o.setDeliveryStreet(r.getDeliveryAddress());
+            o.setDeliveryUnit(r.getDeliveryUnit());
+            o.setDeliveryCity(r.getDeliveryCity());
+            o.setDeliveryProvince(r.getDeliveryProvince());
+            o.setDeliveryPostalCode(r.getDeliveryPostalCode());
+        }
         o.setRequiredDate(r.getRequiredDate());
         o.setRequiredTime(r.getRequiredTime());
 
-        o = orderService.createApprovedBulkPickupOrder(
-                o, "bulk-request-" + id);
+        o = orderService.createApprovedBulkOrder(
+                o, "bulk-request-" + id, delivery ? "ONLINE_CARD" : "PAY_AT_PICKUP");
 
         r.setLinkedOrderId(o.getId());
-        r.setStatus("Confirmed");
+        r.setStatus(delivery ? "Approved" : "Confirmed");
+        r.setApprovedAt(java.time.Instant.now());
         r.setOwnerNotes(notes);
 
         return requests.save(r);

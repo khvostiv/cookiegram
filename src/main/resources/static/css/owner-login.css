@@ -1,9 +1,3 @@
-/* =========================================================
-   COOKIEGRAM
-   OWNER / ADMIN LOGIN
-   owner-login.css
-   ========================================================= */
-
 
 * {
     box-sizing: border-box;
@@ -34,11 +28,6 @@ body.owner-login-page {
 .owner-login-page input {
     font: inherit;
 }
-
-
-/* =========================================================
-   HEADER
-   ========================================================= */
 
 .owner-login-header {
     background: #ffffff;
@@ -102,11 +91,6 @@ body.owner-login-page {
     color: #cf2f4e !important;
 }
 
-
-/* =========================================================
-   MAIN LOGIN AREA
-   ========================================================= */
-
 .owner-login-main {
     flex: 1;
 
@@ -122,11 +106,6 @@ body.owner-login-page {
 
     background: #f7df4f;
 }
-
-
-/* =========================================================
-   LEFT SIDE
-   ========================================================= */
 
 .owner-login-intro {
     max-width: 700px;
@@ -218,11 +197,6 @@ body.owner-login-page {
     line-height: 1.5;
 }
 
-
-/* =========================================================
-   LOGIN CARD
-   ========================================================= */
-
 .owner-login-card {
     width: 100%;
 
@@ -270,11 +244,6 @@ body.owner-login-page {
     line-height: 1.6;
 }
 
-
-/* =========================================================
-   LOGIN MESSAGES
-   ========================================================= */
-
 .owner-login-message {
     margin-bottom: 25px;
     padding: 15px 17px;
@@ -296,11 +265,6 @@ body.owner-login-page {
     background: #f3cccc;
     color: #7a1f32;
 }
-
-
-/* =========================================================
-   FORM
-   ========================================================= */
 
 .owner-login-form {
     width: 100%;
@@ -360,11 +324,6 @@ body.owner-login-page {
     justify-content: space-between;
 }
 
-
-/* =========================================================
-   LOGIN BUTTON
-   ========================================================= */
-
 .owner-login-button {
     width: 100%;
     min-height: 58px;
@@ -405,11 +364,6 @@ body.owner-login-page {
     box-shadow: 3px 3px 0 #38284d;
 }
 
-
-/* =========================================================
-   BACK HOME
-   ========================================================= */
-
 .owner-login-back {
     margin-top: 38px;
     padding-top: 28px;
@@ -433,11 +387,6 @@ body.owner-login-page {
 .owner-login-back a:hover {
     color: #cf2f4e;
 }
-
-
-/* =========================================================
-   FOOTER
-   ========================================================= */
 
 .owner-login-footer {
     min-height: 120px;
@@ -476,11 +425,6 @@ body.owner-login-page {
 
     letter-spacing: 1.5px;
 }
-
-
-/* =========================================================
-   RESPONSIVE
-   ========================================================= */
 
 @media (max-width: 1050px) {
 

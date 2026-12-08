@@ -52,7 +52,7 @@
 
         <p>
             Planning a corporate event, birthday, wedding or special celebration?
-            Request 13 or more CookieGrams and let our team help.
+            <span id="bulkHeroQuantity">Request bulk CookieGrams and let our team help.</span>
         </p>
 
     </section>
@@ -127,7 +127,7 @@
                            value="13"
                            required>
 
-                    <small>Bulk orders require 13–1,000 cookies.</small>
+                    <small id="quantityHint">Loading bulk quantity limits...</small>
 
                     <label for="occasion">Occasion</label>
 
@@ -150,9 +150,30 @@
                     <label for="method">Order method</label>
 
                     <select id="method" required>
-                        <option value="Pickup">Pickup</option>
+                        <option value="">Loading order methods...</option>
                     </select>
 
+                    <div id="deliveryFields" hidden>
+                        <h3>Delivery information</h3>
+                        <label for="contactPhone" id="deliveryPhoneLabel">Contact phone</label>
+                        <input id="contactPhone" type="tel" maxlength="30" autocomplete="tel" disabled>
+                        <label for="deliveryAddress">Street address</label>
+                        <input id="deliveryAddress" maxlength="255" autocomplete="address-line1" disabled>
+                        <label for="deliveryUnit">Apartment / unit (optional)</label>
+                        <input id="deliveryUnit" maxlength="50" autocomplete="address-line2" disabled>
+                        <label for="deliveryCity">City</label>
+                        <select id="deliveryCity" disabled>
+                            <option value="">Select city</option>
+                            <option>Toronto</option><option>Mississauga</option><option>Oakville</option>
+                        </select>
+                        <label for="deliveryProvince">Province</label>
+                        <input id="deliveryProvince" value="Ontario" readonly disabled>
+                        <label for="deliveryPostalCode">Postal code</label>
+                        <input id="deliveryPostalCode" maxlength="7" autocomplete="postal-code" disabled>
+                        <label for="deliveryInstructions">Delivery instructions (optional)</label>
+                        <textarea id="deliveryInstructions" maxlength="1000" rows="3" disabled></textarea>
+                        <small>GTA delivery fee: $10.00. HST: 13%. Final total is confirmed after review.</small>
+                    </div>
                     <label for="date">Required date</label>
 
                     <input id="date" type="date" required>
@@ -225,7 +246,7 @@
                         <strong>Submit your request</strong>
                         <p>
                             Tell us what you need at least
-                            24 hours in advance.
+                            <span id="noticeHint">the required advance notice</span>.
                         </p>
                     </div>
 
@@ -264,7 +285,7 @@
 
                     Bulk requests are not confirmed orders.
                     No payment is collected when you submit a request.
-                    Online bulk confirmation currently supports pickup only.
+                    Pickup and GTA delivery requests are subject to owner review and availability.
 
                 </div>
 
@@ -408,7 +429,7 @@
     function torontoDate(value) {
 
         const parts = new Intl.DateTimeFormat("en-CA", {
-            timeZone: "America/Toronto",
+            timeZone: information?.timeZone || "America/Toronto",
             year: "numeric",
             month: "2-digit",
             day: "2-digit"
@@ -423,7 +444,7 @@
     function torontoTime(value) {
 
         const parts = new Intl.DateTimeFormat("en-CA", {
-            timeZone: "America/Toronto",
+            timeZone: information?.timeZone || "America/Toronto",
             hour: "2-digit",
             minute: "2-digit",
             second: "2-digit",
@@ -438,7 +459,7 @@
 
     function minimumNotice() {
 
-        return new Date(Date.now() + 24 * 60 * 60 * 1000);
+        return new Date(Date.now() + Number(information?.bulkAdvanceNoticeHours ?? 24) * 60 * 60 * 1000);
     }
 
     function hasMinimumNotice(selectedDate, selectedTime) {
@@ -604,9 +625,10 @@
                 return;
             }
 
-            const start = minutes(information.pickupStartTime);
-            const end = minutes(information.pickupEndTime);
-            const interval = Number(information.pickupSlotMinutes);
+            const delivery = method.value === "GTA Delivery";
+            const start = minutes(delivery ? information.deliveryStartTime : information.pickupStartTime);
+            const end = minutes(delivery ? information.deliveryEndTime : information.pickupEndTime);
+            const interval = Number(delivery ? information.deliverySlotMinutes : information.pickupSlotMinutes);
 
             if (!Number.isFinite(start)
                 || !Number.isFinite(end)
@@ -615,7 +637,7 @@
                 || interval > 120
                 || end <= start) {
 
-                throw new Error("Pickup hours are unavailable.");
+                throw new Error("Selected fulfilment hours are unavailable.");
             }
 
             const selectedDate = date.value;
@@ -694,8 +716,8 @@
             time.disabled = available.length === 0;
 
             formMessage.textContent = available.length
-                ? "Choose your preferred pickup time."
-                : "Please choose another date with at least 24 hours notice.";
+                ? "Choose your preferred fulfilment time."
+                : `Please choose another date with at least ${information.bulkAdvanceNoticeHours} hours notice.`;
 
         } catch (error) {
 
@@ -736,7 +758,8 @@
 
             acceptingOrders =
                 results[2].acceptingOrders === true &&
-                information.pickupEnabled === true;
+                information.bulkOrdersEnabled === true &&
+            (information.bulkPickupAvailable === true || information.bulkDeliveryAvailable === true);
 
             product.replaceChildren(
                 new Option("Select a product", "")
@@ -751,17 +774,37 @@
                     );
                 });
 
-            method.disabled = information.pickupEnabled !== true;
+            const minimum = Number(information.bulkMinimumQuantity);
+        const maximum = Number(information.bulkMaximumQuantity);
+        const notice = Number(information.bulkAdvanceNoticeHours);
+        if (!Number.isInteger(minimum) || !Number.isInteger(maximum) || minimum < 13 || maximum < minimum || maximum > 1000 || !Number.isInteger(notice) || notice < 24) {
+            throw new Error("Bulk order settings are unavailable.");
+        }
+        const quantityInput = document.getElementById("quantity");
+        quantityInput.min = String(minimum);
+        quantityInput.max = String(maximum);
+        quantityInput.value = String(minimum);
+        quantityInput.defaultValue = String(minimum);
+        document.getElementById("quantityHint").textContent = `Bulk orders require ${minimum}–${maximum} cookies.`;
+        document.getElementById("bulkHeroQuantity").textContent = `Request ${minimum} or more CookieGrams and let our team help.`;
+        document.getElementById("noticeHint").textContent = `${notice} hours in advance`;
+        date.min = torontoDate(minimumNotice());
+        method.replaceChildren(new Option("Select order method", ""));
+        if (information.bulkPickupAvailable === true) method.add(new Option("Pickup", "Pickup"));
+        if (information.bulkDeliveryAvailable === true) method.add(new Option("GTA Delivery (+$10.00)", "GTA Delivery"));
+        if (method.options.length === 2) method.selectedIndex = 1;
+        method.disabled = !acceptingOrders;
+        syncDelivery();
 
             if (!acceptingOrders) {
 
                 formMessage.textContent =
-                    "Bulk pickup requests are currently unavailable.";
+                    "Bulk requests are currently unavailable.";
 
             } else {
 
                 formMessage.textContent =
-                    "Choose your product and preferred pickup date.";
+                    "Choose your product, order method and preferred date.";
             }
 
             if (date.value) {
@@ -1029,6 +1072,25 @@
         };
     }
 
+    function syncDelivery() {
+        const active = method.value === "GTA Delivery";
+        const fields = document.getElementById("deliveryFields");
+        fields.hidden = !active;
+        fields.style.display = active ? "flex" : "none";
+        fields.style.flexDirection = "column";
+        fields.style.gap = "12px";
+        fields.querySelectorAll("input, select, textarea").forEach(field => {
+            const guestPhone = guestMode && field.id === "contactPhone";
+            field.disabled = !active || guestPhone;
+            field.hidden = guestPhone;
+            field.required = active && !guestPhone && !["deliveryUnit", "deliveryInstructions"].includes(field.id);
+        });
+        document.getElementById("deliveryPhoneLabel").hidden = guestMode;
+    }
+    method.addEventListener("change", () => {
+        syncDelivery();
+        loadTimes();
+    });
     product.addEventListener("change", updateSubmit);
 
     date.addEventListener("change", loadTimes);
@@ -1083,7 +1145,7 @@
             if (!hasMinimumNotice(date.value, time.value)) {
 
                 throw new Error(
-                    "Bulk requests require at least 24 hours notice."
+                    `Bulk requests require at least ${information.bulkAdvanceNoticeHours} hours notice.`
                 );
             }
 
@@ -1092,11 +1154,11 @@
             );
 
             if (!Number.isInteger(quantity)
-                || quantity < 13
-                || quantity > 1000) {
+                || quantity < Number(information.bulkMinimumQuantity)
+                || quantity > Number(information.bulkMaximumQuantity)) {
 
                 throw new Error(
-                    "Bulk quantity must be between 13 and 1000."
+                    `Bulk quantity must be between ${information.bulkMinimumQuantity} and ${information.bulkMaximumQuantity}.`
                 );
             }
 
@@ -1130,6 +1192,21 @@
                     ...payload,
                     ...validateGuest()
                 };
+            }
+            if (method.value === "GTA Delivery") {
+                const get = id => document.getElementById(id).value.trim();
+                const phone = guestMode ? payload.phone : get("contactPhone");
+                if (!/^[0-9() +.\-]+$/.test(phone) || phone.replace(/\D/g, "").length !== 10) {
+                    throw new Error("Please enter a valid 10-digit contact phone number.");
+                }
+                const postal = get("deliveryPostalCode").toUpperCase().replace(/\s/g, "");
+                if (!/^[A-Z][0-9][A-Z][0-9][A-Z][0-9]$/.test(postal)) {
+                    throw new Error("Please enter a valid Canadian postal code.");
+                }
+                payload = {...payload, contactPhone: phone, deliveryAddress: get("deliveryAddress"),
+                    deliveryUnit: get("deliveryUnit"), deliveryCity: get("deliveryCity"),
+                    deliveryProvince: get("deliveryProvince"), deliveryPostalCode: postal.slice(0,3) + " " + postal.slice(3),
+                    deliveryInstructions: get("deliveryInstructions")};
             }
 
         } catch (error) {
@@ -1189,7 +1266,7 @@
                 && availability.available !== true) {
 
                 throw new Error(
-                    "Your selected pickup time is no longer available."
+                    "Your selected fulfilment time is no longer available."
                 );
             }
 
@@ -1263,7 +1340,7 @@
             }
 
             submitting = false;
-
+            syncDelivery();
             updateSubmit();
         }
     });
