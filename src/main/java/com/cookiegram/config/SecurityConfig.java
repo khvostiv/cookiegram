@@ -80,7 +80,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
 
                 .requestMatchers(
-                    "/", "/login", "/owner-login", "/baker-login",
+                	"/", "/about-us", "/login", "/owner-login", "/baker-login",
                     "/order-taking-login", "/delivery-login",
                     "/register", "/forgot-password", "/reset-password",
                     "/cookie-details", "/cart", "/pickup-delivery",
