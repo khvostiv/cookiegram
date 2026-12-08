@@ -24,15 +24,15 @@ document.addEventListener("DOMContentLoaded", function () {
     const availabilityTitle = document.querySelector(".details-availability strong");
     const availabilityDescription = document.querySelector(".details-availability p");
     const availabilityDot = document.querySelector(".details-availability-dot");
-    const submitButton = form.querySelector('button[type="submit"]');
+	const submitButton = form.querySelector('button[type="submit"]');
 
-    const storage = sessionStorage;
-    const params = new URLSearchParams(window.location.search);
-    const requestedProductId = params.get("productId");
+	const storage = sessionStorage;
+	const params = new URLSearchParams(window.location.search);
+	const requestedProductId = window.cookiegramReorderProductId || params.get("productId");
 
-    let selectedProduct = null;
-    let unitPrice = null;
-    let selectedOccasion = "General";
+	let selectedProduct = null;
+	let unitPrice = null;
+	let selectedOccasion = "General";
     let acceptingOrders = false;
     let loading = false;
     let submitting = false;

@@ -29,11 +29,18 @@ public class Order {
     private Long id;
 
     private String orderNumber;
+    /** Stable product identifier; nullable only for historical orders. */
+    private Long productId;
+    /** Product name at purchase, retained for order history. */
     private String productName;
+    /** Occasion selected at checkout; historical orders may have no value. */
+    @Column(length = 150)
+    private String occasion;
     private String icingColor;
     private String cookieMessage;
     private int quantity;
     private String orderMethod;
+    
     private LocalDate requiredDate;
     private String requiredTime;
     private String firstName;
@@ -43,6 +50,7 @@ public class Order {
     private String status;
     private BigDecimal unitPrice;
     private BigDecimal deliveryFee;
+    private Boolean pickupOnlinePaymentPending;
     
     // Payment information
     private String paymentMethod;

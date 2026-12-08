@@ -91,6 +91,15 @@ public class OrderService {
         return orderRepository.findByIdAndCustomer_EmailIgnoreCase(
                 id, email);
     }
+    /**
+     * Prepares a new purchase of the original product without altering history.
+     * An unavailable or unidentifiable historical product must not be replaced
+     * by a different cookie.
+     *
+     * @param id historical order ID
+     * @param email authenticated customer email
+     * @return reorder draft, or empty if the order or product is unavailable
+     */
     public Optional<Order> prepareReorder(Long id, String email) {
         Optional<Order> originalOrder =
                 orderRepository.findByIdAndCustomer_EmailIgnoreCase(
@@ -99,8 +108,19 @@ public class OrderService {
             return Optional.empty();
         }
         Order original = originalOrder.get();
+        Product product;
+        try {
+            product = resolveHistoricalProduct(original);
+        } catch (IllegalArgumentException ex) {
+            return Optional.empty();
+        }
+        if (!product.isAvailable() || original.getQuantity() > 12) {
+            return Optional.empty();
+        }
         Order reorder = new Order();
-        reorder.setProductName(original.getProductName());
+        reorder.setProductId(product.getId());
+        reorder.setProductName(product.getName());
+        reorder.setOccasion(original.getOccasion());
         reorder.setIcingColor(original.getIcingColor());
         reorder.setCookieMessage(original.getCookieMessage());
         reorder.setQuantity(original.getQuantity());
@@ -191,9 +211,17 @@ public class OrderService {
                     "Checkout token is required.");
         }
         Optional<Order> existingOrder =
-                orderRepository.findByCheckoutToken(checkoutToken);
+                orderRepository.findByCheckoutTokenForUpdate(checkoutToken);
         if (existingOrder.isPresent()) {
-            return existingOrder.get();
+            Order existing = existingOrder.get();
+            if (!checkoutToken.equals(existing.getCheckoutToken())) {
+                throw new IllegalStateException("Checkout changed. Please retry.");
+            }
+            if (sameCheckoutRequest(existing, order, paymentMethod)
+                    && !"Payment Cancelled".equalsIgnoreCase(existing.getStatus())) {
+                return existing;
+            }
+            retireUnpaidCheckout(existing);
         }
         businessSettingsService.validateNewOrder(
                 order.getRequiredDate(),
@@ -248,6 +276,104 @@ public class OrderService {
                 "Customer order created");
         return savedOrder;
     }
+    /**
+     * Compares the actual submitted checkout details, excluding server prices
+     * and mutable product display names. Reused tokens must not return an
+     * unrelated or outdated order.
+     */
+    private boolean sameCheckoutRequest(Order saved, Order submitted, String method) {
+        String expectedMethod = "ONLINE_CARD".equalsIgnoreCase(method) ? "Online Card"
+                : "PAY_AT_PICKUP".equalsIgnoreCase(method) ? "Pay at Pickup" : "";
+        if (!expectedMethod.equalsIgnoreCase(saved.getPaymentMethod())) {
+            return false;
+        }
+        Long requestedId = submitted.getProductId();
+        if (requestedId == null) {
+            try {
+                requestedId = paymentService.resolveCheckoutProduct(submitted).getId();
+            } catch (IllegalArgumentException ex) {
+                return false;
+            }
+        }
+        Long savedId = saved.getProductId();
+        if (savedId == null) {
+            try {
+                savedId = resolveHistoricalProduct(saved).getId();
+            } catch (IllegalArgumentException ex) {
+                return false;
+            }
+        }
+        return java.util.Objects.equals(savedId, requestedId)
+                && checkoutDetails(saved).equals(checkoutDetails(submitted));
+    }
+
+    /** Normalizes optional fields while comparing user-provided checkout data. */
+    private List<Object> checkoutDetails(Order o) {
+        return java.util.Arrays.asList(
+                o.getCustomer() == null ? null : o.getCustomer().getId(),
+                o.getOrderTakingStaffId(), o.getQuantity(), o.getRequiredDate(),
+                text(o.getRequiredTime()), text(o.getOrderMethod()).toLowerCase(java.util.Locale.ROOT),
+                text(o.getOccasion()).isEmpty() ? "General" : text(o.getOccasion()),
+                text(o.getIcingColor()), text(o.getCookieMessage()),
+                text(o.getFirstName()), text(o.getLastName()), text(o.getEmail()), text(o.getPhone()),
+                text(o.getDeliveryStreet()), text(o.getDeliveryUnit()), text(o.getDeliveryCity()),
+                text(o.getDeliveryProvince()), text(o.getDeliveryPostalCode()), o.isGiftOrder(),
+                text(o.getRecipientName()), text(o.getRecipientPhone()), text(o.getGiftMessage()),
+                text(o.getGiftInstructions()));
+    }
+
+    private static String text(String value) {
+        return value == null ? "" : value.trim();
+    }
+
+    /**
+     * Retires an earlier online checkout only after Stripe confirms that its
+     * session is expired and unpaid. A paid, pickup or uncertain checkout is
+     * never silently replaced. Called under the existing order row lock.
+     */
+    private void retireUnpaidCheckout(Order existing) {
+
+        if (Boolean.TRUE.equals(existing.getPickupOnlinePaymentPending())) {
+
+            throw new IllegalStateException(
+                    "This existing order has an online payment pending.");
+        }
+
+        boolean alreadyCancelled = "Payment Cancelled".equalsIgnoreCase(existing.getStatus());
+        if (!"Online Card".equalsIgnoreCase(existing.getPaymentMethod())
+                || !(alreadyCancelled || "Awaiting Payment".equalsIgnoreCase(existing.getStatus()))
+                || !( "Payment Pending".equalsIgnoreCase(existing.getPaymentStatus())
+                    || (alreadyCancelled && "Payment Cancelled".equalsIgnoreCase(existing.getPaymentStatus())))
+                || existing.getStripeSessionId() == null || existing.getStripeSessionId().isBlank()) {
+            throw new IllegalStateException("Previous checkout must be verified before changing the order.");
+        }
+        try {
+            Session verified = paymentService.retrieveSession(existing.getStripeSessionId());
+            paymentService.validateSessionForOrder(existing, verified);
+            if ("open".equalsIgnoreCase(verified.getStatus())
+                    && "unpaid".equalsIgnoreCase(verified.getPaymentStatus())) {
+                verified = paymentService.expireCheckoutSession(existing.getStripeSessionId());
+                paymentService.validateSessionForOrder(existing, verified);
+            }
+            if (!"expired".equalsIgnoreCase(verified.getStatus())
+                    || !"unpaid".equalsIgnoreCase(verified.getPaymentStatus())) {
+                throw new IllegalStateException("Previous checkout may have been paid. Verify its status first.");
+            }
+        } catch (StripeException ex) {
+            throw new IllegalStateException("Previous payment could not be verified. Please retry.", ex);
+        }
+        if (!alreadyCancelled) {
+            String previous = existing.getStatus();
+            orderInventoryService.releaseReservedStock(existing.getId());
+            existing.setStatus("Payment Cancelled");
+            existing.setPaymentStatus("Payment Cancelled");
+            recordStatusHistory(existing, previous, existing.getStatus(), "Replaced unpaid checkout");
+        }
+        // Retain the historical order and Stripe session, but free its checkout token.
+        existing.setCheckoutToken("superseded-" + existing.getId());
+        orderRepository.saveAndFlush(existing);
+    }
+
     @Transactional
     public Order saveStripeSession(
             Long orderId,
@@ -255,6 +381,8 @@ public class OrderService {
         Order order = orderRepository.findByIdForUpdate(orderId)
                 .orElseThrow(() ->
                         new IllegalArgumentException("Order not found."));
+      
+               
         if ("Cancelled".equalsIgnoreCase(order.getStatus())
                 || "Payment Cancelled".equalsIgnoreCase(order.getStatus())) {
             throw new IllegalStateException(
@@ -279,6 +407,11 @@ public class OrderService {
                 existing.get().getId())
                 .orElseThrow(() ->
                         new IllegalStateException("Order not found."));
+        
+        if (!stripeSessionId.equals(order.getStripeSessionId())) {
+            return Optional.empty();
+        }
+        
         if ("Cancelled".equalsIgnoreCase(order.getStatus())
                 || "Payment Cancelled".equalsIgnoreCase(order.getStatus())) {
             throw new IllegalStateException(
@@ -303,6 +436,7 @@ public class OrderService {
         orderInventoryService.confirmStock(order.getId());
         String previousStatus = order.getStatus();
         order.setPaymentStatus("Paid");
+        order.setPickupOnlinePaymentPending(false);
         order.setPaymentRecordedAt(Instant.now());
         order.setStatus("Order Placed");
         Order savedOrder = orderRepository.save(order);
@@ -359,6 +493,14 @@ public class OrderService {
         if (order == null) {
             throw new IllegalArgumentException(
                     "Order information is required.");
+        }
+        String occasion = text(order.getOccasion());
+        if (occasion.length() > 150) {
+            throw new IllegalArgumentException("Occasion must be 150 characters or fewer.");
+        }
+        // Legacy records undergoing changes retain their original unknown occasion.
+        if (order.getId() == null) {
+            order.setOccasion(occasion.isEmpty() ? "General" : occasion);
         }
         if (!VALID_ICING_COLORS.contains(order.getIcingColor())) {
             throw new IllegalArgumentException(
@@ -457,15 +599,31 @@ public class OrderService {
             }
         }
     }
+    /**
+     * Resolves an existing order using its stable product ID. Legacy orders
+     * without an ID may be matched by a unique unchanged name; otherwise
+     * stop rather than choose the wrong product.
+     */
+    private Product resolveHistoricalProduct(Order order) {
+        if (order.getProductId() != null) {
+            return productRepository.findByIdAndArchivedFalse(order.getProductId())
+                    .orElseThrow(() -> new IllegalArgumentException("Original product is unavailable."));
+        }
+        if (order.getProductName() == null || order.getProductName().isBlank()) {
+            throw new IllegalArgumentException("Original product cannot be identified.");
+        }
+        List<Product> matches = productRepository.findByArchivedFalse().stream()
+                .filter(p -> order.getProductName().equalsIgnoreCase(p.getName()))
+                .toList();
+        if (matches.size() != 1) {
+            throw new IllegalArgumentException("Original product cannot be identified. Contact support.");
+        }
+        return matches.get(0);
+    }
     private void reserveOrderInventory(
             Order order,
             boolean confirmImmediately) {
-        Product product = productRepository
-                .findByNameIgnoreCase(order.getProductName())
-                .filter(p -> !p.isArchived())
-                .orElseThrow(() ->
-                        new IllegalArgumentException(
-                                "Ordered product is unavailable."));
+        Product product = resolveHistoricalProduct(order);
         orderInventoryService.reserveStock(
                 order.getId(),
                 product.getId(),
@@ -477,39 +635,73 @@ public class OrderService {
     @Transactional
     public boolean releaseExpiredPayment(Long orderId)
             throws StripeException {
+
         Order order = orderRepository.findByIdForUpdate(orderId)
                 .orElseThrow(() ->
                         new IllegalArgumentException("Order not found."));
+
         if ("Paid".equalsIgnoreCase(order.getPaymentStatus())
                 || "Cancelled".equalsIgnoreCase(order.getStatus())
                 || "Payment Cancelled".equalsIgnoreCase(order.getStatus())) {
             return false;
         }
+
         String sessionId = order.getStripeSessionId();
+
         if (sessionId == null || sessionId.isBlank()) {
             return false;
         }
+
         Session session = paymentService.retrieveSession(sessionId);
+
         paymentService.validateSessionForOrder(order, session);
+
         if (!"expired".equalsIgnoreCase(session.getStatus())
                 || !"unpaid".equalsIgnoreCase(session.getPaymentStatus())) {
             return false;
         }
-        if ("Payment Cancelled".equalsIgnoreCase(order.getStatus())) {
-            return false;
+
+        // Restore pickup payment for an existing pickup order.
+        if (Boolean.TRUE.equals(order.getPickupOnlinePaymentPending())) {
+
+            String previousStatus = order.getStatus();
+
+            order.setPaymentMethod("Pay at Pickup");
+            order.setPaymentStatus("Payment Pending");
+            order.setStatus("Order Placed");
+            order.setStripeSessionId(null);
+            order.setPickupOnlinePaymentPending(false);
+
+            orderRepository.save(order);
+
+            recordStatusHistory(
+                    order,
+                    previousStatus,
+                    order.getStatus(),
+                    "Online payment expired; pickup payment restored");
+
+            return true;
         }
+
+        // Existing behaviour for regular online orders.
         String previousStatus = order.getStatus();
+
         orderInventoryService.releaseReservedStock(orderId);
+
         order.setPaymentStatus("Payment Cancelled");
         order.setStatus("Payment Cancelled");
+
         Order savedOrder = orderRepository.save(order);
+
         recordStatusHistory(
                 savedOrder,
                 previousStatus,
                 savedOrder.getStatus(),
                 "Stripe payment session expired");
+
         return true;
     }
+    
     private void recordStatusHistory(
             Order order,
             String previousStatus,
@@ -628,6 +820,7 @@ public class OrderService {
         order.setRefundStatus(
                 refundAmount.signum() > 0 ? "Pending" : "Not Required");
         order.setStatus("Cancelled");
+        order.setPickupOnlinePaymentPending(false);
         recordStatusHistory(
                 order,
                 previousStatus,
@@ -642,6 +835,13 @@ public class OrderService {
                 .orElseThrow(() ->
                         new IllegalArgumentException("Order not found."));
         validateOrderChangeEligibility(order);
+        
+        if (Boolean.TRUE.equals(order.getPickupOnlinePaymentPending())) {
+
+            throw new IllegalStateException(
+                    "An online payment is already pending for this order.");
+        }
+        
         validateCancellationDetails(reason, comments);
         if (!"Pay at Pickup".equalsIgnoreCase(order.getPaymentMethod())
                 || !"Pickup".equalsIgnoreCase(order.getOrderMethod())
@@ -1005,7 +1205,14 @@ public class OrderService {
     private int prepareOrderChange(
             Order order,
             OrderChangeRequest input) {
+
         validateOrderChangeEligibility(order);
+
+        if (Boolean.TRUE.equals(order.getPickupOnlinePaymentPending())) {
+            throw new IllegalStateException(
+                    "An online payment is already pending for this order.");
+        }
+
         if (input == null) {
             throw new IllegalArgumentException(
                     "Order change details are required.");
@@ -1098,7 +1305,7 @@ public class OrderService {
         if (order.getQuantity() != previousQuantity) {
             orderInventoryService.resizeConfirmedPickupStock(
                     order.getId(),
-                    order.getProductName(),
+                    resolveHistoricalProduct(order).getId(),
                     previousQuantity,
                     order.getQuantity());
         }
@@ -1216,11 +1423,14 @@ public class OrderService {
                 order.getPaymentStatus(),
                 order.getPaymentMethod(),
                 order.getStripeSessionId(),
+                order.getProductId(),
                 order.getProductName(),
+                order.getOccasion(),
                 order.getUnitPrice(),
                 order.getTotalAmount(),
                 order.getQuantity(),
                 order.getOrderMethod(),
+                
                 order.getRequiredDate(),
                 order.getRequiredTime(),
                 order.getIcingColor(),
@@ -1241,35 +1451,101 @@ public class OrderService {
                 order.getGiftInstructions());
     }
     @Transactional
-    public Order confirmReviewedChange(
+    public ReviewedChangeResult confirmReviewedChange(
             Long id,
             OrderChangeRequest input,
             List<Object> snapshot,
             BigDecimal expectedTotal,
-            boolean guest) {
+            boolean guest,
+            boolean switchToOnline,
+            String reviewToken) {
+
         Order order = orderRepository.findByIdForUpdate(id)
                 .orElseThrow(() ->
                         new SecurityException("Order unavailable."));
+
         if (guest) {
             if (order.getCustomer() != null) {
-                throw new SecurityException(
-                        "Order unavailable.");
+                throw new SecurityException("Order unavailable.");
             }
         } else {
             validateCustomerOrderOwnership(id);
         }
+
         if (!orderSnapshot(order).equals(snapshot)) {
             throw new IllegalStateException(
                     "The order has changed. Please review it again.");
         }
+
+        if (Boolean.TRUE.equals(order.getPickupOnlinePaymentPending())) {
+            throw new IllegalStateException(
+                    "An online payment is already pending.");
+        }
+
+        if (switchToOnline) {
+            validatePickupPaymentSwitch(order);
+        }
+
         int previousQuantity = prepareOrderChange(order, input);
+
         if (expectedTotal == null
                 || order.getTotalAmount() == null
                 || expectedTotal.compareTo(order.getTotalAmount()) != 0) {
+
             throw new IllegalStateException(
                     "Order pricing changed. Please review again.");
         }
-        return savePreparedChange(order, previousQuantity);
+
+        Order saved = savePreparedChange(order, previousQuantity);
+
+        if (!switchToOnline) {
+            return new ReviewedChangeResult(saved, null);
+        }
+
+        if (saved.getTotalAmount().compareTo(new BigDecimal("0.50")) < 0) {
+            throw new IllegalArgumentException(
+                    "Online payment must be at least CAD 0.50.");
+        }
+
+        try {
+            String previousStatus = saved.getStatus();
+
+            saved.setPaymentMethod("Online Card");
+            saved.setPaymentStatus("Payment Pending");
+            saved.setStatus("Awaiting Payment");
+            saved.setPickupOnlinePaymentPending(true);
+
+            Session stripeSession = paymentService.createCheckoutSession(
+                    saved,
+                    "cookiegram-conversion-" + id + "-" + reviewToken);
+
+            paymentService.validateSessionForOrder(saved, stripeSession);
+
+            if (!"open".equalsIgnoreCase(stripeSession.getStatus())
+                    || stripeSession.getUrl() == null) {
+                throw new IllegalStateException(
+                        "Unable to start online payment.");
+            }
+
+            saved.setStripeSessionId(stripeSession.getId());
+
+            recordStatusHistory(
+                    saved,
+                    previousStatus,
+                    saved.getStatus(),
+                    "Customer selected online payment");
+
+            orderRepository.save(saved);
+
+            return new ReviewedChangeResult(
+                    saved, stripeSession.getUrl());
+
+        } catch (StripeException ex) {
+
+            throw new IllegalStateException(
+                    "Unable to start online payment.", ex);
+        }
+    
     }
     public BigDecimal previewCancellation(
             Order order,
@@ -1431,5 +1707,115 @@ public class OrderService {
             order.setRefundStatus("Not Required");
         }
         orderRepository.save(order);
+    }
+    
+    public record ReviewedChangeResult(
+            Order order,
+            String checkoutUrl) {
+    }
+
+    public void validatePickupPaymentSwitch(Order order) {
+
+        validateOrderChangeEligibility(order);
+
+        if (!"Pay at Pickup".equalsIgnoreCase(order.getPaymentMethod())
+                || !"Pickup".equalsIgnoreCase(order.getOrderMethod())
+                || !"Payment Pending".equalsIgnoreCase(order.getPaymentStatus())
+                || order.getPaymentRecordedAt() != null
+                || order.getStripeSessionId() != null) {
+
+            throw new IllegalArgumentException(
+                    "Only unpaid pickup orders can switch to online payment.");
+        }
+
+        if (!businessSettingsService.getSettings().isOnlineCardEnabled()) {
+
+            throw new IllegalArgumentException(
+                    "Online card payment is currently unavailable.");
+        }
+    }
+    
+    @Transactional
+    public String handlePickupConversion(
+            Long id, boolean keepPickup, String expectedSessionId) {
+
+        Order order = orderRepository.findByIdForUpdate(id)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Order not found."));
+
+        if (order.getCustomer() != null) {
+            validateCustomerOrderOwnership(id);
+        }
+
+        if (!Boolean.TRUE.equals(order.getPickupOnlinePaymentPending())) {
+            return null;
+        }
+
+        if (!"Online Card".equalsIgnoreCase(order.getPaymentMethod())
+                || !"Payment Pending".equalsIgnoreCase(order.getPaymentStatus())
+                || !"Awaiting Payment".equalsIgnoreCase(order.getStatus())
+                || order.getStripeSessionId() == null
+                || !order.getStripeSessionId().equals(expectedSessionId)) {
+
+            throw new IllegalStateException(
+                    "Please refresh your order before continuing.");
+        }
+
+        try {
+
+            Session stripeSession =
+                    paymentService.retrieveSession(order.getStripeSessionId());
+
+            paymentService.validateSessionForOrder(order, stripeSession);
+
+            if (paymentService.isPaymentSuccessful(stripeSession)) {
+
+                markPaymentPaid(stripeSession.getId());
+                return null;
+            }
+
+            if (keepPickup
+                    && "open".equalsIgnoreCase(stripeSession.getStatus())
+                    && "unpaid".equalsIgnoreCase(stripeSession.getPaymentStatus())) {
+
+                stripeSession = paymentService.expireCheckoutSession(
+                        stripeSession.getId());
+
+                paymentService.validateSessionForOrder(order, stripeSession);
+            }
+
+            if (paymentService.isPaymentSuccessful(stripeSession)) {
+
+                markPaymentPaid(stripeSession.getId());
+                return null;
+            }
+
+            if ("expired".equalsIgnoreCase(stripeSession.getStatus())
+                    && "unpaid".equalsIgnoreCase(stripeSession.getPaymentStatus())) {
+
+                if (!releaseExpiredPayment(id)) {
+                    throw new IllegalStateException(
+                            "Payment status could not be updated.");
+                }
+
+                return null;
+            }
+
+            if (!keepPickup
+                    && "open".equalsIgnoreCase(stripeSession.getStatus())
+                    && "unpaid".equalsIgnoreCase(stripeSession.getPaymentStatus())
+                    && stripeSession.getUrl() != null) {
+
+                return stripeSession.getUrl();
+            }
+
+            throw new IllegalStateException(
+                    "Payment status could not be verified.");
+
+        } catch (StripeException ex) {
+
+            throw new IllegalStateException(
+                    "Unable to verify payment. Please try again.", ex);
+        }
     }
 }

@@ -50,8 +50,34 @@ public class PaymentService {
 	@Value("${stripe.secret-key:}")
 	private String stripeSecretKey;
 
+
 	@Value("${app.base-url:http://localhost:8080}")
 	private String appBaseUrl;
+
+    /**
+     * Resolves the requested product. IDs are authoritative; name-only
+     * requests remain compatible with legacy single-product clients.
+     * Never silently select a default when several products exist.
+     *
+     * @param order submitted order
+     * @return active product selected for this order
+     */
+    Product resolveCheckoutProduct(Order order) {
+        if (order.getProductId() != null) {
+            return productRepository.findByIdAndArchivedFalse(order.getProductId())
+                    .orElseThrow(() -> new IllegalArgumentException("Selected product is unavailable."));
+        }
+        List<Product> active = productRepository.findByArchivedFalse();
+        if (order.getProductName() != null && !order.getProductName().isBlank()) {
+            active = active.stream()
+                    .filter(p -> order.getProductName().equalsIgnoreCase(p.getName()))
+                    .toList();
+        }
+        if (active.size() != 1) {
+            throw new IllegalArgumentException("Select an available product before checkout.");
+        }
+        return active.get(0);
+    }
 
 	/**
 	 * Calculates the subtotal, delivery fee, HST, and final total for an order.
@@ -69,27 +95,11 @@ public class PaymentService {
 
 		if (order.getQuantity() < 1 || order.getQuantity() > maxQuantity) {
 
+
 			throw new IllegalArgumentException("Quantity must be between 1 and " + maxQuantity + ".");
 		}
 
-		List<Product> products = productRepository.findByArchivedFalse();
-
-		if (products == null || products.isEmpty()) {
-		    throw new IllegalStateException(
-		        "No active product is configured."
-		    );
-		}
-
-		Product product;
-    if (order.getProductName() != null && !order.getProductName().isBlank()) {
-        product = products.stream().filter(p -> order.getProductName().equalsIgnoreCase(p.getName()))
-                .findFirst().orElseThrow(() -> new IllegalArgumentException("Selected product is unavailable."));
-    } else if (products.size() == 1) {
-        product = products.get(0);
-    } else {
-        product = products.stream().filter(p -> "Chocolate Chip Cookie Pizza".equalsIgnoreCase(p.getName()))
-                .findFirst().orElseThrow(() -> new IllegalArgumentException("Select a product before checkout."));
-    }
+        Product product = resolveCheckoutProduct(order);
 
 		// Validate manual and inventory-based product availability.
 		if (!productIngredientService.isProductOrderable(
@@ -154,9 +164,11 @@ public class PaymentService {
 
 		BigDecimal hst = taxableAmount.multiply(hstRate).setScale(2, RoundingMode.HALF_UP);
 
+
 		BigDecimal total = taxableAmount.add(hst).setScale(2, RoundingMode.HALF_UP);
 
 		order.setUnitPrice(cookiePrice);
+		order.setProductId(product.getId());
 		order.setProductName(product.getName());
 		order.setSubtotal(subtotal);
 		order.setDeliveryFee(deliveryFee);
@@ -173,11 +185,27 @@ public class PaymentService {
 	 * @throws IllegalStateException if the Stripe key is not configured
 	 * @throws IllegalArgumentException if the order has not been saved
 	 */
-	public Session createCheckoutSession(Order order) throws StripeException {
+    public Session createCheckoutSession(Order order) throws StripeException {
+
+        return createCheckoutSession(
+                order, "cookiegram-checkout-" + order.getId());
+    }
+
+    public Session createCheckoutSession(
+            Order order,
+            String idempotencyKey) throws StripeException {
 
 		if (stripeSecretKey == null || stripeSecretKey.isBlank()) {
 
 			throw new IllegalStateException("Stripe Test Mode key is not configured.");
+		}
+		
+		// Verify online payment availability before checkout.
+		if (!Boolean.TRUE.equals(
+		        getAcceptedPaymentMethods().get("onlineCardAvailable"))) {
+
+		    throw new IllegalStateException(
+		            "Stripe payments are currently unavailable.");
 		}
 
 		if (order.getId() == null || order.getOrderNumber() == null) {
@@ -214,14 +242,17 @@ public class PaymentService {
 
 				.setCustomerEmail(order.getEmail())
 				.setSuccessUrl(appBaseUrl + "/payment/success" + "?session_id={CHECKOUT_SESSION_ID}")
-				.setCancelUrl(appBaseUrl + "/payment/cancel" + "?orderNumber=" + order.getOrderNumber())
+				.setCancelUrl(
+				        appBaseUrl + "/payment/cancel?orderNumber="
+				        + order.getOrderNumber()
+				        + (Boolean.TRUE.equals(order.getPickupOnlinePaymentPending())
+				                ? "&changedOrder=true" : ""))
 				.putMetadata("orderId", String.valueOf(order.getId()))
 				.putMetadata("orderNumber", order.getOrderNumber()).addLineItem(lineItem).build();
 
 		// Prevent duplicate Stripe checkout sessions for the same order.
 		RequestOptions requestOptions = RequestOptions.builder()
-		        .setIdempotencyKey(
-		                "cookiegram-checkout-" + order.getId())
+				.setIdempotencyKey(idempotencyKey)
 		        .build();
 
 		return Session.create(params, requestOptions);
@@ -316,18 +347,7 @@ public class PaymentService {
 	 */
 	public Refund createCancellationRefund(Order order)
 	        throws StripeException {
-		
-		// Verify Stripe account payment eligibility.
-		Account account = Account.retrieve(
-		        RequestOptions.builder()
-		                .setApiKey(stripeSecretKey)
-		                .build());
-
-		if (!Boolean.TRUE.equals(account.getChargesEnabled())) {
-		    throw new IllegalStateException(
-		            "Stripe payments are currently unavailable.");
-		}
-	
+					
 	    if (order.getId() == null
 	            || !"Cancelled".equalsIgnoreCase(order.getStatus())
 	            || order.getRefundAmount() == null
@@ -601,9 +621,16 @@ public Map<String, Object> getAcceptedPaymentMethods() {
 
         try {
 
-            onlineAvailable = Boolean.TRUE.equals(
-                    verifiedStripeAccount()
-                        .getChargesEnabled());
+        	Account account = verifiedStripeAccount();
+
+        	boolean testMode =
+        	        stripeSecretKey.startsWith("sk_test_")
+        	        || stripeSecretKey.startsWith("rk_test_");
+
+        	// Allow simulated payments in Stripe Test Mode.
+        	// Live payments require an enabled Stripe account.
+        	onlineAvailable = testMode
+        	        || Boolean.TRUE.equals(account.getChargesEnabled());
 
         } catch (StripeException | IllegalStateException ex) {
 

@@ -2,194 +2,186 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Confirm Cancellation | CookieGram</title>
-    <link rel="stylesheet" th:href="@{/css/review-order-changes.css}">
-    <link rel="stylesheet" th:href="@{/css/confirm-cancellation.css}">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Confirm Cancellation | CookieGram</title>
+<link rel="stylesheet" th:href="@{/css/review-order-changes.css}">
+<link rel="stylesheet" th:href="@{/css/confirm-cancellation.css}">
 </head>
 <body>
 
-<header class="manage-header">
-    <a class="manage-logo" th:href="@{/}">CookieGram</a>
-    <nav>
-        <a th:href="@{/}">HOME</a>
-        <a th:href="@{/customer}">MY COOKIEGRAM</a>
-    </nav>
-</header>
+	<header class="manage-header">
+		<a class="manage-logo" th:href="@{/}">CookieGram</a>
+		<nav>
+			<a th:href="@{/}">HOME</a> <a th:href="@{/customer}">MY
+				COOKIEGRAM</a>
+		</nav>
+	</header>
 
-<main>
-    <section class="manage-hero">
-        <p>MANAGE YOUR COOKIEGRAM</p>
-        <h1>Confirm Your<br><span>Cancellation.</span></h1>
-        <div>Please review your cancellation details before confirming.</div>
-    </section>
+	<main>
+		<section class="manage-hero">
+			<p>MANAGE YOUR COOKIEGRAM</p>
+			<h1>
+				Confirm Your<br>
+				<span>Cancellation.</span>
+			</h1>
+			<div>Please review your cancellation details before confirming.</div>
+		</section>
 
-    <section class="manage-content">
-        <div class="manage-container">
+		<section class="manage-content">
+			<div class="manage-container">
 
-            <div class="manage-order-number">
-                <div>
-                    <small>ORDER NUMBER</small>
-                    <h2 th:text="${'#' + order.orderNumber}"></h2>
-                </div>
-                <span>Final Review</span>
-            </div>
+				<div class="manage-order-number">
+					<div>
+						<small>ORDER NUMBER</small>
+						<h2 th:text="${'#' + order.orderNumber}"></h2>
+					</div>
+					<span>Final Review</span>
+				</div>
 
-            <div class="manage-progress">
-                <div class="progress-step completed">
-                    <span>✓</span>
-                    <strong>Cancellation Reason</strong>
-                </div>
-                <div class="progress-line"></div>
-                <div class="progress-step completed">
-                    <span>✓</span>
-                    <strong>Refund Details</strong>
-                </div>
-                <div class="progress-line"></div>
-                <div class="progress-step active">
-                    <span>3</span>
-                    <strong>Confirm Cancellation</strong>
-                </div>
-            </div>
+				<div class="manage-progress">
+					<div class="progress-step completed">
+						<span>✓</span> <strong>Cancellation Reason</strong>
+					</div>
+					<div class="progress-line"></div>
+					<div class="progress-step completed">
+						<span>✓</span> <strong>Refund Details</strong>
+					</div>
+					<div class="progress-line"></div>
+					<div class="progress-step active">
+						<span>3</span> <strong>Confirm Cancellation</strong>
+					</div>
+				</div>
 
-            <article class="manage-card">
-                <p class="manage-eyebrow">YOUR COOKIEGRAM ORDER</p>
-                <h2>Cancellation Summary</h2>
+				<article class="manage-card">
+					<p class="manage-eyebrow">YOUR COOKIEGRAM ORDER</p>
+					<h2>Cancellation Summary</h2>
 
-                <div class="cancel-summary-grid">
+					<div class="cancel-summary-grid">
 
-                    <div class="cancel-summary-field">
-                        <small>ORDER NUMBER</small>
-                        <strong th:text="${order.orderNumber}"></strong>
-                    </div>
+						<div class="cancel-summary-field">
+							<small>ORDER NUMBER</small> <strong
+								th:text="${order.orderNumber}"></strong>
+						</div>
 
-                    <div class="cancel-summary-field">
-                        <small>CURRENT ORDER STATUS</small>
-                        <strong th:text="${order.status}"></strong>
-                    </div>
+						<div class="cancel-summary-field">
+							<small>CURRENT ORDER STATUS</small> <strong
+								th:text="${order.status}"></strong>
+						</div>
 
-                    <div class="cancel-summary-field">
-                        <small>PRODUCT</small>
-                        <strong th:text="${order.productName}"></strong>
-                    </div>
+						<div class="cancel-summary-field">
+							<small>PRODUCT</small> <strong th:text="${order.productName}"></strong>
+						</div>
 
-                    <div class="cancel-summary-field">
-                        <small>QUANTITY</small>
-                        <strong th:text="${order.quantity}"></strong>
-                    </div>
+						<div class="cancel-summary-field">
+							<small>QUANTITY</small> <strong th:text="${order.quantity}"></strong>
+						</div>
 
-                    <div class="cancel-summary-field">
-                        <small>ORDER METHOD</small>
-                        <strong th:text="${order.orderMethod}"></strong>
-                    </div>
+						<div class="cancel-summary-field">
+							<small>ORDER METHOD</small> <strong
+								th:text="${order.orderMethod}"></strong>
+						</div>
 
-                    <div class="cancel-summary-field">
-                        <small>SCHEDULED DATE AND TIME</small>
-                        <strong th:text="${order.requiredDate + ' ' + order.requiredTime}"></strong>
-                    </div>
+						<div class="cancel-summary-field">
+							<small>SCHEDULED DATE AND TIME</small> <strong
+								th:text="${order.requiredDate + ' ' + order.requiredTime}"></strong>
+						</div>
 
-                    <div class="cancel-summary-field full-width">
-                        <small>CANCELLATION REASON</small>
-                        <strong th:text="${cancellationReason}"></strong>
-                    </div>
+						<div class="cancel-summary-field full-width">
+							<small>CANCELLATION REASON</small> <strong
+								th:text="${cancellationReason}"></strong>
+						</div>
 
-                    <div class="cancel-summary-field full-width">
-                        <small>ADDITIONAL COMMENTS</small>
-                        <strong th:text="${cancellationComments != null and !#strings.isEmpty(cancellationComments) ? cancellationComments : 'No additional comments'}"></strong>
-                    </div>
+						<div class="cancel-summary-field full-width">
+							<small>ADDITIONAL COMMENTS</small> <strong
+								th:text="${cancellationComments != null and !#strings.isEmpty(cancellationComments) ? cancellationComments : 'No additional comments'}"></strong>
+						</div>
 
-                </div>
-            </article>
+					</div>
+				</article>
 
-            <article class="manage-card">
-                <p class="manage-eyebrow">YOUR REFUND INFORMATION</p>
-                <h2>Refund Summary</h2>
+				<article class="manage-card">
+					<p class="manage-eyebrow">YOUR REFUND INFORMATION</p>
+					<h2>Refund Summary</h2>
 
-                <div class="manage-price-row">
-                    <span>Original Order Amount</span>
-                    <strong th:text="${'$' + #numbers.formatDecimal(order.subtotal,1,2)}"></strong>
-                </div>
+					<div class="manage-price-row">
+						<span>Original Order Amount</span> <strong
+							th:text="${'$' + #numbers.formatDecimal(order.subtotal,1,2)}"></strong>
+					</div>
 
-                <div class="manage-price-row">
-                    <span>HST</span>
-                    <strong th:text="${'$' + #numbers.formatDecimal(order.hstAmount,1,2)}"></strong>
-                </div>
+					<div class="manage-price-row">
+						<span>HST</span> <strong
+							th:text="${'$' + #numbers.formatDecimal(order.hstAmount,1,2)}"></strong>
+					</div>
 
-                <div class="manage-price-row">
-                    <span>Delivery Fees</span>
-                    <strong th:text="${'$' + #numbers.formatDecimal(order.deliveryFee,1,2)}"></strong>
-                </div>
+					<div class="manage-price-row">
+						<span>Delivery Fees</span> <strong
+							th:text="${'$' + #numbers.formatDecimal(order.deliveryFee,1,2)}"></strong>
+					</div>
 
-                <div class="manage-price-row">
-                    <span>Refund Method</span>
-                    <strong th:text="${refundMethod}"></strong>
-                </div>
+					<div class="manage-price-row">
+						<span>Refund Method</span> <strong th:text="${refundMethod}"></strong>
+					</div>
 
-                <div class="manage-total cancellation-refund-total">
-                    <div>
-                        <small>TOTAL REFUND AMOUNT</small>
-                        <p>Full eligible refund</p>
-                    </div>
-                    <strong th:text="${refundAmount != null ? '$' + #numbers.formatDecimal(refundAmount,1,2) : 'Unavailable'}"></strong>
-                </div>
-            </article>
+					<div class="manage-total cancellation-refund-total">
+						<div>
+							<small>TOTAL REFUND AMOUNT</small>
+							<p>Full eligible refund</p>
+						</div>
+						<strong
+							th:text="${refundAmount != null ? '$' + #numbers.formatDecimal(refundAmount,1,2) : 'Unavailable'}"></strong>
+					</div>
+				</article>
 
-            <div class="cancellation-warning">
-                <div class="cancellation-warning-icon">!</div>
-                <div>
-                    <h3>Are you sure you want to cancel this order?</h3>
-                    <strong>This action cannot be undone.</strong>
-                    <p>Your CookieGram order will be cancelled if it remains eligible. Your refund will be initiated through the supported original payment method.</p>
-                </div>
-            </div>
+				<div class="cancellation-warning">
+					<div class="cancellation-warning-icon">!</div>
+					<div>
+						<h3>Are you sure you want to cancel this order?</h3>
+						<strong>This action cannot be undone.</strong>
+						<p>Your CookieGram order will be cancelled if it remains
+							eligible. Your refund will be initiated through the supported
+							original payment method.</p>
+					</div>
+				</div>
 
-            <div class="manage-error"
-                 role="alert"
-                 th:if="${errorMessage != null}"
-                 th:text="${errorMessage}">
-            </div>
+				<div class="manage-error" role="alert"
+					th:if="${errorMessage != null}" th:text="${errorMessage}"></div>
 
-            <form id="confirm-cancellation-form"
-                  method="post"
-                  th:action="@{/confirm-cancellation}">
+				<form id="confirm-cancellation-form" method="post"
+					th:action="@{/confirm-cancellation}">
 
-                <input type="hidden"
-                       name="orderNumber"
-                       th:value="${order.orderNumber}">
+					<input type="hidden" name="orderNumber"
+						th:value="${order.orderNumber}"> <input type="hidden"
+						name="reviewToken" th:value="${reviewToken}">
 
-                <button id="confirm-cancellation-button"
-                        type="submit"
-                        class="manage-primary"
-                        th:disabled="${refundAmount == null or refundMethod == null or cancellationReason == null}">
-                    CONFIRM CANCELLATION <span>→</span>
-                </button>
+					<button id="confirm-cancellation-button" type="submit"
+						class="manage-primary"
+						th:disabled="${refundAmount == null or refundMethod == null or cancellationReason == null}">
+						CONFIRM CANCELLATION <span>→</span>
+					</button>
 
-            </form>
+				</form>
 
-            <a class="manage-secondary keep-order-button"
-               th:href="@{/order-confirmation(orderNumber=${order.orderNumber})}">
-                KEEP MY ORDER
-            </a>
+				<a class="manage-secondary keep-order-button"
+					th:href="@{/order-confirmation(orderNumber=${order.orderNumber})}">
+					KEEP MY ORDER </a> <a class="manage-text-link"
+					th:href="@{/refund-details(orderNumber=${order.orderNumber})}">
+					← BACK TO REFUND DETAILS </a>
 
-            <a class="manage-text-link"
-               th:href="@{/refund-details(orderNumber=${order.orderNumber})}">
-                ← BACK TO REFUND DETAILS
-            </a>
+			</div>
+		</section>
+	</main>
 
-        </div>
-    </section>
-</main>
+	<footer class="manage-footer">
+		<div>
+			<strong>CookieGram</strong>
+			<p>Personalized cookies for special moments.</p>
+		</div>
+		<p>Pizza-sized chocolate chip cookies with personalized icing
+			messages.</p>
+	</footer>
 
-<footer class="manage-footer">
-    <div>
-        <strong>CookieGram</strong>
-        <p>Personalized cookies for special moments.</p>
-    </div>
-    <p>Pizza-sized chocolate chip cookies with personalized icing messages.</p>
-</footer>
-
-<script>
+	<script>
 document.addEventListener("DOMContentLoaded", function () {
     const form = document.getElementById(
         "confirm-cancellation-form"

@@ -27,6 +27,15 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 
     Optional<Order> findByCheckoutToken(String checkoutToken);
 
+    /**
+     * Locks an existing checkout before comparing or replacing its submitted details.
+     * @param checkoutToken scoped checkout token
+     * @return matching locked order, if one exists
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT o FROM Order o WHERE o.checkoutToken = :checkoutToken")
+    Optional<Order> findByCheckoutTokenForUpdate(@Param("checkoutToken") String checkoutToken);
+
     Optional<Order> findByStripeSessionId(String stripeSessionId);
 
     @Query("""

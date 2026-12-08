@@ -81,9 +81,17 @@ public class OrderController {
                         order, principal, browserSession))
                 .map(order -> {
                     model.addAttribute("order", order);
+                    boolean confirmed = !"Cancelled".equalsIgnoreCase(order.getStatus())
+                            && !"Payment Cancelled".equalsIgnoreCase(order.getStatus())
+                            && ("Pay at Pickup".equalsIgnoreCase(order.getPaymentMethod())
+                                || "Paid".equalsIgnoreCase(order.getPaymentStatus()));
+                    model.addAttribute("checkoutTokenToClear", confirmed
+                            ? browserSession.getAttribute("cookiegram.checkout.token." + order.getId())
+                            : null);
                     return "order-confirmation";
                 }).orElse("redirect:/");
     }
+
 
     @GetMapping("/owner")
     public String ownerDashboard(
@@ -250,6 +258,8 @@ public class OrderController {
 
     @PostMapping("/guest/order")
     public String submitGuestOrder(
+            @RequestParam(value = "productId", required = false) Long productId,
+            @RequestParam(value = "occasion", required = false) String occasion,
             @RequestParam(value = "productName", required = false) String productName,
             @RequestParam("icingColor") String icingColor,
             @RequestParam("cookieMessage") String cookieMessage,
@@ -278,6 +288,8 @@ public class OrderController {
 
         Order order = new Order();
 
+        order.setProductId(productId);
+        order.setOccasion(occasion);
         order.setProductName(productName);
         order.setIcingColor(icingColor);
         order.setCookieMessage(cookieMessage);
@@ -319,9 +331,11 @@ public class OrderController {
 
         if (checkoutToken == null || checkoutToken.isBlank()) {
 
+
             checkoutToken = UUID.randomUUID().toString();
         }
 
+        String rawCheckoutToken = checkoutToken;
         checkoutToken = scopedCheckoutToken(
                 browserSession, checkoutToken, principal);
 
@@ -332,10 +346,16 @@ public class OrderController {
             savedOrder = orderService.createCheckoutOrder(
                     order, paymentMethod, checkoutToken);
 
+
         } catch (IllegalArgumentException exception) {
 
             return "redirect:/order-review?validationError=true";
+        } catch (IllegalStateException | org.springframework.dao.DataIntegrityViolationException exception) {
+            return "redirect:/order-review?checkoutConflict=true";
         }
+
+        browserSession.setAttribute(
+                "cookiegram.checkout.token." + savedOrder.getId(), rawCheckoutToken);
 
         if (savedOrder.getCustomer() == null) {
 
@@ -373,15 +393,19 @@ public class OrderController {
                     orderService.markPaymentPaid(session.getId());
 
                     return "redirect:/order-confirmation?orderNumber="
-                            + savedOrder.getOrderNumber();
-                }
+                    + savedOrder.getOrderNumber();
+        }
 
-                if (!"open".equalsIgnoreCase(session.getStatus())) {
+        if (!"open".equalsIgnoreCase(session.getStatus())) {
+            if ("expired".equalsIgnoreCase(session.getStatus())
+                    && "unpaid".equalsIgnoreCase(session.getPaymentStatus())) {
+                orderService.releaseExpiredPayment(savedOrder.getId());
+                return "redirect:/order-review?checkoutExpired=true";
+            }
+            return "redirect:/order-review?paymentError=true";
+        }
 
-                    return "redirect:/order-review?paymentError=true";
-                }
-
-            } else {
+    } else {
 
                 session = paymentService.createCheckoutSession(
                         savedOrder);
@@ -425,9 +449,58 @@ public class OrderController {
 
     @GetMapping("/payment/cancel")
     public String paymentCancel(
-            @RequestParam("orderNumber") String orderNumber) {
+            @RequestParam("orderNumber") String orderNumber,
+            @RequestParam(defaultValue = "false") boolean changedOrder,
+            Principal principal,
+            HttpSession session) {
 
-        return "redirect:/order-review?paymentCancelled=true";
+        return orderService.getOrderByOrderNumber(orderNumber)
+                .filter(order -> canAccessOrder(order, principal, session))
+                .filter(order -> changedOrder
+                        || Boolean.TRUE.equals(
+                                order.getPickupOnlinePaymentPending()))
+                .map(order -> "redirect:/order-confirmation?orderNumber="
+                        + order.getOrderNumber())
+                .orElse("redirect:/order-review?paymentCancelled=true");
+    }
+    
+    @PostMapping("/payment/changed-order")
+    public String manageChangedOrderPayment(
+            @RequestParam("orderNumber") String orderNumber,
+            @RequestParam("action") String action,
+            @RequestParam("stripeSessionId") String stripeSessionId,
+            Principal principal,
+            HttpSession session,
+            RedirectAttributes redirect) {
+
+        Order order = requireManagedOrder(
+                orderNumber, principal, session);
+
+        try {
+
+            if (!"resume".equals(action) && !"pickup".equals(action)) {
+                throw new IllegalArgumentException("Invalid payment action.");
+            }
+
+            String checkoutUrl = orderService.handlePickupConversion(
+                    order.getId(),
+                    "pickup".equals(action),
+                    stripeSessionId);
+
+            if (checkoutUrl != null) {
+                return "redirect:" + checkoutUrl;
+            }
+
+        } catch (IllegalStateException | IllegalArgumentException ex) {
+
+            redirect.addFlashAttribute(
+                    "paymentConversionError",
+                    ex.getMessage());
+        }
+
+        redirect.addAttribute("orderNumber", orderNumber);
+
+        return "redirect:/order-confirmation";
     }
 
     public record CancellationRequest(
@@ -962,6 +1035,7 @@ public class OrderController {
             OrderService.OrderChangeRequest input,
             List<Object> snapshot,
             BigDecimal total,
+            boolean switchToOnline,
             Instant expiresAt) {
     }
 
@@ -1078,13 +1152,20 @@ public class OrderController {
 
             String selectedPayment = fields.get("paymentMethod");
 
-            if (selectedPayment != null
+            boolean switchToOnline =
+                    "ONLINE_CARD".equalsIgnoreCase(selectedPayment)
+                    && "Pay at Pickup".equalsIgnoreCase(order.getPaymentMethod());
+
+            if (switchToOnline) {
+
+                orderService.validatePickupPaymentSwitch(order);
+
+            } else if (selectedPayment != null
                     && !selectedPayment.replace('_', ' ')
                             .equalsIgnoreCase(order.getPaymentMethod())) {
 
                 throw new IllegalArgumentException(
-                        "Changing payment methods requires "
-                        + "separate payment review.");
+                        "Changing this payment method is not supported.");
             }
 
             OrderService.OrderChangeRequest input =
@@ -1114,8 +1195,8 @@ public class OrderController {
                     input,
                     orderService.orderSnapshot(order),
                     preview.getTotalAmount(),
+                    switchToOnline,
                     Instant.now().plusSeconds(1800));
-
             session.setAttribute(
                     "changeDraft." + order.getId(), draft);
 
@@ -1156,9 +1237,8 @@ public class OrderController {
     @PostMapping("/confirm-order-changes")
     public String confirmOrderChanges(
             @RequestParam("orderNumber") String orderNumber,
-            @RequestParam(
-                    name = "reviewToken",
-                    required = false) String reviewToken,
+            @RequestParam(name = "reviewToken",
+                          required = false) String reviewToken,
             Principal principal,
             HttpSession session,
             RedirectAttributes redirect) {
@@ -1168,14 +1248,14 @@ public class OrderController {
 
         String key = "changeDraft." + order.getId();
 
-        redirect.addAttribute("orderNumber", orderNumber);
-
         ChangeDraft draft =
                 (ChangeDraft) session.getAttribute(key);
 
         if (draft == null
                 || Instant.now().isAfter(draft.expiresAt())
                 || !Objects.equals(draft.token(), reviewToken)) {
+
+            redirect.addAttribute("orderNumber", orderNumber);
 
             redirect.addFlashAttribute(
                     "errorMessage",
@@ -1186,14 +1266,23 @@ public class OrderController {
 
         try {
 
-            orderService.confirmReviewedChange(
-                    order.getId(),
-                    draft.input(),
-                    draft.snapshot(),
-                    draft.total(),
-                    order.getCustomer() == null);
+            OrderService.ReviewedChangeResult result =
+                    orderService.confirmReviewedChange(
+                            order.getId(),
+                            draft.input(),
+                            draft.snapshot(),
+                            draft.total(),
+                            order.getCustomer() == null,
+                            draft.switchToOnline(),
+                            draft.token());
 
             session.removeAttribute(key);
+
+            if (result.checkoutUrl() != null) {
+                return "redirect:" + result.checkoutUrl();
+            }
+
+            redirect.addAttribute("orderNumber", orderNumber);
 
             redirect.addFlashAttribute(
                     "successMessage",
@@ -1205,6 +1294,8 @@ public class OrderController {
 
             session.removeAttribute(key);
 
+            redirect.addAttribute("orderNumber", orderNumber);
+
             redirect.addFlashAttribute(
                     "errorMessage",
                     "Changes could not be saved. Please review "
@@ -1213,7 +1304,6 @@ public class OrderController {
             return "redirect:/change-order";
         }
     }
-
     @GetMapping("/cancellation-reason")
     public String cancellationReasonPage(
             @RequestParam("orderNumber") String orderNumber,

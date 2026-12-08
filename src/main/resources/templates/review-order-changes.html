@@ -1,522 +1,463 @@
-
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Review Order Changes | CookieGram</title>
-    <link rel="stylesheet" th:href="@{/css/order-confirmation.css}">
-    <link rel="stylesheet" th:href="@{/css/review-order-changes.css}">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Review Order Changes | CookieGram</title>
+<link rel="stylesheet" th:href="@{/css/order-confirmation.css}">
+<link rel="stylesheet" th:href="@{/css/review-order-changes.css}">
 </head>
 
 <body class="manage-page">
 
-<header class="manage-header">
+	<header class="manage-header">
 
-    <a class="manage-logo" th:href="@{/}">CookieGram</a>
+		<a class="manage-logo" th:href="@{/}">CookieGram</a>
 
-    <nav>
-        <a th:href="@{/}">HOME</a>
+		<nav>
+			<a th:href="@{/}">HOME</a> <a th:href="@{/customer}"
+				th:if="${order.customer != null}"> MY COOKIEGRAM </a>
+		</nav>
 
-        <a th:href="@{/customer}"
-           th:if="${order.customer != null}">
-            MY COOKIEGRAM
-        </a>
-    </nav>
+	</header>
 
-</header>
+	<main>
 
-<main>
+		<section class="manage-hero">
 
-    <section class="manage-hero">
+			<p>MANAGE YOUR COOKIEGRAM</p>
 
-        <p>MANAGE YOUR COOKIEGRAM</p>
+			<h1>
+				Review Your <span>Order Changes.</span>
+			</h1>
 
-        <h1>Review Your <span>Order Changes.</span></h1>
+			<div>Make sure everything is just right before confirming your
+				changes.</div>
 
-        <div>Make sure everything is just right before confirming your changes.</div>
+		</section>
 
-    </section>
+		<section class="manage-content">
 
-    <section class="manage-content">
+			<div class="manage-container">
 
-        <div class="manage-container">
+				<div class="manage-order-number">
 
-            <div class="manage-order-number">
+					<div>
+						<small>ORDER NUMBER</small>
+						<h2 th:text="${'#' + order.orderNumber}"></h2>
+					</div>
 
-                <div>
-                    <small>ORDER NUMBER</small>
-                    <h2 th:text="${'#' + order.orderNumber}"></h2>
-                </div>
+					<span>Review Changes</span>
 
-                <span>Review Changes</span>
+				</div>
 
-            </div>
+				<div class="manage-progress">
 
-            <div class="manage-progress">
+					<div class="progress-step completed">
+						<span>✓</span> <strong>Change Order</strong>
+					</div>
 
-                <div class="progress-step completed">
-                    <span>✓</span>
-                    <strong>Change Order</strong>
-                </div>
+					<div class="progress-line"></div>
 
-                <div class="progress-line"></div>
+					<div class="progress-step active">
+						<span>2</span> <strong>Review Changes</strong>
+					</div>
 
-                <div class="progress-step active">
-                    <span>2</span>
-                    <strong>Review Changes</strong>
-                </div>
+				</div>
 
-            </div>
+				<article class="manage-card">
 
-            <article class="manage-card">
+					<p class="manage-eyebrow">YOUR COOKIEGRAM DETAILS</p>
 
-                <p class="manage-eyebrow">YOUR COOKIEGRAM DETAILS</p>
+					<h2>Review Your Changes</h2>
 
-                <h2>Review Your Changes</h2>
+					<p class="manage-description">Compare your original order with
+						your updated information. Your changes are highlighted below.</p>
 
-                <p class="manage-description">
-                    Compare your original order with your updated information.
-                    Your changes are highlighted below.
-                </p>
+					<div class="comparison-grid">
 
-                <div class="comparison-grid">
+						<div class="comparison-column original-column" id="originalColumn">
 
-                    <div class="comparison-column original-column"
-                         id="originalColumn">
+							<h3>Original Order</h3>
 
-                        <h3>Original Order</h3>
+							<div class="comparison-field">
+								<small>ICING COLOUR</small> <strong
+									th:text="${order.icingColor}"></strong>
+							</div>
 
-                        <div class="comparison-field">
-                            <small>ICING COLOUR</small>
-                            <strong th:text="${order.icingColor}"></strong>
-                        </div>
+							<div class="comparison-field">
+								<small>PERSONALIZED MESSAGE</small> <strong
+									th:text="${order.cookieMessage}"></strong>
+							</div>
 
-                        <div class="comparison-field">
-                            <small>PERSONALIZED MESSAGE</small>
-                            <strong th:text="${order.cookieMessage}"></strong>
-                        </div>
+							<div class="comparison-field">
+								<small>QUANTITY</small> <strong th:text="${order.quantity}"></strong>
+							</div>
 
-                        <div class="comparison-field">
-                            <small>QUANTITY</small>
-                            <strong th:text="${order.quantity}"></strong>
-                        </div>
+							<div class="comparison-field">
+								<small>ORDER METHOD</small> <strong
+									th:text="${order.orderMethod}"></strong>
+							</div>
 
-                        <div class="comparison-field">
-                            <small>ORDER METHOD</small>
-                            <strong th:text="${order.orderMethod}"></strong>
-                        </div>
+							<div class="comparison-field">
+								<small>SCHEDULED DATE</small> <strong
+									th:text="${order.requiredDate}"></strong>
+							</div>
 
-                        <div class="comparison-field">
-                            <small>SCHEDULED DATE</small>
-                            <strong th:text="${order.requiredDate}"></strong>
-                        </div>
+							<div class="comparison-field">
+								<small>SCHEDULED TIME</small> <strong
+									th:text="${order.requiredTime}"></strong>
+							</div>
 
-                        <div class="comparison-field">
-                            <small>SCHEDULED TIME</small>
-                            <strong th:text="${order.requiredTime}"></strong>
-                        </div>
+						</div>
 
-                    </div>
+						<div class="comparison-column updated-column" id="updatedColumn">
 
-                    <div class="comparison-column updated-column"
-                         id="updatedColumn">
+							<h3>Updated Order</h3>
 
-                        <h3>Updated Order</h3>
+							<div class="comparison-field"
+								th:classappend="${order.icingColor != updatedOrder.icingColor} ? 'changed-field' : ''">
 
-                        <div class="comparison-field"
-                             th:classappend="${order.icingColor != updatedOrder.icingColor} ? 'changed-field' : ''">
+								<small>ICING COLOUR</small> <strong
+									th:text="${updatedOrder.icingColor}"></strong>
 
-                            <small>ICING COLOUR</small>
-                            <strong th:text="${updatedOrder.icingColor}"></strong>
+							</div>
 
-                        </div>
+							<div class="comparison-field"
+								th:classappend="${order.cookieMessage != updatedOrder.cookieMessage} ? 'changed-field' : ''">
 
-                        <div class="comparison-field"
-                             th:classappend="${order.cookieMessage != updatedOrder.cookieMessage} ? 'changed-field' : ''">
+								<small>PERSONALIZED MESSAGE</small> <strong
+									th:text="${updatedOrder.cookieMessage}"></strong>
 
-                            <small>PERSONALIZED MESSAGE</small>
-                            <strong th:text="${updatedOrder.cookieMessage}"></strong>
+							</div>
 
-                        </div>
+							<div class="comparison-field"
+								th:classappend="${order.quantity != updatedOrder.quantity} ? 'changed-field' : ''">
 
-                        <div class="comparison-field"
-                             th:classappend="${order.quantity != updatedOrder.quantity} ? 'changed-field' : ''">
+								<small>QUANTITY</small> <strong
+									th:text="${updatedOrder.quantity}"></strong>
 
-                            <small>QUANTITY</small>
-                            <strong th:text="${updatedOrder.quantity}"></strong>
+							</div>
 
-                        </div>
+							<div class="comparison-field"
+								th:classappend="${order.orderMethod != updatedOrder.orderMethod} ? 'changed-field' : ''">
 
-                        <div class="comparison-field"
-                             th:classappend="${order.orderMethod != updatedOrder.orderMethod} ? 'changed-field' : ''">
+								<small>ORDER METHOD</small> <strong
+									th:text="${updatedOrder.orderMethod}"></strong>
 
-                            <small>ORDER METHOD</small>
-                            <strong th:text="${updatedOrder.orderMethod}"></strong>
+							</div>
 
-                        </div>
+							<div class="comparison-field"
+								th:classappend="${order.requiredDate != updatedOrder.requiredDate} ? 'changed-field' : ''">
 
-                        <div class="comparison-field"
-                             th:classappend="${order.requiredDate != updatedOrder.requiredDate} ? 'changed-field' : ''">
+								<small>SCHEDULED DATE</small> <strong
+									th:text="${updatedOrder.requiredDate}"></strong>
 
-                            <small>SCHEDULED DATE</small>
-                            <strong th:text="${updatedOrder.requiredDate}"></strong>
+							</div>
 
-                        </div>
+							<div class="comparison-field"
+								th:classappend="${order.requiredTime != updatedOrder.requiredTime} ? 'changed-field' : ''">
 
-                        <div class="comparison-field"
-                             th:classappend="${order.requiredTime != updatedOrder.requiredTime} ? 'changed-field' : ''">
+								<small>SCHEDULED TIME</small> <strong
+									th:text="${updatedOrder.requiredTime}"></strong>
 
-                            <small>SCHEDULED TIME</small>
-                            <strong th:text="${updatedOrder.requiredTime}"></strong>
+							</div>
 
-                        </div>
+						</div>
 
-                    </div>
+					</div>
 
-                </div>
+					<a class="manage-edit-link"
+						th:href="@{/change-order(orderNumber=${order.orderNumber})}">
 
-                <a class="manage-edit-link"
-                   th:href="@{/change-order(orderNumber=${order.orderNumber})}">
+						EDIT COOKIEGRAM DETAILS → </a>
 
-                    EDIT COOKIEGRAM DETAILS →
+				</article>
 
-                </a>
+				<article class="manage-card" id="deliveryCard" hidden>
 
-            </article>
+					<p class="manage-eyebrow">DELIVERY INFORMATION</p>
 
-            <article class="manage-card"
-                     id="deliveryCard"
-                     hidden>
+					<h2>Delivery Address</h2>
 
-                <p class="manage-eyebrow">DELIVERY INFORMATION</p>
+					<div class="comparison-grid">
 
-                <h2>Delivery Address</h2>
+						<div class="comparison-column original-column"
+							id="originalDelivery">
 
-                <div class="comparison-grid">
+							<h3>Original Address</h3>
 
-                    <div class="comparison-column original-column"
-                         id="originalDelivery">
+						</div>
 
-                        <h3>Original Address</h3>
+						<div class="comparison-column updated-column" id="updatedDelivery">
 
-                    </div>
+							<h3>Updated Address</h3>
 
-                    <div class="comparison-column updated-column"
-                         id="updatedDelivery">
+						</div>
 
-                        <h3>Updated Address</h3>
+					</div>
 
-                    </div>
+					<a class="manage-edit-link"
+						th:href="@{/change-order(orderNumber=${order.orderNumber})}">
 
-                </div>
+						EDIT DELIVERY DETAILS → </a>
 
-                <a class="manage-edit-link"
-                   th:href="@{/change-order(orderNumber=${order.orderNumber})}">
+				</article>
 
-                    EDIT DELIVERY DETAILS →
+				<article class="manage-card" id="giftCard" hidden>
 
-                </a>
+					<p class="manage-eyebrow">A SPECIAL SURPRISE</p>
 
-            </article>
+					<h2>Gift Recipient Details</h2>
 
-            <article class="manage-card"
-                     id="giftCard"
-                     hidden>
+					<div class="comparison-grid">
 
-                <p class="manage-eyebrow">A SPECIAL SURPRISE</p>
+						<div class="comparison-column original-column" id="originalGift">
 
-                <h2>Gift Recipient Details</h2>
+							<h3>Original Gift Details</h3>
 
-                <div class="comparison-grid">
+						</div>
 
-                    <div class="comparison-column original-column"
-                         id="originalGift">
+						<div class="comparison-column updated-column" id="updatedGift">
 
-                        <h3>Original Gift Details</h3>
+							<h3>Updated Gift Details</h3>
 
-                    </div>
+						</div>
 
-                    <div class="comparison-column updated-column"
-                         id="updatedGift">
+					</div>
 
-                        <h3>Updated Gift Details</h3>
+					<a class="manage-edit-link"
+						th:href="@{/change-order(orderNumber=${order.orderNumber})}">
 
-                    </div>
+						EDIT GIFT DETAILS → </a>
 
-                </div>
+				</article>
 
-                <a class="manage-edit-link"
-                   th:href="@{/change-order(orderNumber=${order.orderNumber})}">
+				<article class="manage-card" id="contactCard">
 
-                    EDIT GIFT DETAILS →
+					<p class="manage-eyebrow">CUSTOMER INFORMATION</p>
 
-                </a>
+					<h2>Contact Details</h2>
 
-            </article>
+					<div class="comparison-grid">
 
-            <article class="manage-card"
-                     id="contactCard">
+						<div class="comparison-column original-column"
+							id="originalContact">
 
-                <p class="manage-eyebrow">CUSTOMER INFORMATION</p>
+							<h3>Original Contact Details</h3>
 
-                <h2>Contact Details</h2>
+							<div class="comparison-field">
+								<small>NAME</small> <strong
+									th:text="${order.firstName + ' ' + order.lastName}"></strong>
+							</div>
 
-                <div class="comparison-grid">
+							<div class="comparison-field">
+								<small>EMAIL ADDRESS</small> <strong th:text="${order.email}"></strong>
+							</div>
 
-                    <div class="comparison-column original-column"
-                         id="originalContact">
+							<div class="comparison-field">
+								<small>PHONE NUMBER</small> <strong th:text="${order.phone}"></strong>
+							</div>
 
-                        <h3>Original Contact Details</h3>
+						</div>
 
-                        <div class="comparison-field">
-                            <small>NAME</small>
-                            <strong th:text="${order.firstName + ' ' + order.lastName}"></strong>
-                        </div>
+						<div class="comparison-column updated-column" id="updatedContact">
 
-                        <div class="comparison-field">
-                            <small>EMAIL ADDRESS</small>
-                            <strong th:text="${order.email}"></strong>
-                        </div>
+							<h3>Updated Contact Details</h3>
 
-                        <div class="comparison-field">
-                            <small>PHONE NUMBER</small>
-                            <strong th:text="${order.phone}"></strong>
-                        </div>
+							<div class="comparison-field">
+								<small>NAME</small> <strong>Awaiting verification</strong>
+							</div>
 
-                    </div>
+							<div class="comparison-field">
+								<small>EMAIL ADDRESS</small> <strong>Awaiting
+									verification</strong>
+							</div>
 
-                    <div class="comparison-column updated-column"
-                         id="updatedContact">
+							<div class="comparison-field">
+								<small>PHONE NUMBER</small> <strong>Awaiting
+									verification</strong>
+							</div>
 
-                        <h3>Updated Contact Details</h3>
+						</div>
 
-                        <div class="comparison-field">
-                            <small>NAME</small>
-                            <strong>Awaiting verification</strong>
-                        </div>
+					</div>
 
-                        <div class="comparison-field">
-                            <small>EMAIL ADDRESS</small>
-                            <strong>Awaiting verification</strong>
-                        </div>
+					<a class="manage-edit-link"
+						th:href="@{/change-order(orderNumber=${order.orderNumber})}">
 
-                        <div class="comparison-field">
-                            <small>PHONE NUMBER</small>
-                            <strong>Awaiting verification</strong>
-                        </div>
+						EDIT CONTACT DETAILS → </a>
 
-                    </div>
+				</article>
 
-                </div>
-
-                <a class="manage-edit-link"
-                   th:href="@{/change-order(orderNumber=${order.orderNumber})}">
-
-                    EDIT CONTACT DETAILS →
-
-                </a>
-
-            </article>
-
-            <article class="manage-card"
-                     id="paymentSummary"
-                     th:attr="data-original=${order.totalAmount},
+				<article class="manage-card" id="paymentSummary"
+					th:attr="data-original=${order.totalAmount},
                               data-updated=${updatedOrder.totalAmount},
                               data-status=${order.paymentStatus},
                               data-method=${order.paymentMethod},
                               data-updated-method=${updatedOrder.orderMethod}">
 
-                <p class="manage-eyebrow">PAYMENT INFORMATION</p>
+					<p class="manage-eyebrow">PAYMENT INFORMATION</p>
 
-                <h2>Updated Price Summary</h2>
+					<h2>Updated Price Summary</h2>
 
-                <div class="manage-price-row">
+					<div class="manage-price-row">
 
-                    <span>Original Order Total</span>
+						<span>Original Order Total</span> <strong
+							th:text="${'$' + #numbers.formatDecimal(order.totalAmount,1,2)}"></strong>
 
-                    <strong th:text="${'$' + #numbers.formatDecimal(order.totalAmount,1,2)}"></strong>
+					</div>
 
-                </div>
+					<div class="manage-price-row">
 
-                <div class="manage-price-row">
+						<span>Amount Already Paid</span> <strong id="amountPaid"></strong>
 
-                    <span>Amount Already Paid</span>
+					</div>
 
-                    <strong id="amountPaid"></strong>
+					<hr>
 
-                </div>
+					<div class="manage-price-row">
 
-                <hr>
+						<span>Updated Subtotal</span> <strong
+							th:text="${'$' + #numbers.formatDecimal(updatedOrder.subtotal,1,2)}"></strong>
 
-                <div class="manage-price-row">
+					</div>
 
-                    <span>Updated Subtotal</span>
+					<div class="manage-price-row">
 
-                    <strong th:text="${'$' + #numbers.formatDecimal(updatedOrder.subtotal,1,2)}"></strong>
+						<span>Delivery Fee</span> <strong
+							th:text="${'$' + #numbers.formatDecimal(updatedOrder.deliveryFee,1,2)}"></strong>
 
-                </div>
+					</div>
 
-                <div class="manage-price-row">
+					<div class="manage-price-row">
 
-                    <span>Delivery Fee</span>
+						<span>HST (13%)</span> <strong
+							th:text="${'$' + #numbers.formatDecimal(updatedOrder.hstAmount,1,2)}"></strong>
 
-                    <strong th:text="${'$' + #numbers.formatDecimal(updatedOrder.deliveryFee,1,2)}"></strong>
+					</div>
 
-                </div>
+					<div class="manage-total">
 
-                <div class="manage-price-row">
+						<div>
+							<small>UPDATED ORDER TOTAL</small>
+							<p>Your updated CookieGram order amount</p>
+						</div>
 
-                    <span>HST (13%)</span>
+						<strong
+							th:text="${'$' + #numbers.formatDecimal(updatedOrder.totalAmount,1,2)}"></strong>
 
-                    <strong th:text="${'$' + #numbers.formatDecimal(updatedOrder.hstAmount,1,2)}"></strong>
+					</div>
 
-                </div>
+					<div class="payment-difference" aria-live="polite">
 
-                <div class="manage-total">
+						<div>
 
-                    <div>
-                        <small>UPDATED ORDER TOTAL</small>
-                        <p>Your updated CookieGram order amount</p>
-                    </div>
+							<strong id="differenceLabel"></strong>
 
-                    <strong th:text="${'$' + #numbers.formatDecimal(updatedOrder.totalAmount,1,2)}"></strong>
+							<p id="differenceMessage"></p>
 
-                </div>
+						</div>
 
-                <div class="payment-difference"
-                     aria-live="polite">
+						<strong id="differenceAmount"></strong>
 
-                    <div>
+					</div>
 
-                        <strong id="differenceLabel"></strong>
+					<div class="manage-price-row">
 
-                        <p id="differenceMessage"></p>
+						<span>Original Payment Method</span> <strong
+							th:text="${order.paymentMethod}"></strong>
 
-                    </div>
+					</div>
 
-                    <strong id="differenceAmount"></strong>
+					<div class="manage-price-row">
 
-                </div>
+						<span>Selected Payment Method</span> <strong
+							id="selectedPaymentMethod"></strong>
 
-                <div class="manage-price-row">
+					</div>
 
-                    <span>Original Payment Method</span>
+					<div class="manage-price-row">
 
-                    <strong th:text="${order.paymentMethod}"></strong>
+						<span>Current Payment Status</span> <strong
+							th:text="${order.paymentStatus}"></strong>
 
-                </div>
+					</div>
 
-                <div class="manage-price-row">
+					<div class="manage-notice green">
 
-                    <span>Selected Payment Method</span>
+						<p id="paymentMessage" aria-live="polite"></p>
 
-                    <strong id="selectedPaymentMethod"></strong>
+					</div>
 
-                </div>
+					<a class="manage-edit-link"
+						th:href="@{/change-order(orderNumber=${order.orderNumber})}">
 
-                <div class="manage-price-row">
+						EDIT PAYMENT METHOD → </a>
 
-                    <span>Current Payment Status</span>
+				</article>
 
-                    <strong th:text="${order.paymentStatus}"></strong>
+				<div class="manage-notice yellow">
 
-                </div>
+					<strong>Before Confirming Your Changes</strong>
 
-                <div class="manage-notice green">
+					<p>Your order eligibility, schedule availability, delivery
+						information and payment adjustments must be verified before your
+						changes are saved.</p>
 
-                    <p id="paymentMessage"
-                       aria-live="polite"></p>
+				</div>
 
-                </div>
+				<div class="manage-error" id="draftError" role="alert" hidden></div>
 
-                <a class="manage-edit-link"
-                   th:href="@{/change-order(orderNumber=${order.orderNumber})}">
+				<div class="manage-error" th:if="${errorMessage != null}"
+					th:text="${errorMessage}" role="alert"></div>
 
-                    EDIT PAYMENT METHOD →
+				<form id="confirmForm" method="post"
+					th:action="@{/confirm-order-changes}">
 
-                </a>
+					<input type="hidden" name="orderNumber"
+						th:value="${order.orderNumber}"> <input type="hidden"
+						name="reviewToken" th:value="${reviewToken}">
 
-            </article>
+					<button type="submit" id="confirmButton" class="manage-primary"
+						th:disabled="${confirmationEnabled != true}">
 
-            <div class="manage-notice yellow">
+						<span id="confirmLabel"> CONFIRM CHANGES </span> <span>→</span>
 
-                <strong>Before Confirming Your Changes</strong>
+					</button>
 
-                <p>Your order eligibility, schedule availability, delivery information and payment adjustments must be verified before your changes are saved.</p>
+				</form>
 
-            </div>
+				<a class="manage-secondary" id="backToChangeOrder"
+					th:href="@{/change-order(orderNumber=${order.orderNumber})}"> ←
+					BACK TO CHANGE ORDER </a> <a class="manage-text-link"
+					id="cancelChanges"
+					th:href="@{/order-confirmation(orderNumber=${order.orderNumber})}">
 
-            <div class="manage-error"
-                 id="draftError"
-                 role="alert"
-                 hidden></div>
+					CANCEL CHANGES </a>
 
-            <div class="manage-error"
-                 th:if="${errorMessage != null}"
-                 th:text="${errorMessage}"
-                 role="alert"></div>
+			</div>
 
-            <form id="confirmForm"
-                  method="post"
-                  th:action="@{/confirm-order-changes}">
+		</section>
 
-                <input type="hidden"
-                       name="orderNumber"
-                       th:value="${order.orderNumber}">
+	</main>
 
-                <button type="submit"
-                        id="confirmButton"
-                        class="manage-primary"
-                        th:disabled="${confirmationEnabled != true}">
+	<footer class="manage-footer">
 
-                    <span id="confirmLabel">
-                        CONFIRM CHANGES
-                    </span>
+		<div>
 
-                    <span>→</span>
+			<strong>CookieGram</strong>
 
-                </button>
+			<p>Personalized cookies for special moments.</p>
 
-            </form>
+		</div>
 
-            <a class="manage-secondary"
-               id="backToChangeOrder"
-               th:href="@{/change-order(orderNumber=${order.orderNumber})}">
+		<p>Pizza-sized chocolate chip cookies with personalized icing
+			messages.</p>
 
-                ← BACK TO CHANGE ORDER
+	</footer>
 
-            </a>
-
-            <a class="manage-text-link"
-               id="cancelChanges"
-               th:href="@{/order-confirmation(orderNumber=${order.orderNumber})}">
-
-                CANCEL CHANGES
-
-            </a>
-
-        </div>
-
-    </section>
-
-</main>
-
-<footer class="manage-footer">
-
-    <div>
-
-        <strong>CookieGram</strong>
-
-        <p>Personalized cookies for special moments.</p>
-
-    </div>
-
-    <p>Pizza-sized chocolate chip cookies with personalized icing messages.</p>
-
-</footer>
-
-<script>
+	<script>
 document.addEventListener("DOMContentLoaded", function () {
 
     const get = id => document.getElementById(id);

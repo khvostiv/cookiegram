@@ -641,15 +641,18 @@
     );
 
     sessionStorage.setItem(
-        "cookiegramQuantity",
-        /*[[${reorder.quantity}]]*/ "1"
-    );
+            "cookiegramQuantity",
+            /*[[${reorder.quantity}]]*/ "1"
+        );
 
-    sessionStorage.removeItem("cookiegramOccasion");
-    sessionStorage.removeItem("cookiegramOrderMethod");
-    sessionStorage.removeItem("cookiegramRequiredDate");
-    sessionStorage.removeItem("cookiegramRequiredTime");
-    sessionStorage.removeItem("cookiegramDeliveryFee");
+        window.cookiegramReorderProductId = /*[[${reorder.productId}]]*/ null;
+        sessionStorage.setItem("cookiegramProductId", String(window.cookiegramReorderProductId));
+        const previousOccasion = /*[[${reorder.occasion}]]*/ null;
+        sessionStorage.setItem("cookiegramOccasion", previousOccasion || "General");
+        sessionStorage.removeItem("cookiegramOrderMethod");
+        sessionStorage.removeItem("cookiegramRequiredDate");
+        sessionStorage.removeItem("cookiegramRequiredTime");
+        sessionStorage.removeItem("cookiegramDeliveryFee");
     sessionStorage.removeItem("cookiegramOrderTotal");
 
 </script>

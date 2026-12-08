@@ -95,16 +95,28 @@ public class CustomerController {
 
 	@GetMapping("/customer/orders")
 	public String customerOrders(Principal principal, Model model) {
-		model.addAttribute("orders", orderService.getOrdersForCustomer(principal.getName()));
-		return "customer-order-history";
+
+	    model.addAttribute("orders",
+	            orderService.getOrdersForCustomer(principal.getName()));
+
+	    return "customer-order-history";
 	}
 
 	@GetMapping("/customer/order")
-	public String customerOrder(@RequestParam Long id, Principal principal, Model model) {
-		Order order = orderService.getCustomerOrderById(id, principal.getName()).orElseThrow();
+	public String customerOrder(@RequestParam Long id,
+	                            Principal principal,
+	                            Model model) {
 
-		model.addAttribute("order", order);
-		return "customer-order-details";
+	    Order order = orderService
+	            .getCustomerOrderById(id, principal.getName())
+	            .orElseThrow();
+
+	    model.addAttribute("order", order);
+
+	    model.addAttribute("orderChangeEligible",
+	            orderService.isOrderChangeEligible(order));
+
+	    return "customer-order-details";
 	}
 
 	@GetMapping("/customer/order/reorder")
@@ -113,7 +125,7 @@ public class CustomerController {
 		Order reorder = orderService.prepareReorder(id, principal.getName()).orElse(null);
 
 		if (reorder == null) {
-			redirectAttributes.addFlashAttribute("orderError", "Order could not be found.");
+			redirectAttributes.addFlashAttribute("orderError", "Original order or product is unavailable for regular reordering. Please select a product from the shop or contact support.");
 			return "redirect:/customer/orders";
 		}
 

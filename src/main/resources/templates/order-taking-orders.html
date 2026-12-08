@@ -1,355 +1,371 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="_csrf" th:content="${_csrf.token}">
-    <meta name="_csrf_header" th:content="${_csrf.headerName}">
-    <title>Staff Order Management | CookieGram</title>
-    <link rel="stylesheet" th:href="@{/css/staff-dashboard.css}">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="_csrf" th:content="${_csrf.token}">
+<meta name="_csrf_header" th:content="${_csrf.headerName}">
+<title>Staff Order Management | CookieGram</title>
+<link rel="stylesheet" th:href="@{/css/staff-dashboard.css}">
 </head>
 <body>
 
-<header class="baker-header">
-    <a class="logo" th:href="@{/order-taking}">CookieGram</a>
-    <span>ORDER-TAKING STAFF PORTAL</span>
-    <div class="header-actions">
-        <details class="staff-menu">
-            <summary>☰ MENU</summary>
-            <nav>
-                <a th:href="@{/order-taking}">Dashboard</a>
-                <a href="#orders">Order Management</a>
-                <a href="#create-order">Create Customer Order</a>
-                <a href="#changes">Changes and Cancellations</a>
-                <a th:href="@{/order-taking/payment-status}">Payment Status</a>
-                <a href="/order-taking/payment-status#pickup">Pickup Management</a>
-                <a href="#products">Product Availability</a>
-                <a href="#bulk-orders">Bulk Orders</a>
-                <a th:href="@{/order-taking/inquiries}">Assigned Inquiries</a>
-            </nav>
-        </details>
-        <form th:action="@{/logout}" method="post">
-            <button type="submit">LOGOUT</button>
-        </form>
-    </div>
-</header>
+	<header class="baker-header">
+		<a class="logo" th:href="@{/order-taking}">CookieGram</a> <span>ORDER-TAKING
+			STAFF PORTAL</span>
+		<div class="header-actions">
+			<details class="staff-menu">
+				<summary>☰ MENU</summary>
+				<nav>
+					<a th:href="@{/order-taking}">Dashboard</a> <a href="#orders">Order
+						Management</a> <a href="#create-order">Create Customer Order</a> <a
+						href="#changes">Changes and Cancellations</a> <a
+						th:href="@{/order-taking/payment-status}">Payment Status</a> <a
+						href="/order-taking/payment-status#pickup">Pickup Management</a> <a
+						href="#products">Product Availability</a> <a href="#bulk-orders">Bulk
+						Orders</a> <a th:href="@{/order-taking/inquiries}">Assigned
+						Inquiries</a>
+				</nav>
+			</details>
+			<form th:action="@{/logout}" method="post">
+				<button type="submit">LOGOUT</button>
+			</form>
+		</div>
+	</header>
 
-<section class="hero">
-    <p>COOKIEGRAM ORDER-TAKING TEAM</p>
-    <h1>Manage<br><span>Orders.</span></h1>
-    <p class="hero-text">
-        View customer orders, assist customers with order requests
-        and coordinate order fulfilment.
-    </p>
-</section>
+	<section class="hero">
+		<p>COOKIEGRAM ORDER-TAKING TEAM</p>
+		<h1>
+			Manage<br>
+			<span>Orders.</span>
+		</h1>
+		<p class="hero-text">View customer orders, assist customers with
+			order requests and coordinate order fulfilment.</p>
+	</section>
 
-<main class="orders">
+	<main class="orders">
 
-    <div class="actions">
-        <a class="secondary-button" th:href="@{/order-taking}">← BACK TO DASHBOARD</a>
-    </div>
+		<div class="actions">
+			<a class="secondary-button" th:href="@{/order-taking}">← BACK TO
+				DASHBOARD</a>
+		</div>
 
-    <section id="orders">
-        <div class="section-heading">
-            <div>
-                <p>01 / CUSTOMER ORDERS</p>
-                <h2>Order Management.</h2>
-            </div>
-            <div class="total-box">
-                <span>MATCHING ORDERS</span>
-                <strong id="matchingCount">—</strong>
-            </div>
-        </div>
+		<section id="orders">
+			<div class="section-heading">
+				<div>
+					<p>01 / CUSTOMER ORDERS</p>
+					<h2>Order Management.</h2>
+				</div>
+				<div class="total-box">
+					<span>MATCHING ORDERS</span> <strong id="matchingCount">—</strong>
+				</div>
+			</div>
 
-        <div class="notice" id="orderNotice" role="status">Loading orders...</div>
+			<div class="notice" id="orderNotice" role="status">Loading
+				orders...</div>
 
-        <form class="tools" id="filters">
-            <div class="field">
-                <label for="search">SEARCH ORDERS</label>
-                <input id="search" type="search" placeholder="Order number, name or email">
-            </div>
-            <div class="field">
-                <label for="customerType">CUSTOMER TYPE</label>
-                <select id="customerType">
-                    <option value="">All Customers</option>
-                    <option>Registered</option>
-                    <option>Guest</option>
-                </select>
-            </div>
-            <div class="field">
-                <label for="orderType">ORDER TYPE</label>
-                <select id="orderType">
-                    <option value="">All Orders</option>
-                    <option>Standard</option>
-                    <option>Gift</option>
-                    <option>Bulk</option>
-                </select>
-            </div>
-            <div class="field">
-                <label for="method">ORDER METHOD</label>
-                <select id="method">
-                    <option value="">All Methods</option>
-                    <option>Pickup</option>
-                    <option>GTA Delivery</option>
-                </select>
-            </div>
-            <div class="field">
-                <label for="status">ORDER STATUS</label>
-                <select id="status">
-                    <option value="">All Statuses</option>
-                    <option>Order Placed</option>
-                    <option>Awaiting Payment</option>
-                    <option>Pending</option>
-                    <option>Preparing</option>
-                    <option>Ready</option>
-                    <option>Out for Delivery</option>
-                    <option>Delivery Unsuccessful</option>
-                    <option>Completed</option>
-                    <option>Cancelled</option>
-                    <option>Payment Cancelled</option>
-                </select>
-            </div>
-            <div class="field">
-                <label for="requiredDate">REQUIRED DATE</label>
-                <input id="requiredDate" type="date">
-            </div>
-            <div class="field">
-                <label for="sort">SORT BY</label>
-                <select id="sort">
-                    <option>Newest Orders</option>
-                    <option>Oldest Orders</option>
-                    <option>Required Date</option>
-                    <option>Customer Name</option>
-                </select>
-            </div>
-            <button class="primary-button" type="submit">FILTER</button>
-            <button class="secondary-button" type="reset">CLEAR</button>
-            <button class="secondary-button" type="button" onclick="loadOrders()">REFRESH</button>
-        </form>
+			<form class="tools" id="filters">
+				<div class="field">
+					<label for="search">SEARCH ORDERS</label> <input id="search"
+						type="search" placeholder="Order number, name or email">
+				</div>
+				<div class="field">
+					<label for="customerType">CUSTOMER TYPE</label> <select
+						id="customerType">
+						<option value="">All Customers</option>
+						<option>Registered</option>
+						<option>Guest</option>
+					</select>
+				</div>
+				<div class="field">
+					<label for="orderType">ORDER TYPE</label> <select id="orderType">
+						<option value="">All Orders</option>
+						<option>Standard</option>
+						<option>Gift</option>
+						<option>Bulk</option>
+					</select>
+				</div>
+				<div class="field">
+					<label for="method">ORDER METHOD</label> <select id="method">
+						<option value="">All Methods</option>
+						<option>Pickup</option>
+						<option>GTA Delivery</option>
+					</select>
+				</div>
+				<div class="field">
+					<label for="status">ORDER STATUS</label> <select id="status">
+						<option value="">All Statuses</option>
+						<option>Order Placed</option>
+						<option>Awaiting Payment</option>
+						<option>Pending</option>
+						<option>Preparing</option>
+						<option>Ready</option>
+						<option>Out for Delivery</option>
+						<option>Delivery Unsuccessful</option>
+						<option>Completed</option>
+						<option>Cancelled</option>
+						<option>Payment Cancelled</option>
+					</select>
+				</div>
+				<div class="field">
+					<label for="requiredDate">REQUIRED DATE</label> <input
+						id="requiredDate" type="date">
+				</div>
+				<div class="field">
+					<label for="sort">SORT BY</label> <select id="sort">
+						<option>Newest Orders</option>
+						<option>Oldest Orders</option>
+						<option>Required Date</option>
+						<option>Customer Name</option>
+					</select>
+				</div>
+				<button class="primary-button" type="submit">FILTER</button>
+				<button class="secondary-button" type="reset">CLEAR</button>
+				<button class="secondary-button" type="button"
+					onclick="loadOrders()">REFRESH</button>
+			</form>
 
-        <div class="table-wrapper">
-            <table>
-                <thead>
-                    <tr>
-                        <th>ORDER #</th>
-                        <th>CUSTOMER</th>
-                        <th>ORDER TYPE</th>
-                        <th>METHOD</th>
-                        <th>REQUIRED DATE</th>
-                        <th>ORDER STATUS</th>
-                        <th>PAYMENT STATUS</th>
-                        <th>ACTION</th>
-                    </tr>
-                </thead>
-                <tbody id="orderTable"></tbody>
-            </table>
-        </div>
-    </section>
+			<div class="table-wrapper">
+				<table>
+					<thead>
+						<tr>
+							<th>ORDER #</th>
+							<th>CUSTOMER</th>
+							<th>ORDER TYPE</th>
+							<th>METHOD</th>
+							<th>REQUIRED DATE</th>
+							<th>ORDER STATUS</th>
+							<th>PAYMENT STATUS</th>
+							<th>ACTION</th>
+						</tr>
+					</thead>
+					<tbody id="orderTable"></tbody>
+				</table>
+			</div>
+		</section>
 
-    <section class="panel" id="order-details" style="margin-top:35px">
-        <h2>Selected Order Details</h2>
-        <div class="notice" id="detailNotice">Select an order to view its details.</div>
-        <div class="details-grid" id="orderDetails"></div>
+		<section class="panel" id="order-details" style="margin-top: 35px">
+			<h2>Selected Order Details</h2>
+			<div class="notice" id="detailNotice">Select an order to view
+				its details.</div>
+			<div class="details-grid" id="orderDetails"></div>
 
-        <h3>Order Status History</h3>
-        <div class="table-wrapper">
-            <table>
-                <thead>
-                    <tr>
-                        <th>DATE AND TIME</th>
-                        <th>STATUS</th>
-                        <th>REASON</th>
-                    </tr>
-                </thead>
-                <tbody id="historyTable"></tbody>
-            </table>
-        </div>
+			<h3>Order Status History</h3>
+			<div class="table-wrapper">
+				<table>
+					<thead>
+						<tr>
+							<th>DATE AND TIME</th>
+							<th>STATUS</th>
+							<th>REASON</th>
+						</tr>
+					</thead>
+					<tbody id="historyTable"></tbody>
+				</table>
+			</div>
 
-        <div class="actions">
-            <a class="primary-button" th:href="@{/order-taking/payment-status}">VIEW PAYMENT STATUS →</a>
-        </div>
-    </section>
+			<div class="actions">
+				<a class="primary-button" th:href="@{/order-taking/payment-status}">VIEW
+					PAYMENT STATUS →</a>
+			</div>
+		</section>
 
-    <section class="panel" id="create-order">
-        <h2>Create Customer Order</h2>
-        <p>Assist customers with placing a pickup order and paying at collection.</p>
+		<section class="panel" id="create-order">
+			<h2>Create Customer Order</h2>
+			<p>Assist customers with placing a pickup order and paying at
+				collection.</p>
 
-        <form id="createForm">
-            <div class="details-grid">
-                <div class="field">
-                    <label>CUSTOMER TYPE</label>
-                    <input value="Guest Customer" readonly>
-                </div>
-                <div class="field">
-                    <label>ORDER METHOD</label>
-                    <input value="Pickup" readonly>
-                </div>
-                <div class="field">
-                    <label for="firstName">FIRST NAME *</label>
-                    <input id="firstName" required maxlength="100">
-                </div>
-                <div class="field">
-                    <label for="lastName">LAST NAME *</label>
-                    <input id="lastName" required maxlength="100">
-                </div>
-                <div class="field">
-                    <label for="email">EMAIL *</label>
-                    <input id="email" type="email" required>
-                </div>
-                <div class="field">
-                    <label for="phone">PHONE *</label>
-                    <input id="phone" type="tel" required>
-                </div>
-                <div class="field">
-                    <label for="icingColor">ICING COLOUR *</label>
-                    <select id="icingColor" required>
-                        <option value="">Select colour</option>
-                        <option>White</option>
-                        <option>Pink</option>
-                        <option>Blue</option>
-                        <option>Red</option>
-                        <option>Green</option>
-                        <option>Yellow</option>
-                    </select>
-                </div>
-                <div class="field">
-                    <label for="cookieMessage">PERSONALIZED MESSAGE *</label>
-                    <input id="cookieMessage" maxlength="40" required>
-                </div>
-                <div class="field">
-                    <label for="quantity">QUANTITY *</label>
-                    <input id="quantity" type="number" min="1" max="12" value="1" required>
-                </div>
-                <div class="field">
-                    <label for="newDate">PICKUP DATE *</label>
-                    <input id="newDate" type="date" required>
-                </div>
-                <div class="field">
-                    <label for="newTime">PICKUP TIME *</label>
-                    <select id="newTime" required></select>
-                </div>
-                <div class="field">
-                    <label>PAYMENT METHOD</label>
-                    <input value="Pay at Pickup" readonly>
-                </div>
-            </div>
+			<form id="createForm">
+				<div class="details-grid">
+					<div class="field">
+						<label>CUSTOMER TYPE</label> <input value="Guest Customer"
+							readonly>
+					</div>
+					<div class="field">
+						<label>ORDER METHOD</label> <input value="Pickup" readonly>
+					</div>
+					<div class="field">
+						<label for="firstName">FIRST NAME *</label> <input id="firstName"
+							required maxlength="100">
+					</div>
+					<div class="field">
+						<label for="lastName">LAST NAME *</label> <input id="lastName"
+							required maxlength="100">
+					</div>
+					<div class="field">
+						<label for="email">EMAIL *</label> <input id="email" type="email"
+							required>
+					</div>
+					<div class="field">
+						<label for="phone">PHONE *</label> <input id="phone" type="tel"
+							required>
+					</div>
+					<div class="field">
+						<label for="productId">PRODUCT *</label> <select id="productId"
+							required><option value="">Loading products...</option></select>
+					</div>
+					<div class="field">
+						<label for="occasion">OCCASION</label> <select id="occasion">
+							<option>General</option>
+							<option>Birthday</option>
+							<option>Wedding &amp; Anniversary</option>
+							<option>Business &amp; Events</option>
+							<option>Special Events</option>
+						</select>
+					</div>
+					<div class="field">
+						<label for="icingColor">ICING COLOUR *</label> <select
+							id="icingColor" required>
+							<option value="">Select colour</option>
+							<option>White</option>
+							<option>Pink</option>
+							<option>Blue</option>
+							<option>Red</option>
+							<option>Green</option>
+							<option>Yellow</option>
+						</select>
+					</div>
+					<div class="field">
+						<label for="cookieMessage">PERSONALIZED MESSAGE *</label> <input
+							id="cookieMessage" maxlength="40" required>
+					</div>
+					<div class="field">
+						<label for="quantity">QUANTITY *</label> <input id="quantity"
+							type="number" min="1" max="12" value="1" required>
+					</div>
+					<div class="field">
+						<label for="newDate">PICKUP DATE *</label> <input id="newDate"
+							type="date" required>
+					</div>
+					<div class="field">
+						<label for="newTime">PICKUP TIME *</label> <select id="newTime"
+							required></select>
+					</div>
+					<div class="field">
+						<label>PAYMENT METHOD</label> <input value="Pay at Pickup"
+							readonly>
+					</div>
+				</div>
 
-            <p>
-                <label>
-                    <input type="checkbox" id="giftOrder">
-                    Send as a gift
-                </label>
-            </p>
+				<p>
+					<label> <input type="checkbox" id="giftOrder"> Send
+						as a gift
+					</label>
+				</p>
 
-            <div class="details-grid" id="giftFields" hidden>
-                <div class="field">
-                    <label for="recipientName">RECIPIENT NAME *</label>
-                    <input id="recipientName">
-                </div>
-                <div class="field">
-                    <label for="recipientPhone">RECIPIENT PHONE *</label>
-                    <input id="recipientPhone" type="tel">
-                </div>
-                <div class="field">
-                    <label for="giftMessage">GIFT MESSAGE</label>
-                    <textarea id="giftMessage" maxlength="500"></textarea>
-                </div>
-                <div class="field">
-                    <label for="giftInstructions">SPECIAL INSTRUCTIONS</label>
-                    <textarea id="giftInstructions" maxlength="500"></textarea>
-                </div>
-            </div>
+				<div class="details-grid" id="giftFields" hidden>
+					<div class="field">
+						<label for="recipientName">RECIPIENT NAME *</label> <input
+							id="recipientName">
+					</div>
+					<div class="field">
+						<label for="recipientPhone">RECIPIENT PHONE *</label> <input
+							id="recipientPhone" type="tel">
+					</div>
+					<div class="field">
+						<label for="giftMessage">GIFT MESSAGE</label>
+						<textarea id="giftMessage" maxlength="500"></textarea>
+					</div>
+					<div class="field">
+						<label for="giftInstructions">SPECIAL INSTRUCTIONS</label>
+						<textarea id="giftInstructions" maxlength="500"></textarea>
+					</div>
+				</div>
 
-            <div class="notice" id="createNotice" role="status">
-                Final pricing and availability are validated when the order is submitted.
-            </div>
+				<div class="notice" id="createNotice" role="status">Final
+					pricing and availability are validated when the order is submitted.
+				</div>
 
-            <div class="actions">
-                <button class="primary-button" id="createButton" type="submit">REVIEW AND CREATE ORDER</button>
-                <button class="secondary-button" type="reset">CLEAR FORM</button>
-            </div>
-        </form>
-    </section>
+				<div class="actions">
+					<button class="primary-button" id="createButton" type="submit">REVIEW
+						AND CREATE ORDER</button>
+					<button class="secondary-button" type="reset">CLEAR FORM</button>
+				</div>
+			</form>
+		</section>
 
-    <section class="panel" id="changes">
-        <h2>Changes and Cancellations</h2>
-        <p>Review the latest customer order information and cancellation records.</p>
-        <p>Customers must request eligible changes or cancellations at least 24 hours before fulfilment.</p>
-        <div class="table-wrapper">
-            <table>
-                <thead>
-                    <tr>
-                        <th>ORDER #</th>
-                        <th>CUSTOMER</th>
-                        <th>STATUS</th>
-                        <th>CANCELLATION REASON</th>
-                        <th>REFUND STATUS</th>
-                        <th>ACTION</th>
-                    </tr>
-                </thead>
-                <tbody id="changeTable"></tbody>
-            </table>
-        </div>
-        <p>Refer requests requiring staff intervention to the owner.</p>
-    </section>
+		<section class="panel" id="changes">
+			<h2>Changes and Cancellations</h2>
+			<p>Review the latest customer order information and cancellation
+				records.</p>
+			<p>Customers must request eligible changes or cancellations at
+				least 24 hours before fulfilment.</p>
+			<div class="table-wrapper">
+				<table>
+					<thead>
+						<tr>
+							<th>ORDER #</th>
+							<th>CUSTOMER</th>
+							<th>STATUS</th>
+							<th>CANCELLATION REASON</th>
+							<th>REFUND STATUS</th>
+							<th>ACTION</th>
+						</tr>
+					</thead>
+					<tbody id="changeTable"></tbody>
+				</table>
+			</div>
+			<p>Refer requests requiring staff intervention to the owner.</p>
+		</section>
 
-    <section class="panel" id="products">
-        <h2>Product Availability</h2>
-        <div class="tools">
-            <div class="field">
-                <label for="productSearch">SEARCH PRODUCTS</label>
-                <input id="productSearch" type="search">
-            </div>
-            <button class="secondary-button" onclick="loadProducts()">REFRESH PRODUCTS</button>
-        </div>
-        <div class="table-wrapper">
-            <table>
-                <thead>
-                    <tr>
-                        <th>PRODUCT</th>
-                        <th>CATEGORY</th>
-                        <th>PRICE</th>
-                        <th>AVAILABILITY</th>
-                    </tr>
-                </thead>
-                <tbody id="productTable"></tbody>
-            </table>
-        </div>
-    </section>
+		<section class="panel" id="products">
+			<h2>Product Availability</h2>
+			<div class="tools">
+				<div class="field">
+					<label for="productSearch">SEARCH PRODUCTS</label> <input
+						id="productSearch" type="search">
+				</div>
+				<button class="secondary-button" onclick="loadProducts()">REFRESH
+					PRODUCTS</button>
+			</div>
+			<div class="table-wrapper">
+				<table>
+					<thead>
+						<tr>
+							<th>PRODUCT</th>
+							<th>CATEGORY</th>
+							<th>PRICE</th>
+							<th>AVAILABILITY</th>
+						</tr>
+					</thead>
+					<tbody id="productTable"></tbody>
+				</table>
+			</div>
+		</section>
 
-    <section class="panel" id="bulk-orders">
-        <h2>Bulk Orders</h2>
-        <p>View confirmed bulk orders. New bulk requests are managed by the owner.</p>
-        <div class="tools">
-            <div class="field">
-                <label for="bulkSearch">SEARCH BULK ORDERS</label>
-                <input id="bulkSearch" type="search">
-            </div>
-        </div>
-        <div class="table-wrapper">
-            <table>
-                <thead>
-                    <tr>
-                        <th>ORDER #</th>
-                        <th>CUSTOMER</th>
-                        <th>QUANTITY</th>
-                        <th>REQUIRED DATE</th>
-                        <th>STATUS</th>
-                        <th>ACTION</th>
-                    </tr>
-                </thead>
-                <tbody id="bulkTable"></tbody>
-            </table>
-        </div>
-    </section>
-</main>
+		<section class="panel" id="bulk-orders">
+			<h2>Bulk Orders</h2>
+			<p>View confirmed bulk orders. New bulk requests are managed by
+				the owner.</p>
+			<div class="tools">
+				<div class="field">
+					<label for="bulkSearch">SEARCH BULK ORDERS</label> <input
+						id="bulkSearch" type="search">
+				</div>
+			</div>
+			<div class="table-wrapper">
+				<table>
+					<thead>
+						<tr>
+							<th>ORDER #</th>
+							<th>CUSTOMER</th>
+							<th>QUANTITY</th>
+							<th>REQUIRED DATE</th>
+							<th>STATUS</th>
+							<th>ACTION</th>
+						</tr>
+					</thead>
+					<tbody id="bulkTable"></tbody>
+				</table>
+			</div>
+		</section>
+	</main>
 
-<footer>
-    <strong>CookieGram</strong>
-    <span>ORDER-TAKING STAFF MANAGEMENT</span>
-</footer>
+	<footer>
+		<strong>CookieGram</strong> <span>ORDER-TAKING STAFF MANAGEMENT</span>
+	</footer>
 
-<script>
+	<script>
     const $ = id => document.getElementById(id);
     const text = value => value == null || value === "" ? "—" : String(value);
     const lower = value => String(value ?? "").toLowerCase();
@@ -601,18 +617,24 @@
         }
     }
 
-    async function loadProducts() {
-        try {
-            products = await api("/customer/api/products");
-            renderProducts();
-        } catch (error) {
-            products = [];
-            $("productTable").replaceChildren();
-            empty("productTable", 4, "Product availability could not be loaded.");
-        }
+async function loadProducts() {
+    const select = $("productId");
+    select.replaceChildren(new Option("Select product", ""));
+    try {
+        products = await api("/customer/api/products");
+        renderProducts();
+        products.filter(p => p.available === true).forEach(p => {
+            select.add(new Option(p.name, String(p.id)));
+        });
+    } catch (error) {
+        products = [];
+        $("productTable").replaceChildren();
+        empty("productTable", 4, "Product availability could not be loaded.");
+        $("createNotice").textContent = "Unable to load products. Refresh and try again.";
     }
+}
 
-    function updateGiftFields() {
+function updateGiftFields() {
         const enabled = $("giftOrder").checked;
         $("giftFields").hidden = !enabled;
         $("giftFields").style.display = enabled ? "" : "none";
@@ -642,6 +664,8 @@
 
         const payload = {
             checkoutToken,
+            productId: Number($("productId").value),
+            occasion: $("occasion").value,
             icingColor: $("icingColor").value,
             cookieMessage: $("cookieMessage").value.trim(),
             quantity: Number($("quantity").value),

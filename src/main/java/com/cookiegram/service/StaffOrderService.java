@@ -65,6 +65,8 @@ public class StaffOrderService {
      */
     public record AssistedPickup(
             String checkoutToken,
+            Long productId,
+            String occasion,
             String icingColor,
             String cookieMessage,
             int quantity,
@@ -791,9 +793,12 @@ public class StaffOrderService {
 
         Order order = new Order();
 
+        order.setProductId(input.productId());
+        order.setOccasion(input.occasion());
         order.setOrderTakingStaffId(member.getId());
 
         order.setIcingColor(input.icingColor());
+
 
         order.setCookieMessage(input.cookieMessage());
 

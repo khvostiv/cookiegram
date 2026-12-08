@@ -222,10 +222,12 @@
                           novalidate>
 
                         <input type="hidden"
-                               th:if="${_csrf != null}"
+                                                              th:if="${_csrf != null}"
                                th:name="${_csrf.parameterName}"
                                th:value="${_csrf.token}">
 
+                        <input type="hidden" name="productId" id="form-product-id">
+                        <input type="hidden" name="occasion" id="form-occasion">
                         <input type="hidden" name="productName" id="form-product-name">
                         <input type="hidden" name="icingColor" id="form-icing">
                         <input type="hidden" name="cookieMessage" id="form-message">
@@ -1445,9 +1447,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
         setFormValue(
             "form-product-name",
-            selectedProduct.name
-        );
+             selectedProduct.name
+            );
 
+        setFormValue("form-product-id", String(selectedProduct.id));
+        setFormValue("form-occasion", occasion || "General");
         setFormValue("form-icing", icing);
         setFormValue("form-message", message);
         setFormValue("form-quantity", String(quantity));
@@ -1577,13 +1581,21 @@ document.addEventListener("DOMContentLoaded", function () {
         ) {
 
             showError(
-                "Some order information is invalid. Please review your order details and try again."
+                    "Some order information is invalid. Please review your order details and try again."
             );
+        }
+
+        if (queryParams.get("checkoutConflict") === "true") {
+            showError("Earlier checkout could not safely be replaced. Verify your order/payment status before retrying. No new order was accepted.");
+        }
+        if (queryParams.get("checkoutExpired") === "true") {
+            showError("The previous unpaid session has expired. Review the details and submit again to start a new payment.");
         }
 
         if (
             queryParams.get("paymentError") === "true"
         ) {
+
 
             showError(
                 "Online payment could not be completed. Please verify your existing payment status before retrying."

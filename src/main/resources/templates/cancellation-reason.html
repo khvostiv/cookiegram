@@ -3,517 +3,352 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Cancel Order | CookieGram</title>
+<title>Cancel Order | CookieGram</title>
 
-    <link rel="stylesheet"
-          th:href="@{/css/order-confirmation.css}"
-          href="/css/order-confirmation.css">
+<link rel="stylesheet" th:href="@{/css/order-confirmation.css}"
+	href="/css/order-confirmation.css">
 
-    <link rel="stylesheet"
-          th:href="@{/css/cancellation-reason.css}"
-          href="/css/cancellation-reason.css">
+<link rel="stylesheet" th:href="@{/css/cancellation-reason.css}"
+	href="/css/cancellation-reason.css">
 </head>
 
 <body class="order-confirmation-page">
 
-<header class="order-confirmation-header">
+	<header class="order-confirmation-header">
 
-    <div class="order-confirmation-header-inner">
+		<div class="order-confirmation-header-inner">
 
-        <a class="order-confirmation-logo"
-           th:href="@{/}">
-            CookieGram
-        </a>
+			<a class="order-confirmation-logo" th:href="@{/}"> CookieGram </a>
 
-        <nav class="order-confirmation-navigation">
+			<nav class="order-confirmation-navigation">
 
-            <a th:href="@{/}">HOME</a>
+				<a th:href="@{/}">HOME</a> <a th:href="@{/customer}">MY
+					COOKIEGRAM</a>
 
-            <a th:href="@{/customer}">MY COOKIEGRAM</a>
+			</nav>
 
-        </nav>
+		</div>
 
-    </div>
+	</header>
 
-</header>
+	<main>
 
-<main>
+		<section class="order-confirmation-hero">
 
-    <section class="order-confirmation-hero">
+			<div class="order-confirmation-hero-inner">
 
-        <div class="order-confirmation-hero-inner">
+				<p class="order-confirmation-eyebrow">MANAGE YOUR COOKIEGRAM</p>
 
-            <p class="order-confirmation-eyebrow">
-                MANAGE YOUR COOKIEGRAM
-            </p>
+				<h1>
+					Cancel <span>Your Order.</span>
+				</h1>
 
-            <h1>
-                Cancel
-                <span>Your Order.</span>
-            </h1>
+				<p class="order-confirmation-hero-description">We understand
+					that plans can change. Please tell us why you would like to cancel
+					your order.</p>
 
-            <p class="order-confirmation-hero-description">
-                We understand that plans can change.
-                Please tell us why you would like to cancel your order.
-            </p>
+			</div>
 
-        </div>
+		</section>
 
-    </section>
+		<section class="order-confirmation-content">
 
-    <section class="order-confirmation-content">
+			<div class="order-confirmation-content-inner">
 
-        <div class="order-confirmation-content-inner">
+				<div class="order-confirmation-number-card">
 
-            <div class="order-confirmation-number-card">
+					<div>
 
-                <div>
+						<small>ORDER NUMBER</small> <strong
+							th:text="${'#' + order.orderNumber}"> #CG-1288 </strong>
 
-                    <small>ORDER NUMBER</small>
+					</div>
 
-                    <strong th:text="${'#' + order.orderNumber}">
-                        #CG-1288
-                    </strong>
+					<span class="order-confirmation-status" th:text="${order.status}">
+						Order Placed </span>
 
-                </div>
+				</div>
 
-                <span class="order-confirmation-status"
-                      th:text="${order.status}">
-                    Order Placed
-                </span>
+				<div class="cancellation-progress">
 
-            </div>
+					<div class="cancellation-progress-step active">
 
-            <div class="cancellation-progress">
+						<span>1</span> <strong>Cancellation Reason</strong>
 
-                <div class="cancellation-progress-step active">
+					</div>
 
-                    <span>1</span>
+					<div class="cancellation-progress-line"></div>
 
-                    <strong>Cancellation Reason</strong>
+					<div class="cancellation-progress-step">
 
-                </div>
+						<span>2</span> <strong>Refund Details</strong>
 
-                <div class="cancellation-progress-line"></div>
+					</div>
 
-                <div class="cancellation-progress-step">
+					<div class="cancellation-progress-line"></div>
 
-                    <span>2</span>
+					<div class="cancellation-progress-step">
 
-                    <strong>Refund Details</strong>
+						<span>3</span> <strong>Confirm Cancellation</strong>
 
-                </div>
+					</div>
 
-                <div class="cancellation-progress-line"></div>
+				</div>
 
-                <div class="cancellation-progress-step">
+				<div class="order-manage-policy">
 
-                    <span>3</span>
+					<span class="order-manage-policy-icon" aria-hidden="true"> ◷
+					</span>
 
-                    <strong>Confirm Cancellation</strong>
+					<div>
 
-                </div>
+						<strong>24-Hour Cancellation Policy</strong>
 
-            </div>
+						<p>Orders can only be cancelled at least 24 hours before
+							scheduled pickup or delivery, provided preparation has not
+							started.</p>
 
-            <div class="order-manage-policy">
+					</div>
 
-                <span class="order-manage-policy-icon"
-                      aria-hidden="true">
-                    ◷
-                </span>
+				</div>
 
-                <div>
+				<article class="order-confirmation-card">
 
-                    <strong>24-Hour Cancellation Policy</strong>
+					<div class="order-confirmation-card-heading">
 
-                    <p>
-                        Orders can only be cancelled at least 24 hours
-                        before scheduled pickup or delivery, provided
-                        preparation has not started.
-                    </p>
+						<p>YOUR COOKIEGRAM ORDER</p>
 
-                </div>
+						<h2>Order Summary</h2>
 
-            </div>
+					</div>
 
-            <article class="order-confirmation-card">
+					<div class="order-confirmation-details">
 
-                <div class="order-confirmation-card-heading">
+						<div class="order-confirmation-detail full-width">
 
-                    <p>YOUR COOKIEGRAM ORDER</p>
+							<small>PRODUCT</small> <strong th:text="${order.productName}">
+								Pizza-Sized Chocolate Chip Cookie </strong>
 
-                    <h2>Order Summary</h2>
+						</div>
 
-                </div>
+						<div class="order-confirmation-detail">
 
-                <div class="order-confirmation-details">
+							<small>QUANTITY</small> <strong th:text="${order.quantity}">
+								1 </strong>
 
-                    <div class="order-confirmation-detail full-width">
+						</div>
 
-                        <small>PRODUCT</small>
+						<div class="order-confirmation-detail">
 
-                        <strong th:text="${order.productName}">
-                            Pizza-Sized Chocolate Chip Cookie
-                        </strong>
+							<small>ORDER METHOD</small> <strong
+								th:text="${order.orderMethod}"> Pickup </strong>
 
-                    </div>
+						</div>
 
-                    <div class="order-confirmation-detail">
+						<div class="order-confirmation-detail">
 
-                        <small>QUANTITY</small>
+							<small>SCHEDULED DATE</small> <strong
+								th:text="${order.requiredDate}"> Selected Date </strong>
 
-                        <strong th:text="${order.quantity}">
-                            1
-                        </strong>
+						</div>
 
-                    </div>
+						<div class="order-confirmation-detail">
 
-                    <div class="order-confirmation-detail">
+							<small>SCHEDULED TIME</small> <strong
+								th:text="${order.requiredTime != null ? order.requiredTime : 'Not specified'}">
+								Not specified </strong>
 
-                        <small>ORDER METHOD</small>
+						</div>
 
-                        <strong th:text="${order.orderMethod}">
-                            Pickup
-                        </strong>
+					</div>
 
-                    </div>
+					<div class="order-confirmation-total">
 
-                    <div class="order-confirmation-detail">
+						<div>
 
-                        <small>SCHEDULED DATE</small>
+							<small>ORIGINAL ORDER TOTAL</small> <span>Your CookieGram
+								order amount</span>
 
-                        <strong th:text="${order.requiredDate}">
-                            Selected Date
-                        </strong>
+						</div>
 
-                    </div>
+						<strong
+							th:text="${order.totalAmount != null ? '$' + #numbers.formatDecimal(order.totalAmount, 1, 2) : 'Unavailable'}">
+							$28.24 </strong>
 
-                    <div class="order-confirmation-detail">
+					</div>
 
-                        <small>SCHEDULED TIME</small>
+				</article>
 
-                        <strong th:text="${order.requiredTime != null ? order.requiredTime : 'Not specified'}">
-                            Not specified
-                        </strong>
+				<form id="cancellation-form" method="post"
+					th:action="@{/refund-details}" novalidate>
 
-                    </div>
+					<input type="hidden" name="orderNumber"
+						th:value="${order.orderNumber}">
 
-                </div>
+					<article class="order-confirmation-card cancellation-card">
 
-                <div class="order-confirmation-total">
+						<div class="order-confirmation-card-heading">
 
-                    <div>
+							<p>HELP US IMPROVE</p>
 
-                        <small>ORIGINAL ORDER TOTAL</small>
+							<h2>Why would you like to cancel your order?</h2>
 
-                        <span>Your CookieGram order amount</span>
+						</div>
 
-                    </div>
+						<p class="cancellation-description">Please select the reason
+							that best describes why you would like to cancel your CookieGram
+							order.</p>
 
-                    <strong th:text="${order.totalAmount != null ? '$' + #numbers.formatDecimal(order.totalAmount, 1, 2) : 'Unavailable'}">
-                        $28.24
-                    </strong>
+						<fieldset class="cancellation-reasons">
 
-                </div>
+							<legend class="cancellation-legend"> Cancellation Reason
+							</legend>
 
-            </article>
+							<label class="cancellation-option"> <input type="radio"
+								name="cancellationReason" value="Ordered by mistake" required>
 
-            <form id="cancellation-form" novalidate>
+								<span>Ordered by mistake</span>
 
-                <article class="order-confirmation-card cancellation-card">
+							</label> <label class="cancellation-option"> <input type="radio"
+								name="cancellationReason" value="Changed my mind"> <span>Changed
+									my mind</span>
 
-                    <div class="order-confirmation-card-heading">
+							</label> <label class="cancellation-option"> <input type="radio"
+								name="cancellationReason" value="Order is too expensive">
 
-                        <p>HELP US IMPROVE</p>
+								<span>Order is too expensive</span>
 
-                        <h2>Why would you like to cancel your order?</h2>
+							</label> <label class="cancellation-option"> <input type="radio"
+								name="cancellationReason" value="Found a better alternative">
 
-                    </div>
+								<span>Found a better alternative</span>
 
-                    <p class="cancellation-description">
+							</label> <label class="cancellation-option"> <input type="radio"
+								name="cancellationReason" value="Change in plans"> <span>Change
+									in plans</span>
 
-                        Please select the reason that best describes
-                        why you would like to cancel your CookieGram order.
+							</label> <label class="cancellation-option"> <input type="radio"
+								name="cancellationReason" value="Incorrect order details">
 
-                    </p>
+								<span>Incorrect order details</span>
 
-                    <fieldset class="cancellation-reasons">
+							</label> <label class="cancellation-option"> <input type="radio"
+								name="cancellationReason" value="Other"> <span>Other</span>
 
-                        <legend class="cancellation-legend">
-                            Cancellation Reason
-                        </legend>
+							</label>
 
-                        <label class="cancellation-option">
+						</fieldset>
 
-                            <input type="radio"
-                                   name="cancellationReason"
-                                   value="Ordered by mistake"
-                                   required>
+						<div class="cancellation-comments">
 
-                            <span>Ordered by mistake</span>
+							<label for="cancellationComments"> Additional Comments <span>(Optional)</span>
 
-                        </label>
+							</label>
 
-                        <label class="cancellation-option">
+							<textarea id="cancellationComments" name="cancellationComments"
+								rows="5"
+								placeholder="Tell us more about your cancellation reason..."></textarea>
 
-                            <input type="radio"
-                                   name="cancellationReason"
-                                   value="Changed my mind">
+						</div>
 
-                            <span>Changed my mind</span>
+					</article>
 
-                        </label>
+					<div class="cancellation-refund-information">
 
-                        <label class="cancellation-option">
+						<span class="cancellation-refund-icon" aria-hidden="true">
+							$ </span>
 
-                            <input type="radio"
-                                   name="cancellationReason"
-                                   value="Order is too expensive">
+						<div>
 
-                            <span>Order is too expensive</span>
+							<strong>Full Refund for Eligible Orders</strong>
 
-                        </label>
+							<p>Eligible cancellations receive a full refund of the amount
+								paid, including HST and applicable delivery fees, through the
+								supported original payment method.</p>
 
-                        <label class="cancellation-option">
+							<p>You will review your refund details before confirming your
+								cancellation.</p>
 
-                            <input type="radio"
-                                   name="cancellationReason"
-                                   value="Found a better alternative">
+						</div>
 
-                            <span>Found a better alternative</span>
+					</div>
 
-                        </label>
+					<div class="cancellation-error" id="cancellationError" role="alert"
+						hidden></div>
 
-                        <label class="cancellation-option">
+					<div class="order-confirmation-actions">
 
-                            <input type="radio"
-                                   name="cancellationReason"
-                                   value="Change in plans">
+						<button type="submit" class="order-confirmation-home-button">
 
-                            <span>Change in plans</span>
+							<span>CONTINUE</span> <strong>→</strong>
 
-                        </label>
+						</button>
 
-                        <label class="cancellation-option">
+						<a class="order-manage-back-button"
+							th:href="@{/order-confirmation(orderNumber=${order.orderNumber})}">
 
-                            <input type="radio"
-                                   name="cancellationReason"
-                                   value="Incorrect order details">
+							← BACK </a> <a class="cancellation-keep-button"
+							th:href="@{/order-confirmation(orderNumber=${order.orderNumber})}">
 
-                            <span>Incorrect order details</span>
+							KEEP MY ORDER </a>
 
-                        </label>
+					</div>
 
-                        <label class="cancellation-option">
+					<p class="cancellation-footer-message">Your order will remain
+						unchanged until you confirm your cancellation.</p>
 
-                            <input type="radio"
-                                   name="cancellationReason"
-                                   value="Other">
+				</form>
 
-                            <span>Other</span>
+			</div>
 
-                        </label>
+		</section>
 
-                    </fieldset>
+	</main>
 
-                    <div class="cancellation-comments">
+	<footer class="order-confirmation-footer">
 
-                        <label for="cancellationComments">
+		<div>
 
-                            Additional Comments
+			<strong>CookieGram</strong> <span>Personalized cookies for
+				special moments.</span>
 
-                            <span>(Optional)</span>
+		</div>
 
-                        </label>
+		<p>Pizza-sized chocolate chip cookies with personalized icing
+			messages.</p>
 
-                        <textarea id="cancellationComments"
-                                  name="cancellationComments"
-                                  rows="5"
-                                  placeholder="Tell us more about your cancellation reason..."></textarea>
+	</footer>
 
-                    </div>
-
-                </article>
-
-                <div class="cancellation-refund-information">
-
-                    <span class="cancellation-refund-icon"
-                          aria-hidden="true">
-                        $
-                    </span>
-
-                    <div>
-
-                        <strong>Full Refund for Eligible Orders</strong>
-
-                        <p>
-                            Eligible cancellations receive a full refund
-                            of the amount paid, including HST and applicable
-                            delivery fees, through the supported original
-                            payment method.
-                        </p>
-
-                        <p>
-                            You will review your refund details before
-                            confirming your cancellation.
-                        </p>
-
-                    </div>
-
-                </div>
-
-                <div class="cancellation-error"
-                     id="cancellationError"
-                     role="alert"
-                     hidden>
-                </div>
-
-                <div class="order-confirmation-actions">
-
-                    <button type="submit"
-                            class="order-confirmation-home-button">
-
-                        <span>CONTINUE</span>
-
-                        <strong>→</strong>
-
-                    </button>
-
-                    <a class="order-manage-back-button"
-                       th:href="@{/order-confirmation(orderNumber=${order.orderNumber})}">
-
-                        ← BACK
-
-                    </a>
-
-                    <a class="cancellation-keep-button"
-                       th:href="@{/order-confirmation(orderNumber=${order.orderNumber})}">
-
-                        KEEP MY ORDER
-
-                    </a>
-
-                </div>
-
-                <p class="cancellation-footer-message">
-
-                    Your order will remain unchanged until you
-                    confirm your cancellation.
-
-                </p>
-
-            </form>
-
-        </div>
-
-    </section>
-
-</main>
-
-<footer class="order-confirmation-footer">
-
-    <div>
-
-        <strong>CookieGram</strong>
-
-        <span>Personalized cookies for special moments.</span>
-
-    </div>
-
-    <p>
-        Pizza-sized chocolate chip cookies
-        with personalized icing messages.
-    </p>
-
-</footer>
-
-<script>
-
+	<script>
 document.addEventListener("DOMContentLoaded", function () {
 
-    const form =
-        document.getElementById("cancellation-form");
-
-    const errorBox =
-        document.getElementById("cancellationError");
-
-    const reasons = [
-
-        "Ordered by mistake",
-        "Changed my mind",
-        "Order is too expensive",
-        "Found a better alternative",
-        "Change in plans",
-        "Incorrect order details",
-        "Other"
-
-    ];
-
-    function showError(message) {
-
-        errorBox.textContent = message;
-        errorBox.hidden = false;
-
-    }
-
-    function clearError() {
-
-        errorBox.textContent = "";
-        errorBox.hidden = true;
-
-    }
+    const form = document.getElementById("cancellation-form");
+    const errorBox = document.getElementById("cancellationError");
 
     form.addEventListener("change", function () {
-
-        clearError();
-
-    });
-
-    form.addEventListener("input", function () {
-
-        clearError();
-
+        errorBox.hidden = true;
     });
 
     form.addEventListener("submit", function (event) {
 
-        event.preventDefault();
-
-        clearError();
-
-        const selectedReason =
-            form.querySelector(
-                'input[name="cancellationReason"]:checked'
-            );
-
-        if (!selectedReason) {
-
-            showError("Please select a cancellation reason.");
-            return;
-
-        }
-
-        if (!reasons.includes(selectedReason.value)) {
-
-            showError("Please enter valid cancellation information.");
-            return;
-
-        }
-
-        showError(
-            "Your order has not been cancelled. " +
-            "Refund details must be reviewed before " +
-            "confirming your cancellation."
+        const selectedReason = form.querySelector(
+            'input[name="cancellationReason"]:checked'
         );
 
+        if (!selectedReason) {
+            event.preventDefault();
+            errorBox.textContent =
+                "Please select a cancellation reason.";
+            errorBox.hidden = false;
+            return;
+        }
+
+        errorBox.hidden = true;
     });
-
 });
-
 </script>
 
 </body>

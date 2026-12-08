@@ -454,7 +454,9 @@ public class BulkOrderService {
             o.setPhone(validatePhone(r.getGuestPhone()));
         }
 
+        o.setProductId(p.getId());
         o.setProductName(p.getName());
+        o.setOccasion(r.getOccasion());
         o.setQuantity(r.getQuantity());
         o.setIcingColor(input.icingColor());
         o.setCookieMessage(input.cookieMessage());

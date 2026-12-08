@@ -1,541 +1,495 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Order History | CookieGram</title>
-    <link rel="stylesheet" th:href="@{/css/customer.css}" href="/css/customer.css">
-    <link rel="stylesheet" th:href="@{/css/customer-account.css}" href="/css/customer-account.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Order History | CookieGram</title>
+<link rel="stylesheet" th:href="@{/css/customer.css}"
+	href="/css/customer.css">
+<link rel="stylesheet" th:href="@{/css/customer-account.css}"
+	href="/css/customer-account.css">
 </head>
 
 <body class="customer-page account-page">
 
-<header class="site-header">
-    <div class="header-inner">
-        <a class="cookiegram-logo" th:href="@{/}" href="/">CookieGram</a>
-
-        <nav class="main-navigation" aria-label="Customer navigation">
-            <a th:href="@{/}" href="/">HOME</a>
-            <a class="active" th:href="@{/customer}" href="/customer">MY COOKIEGRAM</a>
-            <a th:href="@{/cart}" href="/cart" class="customer-cart-link">
-                CART
-                <span id="customer-cart-count">0</span>
-            </a>
-        </nav>
-    </div>
-</header>
-
-<main>
-
-    <section class="account-hero">
-        <div class="account-hero-inner">
-            <p class="customer-section-label">MY COOKIEGRAM</p>
-            <h1>Order History</h1>
-            <p>View your previous CookieGram orders and reorder your favourites.</p>
-        </div>
-    </section>
-
-    <section class="account-section">
-        <div class="account-layout">
-
-            <aside class="account-sidebar">
-
-                <div class="account-sidebar-heading">
-                    <span class="account-avatar">C</span>
+	<header class="site-header">
+		<div class="header-inner">
+			<a class="cookiegram-logo" th:href="@{/}" href="/">CookieGram</a>
+
+			<nav class="main-navigation" aria-label="Customer navigation">
+				<a th:href="@{/}" href="/">HOME</a> <a class="active"
+					th:href="@{/customer}" href="/customer">MY COOKIEGRAM</a> <a
+					th:href="@{/cart}" href="/cart" class="customer-cart-link">
+					CART <span id="customer-cart-count">0</span>
+				</a>
+			</nav>
+		</div>
+	</header>
+
+	<main>
+
+		<section class="account-hero">
+			<div class="account-hero-inner">
+				<p class="customer-section-label">MY COOKIEGRAM</p>
+				<h1>Order History</h1>
+				<p>View your previous CookieGram orders and reorder your
+					favourites.</p>
+			</div>
+		</section>
 
-                    <div>
-                        <strong>My CookieGram</strong>
-                        <small>Customer Account</small>
-                    </div>
-                </div>
+		<section class="account-section">
+			<div class="account-layout">
 
-                <nav class="account-menu" aria-label="Account menu">
-                    <a th:href="@{/customer/account}" href="/customer/account">My Profile</a>
-                    <a class="active" th:href="@{/customer/orders}" href="/customer/orders">Recent Orders</a>
-                    <a th:href="@{/customer/account#payment-methods}" href="/customer/account#payment-methods">Payment Methods</a>
-                    <a th:href="@{/customer/account#support}" href="/customer/account#support">Support</a>
-                    <a th:href="@{/customer/account#manage-account}" href="/customer/account#manage-account">Manage Account</a>
-                    <a th:href="@{/customer/account#terms-privacy}" href="/customer/account#terms-privacy">Terms &amp; Privacy</a>
-                </nav>
-
-                <form th:action="@{/logout}" action="/logout" method="post" class="account-logout-form">
-                    <button type="submit" class="account-logout-button">Log Out</button>
-                </form>
+				<aside class="account-sidebar">
 
-            </aside>
+					<div class="account-sidebar-heading">
+						<span class="account-avatar">C</span>
 
-            <div class="account-content">
+						<div>
+							<strong>My CookieGram</strong> <small>Customer Account</small>
+						</div>
+					</div>
 
-                <section class="account-panel">
+					<nav class="account-menu" aria-label="Account menu">
+						<a th:href="@{/customer/account}" href="/customer/account">My
+							Profile</a> <a class="active" th:href="@{/customer/orders}"
+							href="/customer/orders">Recent Orders</a> <a
+							th:href="@{/customer/account#payment-methods}"
+							href="/customer/account#payment-methods">Payment Methods</a> <a
+							th:href="@{/customer/account#support}"
+							href="/customer/account#support">Support</a> <a
+							th:href="@{/customer/account#manage-account}"
+							href="/customer/account#manage-account">Manage Account</a> <a
+							th:href="@{/customer/account#terms-privacy}"
+							href="/customer/account#terms-privacy">Terms &amp; Privacy</a>
+					</nav>
 
-                    <a class="account-back-link"
-                       th:href="@{/customer/account}"
-                       href="/customer/account">
-                        ← BACK TO MY ACCOUNT
-                    </a>
+					<form th:action="@{/logout}" action="/logout" method="post"
+						class="account-logout-form">
+						<button type="submit" class="account-logout-button">Log
+							Out</button>
+					</form>
 
-                    <div class="account-panel-heading">
-                        <div>
-                            <p class="customer-section-label">YOUR COOKIEGRAMS</p>
-                            <h2>My Previous Orders</h2>
-                        </div>
-                    </div>
+				</aside>
 
-                    <p class="account-panel-description">
-                        Select an order to view its details or reorder the same CookieGram.
-                        You can edit your personalization before completing a new checkout.
-                    </p>
+				<div class="account-content">
 
-                    <div class="account-error-message"
-                         th:if="${orderError != null}"
-                         th:text="${orderError}">
-                    </div>
+					<section class="account-panel">
 
-                    <div class="account-empty-state"
-                         th:if="${orders == null or orders.isEmpty()}">
+						<a class="account-back-link" th:href="@{/customer/account}"
+							href="/customer/account"> ← BACK TO MY ACCOUNT </a>
 
-                        <h3>You haven't placed any orders yet.</h3>
+						<div class="account-panel-heading">
+							<div>
+								<p class="customer-section-label">YOUR COOKIEGRAMS</p>
+								<h2>My Previous Orders</h2>
+							</div>
+						</div>
 
-                        <p>
-                            Your CookieGram order history will appear here
-                            after you place an order with your account.
-                        </p>
+						<p class="account-panel-description">Select an order to view
+							its details or reorder the same CookieGram. You can edit your
+							personalization before completing a new checkout.</p>
 
-                        <a class="account-primary-button"
-                           th:href="@{/cookie-details}"
-                           href="/cookie-details">
-                            ORDER A COOKIE →
-                        </a>
+						<div class="account-error-message" th:if="${orderError != null}"
+							th:text="${orderError}"></div>
 
-                    </div>
+						<div class="account-empty-state"
+							th:if="${orders == null or orders.isEmpty()}">
 
-                    <div th:if="${orders != null and !orders.isEmpty()}"
-                         style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px;">
+							<h3>You haven't placed any orders yet.</h3>
 
-                        <div style="flex:1;min-width:180px;">
+							<p>Your CookieGram order history will appear here after you
+								place an order with your account.</p>
 
-                            <label for="order-search"
-                                   style="display:block;font-size:12px;font-weight:700;margin-bottom:8px;">
-                                SEARCH ORDERS
-                            </label>
+							<a class="account-primary-button" th:href="@{/cookie-details}"
+								href="/cookie-details"> ORDER A COOKIE → </a>
 
-                            <input type="search"
-                                   id="order-search"
-                                   placeholder="Search order number"
-                                   style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #dfcfc6;border-radius:6px;">
+						</div>
 
-                        </div>
+						<div th:if="${orders != null and !orders.isEmpty()}"
+							style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px;">
 
-                        <div style="flex:1;min-width:160px;">
+							<div style="flex: 1; min-width: 180px;">
 
-                            <label for="order-status-filter"
-                                   style="display:block;font-size:12px;font-weight:700;margin-bottom:8px;">
-                                ORDER STATUS
-                            </label>
+								<label for="order-search"
+									style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 8px;">
+									SEARCH ORDERS </label> <input type="search" id="order-search"
+									placeholder="Search order number"
+									style="width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #dfcfc6; border-radius: 6px;">
 
-                            <select id="order-status-filter"
-                                    style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #dfcfc6;border-radius:6px;background:#ffffff;">
+							</div>
 
-                                <option value="">All Statuses</option>
+							<div style="flex: 1; min-width: 160px;">
 
-                            </select>
+								<label for="order-status-filter"
+									style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 8px;">
+									ORDER STATUS </label> <select id="order-status-filter"
+									style="width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #dfcfc6; border-radius: 6px; background: #ffffff;">
 
-                        </div>
+									<option value="">All Statuses</option>
 
-                    </div>
+								</select>
 
-                    <div class="account-table-wrapper"
-                         th:if="${orders != null and !orders.isEmpty()}">
+							</div>
 
-                        <table class="account-orders-table" id="orders-table">
+						</div>
 
-                            <thead>
-                                <tr>
-                                    <th scope="col">Order Number</th>
-                                    <th scope="col">Required Date</th>
-                                    <th scope="col">Total</th>
-                                    <th scope="col">Status</th>
-                                    <th scope="col">Actions</th>
-                                </tr>
-                            </thead>
+						<div class="account-table-wrapper"
+							th:if="${orders != null and !orders.isEmpty()}">
 
-                            <tbody>
+							<table class="account-orders-table" id="orders-table">
 
-                                <tr th:each="order : ${orders}">
+								<thead>
+									<tr>
+										<th scope="col">Order Number</th>
+										<th scope="col">Required Date</th>
+										<th scope="col">Total</th>
+										<th scope="col">Status</th>
+										<th scope="col">Actions</th>
+									</tr>
+								</thead>
 
-                                    <td>
+								<tbody>
 
-                                        <strong class="order-number"
-                                                th:text="${order.orderNumber}">
-                                            CG-1001
-                                        </strong>
+									<tr th:each="order : ${orders}">
 
-                                        <small th:if="${order.productName != null}"
-                                               th:text="${order.productName}"
-                                               class="order-product-name"
-                                               style="display:block;margin-top:6px;">
-                                            CookieGram
-                                        </small>
+										<td><strong class="order-number"
+											th:text="${order.orderNumber}"> CG-1001 </strong> <small
+											th:if="${order.productName != null}"
+											th:text="${order.productName}" class="order-product-name"
+											style="display: block; margin-top: 6px;"> CookieGram
+										</small></td>
 
-                                    </td>
+										<td
+											th:text="${order.requiredDate != null ? #temporals.format(order.requiredDate, 'MMM dd, yyyy') : 'Not specified'}">
+											Nov 15, 2026</td>
 
-                                    <td th:text="${order.requiredDate != null ? #temporals.format(order.requiredDate, 'MMM dd, yyyy') : 'Not specified'}">
-                                        Nov 15, 2026
-                                    </td>
+										<td
+											th:text="${order.totalAmount != null ? '$' + #numbers.formatDecimal(order.totalAmount, 1, 2) : 'Not available'}">
+											$28.24</td>
 
-                                    <td th:text="${order.totalAmount != null ? '$' + #numbers.formatDecimal(order.totalAmount, 1, 2) : 'Not available'}">
-                                        $28.24
-                                    </td>
+										<td><span class="account-status"
+											th:text="${order.status != null ? order.status : 'Order Placed'}">
+												Order Placed </span></td>
 
-                                    <td>
+										<td>
 
-                                        <span class="account-status"
-                                              th:text="${order.status != null ? order.status : 'Order Placed'}">
-                                            Order Placed
-                                        </span>
+											<div class="account-order-actions">
 
-                                    </td>
+												<div class="account-order-actions">
 
-                                    <td>
+													<a th:href="@{/customer/order(id=${order.id})}"> VIEW
+														DETAILS </a> <a
+														th:href="@{/customer/order/reorder(id=${order.id})}">
+														REORDER </a>
 
-                                        <div class="account-order-actions">
+												</div>
 
-                                            <a th:href="@{/customer/order(id=${order.id})}"
-                                               href="/customer/order">
-                                                VIEW DETAILS
-                                            </a>
+											</div>
 
-                                            <a th:href="@{/customer/order/reorder(id=${order.id})}"
-                                               href="/customer/order/reorder">
-                                                REORDER
-                                            </a>
+										</td>
 
-                                        </div>
+									</tr>
 
-                                    </td>
+								</tbody>
 
-                                </tr>
+							</table>
 
-                            </tbody>
+						</div>
 
-                        </table>
+						<p id="order-result-count" role="status" aria-live="polite"
+							style="font-size: 12px; margin-top: 16px;" hidden></p>
 
-                    </div>
+						<div class="account-empty-state" id="no-matching-orders" hidden>
 
-                    <p id="order-result-count"
-                       role="status"
-                       aria-live="polite"
-                       style="font-size:12px;margin-top:16px;"
-                       hidden>
-                    </p>
+							<h3>No matching orders.</h3>
 
-                    <div class="account-empty-state"
-                         id="no-matching-orders"
-                         hidden>
+							<p>Try another order number or select a different status.</p>
 
-                        <h3>No matching orders.</h3>
+							<button type="button" id="clear-order-filters"
+								class="account-secondary-button">CLEAR FILTERS</button>
 
-                        <p>Try another order number or select a different status.</p>
+						</div>
 
-                        <button type="button"
-                                id="clear-order-filters"
-                                class="account-secondary-button">
-                            CLEAR FILTERS
-                        </button>
+					</section>
 
-                    </div>
+					<section class="account-order-cta">
 
-                </section>
+						<p class="customer-section-label">MAKE IT PERSONAL</p>
 
-                <section class="account-order-cta">
+						<h2>Make someone's day sweeter.</h2>
 
-                    <p class="customer-section-label">MAKE IT PERSONAL</p>
+						<p>Create another personalized CookieGram with your own icing
+							colour and special message.</p>
 
-                    <h2>Make someone's day sweeter.</h2>
+						<a class="account-primary-button" th:href="@{/cookie-details}"
+							href="/cookie-details"> START A NEW ORDER → </a>
 
-                    <p>
-                        Create another personalized CookieGram with your own
-                        icing colour and special message.
-                    </p>
+					</section>
 
-                    <a class="account-primary-button"
-                       th:href="@{/cookie-details}"
-                       href="/cookie-details">
-                        START A NEW ORDER →
-                    </a>
+				</div>
 
-                </section>
+			</div>
+		</section>
 
-            </div>
+		<section class="customer-information-strip">
 
-        </div>
-    </section>
+			<div class="customer-information-inner">
 
-    <section class="customer-information-strip">
+				<div class="customer-information-item">
+					<span>01</span>
+					<div>
+						<strong>OPEN 7 DAYS</strong>
+						<p>9:00 AM – 6:00 PM</p>
+					</div>
+				</div>
 
-        <div class="customer-information-inner">
+				<div class="customer-information-item">
+					<span>02</span>
+					<div>
+						<strong>PICKUP AVAILABLE</strong>
+						<p>Select pickup during your order.</p>
+					</div>
+				</div>
 
-            <div class="customer-information-item">
-                <span>01</span>
-                <div>
-                    <strong>OPEN 7 DAYS</strong>
-                    <p>9:00 AM – 6:00 PM</p>
-                </div>
-            </div>
+				<div class="customer-information-item">
+					<span>03</span>
+					<div>
+						<strong>GTA DELIVERY</strong>
+						<p>Delivery is available for $10.</p>
+					</div>
+				</div>
 
-            <div class="customer-information-item">
-                <span>02</span>
-                <div>
-                    <strong>PICKUP AVAILABLE</strong>
-                    <p>Select pickup during your order.</p>
-                </div>
-            </div>
+				<div class="customer-information-item">
+					<span>04</span>
+					<div>
+						<strong>ORDER CHANGES</strong>
+						<p>Changes or cancellations may be requested up to 24 hours
+							before pickup or delivery.</p>
+					</div>
+				</div>
 
-            <div class="customer-information-item">
-                <span>03</span>
-                <div>
-                    <strong>GTA DELIVERY</strong>
-                    <p>Delivery is available for $10.</p>
-                </div>
-            </div>
+			</div>
 
-            <div class="customer-information-item">
-                <span>04</span>
-                <div>
-                    <strong>ORDER CHANGES</strong>
-                    <p>
-                        Changes or cancellations may be requested
-                        up to 24 hours before pickup or delivery.
-                    </p>
-                </div>
-            </div>
+		</section>
 
-        </div>
+		<section class="customer-bottom-navigation">
 
-    </section>
+			<div class="customer-bottom-inner">
 
-    <section class="customer-bottom-navigation">
+				<a th:href="@{/cookie-details}" href="/cookie-details"
+					class="customer-bottom-link"> <span
+					class="customer-bottom-icon">+</span>
 
-        <div class="customer-bottom-inner">
+					<div>
+						<small>READY?</small> <strong>ORDER A COOKIE</strong>
+					</div>
 
-            <a th:href="@{/cookie-details}"
-               href="/cookie-details"
-               class="customer-bottom-link">
+				</a> <a th:href="@{/}" href="/" class="customer-bottom-link"> <span
+					class="customer-bottom-icon">C</span>
 
-                <span class="customer-bottom-icon">+</span>
+					<div>
+						<small>COOKIEGRAM</small> <strong>ABOUT US</strong>
+					</div>
 
-                <div>
-                    <small>READY?</small>
-                    <strong>ORDER A COOKIE</strong>
-                </div>
+				</a> <a th:href="@{/reviews}" href="/reviews"
+					class="customer-bottom-link"> <span
+					class="customer-bottom-icon">★</span>
 
-            </a>
+					<div>
+						<small>CUSTOMERS</small> <strong>REVIEWS</strong>
+					</div>
 
-            <a th:href="@{/}"
-               href="/"
-               class="customer-bottom-link">
+				</a> <a th:href="@{/ask-question}" href="/ask-question"
+					class="customer-bottom-link"> <span
+					class="customer-bottom-icon">↗</span>
 
-                <span class="customer-bottom-icon">C</span>
+					<div>
+						<small>QUESTIONS?</small> <strong>CONTACT US</strong>
+					</div>
 
-                <div>
-                    <small>COOKIEGRAM</small>
-                    <strong>ABOUT US</strong>
-                </div>
+				</a>
 
-            </a>
+			</div>
 
-            <a th:href="@{/reviews}"
-               href="/reviews"
-               class="customer-bottom-link">
+		</section>
 
-                <span class="customer-bottom-icon">★</span>
+	</main>
 
-                <div>
-                    <small>CUSTOMERS</small>
-                    <strong>REVIEWS</strong>
-                </div>
+	<footer class="customer-footer">
 
-            </a>
+		<div>
+			<strong>CookieGram</strong> <span>Personalized cookies for
+				special moments.</span>
+		</div>
 
-            <a th:href="@{/ask-question}"
-               href="/ask-question"
-               class="customer-bottom-link">
+		<p>Pizza-sized chocolate chip cookies with personalized icing
+			messages.</p>
 
-                <span class="customer-bottom-icon">↗</span>
+	</footer>
 
-                <div>
-                    <small>QUESTIONS?</small>
-                    <strong>CONTACT US</strong>
-                </div>
+	<script>
+		document
+				.addEventListener(
+						"DOMContentLoaded",
+						function() {
 
-            </a>
+							const cartCount = document
+									.getElementById("customer-cart-count");
 
-        </div>
+							const storedQuantity = Number(sessionStorage
+									.getItem("cookiegramQuantity"));
 
-    </section>
+							if (cartCount) {
 
-</main>
+								cartCount.textContent = Number
+										.isInteger(storedQuantity)
+										&& storedQuantity > 0
+										&& storedQuantity <= 12 ? storedQuantity
+										: "0";
 
-<footer class="customer-footer">
+							}
 
-    <div>
-        <strong>CookieGram</strong>
-        <span>Personalized cookies for special moments.</span>
-    </div>
+							const table = document
+									.getElementById("orders-table");
+							const searchInput = document
+									.getElementById("order-search");
+							const statusFilter = document
+									.getElementById("order-status-filter");
 
-    <p>
-        Pizza-sized chocolate chip cookies with
-        personalized icing messages.
-    </p>
+							const noResults = document
+									.getElementById("no-matching-orders");
+							const resultCount = document
+									.getElementById("order-result-count");
+							const clearFilters = document
+									.getElementById("clear-order-filters");
 
-</footer>
+							if (!table || !searchInput || !statusFilter) {
+								return;
+							}
 
-<script>
-document.addEventListener("DOMContentLoaded", function () {
+							const rows = Array.from(table
+									.querySelectorAll("tbody tr"));
 
-    const cartCount = document.getElementById("customer-cart-count");
+							const statuses = new Set();
 
-    const storedQuantity = Number(
-        sessionStorage.getItem("cookiegramQuantity")
-    );
+							rows.forEach(function(row) {
 
-    if (cartCount) {
+								const statusElement = row
+										.querySelector(".account-status");
 
-        cartCount.textContent =
-            Number.isInteger(storedQuantity) &&
-            storedQuantity > 0 &&
-            storedQuantity <= 12
-                ? storedQuantity
-                : "0";
+								if (statusElement) {
 
-    }
+									const status = statusElement.textContent
+											.trim();
 
-    const table = document.getElementById("orders-table");
-    const searchInput = document.getElementById("order-search");
-    const statusFilter = document.getElementById("order-status-filter");
+									if (status) {
+										statuses.add(status);
+									}
 
-    const noResults = document.getElementById("no-matching-orders");
-    const resultCount = document.getElementById("order-result-count");
-    const clearFilters = document.getElementById("clear-order-filters");
+								}
 
-    if (!table || !searchInput || !statusFilter) {
-        return;
-    }
+							});
 
-    const rows = Array.from(
-        table.querySelectorAll("tbody tr")
-    );
+							Array.from(statuses).sort().forEach(
+									function(status) {
 
-    const statuses = new Set();
+										const option = document
+												.createElement("option");
 
-    rows.forEach(function (row) {
+										option.value = status;
+										option.textContent = status;
 
-        const statusElement = row.querySelector(".account-status");
+										statusFilter.appendChild(option);
 
-        if (statusElement) {
+									});
 
-            const status = statusElement.textContent.trim();
+							function filterOrders() {
 
-            if (status) {
-                statuses.add(status);
-            }
+								const search = searchInput.value.trim()
+										.toLowerCase();
+								const selectedStatus = statusFilter.value;
 
-        }
+								let visibleCount = 0;
 
-    });
+								rows
+										.forEach(function(row) {
 
-    Array.from(statuses).sort().forEach(function (status) {
+											const orderNumberElement = row
+													.querySelector(".order-number");
 
-        const option = document.createElement("option");
+											const productNameElement = row
+													.querySelector(".order-product-name");
 
-        option.value = status;
-        option.textContent = status;
+											const statusElement = row
+													.querySelector(".account-status");
 
-        statusFilter.appendChild(option);
+											const orderNumber = orderNumberElement ? orderNumberElement.textContent
+													.trim().toLowerCase()
+													: "";
 
-    });
+											const productName = productNameElement ? productNameElement.textContent
+													.trim().toLowerCase()
+													: "";
 
-    function filterOrders() {
+											const status = statusElement ? statusElement.textContent
+													.trim()
+													: "";
 
-        const search = searchInput.value.trim().toLowerCase();
-        const selectedStatus = statusFilter.value;
+											const matchesSearch = !search
+													|| orderNumber
+															.includes(search)
+													|| productName
+															.includes(search);
 
-        let visibleCount = 0;
+											const matchesStatus = !selectedStatus
+													|| status === selectedStatus;
 
-        rows.forEach(function (row) {
+											const visible = matchesSearch
+													&& matchesStatus;
 
-            const orderNumberElement =
-                row.querySelector(".order-number");
+											row.style.display = visible ? ""
+													: "none";
 
-            const productNameElement =
-                row.querySelector(".order-product-name");
+											if (visible) {
+												visibleCount++;
+											}
 
-            const statusElement =
-                row.querySelector(".account-status");
+										});
 
-            const orderNumber = orderNumberElement
-                ? orderNumberElement.textContent.trim().toLowerCase()
-                : "";
+								table.style.display = visibleCount > 0 ? ""
+										: "none";
 
-            const productName = productNameElement
-                ? productNameElement.textContent.trim().toLowerCase()
-                : "";
+								noResults.hidden = visibleCount !== 0;
 
-            const status = statusElement
-                ? statusElement.textContent.trim()
-                : "";
+								resultCount.hidden = false;
 
-            const matchesSearch =
-                !search ||
-                orderNumber.includes(search) ||
-                productName.includes(search);
+								resultCount.textContent = "Showing "
+										+ visibleCount + " of " + rows.length
+										+ " orders";
 
-            const matchesStatus =
-                !selectedStatus ||
-                status === selectedStatus;
+							}
 
-            const visible = matchesSearch && matchesStatus;
+							searchInput.addEventListener("input", filterOrders);
 
-            row.style.display = visible ? "" : "none";
+							statusFilter.addEventListener("change",
+									filterOrders);
 
-            if (visible) {
-                visibleCount++;
-            }
+							clearFilters.addEventListener("click", function() {
 
-        });
+								searchInput.value = "";
+								statusFilter.value = "";
 
-        table.style.display =
-            visibleCount > 0 ? "" : "none";
+								filterOrders();
 
-        noResults.hidden = visibleCount !== 0;
+								searchInput.focus();
 
-        resultCount.hidden = false;
+							});
 
-        resultCount.textContent =
-            "Showing " + visibleCount +
-            " of " + rows.length + " orders";
+							filterOrders();
 
-    }
-
-    searchInput.addEventListener("input", filterOrders);
-
-    statusFilter.addEventListener("change", filterOrders);
-
-    clearFilters.addEventListener("click", function () {
-
-        searchInput.value = "";
-        statusFilter.value = "";
-
-        filterOrders();
-
-        searchInput.focus();
-
-    });
-
-    filterOrders();
-
-});
-</script>
+						});
+	</script>
 
 </body>
 </html>
