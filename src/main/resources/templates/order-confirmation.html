@@ -108,6 +108,15 @@
 								Not specified </strong>
 						</div>
 
+                        <div class="order-confirmation-detail">
+                            <small>PAYMENT METHOD</small>
+                            <strong th:text="${order.paymentMethod}">—</strong>
+                        </div>
+                        <div class="order-confirmation-detail">
+                            <small>PAYMENT STATUS</small>
+                            <strong th:text="${order.paymentStatus}">—</strong>
+                        </div>
+
 						<div class="order-confirmation-detail full-width">
 							<small>CUSTOMER EMAIL</small> <strong id="confirmation-email"
 								th:text="${order.email}"> — </strong>
@@ -421,6 +430,16 @@
 
 </article>
 
+                <article class="order-confirmation-card"
+                         th:if="${order.quantity > 12 and order.status == 'Awaiting Payment'}">
+                    <h2>Complete Your Bulk Payment</h2>
+                    <p>Your bulk request is approved. Online payment must be completed before preparation.</p>
+                    <a class="order-confirmation-home-button"
+                       th:href="${order.customer != null} ? @{/customer/bulk-orders} : @{/bulk-orders}">
+                        RETURN TO BULK ORDERS →
+                    </a>
+                </article>
+
 				<div class="order-confirmation-actions">
 
 					<a th:href="@{/cookie-details}" href="/cookie-details"
@@ -428,7 +447,7 @@
 							NEW ORDER</span> <strong>→</strong>
 
 					</a> <a
-						th:href="${order.customer != null} ? @{/customer/order(id=${order.id})} : @{/}"
+						th:href="@{${confirmationBackUrl}}"
 						class="order-manage-back-button" style="text-decoration: none;">
 
 						<span>←</span> GO BACK
@@ -557,39 +576,10 @@ document.addEventListener("DOMContentLoaded", function () {
         document.getElementById("confirmation-total");
 
 
-    const quantity =
-        Number(totalElement.dataset.quantity || 0);
-
-    const unitPrice =
-        Number(totalElement.dataset.unitPrice || 0);
-
-    const deliveryFee =
-        Number(totalElement.dataset.deliveryFee || 0);
-
-    const subtotalCents =
-        Math.round(unitPrice * 100) * quantity;
-
-    const deliveryCents =
-        Math.round(deliveryFee * 100);
-
-    const hstCents =
-        Math.round((subtotalCents + deliveryCents) * 0.13);
-
-    const totalCents =
-        subtotalCents + deliveryCents + hstCents;
-
-    const savedTotal =
-        totalElement.dataset.total;
-
-    const totalAmount =
-        savedTotal !== undefined &&
-        savedTotal !== "" &&
-        Number.isFinite(Number(savedTotal))
-            ? Number(savedTotal)
-            : totalCents / 100;
-
-    totalElement.textContent =
-        "$" + totalAmount.toFixed(2);
+    const savedTotal = totalElement.dataset.total;
+    totalElement.textContent = savedTotal !== undefined && savedTotal !== "" && Number.isFinite(Number(savedTotal))
+        ? new Intl.NumberFormat("en-CA", {style:"currency", currency:"CAD"}).format(Number(savedTotal))
+        : "Unavailable";
 
     if (isDelivery) {
 
@@ -658,7 +648,7 @@ document.addEventListener("DOMContentLoaded", function () {
         
         "awaiting payment": [
             "Your payment is pending!",
-            "Complete your online payment or return to Pay at Pickup."
+            "Complete your online payment to continue."
         ]
 
     };
@@ -704,7 +694,7 @@ document.addEventListener("DOMContentLoaded", function () {
         !localPreview ||
         !eligibleStatuses.includes(statusKey);
 
-    if (statusKey === "cancelled") {
+    if (statusKey === "cancelled" || statusKey === "payment cancelled") {
 
         messageBox.hidden = true;
         cancelledBox.hidden = false;

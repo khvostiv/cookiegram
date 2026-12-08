@@ -172,7 +172,7 @@
                         <input id="deliveryPostalCode" maxlength="7" autocomplete="postal-code" disabled>
                         <label for="deliveryInstructions">Delivery instructions (optional)</label>
                         <textarea id="deliveryInstructions" maxlength="1000" rows="3" disabled></textarea>
-                        <small>GTA delivery fee: $10.00. HST: 13%. Final total is confirmed after review.</small>
+                        <small id="bulkPriceHint">Final total is confirmed after review.</small>
                     </div>
                     <label for="date">Required date</label>
 
@@ -791,7 +791,10 @@
         date.min = torontoDate(minimumNotice());
         method.replaceChildren(new Option("Select order method", ""));
         if (information.bulkPickupAvailable === true) method.add(new Option("Pickup", "Pickup"));
-        if (information.bulkDeliveryAvailable === true) method.add(new Option("GTA Delivery (+$10.00)", "GTA Delivery"));
+        if (information.bulkDeliveryAvailable === true) method.add(new Option("GTA Delivery (+" + money(information.bulkDeliveryFee) + ")", "GTA Delivery"));
+        document.getElementById("bulkPriceHint").textContent = "GTA delivery fee: " + money(information.bulkDeliveryFee)
+            + ". HST: " + new Intl.NumberFormat("en-CA", {style:"percent", maximumFractionDigits:2}).format(Number(information.bulkHstRate))
+            + ". Final total is confirmed after review.";
         if (method.options.length === 2) method.selectedIndex = 1;
         method.disabled = !acceptingOrders;
         syncDelivery();
@@ -824,6 +827,18 @@
 
         if (!guestMode) {
             await loadRequests();
+        } else {
+            const savedToken = sessionStorage.getItem("cookiegram.bulkTracking");
+            if (savedToken) {
+                trackingToken.value = savedToken;
+                await trackGuestRequest();
+            }
+        }
+        const paymentResult = new URLSearchParams(window.location.search);
+        if (paymentResult.has("paymentCancelled")) {
+            historyMessage.textContent = "Payment was not completed. You can resume an available checkout.";
+        } else if (paymentResult.has("paymentError")) {
+            historyMessage.textContent = "Payment could not be verified. Check the current status before trying again.";
         }
     }
 
@@ -841,6 +856,26 @@
         row.append(name, content);
 
         card.append(row);
+    }
+
+    function money(amount) {
+        return new Intl.NumberFormat("en-CA", {style: "currency", currency: "CAD"}).format(Number(amount));
+    }
+
+    async function payBulkRequest(item, button) {
+        button.disabled = true;
+        historyMessage.textContent = "Opening secure checkout...";
+        try {
+            const token = guestMode ? trackingToken.value.trim() : null;
+            if (guestMode) sessionStorage.setItem("cookiegram.bulkTracking", token);
+            const result = await postRequest(
+                guestMode ? "/api/bulk-orders/guest/payment" : "/customer/api/bulk-orders/" + item.id + "/payment",
+                guestMode ? {id: item.id, trackingToken: token} : {});
+            window.location.assign(result.checkoutUrl || "/order-confirmation?orderNumber=" + encodeURIComponent(result.orderNumber));
+        } catch (error) {
+            historyMessage.textContent = error.message;
+            button.disabled = false;
+        }
     }
 
     function renderRequest(item) {
@@ -909,28 +944,39 @@
             addDetail(card, "Order status", item.orderStatus);
             addDetail(card, "Payment status", item.paymentStatus);
 
+            addDetail(card, "Payment method", item.paymentMethod);
             if (item.totalAmount != null) {
-
-                addDetail(
-                    card,
-                    "Order total",
-                    new Intl.NumberFormat("en-CA", {
-                        style: "currency",
-                        currency: "CAD"
-                    }).format(Number(item.totalAmount))
-                );
+                addDetail(card, "Unit price", money(item.unitPrice));
+                addDetail(card, "Subtotal", money(item.subtotal));
+                addDetail(card, "Delivery", money(item.deliveryFee));
+                addDetail(card, "HST", money(item.hstAmount));
+                addDetail(card, "Order total", money(item.totalAmount));
             }
 
-            if (!guestMode) {
+            if (item.canPay) {
+                if (item.paymentDeadline) {
+                    addDetail(card, "Payment deadline", new Intl.DateTimeFormat("en-CA", {
+                        dateStyle: "medium", timeStyle: "short", timeZone: information?.timeZone || "America/Toronto"
+                    }).format(new Date(item.paymentDeadline)));
+                }
+                const pay = document.createElement("button");
+                pay.type = "button";
+                pay.className = "bulk-button";
+                pay.textContent = "PAY ONLINE →";
+                pay.addEventListener("click", () => payBulkRequest(item, pay));
+                card.append(pay);
+            } else if (item.status === "Approved") {
+                addDetail(card, "Next step", "Contact CookieGram if you need assistance completing payment.");
+            }
 
+            if (item.orderNumber) {
                 const link = document.createElement("a");
-
-                link.href = "/customer/orders";
+                link.href = "/order-confirmation?orderNumber=" + encodeURIComponent(item.orderNumber);
                 link.className = "bulk-outline-button";
-                link.textContent = "VIEW MY ORDERS →";
-
+                link.textContent = "VIEW ORDER →";
                 card.append(link);
             }
+
         }
 
         requestList.append(card);
@@ -1011,6 +1057,7 @@
                 }
             );
 
+            sessionStorage.setItem("cookiegram.bulkTracking", token);
             renderRequest(result);
 
             historyMessage.textContent =
@@ -1301,6 +1348,7 @@
                 generatedToken.value = result.trackingToken;
 
                 trackingToken.value = result.trackingToken;
+                sessionStorage.setItem("cookiegram.bulkTracking", result.trackingToken);
 
                 guestConfirmation.hidden = false;
 

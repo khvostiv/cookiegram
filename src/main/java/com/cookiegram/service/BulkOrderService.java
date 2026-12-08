@@ -104,7 +104,14 @@ public class BulkOrderService {
             String orderNumber,
             String orderStatus,
             String paymentStatus,
-            java.math.BigDecimal totalAmount) {
+            java.math.BigDecimal totalAmount,
+            java.math.BigDecimal unitPrice,
+            java.math.BigDecimal subtotal,
+            java.math.BigDecimal deliveryFee,
+            java.math.BigDecimal hstAmount,
+            String paymentMethod,
+            java.time.Instant paymentDeadline,
+            boolean canPay) {
     }
 
     public CustomerBulkView customerView(BulkOrderRequest r) {
@@ -123,12 +130,92 @@ public class BulkOrderService {
                 r.getRequiredDate(),
                 r.getRequiredTime(),
                 r.getOrderMethod(),
-                r.getStatus(),
+                effectiveStatus(r, order),
                 r.getLinkedOrderId(),
                 order == null ? null : order.getOrderNumber(),
                 order == null ? null : order.getStatus(),
                 order == null ? null : order.getPaymentStatus(),
-                order == null ? null : order.getTotalAmount());
+                order == null ? null : order.getTotalAmount(),
+                order == null ? null : order.getUnitPrice(),
+                order == null ? null : order.getSubtotal(),
+                order == null ? null : order.getDeliveryFee(),
+                order == null ? null : order.getHstAmount(),
+                order == null ? null : order.getPaymentMethod(),
+                order != null && "Online Card".equals(order.getPaymentMethod()) ? paymentDeadline(r) : null,
+                order != null && "Awaiting Payment".equals(order.getStatus())
+                        && "Online Card".equals(order.getPaymentMethod())
+                        && "Payment Pending".equals(order.getPaymentStatus())
+                        && (order.getStripeSessionId() != null || (paymentDeadline(r) != null
+                            && paymentDeadline(r).isAfter(java.time.Instant.now().plusSeconds(1860)))));
+    }
+
+    private String effectiveStatus(BulkOrderRequest request, Order order) {
+        if (order == null) return request.getStatus();
+        if ("Cancelled".equals(order.getStatus()) || "Payment Cancelled".equals(order.getStatus())) return "Cancelled";
+        if ("Paid".equals(order.getPaymentStatus()) || "Pay at Pickup".equals(order.getPaymentMethod())) {
+            return "Confirmed";
+        }
+        return "Approved";
+    }
+
+    private java.time.Instant paymentDeadline(BulkOrderRequest request) {
+        if (request.getPaymentDeadline() != null) return request.getPaymentDeadline();
+        if (request.getApprovedAt() == null) return null;
+        java.time.Instant deadline = request.getApprovedAt().plusSeconds(86400);
+        var config = settings.getSettings();
+        java.time.Instant latestPayment = java.time.ZonedDateTime.of(request.getRequiredDate(),
+                parseTime(request.getRequiredTime()), java.time.ZoneId.of(config.getTimeZone()))
+                .minusMinutes(config.getPreparationMinutes()).toInstant();
+        return deadline.isBefore(latestPayment) ? deadline : latestPayment;
+    }
+
+    @Transactional
+    public OrderService.BulkPaymentResult startCustomerPayment(Long id, String email) {
+        BulkOrderRequest request = requests.findByIdForUpdate(id)
+                .orElseThrow(() -> new SecurityException("Bulk request unavailable."));
+        if (!java.util.Objects.equals(request.getCustomerId(), customerId(email))) {
+            throw new SecurityException("Bulk request unavailable.");
+        }
+        return startPayment(request);
+    }
+
+    @Transactional
+    public OrderService.BulkPaymentResult startGuestPayment(Long id, String token) {
+        CustomerBulkView tracked = trackGuest(token == null ? null : token.trim());
+        if (!java.util.Objects.equals(id, tracked.id())) {
+            throw new SecurityException("Bulk request unavailable.");
+        }
+        BulkOrderRequest request = requests.findByIdForUpdate(id)
+                .orElseThrow(() -> new SecurityException("Bulk request unavailable."));
+        return startPayment(request);
+    }
+
+    private OrderService.BulkPaymentResult startPayment(BulkOrderRequest request) {
+        if (request.getLinkedOrderId() == null) {
+            throw new IllegalArgumentException("This request has not been approved.");
+        }
+        return orderService.startApprovedBulkPayment(request.getLinkedOrderId(), paymentDeadline(request));
+    }
+
+    @org.springframework.scheduling.annotation.Scheduled(initialDelay = 60000, fixedDelay = 300000)
+    @Transactional
+    public void expireUnstartedPayments() {
+        for (BulkOrderRequest candidate : requests.findByStatus("Approved")) {
+            BulkOrderRequest request = requests.findByIdForUpdate(candidate.getId()).orElse(null);
+            if (request == null || request.getLinkedOrderId() == null) continue;
+            Order order = orderService.getOrderById(request.getLinkedOrderId()).orElse(null);
+            if (order == null) continue;
+            String status = effectiveStatus(request, order);
+            if (!"Approved".equals(status)) {
+                request.setStatus(status);
+                requests.save(request);
+            } else if (paymentDeadline(request) != null
+                    && !paymentDeadline(request).isAfter(java.time.Instant.now())
+                    && orderService.expireUnstartedBulkPayment(request.getLinkedOrderId())) {
+                request.setStatus("Cancelled");
+                requests.save(request);
+            }
+        }
     }
 
     public record Availability(
@@ -284,7 +371,15 @@ public class BulkOrderService {
     @Transactional(readOnly = true)
     public List<BulkOrderRequest> list() {
 
-        return requests.findAll();
+        return requests.findAll().stream().map(request -> {
+            BulkOrderRequest view = new BulkOrderRequest();
+            org.springframework.beans.BeanUtils.copyProperties(request, view);
+            if (request.getLinkedOrderId() != null) {
+                orderService.getOrderById(request.getLinkedOrderId())
+                        .ifPresent(order -> view.setStatus(effectiveStatus(request, order)));
+            }
+            return view;
+        }).toList();
     }
 
     @Transactional(readOnly = true)
@@ -299,14 +394,15 @@ public class BulkOrderService {
 
         BulkOrderRequest r = find(id);
 
-        return new Availability(
-                ingredients.isProductOrderable(
-                        r.getProductId(),
-                        r.getQuantity()),
-                settings.isFulfilmentAvailable(
-                        r.getRequiredDate(),
-                        parseTime(r.getRequiredTime()),
-                        r.getOrderMethod()));
+        boolean schedule;
+        try {
+            settings.validateNewBulkOrder(r.getQuantity(), r.getRequiredDate(),
+                    parseTime(r.getRequiredTime()), r.getOrderMethod());
+            schedule = true;
+        } catch (IllegalArgumentException ex) {
+            schedule = false;
+        }
+        return new Availability(ingredients.isProductOrderable(r.getProductId(), r.getQuantity()), schedule);
     }
 
     @Transactional
@@ -427,7 +523,11 @@ public class BulkOrderService {
             String icingColor,
             String cookieMessage,
             String phone,
-            String ownerNotes) {
+            String ownerNotes,
+            String paymentMethod) {
+        public ConfirmInput(String icingColor, String cookieMessage, String phone, String ownerNotes) {
+            this(icingColor, cookieMessage, phone, ownerNotes, null);
+        }
     }
 
     @Transactional
@@ -496,16 +596,22 @@ public class BulkOrderService {
             o.setDeliveryCity(r.getDeliveryCity());
             o.setDeliveryProvince(r.getDeliveryProvince());
             o.setDeliveryPostalCode(r.getDeliveryPostalCode());
+            o.setDeliveryInstructions(r.getDeliveryInstructions());
         }
         o.setRequiredDate(r.getRequiredDate());
         o.setRequiredTime(r.getRequiredTime());
 
-        o = orderService.createApprovedBulkOrder(
-                o, "bulk-request-" + id, delivery ? "ONLINE_CARD" : "PAY_AT_PICKUP");
+        String method = input.paymentMethod() == null
+                ? (delivery ? "ONLINE_CARD" : "PAY_AT_PICKUP") : input.paymentMethod();
+        o = orderService.createApprovedBulkOrder(o, "bulk-request-" + id, method);
 
         r.setLinkedOrderId(o.getId());
-        r.setStatus(delivery ? "Approved" : "Confirmed");
+        boolean online = "Online Card".equals(o.getPaymentMethod());
+        r.setStatus(online ? "Approved" : "Confirmed");
         r.setApprovedAt(java.time.Instant.now());
+        if (online) {
+            r.setPaymentDeadline(paymentDeadline(r));
+        }
         r.setOwnerNotes(notes);
 
         return requests.save(r);
@@ -526,6 +632,7 @@ public class BulkOrderService {
             orderService.getOrderById(r.getLinkedOrderId())
                     .ifPresent(o -> {
 
+                        result.put("requestStatus", effectiveStatus(r, o));
                         result.put("orderNumber", o.getOrderNumber());
                         result.put("orderStatus", o.getStatus());
                         result.put("paymentStatus", o.getPaymentStatus());

@@ -335,7 +335,7 @@
 
 		<section class="panel" id="bulk-orders">
 			<h2>Bulk Orders</h2>
-			<p>View confirmed bulk orders. New bulk requests are managed by
+			<p>View approved bulk orders. New bulk requests are managed by
 				the owner.</p>
 			<div class="tools">
 				<div class="field">
@@ -352,6 +352,7 @@
 							<th>QUANTITY</th>
 							<th>REQUIRED DATE</th>
 							<th>STATUS</th>
+                            <th>PAYMENT STATUS</th>
 							<th>ACTION</th>
 						</tr>
 					</thead>
@@ -574,11 +575,12 @@
             order.customerName,
             order.quantity,
             order.requiredDate,
-            order.status
+            order.status,
+            order.paymentStatus
         ], () => viewOrder(order.id)));
 
         if (!bulk.length) {
-            empty("bulkTable", 6, "No matching confirmed bulk orders.");
+            empty("bulkTable", 7, "No matching approved bulk orders.");
         }
     }
 

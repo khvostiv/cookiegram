@@ -15,6 +15,8 @@ public interface BulkOrderRequestRepository extends JpaRepository<BulkOrderReque
 
 	Optional<BulkOrderRequest> findByGuestTrackingTokenHashAndCustomerIdIsNull(String guestTrackingTokenHash);
 
+	List<BulkOrderRequest> findByStatus(String status);
+
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	@Query("SELECT r FROM BulkOrderRequest r WHERE r.id = :id")
 	Optional<BulkOrderRequest> findByIdForUpdate(@Param("id") Long id);

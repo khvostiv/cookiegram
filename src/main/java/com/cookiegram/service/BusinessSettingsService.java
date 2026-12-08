@@ -455,7 +455,10 @@ public class BusinessSettingsService {
                 && settings.isPickupEnabled() && settings.isBulkPickupEnabled());
         result.put("bulkDeliveryAvailable", settings.isBulkOrdersEnabled()
                 && settings.isDeliveryEnabled() && settings.isBulkDeliveryEnabled());
-        result.put("bulkDeliveryFee", new java.math.BigDecimal("10.00"));
+        result.put("bulkDeliveryFee", settings.getDeliveryFee());
+        result.put("bulkHstRate", settings.getHstRate());
+        result.put("onlineCardEnabled", settings.isOnlineCardEnabled());
+        result.put("payAtPickupEnabled", settings.isPayAtPickupEnabled());
         return result;
     }
 

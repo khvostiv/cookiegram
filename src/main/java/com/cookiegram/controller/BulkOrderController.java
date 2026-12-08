@@ -10,6 +10,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
 import lombok.RequiredArgsConstructor;
+import jakarta.servlet.http.HttpSession;
+import com.cookiegram.service.OrderService.BulkPaymentResult;
 
 import com.cookiegram.model.BulkOrderRequest;
 import com.cookiegram.service.BulkOrderService;
@@ -104,17 +106,40 @@ public class BulkOrderController {
     @PostMapping("/api/bulk-orders/guest/track")
     @ResponseBody
     public ResponseEntity<CustomerBulkView> trackGuest(
-            @RequestBody GuestTrackingInput input) {
+            @RequestBody GuestTrackingInput input, HttpSession session) {
 
         if (input == null || input.trackingToken() == null) {
             throw new IllegalArgumentException(
                     "Please enter your tracking code.");
         }
 
-        return ResponseEntity.ok()
-                .header("Cache-Control", "no-store")
-                .body(service.trackGuest(
-                        input.trackingToken().trim()));
+        CustomerBulkView view = service.trackGuest(input.trackingToken().trim());
+        if (view.linkedOrderId() != null) {
+            session.setAttribute("cookiegram.guest.order." + view.linkedOrderId(), Boolean.TRUE);
+        }
+        return ResponseEntity.ok().header("Cache-Control", "no-store").body(view);
+    }
+
+    @PostMapping("/customer/api/bulk-orders/{id}/payment")
+    @ResponseBody
+    public ResponseEntity<BulkPaymentResult> startCustomerPayment(@PathVariable Long id, Principal principal) {
+        if (principal == null) throw new SecurityException("Please sign in.");
+        return ResponseEntity.ok().header("Cache-Control", "no-store")
+                .body(service.startCustomerPayment(id, principal.getName()));
+    }
+
+    public record GuestPaymentInput(Long id, String trackingToken) {}
+
+    @PostMapping("/api/bulk-orders/guest/payment")
+    @ResponseBody
+    public ResponseEntity<BulkPaymentResult> startGuestPayment(@RequestBody GuestPaymentInput input, HttpSession session) {
+        if (input == null || input.id() == null || input.trackingToken() == null) {
+            throw new IllegalArgumentException("Request and tracking code are required.");
+        }
+        CustomerBulkView view = service.trackGuest(input.trackingToken().trim());
+        BulkPaymentResult result = service.startGuestPayment(input.id(), input.trackingToken());
+        session.setAttribute("cookiegram.guest.order." + view.linkedOrderId(), Boolean.TRUE);
+        return ResponseEntity.ok().header("Cache-Control", "no-store").body(result);
     }
 
     @PostMapping("/owner/api/bulk-orders/{id}/confirm-pickup")
@@ -147,6 +172,7 @@ public class BulkOrderController {
                 "Pending",
                 "Under Review",
                 "Adjustments Requested",
+                "Approved",
                 "Confirmed",
                 "Declined",
                 "Cancelled")) {
@@ -168,6 +194,13 @@ public class BulkOrderController {
 
         return ResponseEntity.badRequest()
                 .body(Map.of("message", e.getMessage()));
+    }
+
+    @ExceptionHandler(IllegalStateException.class)
+    @ResponseBody
+    public ResponseEntity<Map<String, String>> unavailable(IllegalStateException e) {
+        return ResponseEntity.status(503).body(Map.of("message",
+                "Unable to complete the request. Please try again or contact CookieGram."));
     }
 
     @ExceptionHandler(SecurityException.class)

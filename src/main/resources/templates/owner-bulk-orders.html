@@ -65,7 +65,7 @@
                     <label>Bulk Pickup<select id="bulkPickupEnabled"><option value="true">Enabled</option><option value="false">Disabled</option></select></label>
                     <label>Bulk GTA Delivery<select id="bulkDeliveryEnabled"><option value="true">Enabled</option><option value="false">Disabled</option></select></label>
                     <label>Bulk Delivery Fee<input id="bulkFeeDisplay" readonly></label>
-                    <label>HST<input value="13%" readonly></label>
+                    <label>HST<input id="bulkHstDisplay" readonly></label>
                 </div>
                 <div class="actions"><button type="submit">SAVE BULK SETTINGS</button></div>
             </fieldset>
@@ -679,6 +679,13 @@
 
 
 
+                <label>Payment method
+                    <select id="approvalPaymentMethod" required>
+                        <option value="ONLINE_CARD">Online Card</option>
+                        <option value="PAY_AT_PICKUP">Pay at Pickup</option>
+                    </select>
+                </label>
+
                 <label class="full">Personalized Message
 
                     <textarea id="cookieMessage"
@@ -723,7 +730,7 @@
 
 
 
-                Delivery approval does not record payment. Online payment must be completed before preparation.
+                Online approval does not record payment. Online payment must be completed before preparation.
 
 
 
@@ -1319,13 +1326,32 @@
 
             availability?.productAndStockAvailable === true &&
 
-            availability?.scheduleAvailable === true;
+            availability?.scheduleAvailable === true &&
+            Boolean(value("approvalPaymentMethod"));
 
     }
 
 
 
+    let approvalPaymentSettings = null;
+
+    function updatePaymentOptions() {
+        const select = element("approvalPaymentMethod");
+        const previous = select.value;
+        select.options[0].disabled = approvalPaymentSettings?.onlineCardEnabled !== true;
+        select.options[1].disabled = selected?.orderMethod !== "Pickup"
+            || approvalPaymentSettings?.payAtPickupEnabled !== true;
+        if (previous && Array.from(select.options).some(option => option.value === previous && !option.disabled)) {
+            select.value = previous;
+        } else {
+            const available = Array.from(select.options).find(option => !option.disabled);
+            select.value = available ? available.value : "";
+        }
+        select.disabled = busy || !selected || isClosed(selected);
+    }
+
     function updateButtons() {
+        updatePaymentOptions();
 
 
 
@@ -2863,7 +2889,7 @@
 
 
 
-                " cookies? This creates a linked " + selected.orderMethod + " order and allocates inventory." + (selected.orderMethod === "GTA Delivery" ? " Online payment is required before preparation." : ""),
+                " cookies? This creates a linked " + selected.orderMethod + " order and allocates inventory." + (value("approvalPaymentMethod") === "ONLINE_CARD" ? " Online payment is required before preparation." : ""),
 
 
 
@@ -2899,7 +2925,8 @@
 
 
 
-                        ownerNotes: notes
+                        ownerNotes: notes,
+                        paymentMethod: value("approvalPaymentMethod")
 
                     },
 
@@ -3253,6 +3280,8 @@
 
 
 
+    element("approvalPaymentMethod").addEventListener("change", updateButtons);
+
     const bulkSettingsUrl = "/owner/api/business/bulk-order-settings";
     const bulkBooleanFields = ["bulkOrdersEnabled", "bulkPickupEnabled", "bulkDeliveryEnabled"];
     const bulkNumberFields = ["bulkMinimumQuantity", "bulkMaximumQuantity", "bulkAdvanceNoticeHours"];
@@ -3267,6 +3296,9 @@
         }
         for (const key of [...bulkBooleanFields, ...bulkNumberFields]) setValue(key, String(data[key]));
         setValue("bulkFeeDisplay", new Intl.NumberFormat("en-CA", {style:"currency", currency:"CAD"}).format(Number(data.bulkDeliveryFee)));
+        setValue("bulkHstDisplay", new Intl.NumberFormat("en-CA", {style:"percent", maximumFractionDigits:2}).format(Number(data.bulkHstRate)));
+        approvalPaymentSettings = data;
+        updateButtons();
     }
 
     async function loadBulkSettings() {
@@ -3320,8 +3352,6 @@
     loadBulkSettings();
 
 </script>
-
-
 
 </body>
 

@@ -75,6 +75,9 @@ public class Order {
     private String deliveryProvince;
     private String deliveryPostalCode;
 
+    @Column(length = 1000)
+    private String deliveryInstructions;
+
     // Gift information
     private boolean giftOrder;
     private String recipientName;

@@ -274,6 +274,7 @@
                         <th>QUANTITY</th>
                         <th>METHOD</th>
                         <th>STATUS</th>
+                        <th>PAYMENT STATUS</th>
                         <th>ACTION</th>
                     </tr>
                 </thead>
@@ -316,6 +317,8 @@
                             </span>
                         </td>
 
+                        <td th:text="${order.paymentStatus != null ? order.paymentStatus : 'Unavailable'}"></td>
+
                         <td>
                             <a class="view-button"
                                th:href="@{/baker/order(id=${order.id})}">
@@ -327,7 +330,7 @@
 
                     <tr id="emptyOrders" hidden>
 
-                        <td colspan="9" class="empty-state">
+                        <td colspan="10" class="empty-state">
 
                             <div class="empty-symbol" aria-hidden="true">
                                 🍪

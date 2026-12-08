@@ -81,6 +81,9 @@ public class OrderController {
                         order, principal, browserSession))
                 .map(order -> {
                     model.addAttribute("order", order);
+                    model.addAttribute("confirmationBackUrl", order.getQuantity() > 12
+                            ? (order.getCustomer() == null ? "/bulk-orders" : "/customer/bulk-orders")
+                            : (order.getCustomer() == null ? "/" : "/customer/order?id=" + order.getId()));
                     boolean confirmed = !"Cancelled".equalsIgnoreCase(order.getStatus())
                             && !"Payment Cancelled".equalsIgnoreCase(order.getStatus())
                             && ("Pay at Pickup".equalsIgnoreCase(order.getPaymentMethod())
@@ -424,26 +427,28 @@ public class OrderController {
 
     @GetMapping("/payment/success")
     public String paymentSuccess(
-            @RequestParam("session_id") String sessionId) {
+            @RequestParam("session_id") String sessionId,
+            Principal principal,
+            HttpSession browserSession) {
 
+        String fallback = orderService.getOrderByStripeSessionId(sessionId)
+                .filter(order -> canAccessOrder(order, principal, browserSession))
+                .filter(order -> order.getCheckoutToken() != null
+                        && order.getCheckoutToken().startsWith("bulk-request-"))
+                .map(order -> order.getCustomer() == null
+                        ? "redirect:/bulk-orders?paymentError=true"
+                        : "redirect:/customer/bulk-orders?paymentError=true")
+                .orElse("redirect:/order-review?paymentError=true");
         try {
-
             Session session = paymentService.retrieveSession(sessionId);
-
             if (!paymentService.isPaymentSuccessful(session)) {
-
-                return "redirect:/order-review?paymentError=true";
+                return fallback;
             }
-
             return orderService.markPaymentPaid(sessionId)
-                    .map(order ->
-                            "redirect:/order-confirmation?orderNumber="
-                            + order.getOrderNumber())
-                    .orElse("redirect:/order-review?paymentError=true");
-
+                    .map(order -> "redirect:/order-confirmation?orderNumber=" + order.getOrderNumber())
+                    .orElse(fallback);
         } catch (StripeException | IllegalStateException exception) {
-
-            return "redirect:/order-review?paymentError=true";
+            return fallback;
         }
     }
 
@@ -456,11 +461,17 @@ public class OrderController {
 
         return orderService.getOrderByOrderNumber(orderNumber)
                 .filter(order -> canAccessOrder(order, principal, session))
-                .filter(order -> changedOrder
-                        || Boolean.TRUE.equals(
-                                order.getPickupOnlinePaymentPending()))
-                .map(order -> "redirect:/order-confirmation?orderNumber="
-                        + order.getOrderNumber())
+                .map(order -> {
+                    if (order.getCheckoutToken() != null && order.getCheckoutToken().startsWith("bulk-request-")) {
+                        return order.getCustomer() == null
+                                ? "redirect:/bulk-orders?paymentCancelled=true"
+                                : "redirect:/customer/bulk-orders?paymentCancelled=true";
+                    }
+                    if (changedOrder || Boolean.TRUE.equals(order.getPickupOnlinePaymentPending())) {
+                        return "redirect:/order-confirmation?orderNumber=" + order.getOrderNumber();
+                    }
+                    return "redirect:/order-review?paymentCancelled=true";
+                })
                 .orElse("redirect:/order-review?paymentCancelled=true");
     }
     

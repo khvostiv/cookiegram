@@ -1,4 +1,5 @@
 package com.cookiegram.service;
+
 import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
@@ -81,6 +82,10 @@ public class OrderService {
     public Optional<Order> getOrderByOrderNumber(String orderNumber) {
         return orderRepository.findByOrderNumber(orderNumber);
     }
+    public Optional<Order> getOrderByStripeSessionId(String sessionId) {
+        return orderRepository.findByStripeSessionId(sessionId);
+    }
+
     public List<Order> getOrdersForCustomer(String email) {
         return orderRepository
                 .findByCustomer_EmailIgnoreCaseOrderByRequiredDateDesc(email);
@@ -1368,6 +1373,68 @@ public class OrderService {
         recordStatusHistory(saved, null, saved.getStatus(), "Approved bulk order created");
         return saved;
     }
+    public record BulkPaymentResult(String checkoutUrl, String orderNumber) {}
+
+    @Transactional
+    public BulkPaymentResult startApprovedBulkPayment(Long id, java.time.Instant deadline) {
+        Order order = orderRepository.findByIdForUpdate(id)
+                .orElseThrow(() -> new IllegalArgumentException("Order unavailable."));
+        if (order.getCheckoutToken() == null || !order.getCheckoutToken().startsWith("bulk-request-")
+                || !"Online Card".equals(order.getPaymentMethod())) {
+            throw new IllegalArgumentException("This order is not eligible for bulk online payment.");
+        }
+        if ("Paid".equals(order.getPaymentStatus())) {
+            return new BulkPaymentResult(null, order.getOrderNumber());
+        }
+        if (!"Awaiting Payment".equals(order.getStatus())
+                || !"Payment Pending".equals(order.getPaymentStatus())) {
+            throw new IllegalArgumentException("This order is no longer awaiting payment.");
+        }
+        try {
+            Session checkout;
+            if (order.getStripeSessionId() != null) {
+                checkout = paymentService.retrieveSession(order.getStripeSessionId());
+                paymentService.validateSessionForOrder(order, checkout);
+                if (paymentService.isPaymentSuccessful(checkout)) {
+                    markPaymentPaid(checkout.getId());
+                    return new BulkPaymentResult(null, order.getOrderNumber());
+                }
+            } else {
+                if (deadline == null || deadline.isBefore(java.time.Instant.now().plusSeconds(1860))) {
+                    throw new IllegalArgumentException("The payment window has closed. Please contact CookieGram.");
+                }
+                checkout = paymentService.createCheckoutSession(order,
+                        "cookiegram-checkout-" + order.getId(), deadline);
+                order.setStripeSessionId(checkout.getId());
+                orderRepository.save(order);
+            }
+            if (!"open".equals(checkout.getStatus()) || checkout.getUrl() == null) {
+                throw new IllegalArgumentException("The payment session has expired or is unavailable.");
+            }
+            return new BulkPaymentResult(checkout.getUrl(), order.getOrderNumber());
+        } catch (StripeException e) {
+            throw new IllegalStateException("Online payment is temporarily unavailable.", e);
+        }
+    }
+
+    @Transactional
+    public boolean expireUnstartedBulkPayment(Long id) {
+        Order order = orderRepository.findByIdForUpdate(id).orElse(null);
+        if (order == null || order.getCheckoutToken() == null
+                || !order.getCheckoutToken().startsWith("bulk-request-")
+                || !"Awaiting Payment".equals(order.getStatus())
+                || !"Payment Pending".equals(order.getPaymentStatus())
+                || order.getStripeSessionId() != null) {
+            return false;
+        }
+        orderInventoryService.releaseReservedStock(id);
+        order.setStatus("Payment Cancelled");
+        order.setPaymentStatus("Payment Cancelled");
+        orderRepository.save(order);
+        recordStatusHistory(order, "Awaiting Payment", order.getStatus(), "Bulk payment window expired");
+        return true;
+    }
+
     @Transactional
     public Order refreshOnlinePayment(Long id) {
         Order order = orderRepository.findByIdForUpdate(id)

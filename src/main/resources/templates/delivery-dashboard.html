@@ -164,9 +164,11 @@
                     <tr>
                         <th>ORDER #</th>
                         <th>RECIPIENT</th>
+                        <th>ORDER TYPE</th>
                         <th>CITY</th>
                         <th>DELIVERY DATE</th>
                         <th>STATUS</th>
+                        <th>PAYMENT STATUS</th>
                         <th>ACTION</th>
                     </tr>
                 </thead>
@@ -208,7 +210,7 @@
 
     function empty(body,message) {
         const cell = body.insertRow().insertCell();
-        cell.colSpan = 6;
+        cell.colSpan = 8;
         cell.className = "empty-state";
         cell.textContent = message;
     }
@@ -224,7 +226,7 @@
         const table = document.createElement("table");
         const head = table.createTHead().insertRow();
 
-        ["ORDER #","RECIPIENT","DELIVERY ADDRESS","DATE & TIME","STATUS","ACTION"]
+        ["ORDER #","RECIPIENT","ORDER TYPE","DELIVERY ADDRESS","DATE & TIME","STATUS","PAYMENT STATUS","ACTION"]
             .forEach(label => {
                 const th = document.createElement("th");
                 th.textContent = label;
@@ -236,10 +238,12 @@
         records.forEach(order => addRow(body,[
             order.orderNumber,
             order.recipientName,
+            order.orderType,
             [order.deliveryAddress,order.unitNumber,order.postalCode]
                 .filter(Boolean).join(", "),
             `${order.deliveryDate} ${order.deliveryTime}`,
-            order.deliveryStatus
+            order.deliveryStatus,
+            order.paymentStatus
         ],order));
 
         if (!records.length) {
@@ -306,9 +310,11 @@
         history.forEach(order => addRow($("historyTable"),[
             order.orderNumber,
             order.recipientName,
+            order.orderType,
             order.deliveryCity,
             order.deliveryDate,
-            order.deliveryStatus
+            order.deliveryStatus,
+            order.paymentStatus
         ],order));
 
         if (!history.length) {

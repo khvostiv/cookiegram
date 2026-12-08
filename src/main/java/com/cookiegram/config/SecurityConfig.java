@@ -116,7 +116,8 @@ public class SecurityConfig {
                     "/guest/api/orders/change",
                     "/api/reviews",
                     "/api/bulk-orders/guest",
-                    "/api/bulk-orders/guest/track")
+                    "/api/bulk-orders/guest/track",
+                    "/api/bulk-orders/guest/payment")
                 .permitAll()
 
                 .requestMatchers(

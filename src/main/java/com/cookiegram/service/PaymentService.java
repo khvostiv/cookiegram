@@ -1,4 +1,5 @@
 package com.cookiegram.service;
+
 import lombok.RequiredArgsConstructor;
 import com.cookiegram.model.Product;
 import com.cookiegram.model.BusinessSettings;
@@ -102,10 +103,8 @@ public class PaymentService {
 		order.setDiscountPerUnit(pricing.discountAmount());
 		order.setAppliedPromotionId(pricing.promotionId());
 		order.setAppliedPromotionName(pricing.promotionName());
-		BigDecimal configuredDeliveryFee = maxQuantity == 1000
-                ? new BigDecimal("10.00") : settings.getDeliveryFee();
-		BigDecimal hstRate = maxQuantity == 1000
-                ? new BigDecimal("0.13") : settings.getHstRate();
+		BigDecimal configuredDeliveryFee = settings.getDeliveryFee();
+		BigDecimal hstRate = settings.getHstRate();
 		BigDecimal subtotal = cookiePrice.multiply(BigDecimal.valueOf(order.getQuantity())).setScale(2,
 				RoundingMode.HALF_UP);
 		BigDecimal deliveryFee = BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
@@ -131,6 +130,11 @@ public class PaymentService {
     public Session createCheckoutSession(
             Order order,
             String idempotencyKey) throws StripeException {
+        return createCheckoutSession(order, idempotencyKey, null);
+    }
+
+    public Session createCheckoutSession(Order order, String idempotencyKey,
+            Instant expiresAt) throws StripeException {
 		if (stripeSecretKey == null || stripeSecretKey.isBlank()) {
 			throw new IllegalStateException("Stripe Test Mode key is not configured.");
 		}
@@ -156,7 +160,7 @@ public class PaymentService {
 				.setCurrency("cad").setUnitAmount(totalInCents).setProductData(productData).build();
 		SessionCreateParams.LineItem lineItem = SessionCreateParams.LineItem.builder().setQuantity(1L)
 				.setPriceData(priceData).build();
-		SessionCreateParams params = SessionCreateParams.builder().setMode(SessionCreateParams.Mode.PAYMENT)
+		SessionCreateParams.Builder builder = SessionCreateParams.builder().setMode(SessionCreateParams.Mode.PAYMENT)
 				.addAllowedPaymentMethodType(SessionCreateParams.AllowedPaymentMethodType.CARD)
 				.setCustomerEmail(order.getEmail())
 				.setSuccessUrl(appBaseUrl + "/payment/success" + "?session_id={CHECKOUT_SESSION_ID}")
@@ -166,7 +170,9 @@ public class PaymentService {
 				        + (Boolean.TRUE.equals(order.getPickupOnlinePaymentPending())
 				                ? "&changedOrder=true" : ""))
 				.putMetadata("orderId", String.valueOf(order.getId()))
-				.putMetadata("orderNumber", order.getOrderNumber()).addLineItem(lineItem).build();
+				.putMetadata("orderNumber", order.getOrderNumber()).addLineItem(lineItem);
+        if (expiresAt != null) builder.setExpiresAt(expiresAt.getEpochSecond());
+        SessionCreateParams params = builder.build();
 		RequestOptions requestOptions = RequestOptions.builder()
 				.setIdempotencyKey(idempotencyKey)
 		        .build();

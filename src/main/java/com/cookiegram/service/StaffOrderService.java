@@ -436,8 +436,10 @@ public class StaffOrderService {
 
         result.put("giftRecipient", order.getRecipientName());
 
-        result.put("deliveryInstructions",
-                order.getGiftInstructions());
+        result.put("deliveryInstructions", order.getDeliveryInstructions() != null
+                ? order.getDeliveryInstructions() : order.getGiftInstructions());
+        result.put("paymentStatus", order.getPaymentStatus());
+        result.put("paymentMethod", order.getPaymentMethod());
 
         result.put("deliveryIssueReason",
                 order.getDeliveryIssueReason());
