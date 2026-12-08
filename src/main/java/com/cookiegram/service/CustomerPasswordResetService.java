@@ -114,10 +114,7 @@ public class CustomerPasswordResetService {
 			throw new IllegalArgumentException("Reset link is invalid or expired.");
 		}
 
-		if (newPassword == null || newPassword.length() < 6
-				|| newPassword.getBytes(StandardCharsets.UTF_8).length > 72) {
-			throw new IllegalArgumentException("Password must be at least 6 characters and no more than 72 bytes.");
-		}
+		CustomerPasswordPolicy.validate(newPassword);
 
 		CustomerPasswordResetToken token = tokenRepository.findByHashForUpdate(hashToken(rawToken))
 				.filter(t -> !t.isUsed()).filter(t -> Instant.now().isBefore(t.getExpiresAt()))

@@ -1,672 +1,521 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="_csrf" th:content="${_csrf.token}">
-    <meta name="_csrf_header" th:content="${_csrf.headerName}">
-    <title>My Account | CookieGram</title>
-    <link rel="stylesheet" th:href="@{/css/customer.css}" href="/css/customer.css">
-    <link rel="stylesheet" th:href="@{/css/customer-account.css}" href="/css/customer-account.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="_csrf" th:content="${_csrf.token}">
+<meta name="_csrf_header" th:content="${_csrf.headerName}">
+<title>My Account | CookieGram</title>
+<link rel="stylesheet" th:href="@{/css/customer.css}"
+	href="/css/customer.css">
+<link rel="stylesheet" th:href="@{/css/customer-account.css}"
+	href="/css/customer-account.css">
 </head>
 
 <body class="customer-page account-page">
 
-<header class="site-header">
-    <div class="header-inner">
-        <a class="cookiegram-logo" th:href="@{/}" href="/">CookieGram</a>
+	<header class="site-header">
+		<div class="header-inner">
+			<a class="cookiegram-logo" th:href="@{/}" href="/">CookieGram</a>
+
+			<nav class="main-navigation" aria-label="Customer navigation">
+				<a th:href="@{/}" href="/">HOME</a> <a class="active"
+					th:href="@{/customer}" href="/customer">MY COOKIEGRAM</a> <a
+					th:href="@{/cart}" href="/cart" class="customer-cart-link">
+					CART <span id="customer-cart-count">0</span>
+				</a>
+			</nav>
+		</div>
+	</header>
+
+	<main>
+
+		<section class="account-hero">
+			<div class="account-hero-inner">
+				<p class="customer-section-label">MY COOKIEGRAM</p>
+				<h1>My Account</h1>
+				<p>
+					Welcome back, <strong id="welcome-name"
+						th:text="${customer.firstName}">Cookie Lover</strong>! Manage your
+					account and explore your CookieGram orders.
+				</p>
+			</div>
+		</section>
+
+		<section class="account-section">
+			<div class="account-layout">
 
-        <nav class="main-navigation" aria-label="Customer navigation">
-            <a th:href="@{/}" href="/">HOME</a>
-            <a class="active" th:href="@{/customer}" href="/customer">MY COOKIEGRAM</a>
-            <a th:href="@{/cart}" href="/cart" class="customer-cart-link">
-                CART
-                <span id="customer-cart-count">0</span>
-            </a>
-        </nav>
-    </div>
-</header>
-
-<main>
+				<aside class="account-sidebar">
 
-    <section class="account-hero">
-        <div class="account-hero-inner">
-            <p class="customer-section-label">MY COOKIEGRAM</p>
-            <h1>My Account</h1>
-            <p>
-                Welcome back,
-                <strong id="welcome-name" th:text="${customer.firstName}">Cookie Lover</strong>!
-                Manage your account and explore your CookieGram orders.
-            </p>
-        </div>
-    </section>
-
-    <section class="account-section">
-        <div class="account-layout">
-
-            <aside class="account-sidebar">
-
-                <div class="account-sidebar-heading">
-
-                    <span class="account-avatar"
-                          id="account-avatar"
-                          th:text="${#strings.substring(customer.firstName, 0, 1).toUpperCase()}">C</span>
-
-                    <div>
-                        <strong id="sidebar-name"
-                                th:text="${customer.firstName + ' ' + customer.lastName}">
-                            CookieGram Customer
-                        </strong>
-
-                        <small th:text="${customer.email}">
-                            customer@example.com
-                        </small>
-                    </div>
-
-                </div>
-
-                <nav class="account-menu" aria-label="Account menu">
-
-                    <a class="active" th:href="@{/customer/account}" href="/customer/account">
-                        My Profile
-                    </a>
-
-                    <a th:href="@{/customer/orders}" href="/customer/orders">
-                        Recent Orders
-                    </a>
-
-                    <a href="#payment-methods">Payment Methods</a>
-                    <a href="#support">Support</a>
-                    <a href="#manage-account">Manage Account</a>
-                    <a href="#terms-privacy">Terms &amp; Privacy</a>
-
-                </nav>
-
-                <form th:action="@{/logout}"
-                      action="/logout"
-                      method="post"
-                      class="account-logout-form">
-
-                    <button type="submit" class="account-logout-button">
-                        Log Out
-                    </button>
-
-                </form>
-
-            </aside>
-
-            <div class="account-content">
+					<div class="account-sidebar-heading">
+						<span class="account-avatar" id="account-avatar"
+							th:text="${#strings.substring(customer.firstName, 0, 1).toUpperCase()}">C</span>
 
-                <section class="account-panel" id="profile">
-
-                    <div class="account-panel-heading">
-
-                        <div>
-                            <p class="customer-section-label">YOUR INFORMATION</p>
-                            <h2>My Profile</h2>
-                        </div>
-
-                        <button type="button"
-                                class="account-secondary-button"
-                                id="edit-profile-button">
-                            EDIT PROFILE
-                        </button>
-
-                    </div>
-
-                    <p class="account-panel-description">
-                        Your CookieGram account details.
-                    </p>
-
-                    <div class="account-profile-grid">
-
-                        <div class="account-profile-field">
-                            <span>FIRST NAME</span>
-                            <strong id="profile-first-name"
-                                    th:text="${customer.firstName}">
-                                First Name
-                            </strong>
-                        </div>
-
-                        <div class="account-profile-field">
-                            <span>LAST NAME</span>
-                            <strong id="profile-last-name"
-                                    th:text="${customer.lastName}">
-                                Last Name
-                            </strong>
-                        </div>
-
-                        <div class="account-profile-field">
-                            <span>EMAIL ADDRESS</span>
-                            <strong th:text="${customer.email}">
-                                customer@example.com
-                            </strong>
-                        </div>
-
-                        <div class="account-profile-field">
-                            <span>ACCOUNT TYPE</span>
-                            <strong>Registered Customer</strong>
-                        </div>
-
-                    </div>
-
-                    <form id="profile-form"
-                          style="display:none;margin-top:24px;">
-
-                        <div class="account-profile-grid">
-
-                            <div class="account-profile-field">
-
-                                <label for="edit-first-name">
-                                    FIRST NAME
-                                </label>
-
-                                <input type="text"
-                                       id="edit-first-name"
-                                       th:value="${customer.firstName}"
-                                       maxlength="100"
-                                       autocomplete="given-name"
-                                       required
-                                       style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #dfcfc6;border-radius:6px;margin-top:8px;">
-
-                            </div>
-
-                            <div class="account-profile-field">
-
-                                <label for="edit-last-name">
-                                    LAST NAME
-                                </label>
-
-                                <input type="text"
-                                       id="edit-last-name"
-                                       th:value="${customer.lastName}"
-                                       maxlength="100"
-                                       autocomplete="family-name"
-                                       required
-                                       style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #dfcfc6;border-radius:6px;margin-top:8px;">
-
-                            </div>
-
-                        </div>
-
-                        <p class="account-panel-description"
-                           style="margin-top:12px;">
-                            Your registered email address remains unchanged.
-                        </p>
-
-                        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:18px;">
-
-                            <button type="submit"
-                                    class="account-primary-button"
-                                    id="save-profile-button">
-                                SAVE CHANGES
-                            </button>
-
-                            <button type="button"
-                                    class="account-secondary-button"
-                                    id="cancel-profile-button">
-                                CANCEL
-                            </button>
-
-                        </div>
-
-                    </form>
-
-                    <p id="profile-feedback"
-                       role="status"
-                       aria-live="polite"
-                       hidden
-                       style="padding:12px;border-radius:6px;margin-top:16px;">
-                    </p>
-
-                </section>
-
-                <section class="account-panel" id="recent-orders">
-
-                    <div class="account-panel-heading">
-                        <div>
-                            <p class="customer-section-label">YOUR COOKIEGRAMS</p>
-                            <h2>Recent Orders</h2>
-                        </div>
-                    </div>
-
-                    <p class="account-panel-description">
-                        View your previous CookieGram purchases, check order details,
-                        and reorder your favourites.
-                    </p>
-
-                    <div class="account-feature-row">
-
-                        <div>
-                            <strong>Order History</strong>
-                            <p>
-                                See your order numbers, dates, totals,
-                                and current statuses.
-                            </p>
-                        </div>
-
-                        <a class="account-primary-button"
-                           th:href="@{/customer/orders}"
-                           href="/customer/orders">
-                            VIEW MY ORDERS →
-                        </a>
-
-                    </div>
-
-                </section>
-
-                <section class="account-panel" id="payment-methods">
-
-                    <div class="account-panel-heading">
-                        <div>
-                            <p class="customer-section-label">CHECKOUT</p>
-                            <h2>Payment Methods</h2>
-                        </div>
-                    </div>
-
-                    <p class="account-panel-description">
-                        Choose an available payment option when reviewing your next order.
-                        Saved payment methods are not currently available in My Account.
-                    </p>
+						<div>
+							<strong id="sidebar-name"
+								th:text="${customer.firstName + ' ' + customer.lastName}">
+								CookieGram Customer </strong> <small th:text="${customer.email}">
+								customer@example.com </small>
+						</div>
+					</div>
 
-                    <a class="account-secondary-button"
-                       th:href="@{/cookie-details}"
-                       href="/cookie-details">
-                        START A NEW ORDER →
-                    </a>
-
-                </section>
-
-                <section class="account-panel" id="support">
-
-                    <div class="account-panel-heading">
-                        <div>
-                            <p class="customer-section-label">WE'RE HERE TO HELP</p>
-                            <h2>Support</h2>
-                        </div>
-                    </div>
-
-                    <p class="account-panel-description">
-                        Need help with a CookieGram order?
-                        Find answers, contact CookieGram or track your inquiries.
-                    </p>
-
-                    <div class="account-feature-row">
-
-                        <div>
-                            <strong>Frequently Asked Questions</strong>
-                            <p>Find answers to common questions.</p>
-                        </div>
-
-                        <a class="account-secondary-button"
-                           th:href="@{/faq}"
-                           href="/faq">
-                            VIEW FAQ →
-                        </a>
+					<nav class="account-menu" aria-label="Account menu">
+						<a class="active" th:href="@{/customer/account}"
+							href="/customer/account"> My Profile </a> <a
+							th:href="@{/customer/orders}" href="/customer/orders"> Recent
+							Orders </a> <a href="#payment-methods">Payment Methods</a> <a
+							href="#support">Support</a> <a href="#manage-account">Manage
+							Account</a> <a href="#terms-privacy">Terms &amp; Privacy</a>
+					</nav>
 
-                    </div>
-
-                    <div class="account-feature-row">
-
-                        <div>
-                            <strong>Ask a Question</strong>
-                            <p>Send an inquiry to the CookieGram team.</p>
-                        </div>
+					<form th:action="@{/logout}" action="/logout" method="post"
+						class="account-logout-form">
 
-                        <a class="account-secondary-button"
-                           th:href="@{/ask-question}"
-                           href="/ask-question">
-                            CONTACT US →
-                        </a>
+						<button type="submit" class="account-logout-button">Log
+							Out</button>
 
-                    </div>
+					</form>
 
-                    <div class="account-feature-row">
+				</aside>
 
-                        <div>
-                            <strong>My Inquiries</strong>
-                            <p>View responses and track your inquiries.</p>
-                        </div>
+				<div class="account-content">
 
-                        <a class="account-secondary-button"
-                           th:href="@{/track-inquiry}"
-                           href="/track-inquiry">
-                            TRACK INQUIRIES →
-                        </a>
+					<section class="account-panel" id="profile">
 
-                    </div>
+						<div class="account-panel-heading">
+							<div>
+								<p class="customer-section-label">YOUR INFORMATION</p>
+								<h2>My Profile</h2>
+							</div>
 
-                    <div class="account-feature-row">
+							<button type="button" class="account-secondary-button"
+								id="edit-profile-button">EDIT PROFILE</button>
+						</div>
 
-                        <div>
-                            <strong>My Reviews</strong>
-                            <p>Manage your reviews and view CookieGram responses.</p>
-                        </div>
+						<p class="account-panel-description">Your CookieGram account
+							details.</p>
 
-                        <a class="account-secondary-button"
-                           th:href="@{/my-reviews}"
-                           href="/my-reviews">
-                            VIEW MY REVIEWS →
-                        </a>
+						<div class="account-profile-grid">
 
-                    </div>
+							<div class="account-profile-field">
+								<span>FIRST NAME</span> <strong id="profile-first-name"
+									th:text="${customer.firstName}"> First Name </strong>
+							</div>
 
-                    <div class="account-feature-row">
+							<div class="account-profile-field">
+								<span>LAST NAME</span> <strong id="profile-last-name"
+									th:text="${customer.lastName}"> Last Name </strong>
+							</div>
 
-                        <div>
-                            <strong>Order Support</strong>
-                            <p>Check your order details and current status.</p>
-                        </div>
+							<div class="account-profile-field">
+								<span>EMAIL ADDRESS</span> <strong th:text="${customer.email}">
+									customer@example.com </strong>
+							</div>
 
-                        <a class="account-secondary-button"
-                           th:href="@{/customer/orders}"
-                           href="/customer/orders">
-                            CHECK MY ORDERS →
-                        </a>
+							<div class="account-profile-field">
+								<span>ACCOUNT TYPE</span> <strong>Registered Customer</strong>
+							</div>
 
-                    </div>
+						</div>
 
-                </section>
+						<form id="profile-form" style="display: none; margin-top: 24px;">
 
-                <section class="account-panel" id="manage-account">
+							<div class="account-profile-grid">
 
-                    <div class="account-panel-heading">
-                        <div>
-                            <p class="customer-section-label">ACCOUNT SETTINGS</p>
-                            <h2>Manage Account</h2>
-                        </div>
-                    </div>
+								<div class="account-profile-field">
 
-                    <p class="account-panel-description">
-                        Update your personal information and keep your account secure.
-                    </p>
+									<label for="edit-first-name"> FIRST NAME </label> <input
+										type="text" id="edit-first-name"
+										th:value="${customer.firstName}" maxlength="100"
+										autocomplete="given-name" required
+										style="width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #dfcfc6; border-radius: 6px; margin-top: 8px;">
 
-                    <div class="account-feature-row">
+								</div>
 
-                        <div>
-                            <strong>Personal Information</strong>
-                            <p>Update your first and last name.</p>
-                        </div>
+								<div class="account-profile-field">
 
-                        <button type="button"
-                                class="account-secondary-button"
-                                id="manage-profile-button">
-                            EDIT PROFILE →
-                        </button>
+									<label for="edit-last-name"> LAST NAME </label> <input
+										type="text" id="edit-last-name"
+										th:value="${customer.lastName}" maxlength="100"
+										autocomplete="family-name" required
+										style="width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #dfcfc6; border-radius: 6px; margin-top: 8px;">
 
-                    </div>
+								</div>
 
-                    <div class="account-feature-row">
+							</div>
 
-                        <div>
-                            <strong>Change Password</strong>
-                            <p>Update your account password securely.</p>
-                        </div>
+							<p class="account-panel-description" style="margin-top: 12px;">
+								Your registered email address remains unchanged.</p>
 
-                        <button type="button"
-                                class="account-secondary-button"
-                                id="change-password-button">
-                            CHANGE PASSWORD →
-                        </button>
+							<div
+								style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px;">
 
-                    </div>
+								<button type="submit" class="account-primary-button"
+									id="save-profile-button">SAVE CHANGES</button>
 
-                    <form id="password-form"
-                          style="display:none;margin-top:24px;">
+								<button type="button" class="account-secondary-button"
+									id="cancel-profile-button">CANCEL</button>
 
-                        <div style="display:grid;gap:16px;">
+							</div>
 
-                            <div class="account-profile-field">
+						</form>
 
-                                <label for="current-password">
-                                    CURRENT PASSWORD
-                                </label>
+						<p id="profile-feedback" role="status" aria-live="polite" hidden
+							style="padding: 12px; border-radius: 6px; margin-top: 16px;">
+						</p>
 
-                                <input type="password"
-                                       id="current-password"
-                                       autocomplete="current-password"
-                                       required
-                                       style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #dfcfc6;border-radius:6px;margin-top:8px;">
+					</section>
 
-                            </div>
+					<section class="account-panel" id="recent-orders">
 
-                            <div class="account-profile-field">
+						<div class="account-panel-heading">
+							<div>
+								<p class="customer-section-label">YOUR COOKIEGRAMS</p>
+								<h2>Recent Orders</h2>
+							</div>
+						</div>
 
-                                <label for="new-password">
-                                    NEW PASSWORD
-                                </label>
+						<p class="account-panel-description">View your previous
+							CookieGram purchases, check order details, and reorder your
+							favourites.</p>
 
-                                <input type="password"
-                                       id="new-password"
-                                       autocomplete="new-password"
-                                       minlength="12"
-                                       required
-                                       style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #dfcfc6;border-radius:6px;margin-top:8px;">
+						<div class="account-feature-row">
 
-                                <small style="display:block;margin-top:8px;">
-                                    Use at least 12 characters.
-                                </small>
+							<div>
+								<strong>Order History</strong>
+								<p>See your order numbers, dates, totals, and current
+									statuses.</p>
+							</div>
 
-                            </div>
+							<a class="account-primary-button" th:href="@{/customer/orders}"
+								href="/customer/orders"> VIEW MY ORDERS → </a>
 
-                            <div class="account-profile-field">
+						</div>
 
-                                <label for="confirm-password">
-                                    CONFIRM NEW PASSWORD
-                                </label>
+					</section>
 
-                                <input type="password"
-                                       id="confirm-password"
-                                       autocomplete="new-password"
-                                       required
-                                       style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #dfcfc6;border-radius:6px;margin-top:8px;">
+					<section class="account-panel" id="payment-methods">
 
-                            </div>
+						<div class="account-panel-heading">
+							<div>
+								<p class="customer-section-label">CHECKOUT</p>
+								<h2>Payment Methods</h2>
+							</div>
+						</div>
 
-                        </div>
+						<p class="account-panel-description">Choose an available
+							payment option when reviewing your next order. Saved payment
+							methods are not currently available in My Account.</p>
 
-                        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:18px;">
+						<a class="account-secondary-button" th:href="@{/cookie-details}"
+							href="/cookie-details"> START A NEW ORDER → </a>
 
-                            <button type="submit"
-                                    class="account-primary-button"
-                                    id="save-password-button">
-                                UPDATE PASSWORD
-                            </button>
+					</section>
 
-                            <button type="button"
-                                    class="account-secondary-button"
-                                    id="cancel-password-button">
-                                CANCEL
-                            </button>
+					<section class="account-panel" id="support">
 
-                        </div>
+						<div class="account-panel-heading">
+							<div>
+								<p class="customer-section-label">WE'RE HERE TO HELP</p>
+								<h2>Support</h2>
+							</div>
+						</div>
 
-                    </form>
+						<p class="account-panel-description">Need help with a
+							CookieGram order? Find answers, contact CookieGram or track your
+							inquiries.</p>
 
-                    <p id="password-feedback"
-                       role="status"
-                       aria-live="polite"
-                       hidden
-                       style="padding:12px;border-radius:6px;margin-top:16px;">
-                    </p>
+						<div class="account-feature-row">
 
-                </section>
+							<div>
+								<strong>Frequently Asked Questions</strong>
+								<p>Find answers to common questions.</p>
+							</div>
 
-                <section class="account-panel" id="terms-privacy">
+							<a class="account-secondary-button" th:href="@{/faq}" href="/faq">
+								VIEW FAQ → </a>
 
-                    <div class="account-panel-heading">
-                        <div>
-                            <p class="customer-section-label">YOUR ACCOUNT</p>
-                            <h2>Terms &amp; Privacy</h2>
-                        </div>
-                    </div>
+						</div>
 
-                    <p class="account-panel-description">
-                        Your account and order information should only be accessible
-                        after you sign in. Please contact CookieGram for questions
-                        about account information or privacy.
-                    </p>
+						<div class="account-feature-row">
 
-                </section>
+							<div>
+								<strong>Ask a Question</strong>
+								<p>Send an inquiry to the CookieGram team.</p>
+							</div>
 
-                <section class="account-order-cta">
+							<a class="account-secondary-button" th:href="@{/ask-question}"
+								href="/ask-question"> CONTACT US → </a>
 
-                    <p class="customer-section-label">
-                        MAKE SOMEONE'S DAY SWEETER
-                    </p>
+						</div>
 
-                    <h2>Ready for another CookieGram?</h2>
+						<div class="account-feature-row">
 
-                    <p>
-                        Create a personalized pizza-sized chocolate chip cookie
-                        with your own special icing message.
-                    </p>
+							<div>
+								<strong>My Inquiries</strong>
+								<p>View responses and track your inquiries.</p>
+							</div>
 
-                    <a th:href="@{/cookie-details}"
-                       href="/cookie-details"
-                       class="account-primary-button">
-                        ORDER A COOKIE →
-                    </a>
+							<a class="account-secondary-button" th:href="@{/track-inquiry}"
+								href="/track-inquiry"> TRACK INQUIRIES → </a>
 
-                </section>
+						</div>
 
-            </div>
+						<div class="account-feature-row">
 
-        </div>
-    </section>
+							<div>
+								<strong>My Reviews</strong>
+								<p>Manage your reviews and view CookieGram responses.</p>
+							</div>
 
-    <section class="customer-information-strip">
+							<a class="account-secondary-button" th:href="@{/my-reviews}"
+								href="/my-reviews"> VIEW MY REVIEWS → </a>
 
-        <div class="customer-information-inner">
+						</div>
 
-            <div class="customer-information-item">
+						<div class="account-feature-row">
 
-                <span>01</span>
+							<div>
+								<strong>Order Support</strong>
+								<p>Check your order details and current status.</p>
+							</div>
 
-                <div>
-                    <strong>OPEN 7 DAYS</strong>
-                    <p>9:00 AM – 6:00 PM</p>
-                </div>
+							<a class="account-secondary-button" th:href="@{/customer/orders}"
+								href="/customer/orders"> CHECK MY ORDERS → </a>
 
-            </div>
+						</div>
 
-            <div class="customer-information-item">
+					</section>
 
-                <span>02</span>
+					<section class="account-panel" id="manage-account">
 
-                <div>
-                    <strong>PICKUP AVAILABLE</strong>
-                    <p>Select pickup during your order.</p>
-                </div>
+						<div class="account-panel-heading">
+							<div>
+								<p class="customer-section-label">ACCOUNT SETTINGS</p>
+								<h2>Manage Account</h2>
+							</div>
+						</div>
 
-            </div>
+						<p class="account-panel-description">Update your personal
+							information and keep your account secure.</p>
 
-            <div class="customer-information-item">
+						<div class="account-feature-row">
 
-                <span>03</span>
+							<div>
+								<strong>Personal Information</strong>
+								<p>Update your first and last name.</p>
+							</div>
 
-                <div>
-                    <strong>GTA DELIVERY</strong>
-                    <p>Delivery is available for $10.</p>
-                </div>
+							<button type="button" class="account-secondary-button"
+								id="manage-profile-button">EDIT PROFILE →</button>
 
-            </div>
+						</div>
 
-            <div class="customer-information-item">
+						<div class="account-feature-row">
 
-                <span>04</span>
+							<div>
+								<strong>Change Password</strong>
+								<p>Update your account password securely.</p>
+							</div>
 
-                <div>
-                    <strong>ORDER CHANGES</strong>
-                    <p>
-                        Changes or cancellations may be requested
-                        up to 24 hours before pickup or delivery.
-                    </p>
-                </div>
+							<button type="button" class="account-secondary-button"
+								id="change-password-button">CHANGE PASSWORD →</button>
 
-            </div>
+						</div>
 
-        </div>
+						<form id="password-form" style="display: none; margin-top: 24px;">
 
-    </section>
+							<div style="display: grid; gap: 16px;">
 
-    <section class="customer-bottom-navigation">
+								<div class="account-profile-field">
 
-        <div class="customer-bottom-inner">
+									<label for="current-password"> CURRENT PASSWORD </label> <input
+										type="password" id="current-password"
+										autocomplete="current-password" required
+										style="width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #dfcfc6; border-radius: 6px; margin-top: 8px;">
 
-            <a th:href="@{/cookie-details}"
-               href="/cookie-details"
-               class="customer-bottom-link">
+								</div>
 
-                <span class="customer-bottom-icon">+</span>
+								<div class="account-profile-field">
 
-                <div>
-                    <small>READY?</small>
-                    <strong>ORDER A COOKIE</strong>
-                </div>
+									<label for="new-password"> NEW PASSWORD </label> <input
+										type="password" id="new-password" autocomplete="new-password"
+										minlength="6" maxlength="72" required
+										style="width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #dfcfc6; border-radius: 6px; margin-top: 8px;">
 
-            </a>
+									<small style="display: block; margin-top: 8px;"> Use at
+										least 6 characters. </small>
 
-            <a th:href="@{/}"
-               href="/"
-               class="customer-bottom-link">
+								</div>
 
-                <span class="customer-bottom-icon">C</span>
+								<div class="account-profile-field">
 
-                <div>
-                    <small>COOKIEGRAM</small>
-                    <strong>ABOUT US</strong>
-                </div>
+									<label for="confirm-password"> CONFIRM NEW PASSWORD </label> <input
+										type="password" id="confirm-password"
+										autocomplete="new-password" minlength="6" maxlength="72"
+										required
+										style="width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #dfcfc6; border-radius: 6px; margin-top: 8px;">
 
-            </a>
+								</div>
 
-            <a th:href="@{/reviews}"
-               href="/reviews"
-               class="customer-bottom-link">
+							</div>
 
-                <span class="customer-bottom-icon">★</span>
+							<div
+								style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px;">
 
-                <div>
-                    <small>CUSTOMERS</small>
-                    <strong>REVIEWS</strong>
-                </div>
+								<button type="submit" class="account-primary-button"
+									id="save-password-button">UPDATE PASSWORD</button>
 
-            </a>
+								<button type="button" class="account-secondary-button"
+									id="cancel-password-button">CANCEL</button>
 
-            <a th:href="@{/ask-question}"
-               href="/ask-question"
-               class="customer-bottom-link">
+							</div>
 
-                <span class="customer-bottom-icon">↗</span>
+						</form>
 
-                <div>
-                    <small>QUESTIONS?</small>
-                    <strong>CONTACT US</strong>
-                </div>
+						<p id="password-feedback" role="status" aria-live="polite" hidden
+							style="padding: 12px; border-radius: 6px; margin-top: 16px;">
+						</p>
 
-            </a>
+					</section>
 
-        </div>
+					<section class="account-panel" id="terms-privacy">
 
-    </section>
+						<div class="account-panel-heading">
+							<div>
+								<p class="customer-section-label">YOUR ACCOUNT</p>
+								<h2>Terms &amp; Privacy</h2>
+							</div>
+						</div>
 
-</main>
+						<p class="account-panel-description">Your account and order
+							information should only be accessible after you sign in. Please
+							contact CookieGram for questions about account information or
+							privacy.</p>
 
-<footer class="customer-footer">
+					</section>
 
-    <div>
-        <strong>CookieGram</strong>
-        <span>Personalized cookies for special moments.</span>
-    </div>
+					<section class="account-order-cta">
 
-    <p>
-        Pizza-sized chocolate chip cookies with
-        personalized icing messages.
-    </p>
+						<p class="customer-section-label">MAKE SOMEONE'S DAY SWEETER</p>
 
-</footer>
+						<h2>Ready for another CookieGram?</h2>
 
-<script>
+						<p>Create a personalized pizza-sized chocolate chip cookie
+							with your own special icing message.</p>
+
+						<a th:href="@{/cookie-details}" href="/cookie-details"
+							class="account-primary-button"> ORDER A COOKIE → </a>
+
+					</section>
+
+				</div>
+
+			</div>
+		</section>
+
+		<section class="customer-information-strip">
+
+			<div class="customer-information-inner">
+
+				<div class="customer-information-item">
+					<span>01</span>
+
+					<div>
+						<strong>OPEN 7 DAYS</strong>
+						<p>9:00 AM – 6:00 PM</p>
+					</div>
+				</div>
+
+				<div class="customer-information-item">
+					<span>02</span>
+
+					<div>
+						<strong>PICKUP AVAILABLE</strong>
+						<p>Select pickup during your order.</p>
+					</div>
+				</div>
+
+				<div class="customer-information-item">
+					<span>03</span>
+
+					<div>
+						<strong>GTA DELIVERY</strong>
+						<p>Delivery is available for $10.</p>
+					</div>
+				</div>
+
+				<div class="customer-information-item">
+					<span>04</span>
+
+					<div>
+						<strong>ORDER CHANGES</strong>
+						<p>Changes or cancellations may be requested up to 24 hours
+							before pickup or delivery.</p>
+					</div>
+				</div>
+
+			</div>
+
+		</section>
+
+		<section class="customer-bottom-navigation">
+
+			<div class="customer-bottom-inner">
+
+				<a th:href="@{/cookie-details}" href="/cookie-details"
+					class="customer-bottom-link"> <span
+					class="customer-bottom-icon">+</span>
+
+					<div>
+						<small>READY?</small> <strong>ORDER A COOKIE</strong>
+					</div>
+
+				</a> <a th:href="@{/}" href="/" class="customer-bottom-link"> <span
+					class="customer-bottom-icon">C</span>
+
+					<div>
+						<small>COOKIEGRAM</small> <strong>ABOUT US</strong>
+					</div>
+
+				</a> <a th:href="@{/reviews}" href="/reviews"
+					class="customer-bottom-link"> <span
+					class="customer-bottom-icon">★</span>
+
+					<div>
+						<small>CUSTOMERS</small> <strong>REVIEWS</strong>
+					</div>
+
+				</a> <a th:href="@{/ask-question}" href="/ask-question"
+					class="customer-bottom-link"> <span
+					class="customer-bottom-icon">↗</span>
+
+					<div>
+						<small>QUESTIONS?</small> <strong>CONTACT US</strong>
+					</div>
+
+				</a>
+
+			</div>
+
+		</section>
+
+	</main>
+
+	<footer class="customer-footer">
+
+		<div>
+			<strong>CookieGram</strong> <span>Personalized cookies for
+				special moments.</span>
+		</div>
+
+		<p>Pizza-sized chocolate chip cookies with personalized icing
+			messages.</p>
+
+	</footer>
+
+	<script>
+
 document.addEventListener("DOMContentLoaded", function () {
 
     const cartCount = document.getElementById("customer-cart-count");
@@ -676,14 +525,12 @@ document.addEventListener("DOMContentLoaded", function () {
     );
 
     if (cartCount) {
-
         cartCount.textContent =
             Number.isInteger(storedQuantity) &&
             storedQuantity > 0 &&
             storedQuantity <= 12
                 ? storedQuantity
                 : "0";
-
     }
 
     const csrfToken = document.querySelector(
@@ -749,12 +596,10 @@ document.addEventListener("DOMContentLoaded", function () {
         headers[csrfHeader] = csrfToken;
 
         const response = await fetch(url, {
-
             method: method,
             headers: headers,
             credentials: "same-origin",
             body: JSON.stringify(data)
-
         });
 
         if (response.redirected) {
@@ -805,10 +650,8 @@ document.addEventListener("DOMContentLoaded", function () {
         profileForm.style.display = "block";
 
         document.getElementById("profile").scrollIntoView({
-
             behavior: "smooth",
             block: "start"
-
         });
 
         firstNameInput.focus();
@@ -832,7 +675,6 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         profileForm.style.display = "none";
-
         clearFeedback(profileFeedback);
 
     });
@@ -886,16 +728,12 @@ document.addEventListener("DOMContentLoaded", function () {
         try {
 
             const account = await request(
-
                 "/customer/api/account",
-
                 "PUT",
-
                 {
                     firstName: firstName,
                     lastName: lastName
                 }
-
             );
 
             if (!account.firstName || !account.lastName) {
@@ -1013,11 +851,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
         }
 
-        if (newPassword.length < 12) {
+        if (newPassword.length < 6 || !newPassword.trim()) {
 
             showFeedback(
                 passwordFeedback,
-                "Your new password must contain at least 12 characters.",
+                "Your new password must contain at least 6 characters and cannot be blank.",
                 false
             );
 
@@ -1029,7 +867,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             showFeedback(
                 passwordFeedback,
-                "Your new password exceeds the maximum supported length.",
+                "Your new password must not exceed 72 UTF-8 bytes.",
                 false
             );
 
@@ -1072,16 +910,12 @@ document.addEventListener("DOMContentLoaded", function () {
         try {
 
             await request(
-
                 "/customer/api/account/password",
-
                 "POST",
-
                 {
                     currentPassword: currentPassword,
                     newPassword: newPassword
                 }
-
             );
 
             passwordForm.reset();
@@ -1116,6 +950,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
 });
+
 </script>
 
 </body>
