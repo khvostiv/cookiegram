@@ -10,6 +10,7 @@ import java.util.Base64;
 import java.util.HexFormat;
 import java.util.Locale;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -28,7 +29,7 @@ public class CustomerPasswordResetService {
 	private final CustomerRepository customerRepository;
 	private final CustomerPasswordResetTokenRepository tokenRepository;
 	private final PasswordEncoder passwordEncoder;
-	private final JavaMailSender mailSender;
+	private final ObjectProvider<JavaMailSender> mailSenderProvider;
 
 	private static final SecureRandom RANDOM = new SecureRandom();
 	private static final Duration TOKEN_EXPIRY = Duration.ofMinutes(30);
@@ -37,7 +38,7 @@ public class CustomerPasswordResetService {
 	@Value("${app.base-url:http://localhost:8080}")
 	private String baseUrl;
 
-	@Value("${app.mail.from}")
+	@Value("${app.mail.from:}")
 	private String senderEmail;
 
 	@Transactional
@@ -62,7 +63,9 @@ public class CustomerPasswordResetService {
 			return;
 		}
 
-		if (senderEmail == null || senderEmail.isBlank()) {
+		// The application can start without SMTP, but reset emails require a configured sender.
+		JavaMailSender mailSender = mailSenderProvider.getIfAvailable();
+		if (mailSender == null || senderEmail == null || senderEmail.isBlank()) {
 			throw new IllegalStateException("Email sender is not configured.");
 		}
 

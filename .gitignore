@@ -69,3 +69,8 @@ data/
 
 # Locally uploaded images
 /uploads/
+
+# Local environment variants and database backups
+.env.*
+!.env.example
+*.dump

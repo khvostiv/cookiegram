@@ -6,11 +6,47 @@ services:
     environment:
       POSTGRES_DB: cookiegram
       POSTGRES_USER: cookiegram
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env or your environment}
     ports:
-      - "5434:5432"
+      - "127.0.0.1:5434:5432"
     volumes:
       - cookiegram_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cookiegram -d cookiegram"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  app:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: postgres
+      COOKIEGRAM_DB_URL: jdbc:postgresql://postgres:5432/cookiegram
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env or your environment}
+      COOKIEGRAM_OWNER_EMAIL: ${COOKIEGRAM_OWNER_EMAIL:-}
+      COOKIEGRAM_OWNER_PASSWORD: ${COOKIEGRAM_OWNER_PASSWORD:-}
+      COOKIEGRAM_BAKER_EMAIL: ${COOKIEGRAM_BAKER_EMAIL:-}
+      COOKIEGRAM_BAKER_PASSWORD: ${COOKIEGRAM_BAKER_PASSWORD:-}
+      COOKIEGRAM_CUSTOMER_EMAIL: ${COOKIEGRAM_CUSTOMER_EMAIL:-}
+      COOKIEGRAM_CUSTOMER_PASSWORD: ${COOKIEGRAM_CUSTOMER_PASSWORD:-}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8080}
+    volumes:
+      - cookiegram_uploads:/app/uploads
 
 volumes:
   cookiegram_pgdata:
+  cookiegram_uploads:
