@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About Us | CookieGram</title>
+<link rel="stylesheet" th:href="@{/css/customer.css}">
+<link rel="stylesheet" th:href="@{/css/about-us.css}">
+</head>
+<body class="customer-page">
+
+	<header class="site-header">
+		<div class="header-inner">
+			<a class="cookiegram-logo" href="/"
+				th:text="${#strings.isEmpty(info['businessName']) ? 'CookieGram' : info['businessName']}">
+				CookieGram </a>
+			<nav class="main-navigation" aria-label="Main navigation">
+				<a href="/">HOME</a> <a href="/products">SHOP</a> <a class="active"
+					href="/about-us" aria-current="page">ABOUT US</a> <a
+					href="/reviews">REVIEWS</a> <a href="/faq">FAQ</a> <a href="/login">LOGIN</a>
+				<a href="/cart">CART</a>
+			</nav>
+		</div>
+	</header>
+
+	<main>
+		<section class="about-hero">
+			<span class="about-label">GET TO KNOW US</span>
+			<h1
+				th:text="${#strings.isEmpty(info['aboutHeading']) ? 'About CookieGram' : info['aboutHeading']}">
+				About CookieGram</h1>
+			<p
+				th:text="${#strings.isEmpty(info['tagline']) ? 'Personalized cookies for special moments.' : info['tagline']}"></p>
+			<a href="/products" class="about-button">EXPLORE OUR COOKIES →</a>
+		</section>
+
+		<div class="about-container">
+			<section class="about-story">
+				<div>
+					<span class="about-label">OUR STORY</span>
+					<h2>A Sweeter Way to Celebrate</h2>
+					<p
+						th:text="${#strings.isEmpty(info['businessHistory']) ? 'CookieGram is a family-owned bakery that has been operating for more than 50 years.' : info['businessHistory']}"></p>
+					<p
+						th:text="${#strings.isEmpty(info['aboutBusiness']) ? 'We specialize in large, pizza-sized chocolate chip cookies personalized with custom icing messages. Our cookies are made for birthdays, anniversaries, baby showers, corporate events, holidays and personalized gifts.' : info['aboutBusiness']}"></p>
+					<p th:if="${!#strings.isEmpty(info['establishedYear'])}">
+						Established in <strong th:text="${info['establishedYear']}"></strong>
+					</p>
+				</div>
+				<div class="about-visual">
+					<img class="about-photo"
+						th:if="${!#strings.isEmpty(info['businessPhotoUrl'])}"
+						th:src="${info['businessPhotoUrl']}"
+						th:alt="${#strings.isEmpty(info['businessAlt']) ? 'CookieGram bakery' : info['businessAlt']}">
+					<strong th:if="${#strings.isEmpty(info['businessPhotoUrl'])}"
+						th:text="${#strings.isEmpty(info['businessName']) ? 'CookieGram' : info['businessName']}">
+						CookieGram </strong>
+				</div>
+			</section>
+
+			<section class="about-section">
+				<span class="about-label">THE COOKIEGRAM EXPERIENCE</span>
+				<h2>More Than Just a Cookie</h2>
+				<p>Every celebration deserves something special. Our large
+					chocolate chip cookies can be personalized with your own message,
+					making them a unique gift for any occasion.</p>
+				<div class="about-values">
+					<article class="about-card">
+						<h3>Personalized Messages</h3>
+						<p>Add your own icing message to create a meaningful and
+							memorable gift.</p>
+					</article>
+					<article class="about-card">
+						<h3>Made for Every Occasion</h3>
+						<p>Celebrate birthdays, anniversaries, baby showers, holidays,
+							corporate events and other special moments.</p>
+					</article>
+					<article class="about-card">
+						<h3>Simple Ordering</h3>
+						<p>Personalize your CookieGram online and choose from the
+							available pickup and delivery options.</p>
+					</article>
+				</div>
+			</section>
+
+			<section class="about-section"
+				th:if="${!#strings.isEmpty(info['ownerIntroduction'])}">
+				<span class="about-label">MEET THE OWNER</span>
+				<h2 th:text="${info['ownerName']}"></h2>
+				<p th:if="${!#strings.isEmpty(info['ownerTitle'])}"
+					th:text="${info['ownerTitle']}"></p>
+				<img class="about-photo"
+					th:if="${!#strings.isEmpty(info['ownerPhotoUrl'])}"
+					th:src="${info['ownerPhotoUrl']}"
+					th:alt="${#strings.isEmpty(info['ownerAlt']) ? 'CookieGram owner' : info['ownerAlt']}">
+				<p th:text="${info['ownerIntroduction']}"></p>
+			</section>
+
+			<section class="about-values"
+				th:if="${!#strings.isEmpty(info['mission']) or
+                         !#strings.isEmpty(info['vision']) or
+                         !#strings.isEmpty(info['values'])}">
+				<article class="about-card"
+					th:if="${!#strings.isEmpty(info['mission'])}">
+					<h3>Our Mission</h3>
+					<p th:text="${info['mission']}"></p>
+				</article>
+				<article class="about-card"
+					th:if="${!#strings.isEmpty(info['vision'])}">
+					<h3>Our Vision</h3>
+					<p th:text="${info['vision']}"></p>
+				</article>
+				<article class="about-card"
+					th:if="${!#strings.isEmpty(info['values'])}">
+					<h3>Our Values</h3>
+					<p th:text="${info['values']}"></p>
+				</article>
+			</section>
+
+			<section class="about-section">
+				<span class="about-label">OUR COOKIES</span>
+				<h2>Good to Know</h2>
+				<p>Our signature product is a large, pizza-sized chocolate chip
+					cookie personalized with an icing message.</p>
+				<p>Available icing colours include white, red, blue, pink,
+					yellow and green.</p>
+				<h3>Allergy Information</h3>
+				<p>Our cookies contain wheat, eggs and dairy and may contain
+					traces of nuts. Special dietary options are not currently
+					available.</p>
+				<h3>Bulk and Special Event Orders</h3>
+				<p>Planning a larger celebration? Please provide at least one
+					month's notice for bulk and special-event orders. Availability and
+					pricing may depend on order quantity and production capacity.</p>
+				<a href="/bulk-orders" class="about-button">REQUEST A BULK ORDER
+					→</a> <a href="/faq" class="about-button">VIEW FAQs →</a>
+			</section>
+
+			<section class="about-section">
+				<span class="about-label">STAY CONNECTED</span>
+				<h2>Get in Touch</h2>
+				<p>Have a question about CookieGram? We would love to hear from
+					you.</p>
+				<p th:if="${!#strings.isEmpty(info['contactMessage'])}"
+					th:text="${info['contactMessage']}"></p>
+				<p th:if="${!#strings.isEmpty(info['email'])}">
+					<strong>Email:</strong> <span th:text="${info['email']}"></span>
+				</p>
+				<p th:if="${!#strings.isEmpty(info['phone'])}">
+					<strong>Phone:</strong> <span th:text="${info['phone']}"></span>
+				</p>
+				<p th:if="${!#strings.isEmpty(info['address'])}">
+					<strong>Address:</strong> <span th:text="${info['address']}"></span>
+				</p>
+				<p th:if="${info['pickupEnabled'] == true}">In-store pickup is
+					available.</p>
+				<p th:if="${info['deliveryEnabled'] == true}">
+					Delivery is available throughout the Greater Toronto Area. <span
+						th:if="${info['deliveryFee'] != null}"> Delivery fee: <strong
+						th:text="${'$' + #numbers.formatDecimal(info['deliveryFee'], 1, 2)}"></strong>
+					</span>
+				</p>
+				<div class="about-socials">
+					<a th:if="${!#strings.isEmpty(info['instagramUrl'])}"
+						th:href="${info['instagramUrl']}" target="_blank"
+						rel="noopener noreferrer">Instagram</a> <a
+						th:if="${!#strings.isEmpty(info['facebookUrl'])}"
+						th:href="${info['facebookUrl']}" target="_blank"
+						rel="noopener noreferrer">Facebook</a> <a
+						th:if="${!#strings.isEmpty(info['tiktokUrl'])}"
+						th:href="${info['tiktokUrl']}" target="_blank"
+						rel="noopener noreferrer">TikTok</a> <a
+						th:if="${!#strings.isEmpty(info['websiteUrl'])}"
+						th:href="${info['websiteUrl']}" target="_blank"
+						rel="noopener noreferrer">Website</a>
+				</div>
+				<a href="/ask-question" class="about-button">CONTACT US →</a>
+			</section>
+		</div>
+
+		<section class="about-cta">
+			<h2>Make Someone's Day a Little Sweeter</h2>
+			<p
+				th:text="${#strings.isEmpty(info['customerMessage']) ? 'Celebrate your special moments with a personalized CookieGram.' : info['customerMessage']}"></p>
+		</section>
+	</main>
+
+	<footer class="customer-footer">
+		<div>
+			<strong
+				th:text="${#strings.isEmpty(info['businessName']) ? 'CookieGram' : info['businessName']}">
+				CookieGram </strong> <span>Personalized cookies for special moments.</span>
+		</div>
+		<p>Made for your celebrations.</p>
+	</footer>
+
+</body>
+</html>

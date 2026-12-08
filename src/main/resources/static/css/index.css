@@ -553,7 +553,7 @@ a {
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     background: #d9c8eb;
 }
 
@@ -569,6 +569,8 @@ a {
     color: #38284d;
     text-decoration: none;
     transition: background 0.2s ease;
+    width: 100%;
+	justify-content: center;
 }
 
 .bottom-item:hover {
