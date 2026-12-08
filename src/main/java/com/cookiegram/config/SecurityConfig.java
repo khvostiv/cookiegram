@@ -82,7 +82,7 @@ public class SecurityConfig {
                 .requestMatchers(
                     "/", "/login", "/owner-login", "/baker-login",
                     "/order-taking-login", "/delivery-login",
-                    "/register", "/forgot-password",
+                    "/register", "/forgot-password", "/reset-password",
                     "/cookie-details", "/cart", "/pickup-delivery",
                     "/customer-information", "/order-review",
                     "/payment/**", "/error",

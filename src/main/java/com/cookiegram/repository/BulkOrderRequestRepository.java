@@ -9,18 +9,13 @@ import org.springframework.data.repository.query.Param;
 import jakarta.persistence.LockModeType;
 import com.cookiegram.model.BulkOrderRequest;
 
-public interface BulkOrderRequestRepository
-        extends JpaRepository<BulkOrderRequest, Long> {
+public interface BulkOrderRequestRepository extends JpaRepository<BulkOrderRequest, Long> {
 
-    List<BulkOrderRequest> findByCustomerIdOrderByIdDesc(
-            Long customerId);
+	List<BulkOrderRequest> findByCustomerIdOrderByIdDesc(Long customerId);
 
-    Optional<BulkOrderRequest>
-        findByGuestTrackingTokenHashAndCustomerIdIsNull(
-            String guestTrackingTokenHash);
+	Optional<BulkOrderRequest> findByGuestTrackingTokenHashAndCustomerIdIsNull(String guestTrackingTokenHash);
 
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("SELECT r FROM BulkOrderRequest r WHERE r.id = :id")
-    Optional<BulkOrderRequest> findByIdForUpdate(
-            @Param("id") Long id);
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	@Query("SELECT r FROM BulkOrderRequest r WHERE r.id = :id")
+	Optional<BulkOrderRequest> findByIdForUpdate(@Param("id") Long id);
 }
