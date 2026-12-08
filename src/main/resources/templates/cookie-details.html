@@ -10,47 +10,31 @@
 <body class="cookie-details-page">
 
 <header class="details-header">
-
     <div class="details-header-inner">
-
         <a class="details-logo" th:href="@{/}" href="/">
             CookieGram
         </a>
 
         <nav class="details-navigation">
-
             <a th:href="@{/}" href="/">HOME</a>
-
             <a href="/products">SHOP</a>
-
             <a th:href="@{/customer}" href="/customer">
                 MY COOKIEGRAM
             </a>
-
             <a href="/faq">FAQ</a>
-
             <a class="details-cart-link" th:href="@{/cart}" href="/cart">
-
                 CART
-
                 <span id="details-cart-count">0</span>
-
             </a>
-
         </nav>
-
     </div>
-
 </header>
 
 <main>
 
     <section class="details-hero">
-
         <div class="details-hero-inner">
-
             <div class="details-hero-copy">
-
                 <p class="details-eyebrow">ONLINE ORDER</p>
 
                 <h1>
@@ -63,104 +47,98 @@
                     CookieGram with your icing color, message
                     and quantity.
                 </p>
-
             </div>
 
             <div class="details-step-card">
-
                 <div>
                     <span>STEP</span>
                     <strong>01</strong>
                 </div>
-
                 <p>Personalize your CookieGram</p>
-
             </div>
-
         </div>
-
     </section>
 
     <section class="details-occasion-bar">
-
         <div class="details-occasion-inner">
 
             <div class="details-occasion-title">
-
                 <span>SHOP BY</span>
                 <strong>OCCASION</strong>
-
             </div>
 
             <button type="button"
                     class="details-occasion-option occasion-birthday"
                     data-occasion="Birthday">
-
                 <span class="occasion-symbol">★</span>
-
                 <div>
                     <small>CELEBRATE</small>
                     <strong>BIRTHDAY</strong>
                 </div>
-
             </button>
 
             <button type="button"
                     class="details-occasion-option occasion-wedding"
                     data-occasion="Wedding &amp; Anniversary">
-
                 <span class="occasion-symbol">♥</span>
-
                 <div>
                     <small>CELEBRATE</small>
                     <strong>WEDDING &amp; ANNIVERSARY</strong>
                 </div>
-
             </button>
 
             <button type="button"
                     class="details-occasion-option occasion-business"
                     data-occasion="Business &amp; Events">
-
                 <span class="occasion-symbol">B</span>
-
                 <div>
                     <small>CELEBRATE</small>
                     <strong>BUSINESS &amp; EVENTS</strong>
                 </div>
-
             </button>
 
             <button type="button"
                     class="details-occasion-option occasion-special"
                     data-occasion="Special Events">
-
                 <span class="occasion-symbol">+</span>
-
                 <div>
                     <small>CELEBRATE</small>
                     <strong>SPECIAL EVENTS</strong>
                 </div>
-
             </button>
 
         </div>
-
     </section>
 
     <section class="details-product-section" id="personalize">
-
         <div class="details-product-container">
 
             <div class="details-cookie-panel">
 
                 <div class="details-cookie-panel-heading">
-
                     <p class="details-panel-label">YOUR COOKIEGRAM</p>
-
                     <span id="selected-occasion-label">
                         PERSONALIZED FOR YOU
                     </span>
+                </div>
+
+                <div id="product-photo-container"
+                     style="width:100%;max-width:390px;margin-bottom:30px;text-align:center"
+                     hidden>
+
+                    <img id="product-photo"
+                         alt="CookieGram product photo"
+                         style="display:block;width:100%;max-height:320px;object-fit:contain;border-radius:12px">
+
+                    <p class="details-panel-label"
+                       style="margin-top:15px">
+                        ACTUAL PRODUCT PHOTO
+                    </p>
+
+                    <p class="details-panel-label"
+                       style="margin-top:25px">
+                        YOUR PERSONALIZATION PREVIEW
+                    </p>
 
                 </div>
 
@@ -183,14 +161,11 @@
                 </div>
 
                 <div class="details-cookie-note">
-
                     <span>01</span>
-
                     <p>
-                        Product image is a visual representation.
+                        The personalization preview is a visual representation.
                         Final icing appearance may vary.
                     </p>
-
                 </div>
 
             </div>
@@ -198,9 +173,7 @@
             <div class="details-form-panel">
 
                 <div class="details-product-heading">
-
                     <div>
-
                         <p class="details-product-category">
                             COOKIEGRAM ORIGINAL
                         </p>
@@ -209,46 +182,33 @@
                             Pizza-Sized
                             <span>Chocolate Chip Cookie</span>
                         </h2>
-
                     </div>
 
                     <div class="details-price-card">
-
                         <small>PRICE</small>
                         <strong>$24.99</strong>
                         <span>each</span>
-
                     </div>
-
                 </div>
 
                 <div style="margin:15px 0">
-
                     <a href="/reviews"
                        style="color:#38284d;font-weight:bold;text-decoration:none">
-
                         <span style="color:#9b6800">★</span>
                         Read Customer Reviews →
-
                     </a>
-
                 </div>
 
                 <div class="details-availability">
-
                     <span class="details-availability-dot"></span>
 
                     <div>
-
                         <strong>AVAILABLE TO ORDER</strong>
-
                         <p>
                             Availability is subject to CookieGram
                             production capacity.
                         </p>
-
                     </div>
-
                 </div>
 
                 <form id="cookie-details-form" class="details-form">
@@ -256,92 +216,62 @@
                     <fieldset class="details-option-section">
 
                         <legend>
-
                             <span>01</span>
-
                             <div>
-
                                 <strong>CHOOSE ICING COLOR</strong>
-
                                 <small>Select one color</small>
-
                             </div>
-
                         </legend>
 
                         <div class="details-color-options">
 
                             <label class="details-color-option">
-
                                 <input type="radio"
                                        name="icingColor"
                                        value="White">
-
                                 <span class="color-circle color-white"></span>
-
                                 <strong>WHITE</strong>
-
                             </label>
 
                             <label class="details-color-option">
-
                                 <input type="radio"
                                        name="icingColor"
                                        value="Red">
-
                                 <span class="color-circle color-red"></span>
-
                                 <strong>RED</strong>
-
                             </label>
 
                             <label class="details-color-option">
-
                                 <input type="radio"
                                        name="icingColor"
                                        value="Blue">
-
                                 <span class="color-circle color-blue"></span>
-
                                 <strong>BLUE</strong>
-
                             </label>
 
                             <label class="details-color-option">
-
                                 <input type="radio"
                                        name="icingColor"
                                        value="Pink"
                                        checked>
-
                                 <span class="color-circle color-pink"></span>
-
                                 <strong>PINK</strong>
-
                             </label>
 
                             <label class="details-color-option">
-
                                 <input type="radio"
                                        name="icingColor"
                                        value="Yellow">
-
                                 <span class="color-circle color-yellow"></span>
-
                                 <strong>YELLOW</strong>
-
                             </label>
 
                             <label class="details-color-option">
-
                                 <input type="radio"
                                        name="icingColor"
                                        value="Green">
-
                                 <span class="color-circle color-green"></span>
-
                                 <strong>GREEN</strong>
-
                             </label>
 
                         </div>
@@ -351,19 +281,13 @@
                     <div class="details-option-section">
 
                         <div class="details-option-heading">
-
                             <span>02</span>
-
                             <div>
-
                                 <strong>ADD YOUR MESSAGE</strong>
-
                                 <small>
                                     Enter the icing message for your cookie
                                 </small>
-
                             </div>
-
                         </div>
 
                         <label class="details-message-field"
@@ -390,19 +314,13 @@
                     <div class="details-option-section">
 
                         <div class="details-option-heading">
-
                             <span>03</span>
-
                             <div>
-
                                 <strong>QUANTITY</strong>
-
                                 <small>
                                     Choose how many CookieGrams
                                 </small>
-
                             </div>
-
                         </div>
 
                         <div class="details-quantity-row">
@@ -432,13 +350,10 @@
                             </div>
 
                             <div class="details-total">
-
                                 <small>PRODUCT TOTAL</small>
-
                                 <strong id="cookie-total-price">
                                     $24.99
                                 </strong>
-
                             </div>
 
                         </div>
@@ -450,12 +365,10 @@
                        hidden>
                     </p>
 
-                    <button type="submit" class="details-add-cart-button">
-
+                    <button type="submit"
+                            class="details-add-cart-button">
                         <span>ADD TO CART</span>
-
                         <strong>→</strong>
-
                     </button>
 
                 </form>
@@ -463,27 +376,20 @@
             </div>
 
         </div>
-
     </section>
 
     <section class="details-information-section">
-
         <div class="details-information-inner">
 
             <div class="details-information-heading">
-
                 <p class="details-panel-label">BEFORE YOU ORDER</p>
-
                 <h2>Good to know.</h2>
-
             </div>
 
             <div class="details-information-grid">
 
                 <article>
-
                     <span>01</span>
-
                     <h3>ALLERGEN INFORMATION</h3>
 
                     <p>
@@ -495,13 +401,10 @@
                        style="color:#38284d;font-weight:bold">
                         Ask About Ingredients →
                     </a>
-
                 </article>
 
                 <article>
-
                     <span>02</span>
-
                     <h3>PICKUP OR DELIVERY</h3>
 
                     <p>
@@ -513,13 +416,10 @@
                        style="color:#38284d;font-weight:bold">
                         Learn More →
                     </a>
-
                 </article>
 
                 <article>
-
                     <span>03</span>
-
                     <h3>ORDER CHANGES</h3>
 
                     <p>
@@ -531,13 +431,11 @@
                        style="color:#38284d;font-weight:bold">
                         View FAQs →
                     </a>
-
                 </article>
 
             </div>
 
         </div>
-
     </section>
 
     <section style="background:#b8e1e8;padding:45px 7%;color:#38284d">
@@ -572,21 +470,14 @@
     </section>
 
     <section class="details-bottom-navigation">
-
         <div class="details-bottom-inner">
 
             <a href="/products" class="details-bottom-link">
-
                 <span>←</span>
-
                 <div>
-
                     <small>BACK</small>
-
                     <strong>BROWSE PRODUCTS</strong>
-
                 </div>
-
             </a>
 
             <a th:href="@{/cart}"
@@ -594,19 +485,14 @@
                class="details-bottom-link">
 
                 <span>→</span>
-
                 <div>
-
                     <small>NEXT</small>
-
                     <strong>VIEW CART</strong>
-
                 </div>
 
             </a>
 
         </div>
-
     </section>
 
 </main>
@@ -614,11 +500,8 @@
 <footer class="details-footer">
 
     <div>
-
         <strong>CookieGram</strong>
-
         <span>Personalized cookies for special moments.</span>
-
     </div>
 
     <p>
@@ -641,24 +524,39 @@
     );
 
     sessionStorage.setItem(
-            "cookiegramQuantity",
-            /*[[${reorder.quantity}]]*/ "1"
-        );
+        "cookiegramQuantity",
+        /*[[${reorder.quantity}]]*/ "1"
+    );
 
-        window.cookiegramReorderProductId = /*[[${reorder.productId}]]*/ null;
-        sessionStorage.setItem("cookiegramProductId", String(window.cookiegramReorderProductId));
-        const previousOccasion = /*[[${reorder.occasion}]]*/ null;
-        sessionStorage.setItem("cookiegramOccasion", previousOccasion || "General");
-        sessionStorage.removeItem("cookiegramOrderMethod");
-        sessionStorage.removeItem("cookiegramRequiredDate");
-        sessionStorage.removeItem("cookiegramRequiredTime");
-        sessionStorage.removeItem("cookiegramDeliveryFee");
+    window.cookiegramReorderProductId =
+        /*[[${reorder.productId}]]*/ null;
+
+    sessionStorage.setItem(
+        "cookiegramProductId",
+        String(window.cookiegramReorderProductId)
+    );
+
+    const previousOccasion =
+        /*[[${reorder.occasion}]]*/ null;
+
+    sessionStorage.setItem(
+        "cookiegramOccasion",
+        previousOccasion || "General"
+    );
+
+    sessionStorage.removeItem("cookiegramOrderMethod");
+    sessionStorage.removeItem("cookiegramRequiredDate");
+    sessionStorage.removeItem("cookiegramRequiredTime");
+    sessionStorage.removeItem("cookiegramDeliveryFee");
     sessionStorage.removeItem("cookiegramOrderTotal");
 
 </script>
 
 <script th:src="@{/cookie-details.js}"
         src="/cookie-details.js"></script>
+
+<script th:src="@{/product-photo.js}"
+        src="/product-photo.js"></script>
 
 </body>
 </html>
