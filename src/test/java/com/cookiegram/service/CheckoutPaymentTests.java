@@ -5,6 +5,11 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Map;
+import com.cookiegram.TestFixtures;
+import com.stripe.model.checkout.Session;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
+import static org.mockito.Mockito.doReturn;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -24,6 +29,7 @@ class CheckoutPaymentTests {
 
 	@Autowired
 	private OrderRepository orderRepository;
+    @MockitoSpyBean private PaymentService paymentService;
 
 	// Pickup order should allow Pay at Pickup and calculate totals correctly.
 	@Test
@@ -123,10 +129,21 @@ class CheckoutPaymentTests {
 
 	// Cancelling an unpaid online payment should update both statuses.
 	@Test
-	void cancelledPaymentShouldUpdateOrderStatus() {
+	void cancelledPaymentShouldUpdateOrderStatus() throws Exception {
 		Order order = createValidOrder("Pickup");
 
 		Order saved = orderService.createCheckoutOrder(order, "ONLINE_CARD", "cancel-payment-token");
+        String sessionId = "cs_test_expired";
+        orderService.saveStripeSession(saved.getId(), sessionId);
+        Session expired = new Session();
+        expired.setId(sessionId);
+        expired.setStatus("expired");
+        expired.setPaymentStatus("unpaid");
+        expired.setCurrency("cad");
+        expired.setAmountTotal(saved.getTotalAmount().movePointRight(2).longValueExact());
+        expired.setMetadata(Map.of("orderId", saved.getId().toString()));
+        doReturn(expired).when(paymentService).retrieveSession(sessionId);
+
 		Order cancelled = orderService.cancelPayment(saved.getOrderNumber()).orElseThrow();
 		assertEquals("Payment Cancelled", cancelled.getPaymentStatus());
 		assertEquals("Payment Cancelled", cancelled.getStatus());
@@ -140,7 +157,7 @@ class CheckoutPaymentTests {
 		order.setQuantity(1);
 		order.setOrderMethod(orderMethod);
 
-		order.setRequiredDate(LocalDate.now().plusDays(1));
+		order.setRequiredDate(TestFixtures.futureDate());
 		order.setRequiredTime("12:00");
 
 		order.setFirstName("Test");

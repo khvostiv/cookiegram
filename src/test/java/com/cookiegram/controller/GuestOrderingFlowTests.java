@@ -5,6 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.time.Duration;
 import java.time.LocalDate;
+import com.cookiegram.TestFixtures;
+import com.cookiegram.repository.ProductRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -27,6 +30,7 @@ class GuestOrderingFlowTests {
 
 	@LocalServerPort
 	private int port;
+    @Autowired private ProductRepository productRepository;
 	private WebDriver driver;
 	private WebDriverWait wait;
 	private String baseUrl;
@@ -121,10 +125,11 @@ class GuestOrderingFlowTests {
 	
 	private void setTime() {
 		
-		WebElement timeDropdown = wait.until(ExpectedConditions.elementToBeClickable(By.id("required-time")));
-		Select timeSelect = new Select(timeDropdown);
-		wait.until(driver -> timeSelect.getOptions().size() > 1);
-		timeSelect.selectByIndex(1);
+        wait.until(driver -> {
+            WebElement dropdown = driver.findElement(By.id("required-time"));
+            return dropdown.isEnabled() && new Select(dropdown).getOptions().size() > 1;
+        });
+        new Select(driver.findElement(By.id("required-time"))).selectByIndex(1);
 	}
 
 	@Test
@@ -133,19 +138,19 @@ class GuestOrderingFlowTests {
 		seedCart("Blue", "Test Date", 1);
 		open("/pickup-delivery");
 
-		// Verify date is required
+		// The current UI disables Continue until a valid date and time are selected.
+        wait.until(ExpectedConditions.elementToBeClickable(By.id("pickup-option")));
 		jsClick(By.id("pickup-option"));
-		jsClick(By.cssSelector("button.pickup-delivery-continue-button"));
-		wait.until(driver -> driver.findElement(By.id("date-error")).isDisplayed());
-
-		assertTrue(driver.findElement(By.id("date-error")).isDisplayed());
+        wait.until(ExpectedConditions.elementToBeClickable(By.id("required-date")));
+		assertFalse(driver.findElement(By.cssSelector("button.pickup-delivery-continue-button")).isEnabled());
 		assertTrue(driver.getCurrentUrl().contains("/pickup-delivery"));
 
 		// Select future date and continue
-		String futureDate = LocalDate.now().plusDays(7).toString();
+		String futureDate = TestFixtures.futureDate().toString();
 
 		setDate(futureDate);
 		setTime();
+        wait.until(ExpectedConditions.elementToBeClickable(By.cssSelector("button.pickup-delivery-continue-button")));
 		jsClick(By.cssSelector("button.pickup-delivery-continue-button"));
 		
 		
@@ -160,6 +165,7 @@ class GuestOrderingFlowTests {
 		open("/pickup-delivery");
 
 		// Verify delivery fee
+        wait.until(ExpectedConditions.elementToBeClickable(By.id("delivery-option")));
 		jsClick(By.id("delivery-option"));
 		wait.until(ExpectedConditions.textToBe(By.id("pickup-delivery-total"), "$59.98"));
 
@@ -176,10 +182,11 @@ class GuestOrderingFlowTests {
 		// Select delivery again and continue
 		jsClick(By.id("delivery-option"));
 
-		String futureDate = LocalDate.now().plusDays(7).toString();
+		String futureDate = TestFixtures.futureDate().toString();
 
 		setDate(futureDate);
 		setTime();
+        wait.until(ExpectedConditions.elementToBeClickable(By.cssSelector("button.pickup-delivery-continue-button")));
 		jsClick(By.cssSelector("button.pickup-delivery-continue-button"));
 		wait.until(ExpectedConditions.urlContains("/customer-information"));
 		assertEquals("GTA Delivery", getSessionValue("cookiegramOrderMethod"));
@@ -207,8 +214,10 @@ class GuestOrderingFlowTests {
 				"sessionStorage.clear();" + "sessionStorage.setItem('cookiegramIcing', arguments[0]);"
 						+ "sessionStorage.setItem('cookiegramMessage', arguments[1]);"
 						+ "sessionStorage.setItem('cookiegramQuantity', arguments[2]);"
-						+ "sessionStorage.setItem('cookiegramOccasion', 'General');",
-				icing, message, String.valueOf(quantity));
+						+ "sessionStorage.setItem('cookiegramOccasion', 'General');"
+                        + "sessionStorage.setItem('cookiegramProductId', arguments[3]);",
+				icing, message, String.valueOf(quantity),
+                productRepository.findByNameIgnoreCase("Chocolate Chip Cookie Pizza").orElseThrow().getId().toString());
 	}
 
 	private void setDate(String date) {

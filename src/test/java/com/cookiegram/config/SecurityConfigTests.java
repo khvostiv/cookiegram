@@ -1,15 +1,15 @@
 package com.cookiegram.config;
 
+import com.cookiegram.TestFixtures;
+import org.springframework.transaction.annotation.Transactional;
 import com.cookiegram.model.Staff;
 import com.cookiegram.repository.StaffRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import com.cookiegram.model.Customer;
 import com.cookiegram.repository.CustomerRepository;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.unauthenticated;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -22,6 +22,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@Transactional
 class SecurityConfigTests {
 
 	@Autowired
@@ -92,7 +93,8 @@ class SecurityConfigTests {
 	@Test
 	void customerShouldNotAccessOwnerPage() throws Exception {
 
-		mockMvc.perform(get("/owner").with(user("customer@cookiegram.com").roles("CUSTOMER")))
+		var customer = TestFixtures.customer(customerRepository, passwordEncoder);
+		mockMvc.perform(get("/owner").session(TestFixtures.login(mockMvc, customer.getEmail(), "CUSTOMER")))
 				.andExpect(status().isForbidden());
 	}
 
@@ -100,8 +102,22 @@ class SecurityConfigTests {
 	@Test
 	void ownerShouldAccessOwnerPage() throws Exception {
 
-		mockMvc.perform(get("/owner").with(user("owner@cookiegram.com").roles("OWNER"))).andExpect(status().isOk());
+		var owner = TestFixtures.staff(staffRepository, passwordEncoder, "OWNER");
+		mockMvc.perform(get("/owner").session(TestFixtures.login(mockMvc, owner.getEmail(), "OWNER"))).andExpect(status().isOk());
 	}
+
+    @Test
+    void customerSessionShouldExpireAfterPasswordChange() throws Exception {
+        var customer = TestFixtures.customer(customerRepository, passwordEncoder);
+        var session = TestFixtures.login(mockMvc, customer.getEmail(), "CUSTOMER");
+        mockMvc.perform(get("/customer").session(session)).andExpect(status().isOk());
+
+        customer.setPassword(passwordEncoder.encode("DifferentPassword123!"));
+        customerRepository.saveAndFlush(customer);
+        mockMvc.perform(get("/customer").session(session))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login?sessionExpired"));
+    }
 
 	// Guest should be able to access the cookie ordering flow
 	@Test

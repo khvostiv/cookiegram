@@ -8,6 +8,14 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.List;
+import com.cookiegram.TestFixtures;
+import com.cookiegram.service.PaymentService;
+import com.stripe.model.checkout.Session;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.ArgumentMatchers.any;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,7 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.cookiegram.model.Order;
 import com.cookiegram.repository.OrderRepository;
 
-@SpringBootTest
+@SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:guestordertest;DB_CLOSE_DELAY=-1")
 @AutoConfigureMockMvc
 @Transactional
 class GuestOrderTests {
@@ -29,6 +37,7 @@ class GuestOrderTests {
 
 	@Autowired
 	private OrderRepository orderRepository;
+    @MockitoSpyBean private PaymentService paymentService;
 
 	// Guest should be able to submit a complete pickup order
 	@Test
@@ -38,11 +47,11 @@ class GuestOrderTests {
 
 		mockMvc.perform(post("/guest/order").with(csrf()).param("icingColor", "Blue")
 				.param("cookieMessage", "Happy Birthday!").param("quantity", "2").param("orderMethod", "Pickup")
-				.param("requiredDate", "2026-12-01").param("firstName", "Test").param("lastName", "Customer")
+				.param("requiredDate", TestFixtures.futureDate().toString()).param("firstName", "Test").param("lastName", "Customer")
 				.param("requiredTime", "12:00")
 				.param("paymentMethod", "PAY_AT_PICKUP")
-				.param("email", "guesttest@cookiegram.com").param("phone", "1234567890"))
-				.andExpect(status().is3xxRedirection());
+				.param("email", "guesttest@cookiegram.com").param("phone", "4165551234"))
+				.andExpect(status().is3xxRedirection()).andExpect(redirectedUrlPattern("/order-confirmation?orderNumber=*"));
 
 		assertEquals(ordersBefore + 1, orderRepository.count());
 	}
@@ -52,12 +61,12 @@ class GuestOrderTests {
 	void guestOrderShouldSavePersonalization() throws Exception {
 
 		mockMvc.perform(post("/guest/order").with(csrf()).param("icingColor", "Blue")
-				.param("cookieMessage", "Congratulations!").param("quantity", "3").param("orderMethod", "Pickup")
-				.param("requiredDate", "2026-12-01").param("firstName", "Test").param("lastName", "Customer")
+				.param("occasion", "Birthday").param("cookieMessage", "Congratulations!").param("quantity", "3").param("orderMethod", "Pickup")
+				.param("requiredDate", TestFixtures.futureDate().toString()).param("firstName", "Test").param("lastName", "Customer")
 				.param("requiredTime", "12:00")
 				.param("paymentMethod", "PAY_AT_PICKUP")
-				.param("email", "personalization@cookiegram.com").param("phone", "1234567890"))
-				.andExpect(status().is3xxRedirection());
+				.param("email", "personalization@cookiegram.com").param("phone", "4165551234"))
+				.andExpect(status().is3xxRedirection()).andExpect(redirectedUrlPattern("/order-confirmation?orderNumber=*"));
 
 		List<Order> orders = orderRepository.findAll();
 
@@ -65,6 +74,7 @@ class GuestOrderTests {
 				.findFirst().orElseThrow();
 
 		assertEquals("Blue", savedOrder.getIcingColor());
+        assertEquals("Birthday", savedOrder.getOccasion());
 		assertEquals("Congratulations!", savedOrder.getCookieMessage());
 		assertEquals(3, savedOrder.getQuantity());
 		assertEquals("Pickup", savedOrder.getOrderMethod());
@@ -73,10 +83,15 @@ class GuestOrderTests {
 	// Delivery order should be saved with the delivery method
 	@Test
 	void guestShouldSubmitDeliveryOrder() throws Exception {
+        // Replace only the external provider call; the order and session are persisted normally.
+        Session session = new Session();
+        session.setId("cs_test_guest_delivery");
+        session.setUrl("https://checkout.stripe.com/test-session");
+        doReturn(session).when(paymentService).createCheckoutSession(any(Order.class));
 
 		mockMvc.perform(post("/guest/order").with(csrf()).param("icingColor", "Pink")
 				.param("cookieMessage", "Best Wishes!").param("quantity", "1").param("orderMethod", "GTA Delivery")
-				.param("requiredDate", "2026-12-01").param("firstName", "Test").param("lastName", "Customer")
+				.param("requiredDate", TestFixtures.futureDate().toString()).param("firstName", "Test").param("lastName", "Customer")
 				.param("requiredTime", "12:00")
 				.param("paymentMethod", "ONLINE_CARD")
 				.param("deliveryStreet", "123 King Street West")
@@ -84,13 +99,14 @@ class GuestOrderTests {
 				.param("deliveryCity", "Toronto")
 				.param("deliveryProvince", "Ontario")
 				.param("deliveryPostalCode", "M5V 3A8")
-				.param("email", "deliverytest@cookiegram.com").param("phone", "1234567890"))
-				.andExpect(status().is3xxRedirection());
+				.param("email", "deliverytest@cookiegram.com").param("phone", "4165551234"))
+				.andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("https://checkout.stripe.com/test-session"));
 
 		Order savedOrder = orderRepository.findAll().stream()
 				.filter(order -> "deliverytest@cookiegram.com".equals(order.getEmail())).findFirst().orElseThrow();
 
 		assertEquals("GTA Delivery", savedOrder.getOrderMethod());
+        assertEquals("cs_test_guest_delivery", savedOrder.getStripeSessionId());
 		assertTrue(savedOrder.getDeliveryFee().compareTo(new java.math.BigDecimal("10.00")) == 0);
 	}
 }

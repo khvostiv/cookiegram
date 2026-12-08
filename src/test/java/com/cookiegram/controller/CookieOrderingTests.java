@@ -9,11 +9,15 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.MockMvc;
 
-import com.cookiegram.model.Order;
+import com.cookiegram.TestFixtures;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.transaction.annotation.Transactional;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import com.cookiegram.service.OrderService;
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@Transactional
 class CookieOrderingTests {
 
 	@Autowired 
@@ -55,14 +59,19 @@ class CookieOrderingTests {
 	// Confirmation page should open
 	@Test
 	void confirmationPageShouldLoad() throws Exception {
-		Order order = new Order();
-		order.setQuantity(1);
-		order.setOrderMethod("Pickup");
-		
-		Order savedOrder = orderService.createGuestOrder(order);
+		var savedOrder = TestFixtures.pickup(orderService);
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute("cookiegram.guest.order." + savedOrder.getId(), Boolean.TRUE);
 		
 		mockMvc.perform(get("/order-confirmation")
-				.param("orderNumber", savedOrder.getOrderNumber()))
+				.param("orderNumber", savedOrder.getOrderNumber()).session(session))
 				.andExpect(status().isOk());
 	}
+
+    @Test
+    void anotherGuestCannotAccessOrderConfirmation() throws Exception {
+        var order = TestFixtures.pickup(orderService);
+        mockMvc.perform(get("/order-confirmation").param("orderNumber", order.getOrderNumber()))
+                .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/"));
+    }
 }
