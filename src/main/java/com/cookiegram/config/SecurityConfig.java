@@ -90,6 +90,7 @@ public class SecurityConfig {
                     "/guest/order", "/gift-recipient",
                     "/css/**", "/js/**", "/images/**",
                     "/cookie-details.js",
+                    "/product-photo.js",
                     "/business-sync.js",
                     "/api/business/status",
                     "/api/business/hours",
