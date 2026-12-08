@@ -1,634 +1,535 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="_csrf" th:content="${_csrf.token}">
-    <meta name="_csrf_header" th:content="${_csrf.headerName}">
-    <title>Customer Review Management | CookieGram</title>
-    <link rel="stylesheet" href="/css/owner-customer-reviews.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="_csrf" th:content="${_csrf.token}">
+<meta name="_csrf_header" th:content="${_csrf.headerName}">
+<title>Customer Review Management | CookieGram</title>
+<link rel="stylesheet" href="/css/owner-customer-reviews.css">
 </head>
 <body>
 
-<header>
-    <a href="/owner" class="logo">CookieGram</a>
-    <strong>OWNER / ADMIN</strong>
-    <a href="/owner">DASHBOARD</a>
-</header>
-
-<section class="hero">
-    <p>COOKIEGRAM BUSINESS MANAGEMENT</p>
-    <h1>Customer Review <span>Management</span></h1>
-    <p>Manage customer feedback, business responses and customer complaints.</p>
-    <a href="/owner" class="button">← BACK TO DASHBOARD</a>
-</section>
-
-<main>
-
-    <div class="summary">
-        <article>Total Reviews<strong id="totalReviews">—</strong></article>
-        <article>Average Rating<strong id="averageRating">—</strong></article>
-        <article>Unanswered Reviews<strong id="unansweredReviews">—</strong></article>
-        <article>Unresolved Complaints<strong id="unresolvedComplaints">—</strong></article>
-        <article>Resolved Complaints<strong id="resolvedComplaints">—</strong></article>
-    </div>
-
-    <div class="notice" id="pageNotice" role="status" hidden></div>
-
-    <section class="panel" id="reviewsPanel">
-
-        <div class="heading">
-            <h2>Customer Reviews</h2>
-            <button type="button" class="secondary" onclick="loadReviews()">
-                REFRESH REVIEWS
-            </button>
-        </div>
-
-        <form class="grid" id="reviewFilters">
-
-            <label>Search Reviews
-                <input id="reviewSearch" type="search"
-                       placeholder="Customer, product or review ID">
-            </label>
-
-            <label>Rating
-                <select id="ratingFilter">
-                    <option value="">All Ratings</option>
-                    <option value="5">5 Stars</option>
-                    <option value="4">4 Stars</option>
-                    <option value="3">3 Stars</option>
-                    <option value="2">2 Stars</option>
-                    <option value="1">1 Star</option>
-                </select>
-            </label>
-
-            <label>Response Status
-                <select id="responseFilter">
-                    <option value="">All Responses</option>
-                    <option value="answered">Answered</option>
-                    <option value="unanswered">Unanswered</option>
-                </select>
-            </label>
-
-            <label>Review Status
-                <select id="reviewStatusFilter">
-                    <option value="">All Statuses</option>
-                    <option>Published</option>
-                    <option>Hidden</option>
-                    <option>Withdrawn</option>
-                </select>
-            </label>
-
-            <label>Product
-                <select id="productFilter">
-                    <option value="">All Products</option>
-                </select>
-            </label>
-
-            <label>Sort By
-                <select id="reviewSort">
-                    <option value="newest">Newest First</option>
-                    <option value="oldest">Oldest First</option>
-                    <option value="highest">Highest Rating</option>
-                    <option value="lowest">Lowest Rating</option>
-                </select>
-            </label>
-
-            <button type="submit">SEARCH</button>
-            <button type="reset" class="secondary">CLEAR FILTERS</button>
-
-        </form>
-
-        <div class="table-wrapper">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Review ID</th>
-                        <th>Customer</th>
-                        <th>Product</th>
-                        <th>Rating</th>
-                        <th>Review Date</th>
-                        <th>Response Status</th>
-                        <th>Review Status</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody id="reviewTable"></tbody>
-            </table>
-        </div>
+	<header>
+		<a href="/owner" class="logo">CookieGram</a> <strong>OWNER /
+			ADMIN</strong> <a href="/owner">DASHBOARD</a>
+	</header>
+
+	<section class="hero">
+		<p>COOKIEGRAM BUSINESS MANAGEMENT</p>
+		<h1>
+			Customer Review <span>Management</span>
+		</h1>
+		<p>Manage customer feedback, business responses and customer
+			complaints.</p>
+		<a href="/owner" class="button">← BACK TO DASHBOARD</a>
+	</section>
+
+	<main>
+
+		<div class="summary">
+			<article>
+				Total Reviews<strong id="totalReviews">—</strong>
+			</article>
+			<article>
+				Average Rating<strong id="averageRating">—</strong>
+			</article>
+			<article>
+				Unanswered Reviews<strong id="unansweredReviews">—</strong>
+			</article>
+			<article>
+				Unresolved Complaints<strong id="unresolvedComplaints">—</strong>
+			</article>
+			<article>
+				Resolved Complaints<strong id="resolvedComplaints">—</strong>
+			</article>
+		</div>
+
+		<div class="notice" id="pageNotice" role="status" hidden></div>
+
+		<section class="panel" id="reviewsPanel">
+
+			<div class="heading">
+				<h2>Customer Reviews</h2>
+				<button type="button" class="secondary" onclick="loadReviews()">
+					REFRESH REVIEWS</button>
+			</div>
+
+			<form class="grid" id="reviewFilters">
+
+				<label>Search Reviews <input id="reviewSearch" type="search"
+					placeholder="Customer, product or review ID">
+				</label> <label>Rating <select id="ratingFilter">
+						<option value="">All Ratings</option>
+						<option value="5">5 Stars</option>
+						<option value="4">4 Stars</option>
+						<option value="3">3 Stars</option>
+						<option value="2">2 Stars</option>
+						<option value="1">1 Star</option>
+				</select>
+				</label> <label>Response Status <select id="responseFilter">
+						<option value="">All Responses</option>
+						<option value="answered">Answered</option>
+						<option value="unanswered">Unanswered</option>
+				</select>
+				</label> <label>Review Status <select id="reviewStatusFilter">
+						<option value="">All Statuses</option>
+						<option>Published</option>
+						<option>Hidden</option>
+						<option>Withdrawn</option>
+				</select>
+				</label> <label>Product <select id="productFilter">
+						<option value="">All Products</option>
+				</select>
+				</label> <label>Sort By <select id="reviewSort">
+						<option value="newest">Newest First</option>
+						<option value="oldest">Oldest First</option>
+						<option value="highest">Highest Rating</option>
+						<option value="lowest">Lowest Rating</option>
+				</select>
+				</label>
+
+				<button type="submit">SEARCH</button>
+				<button type="reset" class="secondary">CLEAR FILTERS</button>
+
+			</form>
+
+			<div class="table-wrapper">
+				<table>
+					<thead>
+						<tr>
+							<th>Review ID</th>
+							<th>Customer</th>
+							<th>Product</th>
+							<th>Rating</th>
+							<th>Review Date</th>
+							<th>Response Status</th>
+							<th>Review Status</th>
+							<th>Actions</th>
+						</tr>
+					</thead>
+					<tbody id="reviewTable"></tbody>
+				</table>
+			</div>
 
-    </section>
+		</section>
 
-    <section class="panel" id="reviewDetails">
+		<section class="panel" id="reviewDetails">
 
-        <h2>Review Details</h2>
+			<h2>Review Details</h2>
 
-        <label>Select Customer Review
-            <select id="selectedReview">
-                <option value="">Select Review</option>
-            </select>
-        </label>
+			<label>Select Customer Review <select id="selectedReview">
+					<option value="">Select Review</option>
+			</select>
+			</label>
 
-        <div class="details-grid">
+			<div class="details-grid">
 
-            <article class="review-card">
+				<article class="review-card">
 
-                <h3>Customer Information</h3>
+					<h3>Customer Information</h3>
 
-                <div class="detail-row">
-                    <span>Customer Name</span>
-                    <strong id="customerName">—</strong>
-                </div>
+					<div class="detail-row">
+						<span>Customer Name</span> <strong id="customerName">—</strong>
+					</div>
 
-                <div class="detail-row">
-                    <span>Order Reference</span>
-                    <strong id="orderReference">—</strong>
-                </div>
+					<div class="detail-row">
+						<span>Order Reference</span> <strong id="orderReference">—</strong>
+					</div>
 
-                <div class="detail-row">
-                    <span>Product</span>
-                    <strong id="productName">—</strong>
-                </div>
+					<div class="detail-row">
+						<span>Product</span> <strong id="productName">—</strong>
+					</div>
 
-                <div class="detail-row">
-                    <span>Review Date</span>
-                    <strong id="reviewDate">—</strong>
-                </div>
+					<div class="detail-row">
+						<span>Review Date</span> <strong id="reviewDate">—</strong>
+					</div>
 
-                <div class="detail-row">
-                    <span>Rating</span>
-                    <strong id="reviewRating">—</strong>
-                </div>
+					<div class="detail-row">
+						<span>Rating</span> <strong id="reviewRating">—</strong>
+					</div>
 
-                <div class="detail-row">
-                    <span>Review Status</span>
-                    <strong id="reviewStatus">—</strong>
-                </div>
+					<div class="detail-row">
+						<span>Review Status</span> <strong id="reviewStatus">—</strong>
+					</div>
 
-                <div class="detail-row">
-                    <span>Moderation Reason</span>
-                    <strong id="moderationReason">—</strong>
-                </div>
+					<div class="detail-row">
+						<span>Moderation Reason</span> <strong id="moderationReason">—</strong>
+					</div>
 
-            </article>
+				</article>
 
-            <article class="review-card lavender">
+				<article class="review-card lavender">
 
-                <h3>Customer Feedback</h3>
-
-                <p id="customerFeedback"
-                   style="white-space:pre-wrap;overflow-wrap:anywhere">
-                    No review selected.
-                </p>
-
-                <h3>Customer Photos</h3>
-
-                <div class="photo-placeholder">
-                    Photo attachments are not available.
-                </div>
-
-            </article>
-
-        </div>
+					<h3>Customer Feedback</h3>
 
-        <article class="response-card">
-
-            <h3>Business Response</h3>
-
-            <p id="businessResponse"
-               style="white-space:pre-wrap;overflow-wrap:anywhere">
-                No response available.
-            </p>
-
-            <div class="actions">
-                <button type="button" id="writeResponseButton"
-                        onclick="openResponse(false)" disabled>
-                    WRITE RESPONSE
-                </button>
-
-                <button type="button" id="editResponseButton"
-                        onclick="openResponse(true)" disabled>
-                    EDIT RESPONSE
-                </button>
-
-                <button type="button" id="removeResponseButton"
-                        onclick="removeResponse()" disabled>
-                    REMOVE RESPONSE
-                </button>
-            </div>
-
-        </article>
-
-        <div class="actions">
-            <button type="button" id="investigateButton"
-                    onclick="openComplaint()" disabled>
-                INVESTIGATE COMPLAINT
-            </button>
-
-            <button type="button" id="moderateButton"
-                    onclick="openModeration()" disabled>
-                MODERATE REVIEW
-            </button>
-        </div>
-
-    </section>
-
-    <section class="panel" id="complaints">
-
-        <div class="heading">
-
-            <div>
-                <h2>Customer Complaint Management</h2>
-                <p>Investigate customer concerns and monitor corrective actions.</p>
-            </div>
-
-            <button type="button" onclick="openComplaint()">
-                + RECORD COMPLAINT
-            </button>
-
-        </div>
-
-        <form class="grid" id="complaintFilters">
-
-            <label>Search Complaint
-                <input id="complaintSearch" type="search"
-                       placeholder="Complaint ID, customer or order">
-            </label>
+					<p id="customerFeedback"
+						style="white-space: pre-wrap; overflow-wrap: anywhere">No
+						review selected.</p>
 
-            <label>Complaint Status
-                <select id="complaintFilter">
-                    <option value="">All Statuses</option>
-                    <option value="unresolved">All Unresolved</option>
-                    <option>Open</option>
-                    <option>Under Review</option>
-                    <option>Awaiting Customer Response</option>
-                    <option>In Progress</option>
-                    <option>Resolved</option>
-                </select>
-            </label>
+					<img id="customerReviewPhoto" alt="Customer review photo"
+						style="max-width: 100%; max-height: 250px; border-radius: 10px;"
+						hidden>
 
-            <label>Priority
-                <select id="priorityFilter">
-                    <option value="">All Priorities</option>
-                    <option>Urgent</option>
-                    <option>High</option>
-                    <option>Normal</option>
-                    <option>Low</option>
-                </select>
-            </label>
+					<h3>Customer Photos</h3>
 
-            <label>Sort By
-                <select id="complaintSort">
-                    <option value="newest">Newest First</option>
-                    <option value="oldest">Oldest First</option>
-                    <option value="priority">Highest Priority</option>
-                </select>
-            </label>
+					<div class="photo-placeholder">Photo attachments are not
+						available.</div>
 
-            <button type="submit">SEARCH COMPLAINTS</button>
-            <button type="reset" class="secondary">CLEAR FILTERS</button>
+				</article>
 
-        </form>
+			</div>
 
-        <div class="table-wrapper">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Complaint Reference</th>
-                        <th>Customer</th>
-                        <th>Order Reference</th>
-                        <th>Issue</th>
-                        <th>Priority</th>
-                        <th>Resolved Date</th>
-                        <th>Status</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody id="complaintTable"></tbody>
-            </table>
-        </div>
+			<article class="response-card">
 
-        <label>Select Complaint
-            <select id="selectedComplaint">
-                <option value="">Select Complaint</option>
-            </select>
-        </label>
+				<h3>Business Response</h3>
 
-        <div class="actions">
+				<p id="businessResponse"
+					style="white-space: pre-wrap; overflow-wrap: anywhere">No
+					response available.</p>
 
-            <button type="button" onclick="manageComplaint()">
-                VIEW COMPLAINT
-            </button>
+				<div class="actions">
+					<button type="button" id="writeResponseButton"
+						onclick="openResponse(false)" disabled>WRITE RESPONSE</button>
 
-            <a href="/owner/faqs" class="button secondary">
-                CUSTOMER INQUIRIES
-            </a>
+					<button type="button" id="editResponseButton"
+						onclick="openResponse(true)" disabled>EDIT RESPONSE</button>
 
-            <button type="button" onclick="manageComplaint()">
-                UPDATE CORRECTIVE ACTION
-            </button>
+					<button type="button" id="removeResponseButton"
+						onclick="removeResponse()" disabled>REMOVE RESPONSE</button>
+				</div>
 
-            <button type="button" onclick="manageComplaint('Resolved')">
-                MARK RESOLVED
-            </button>
+			</article>
 
-            <button type="button" onclick="reopenComplaint()">
-                REOPEN COMPLAINT
-            </button>
+			<div class="actions">
+				<button type="button" id="investigateButton"
+					onclick="openComplaint()" disabled>INVESTIGATE COMPLAINT</button>
 
-        </div>
+				<button type="button" id="moderateButton" onclick="openModeration()"
+					disabled>MODERATE REVIEW</button>
+			</div>
 
-    </section>
+		</section>
 
-    <section class="panel">
+		<section class="panel" id="complaints">
 
-        <h2>Review and Complaint Alerts</h2>
+			<div class="heading">
 
-        <div class="alert-grid">
+				<div>
+					<h2>Customer Complaint Management</h2>
+					<p>Investigate customer concerns and monitor corrective
+						actions.</p>
+				</div>
 
-            <article class="alert unanswered">
+				<button type="button" onclick="openComplaint()">+ RECORD
+					COMPLAINT</button>
 
-                <h3>Unanswered Reviews</h3>
+			</div>
 
-                <p id="unansweredAlert">
-                    Customer reviews awaiting a business response.
-                </p>
+			<form class="grid" id="complaintFilters">
 
-                <button type="button" onclick="showUnanswered()">
-                    VIEW UNANSWERED REVIEWS
-                </button>
+				<label>Search Complaint <input id="complaintSearch"
+					type="search" placeholder="Complaint ID, customer or order">
+				</label> <label>Complaint Status <select id="complaintFilter">
+						<option value="">All Statuses</option>
+						<option value="unresolved">All Unresolved</option>
+						<option>Open</option>
+						<option>Under Review</option>
+						<option>Awaiting Customer Response</option>
+						<option>In Progress</option>
+						<option>Resolved</option>
+				</select>
+				</label> <label>Priority <select id="priorityFilter">
+						<option value="">All Priorities</option>
+						<option>Urgent</option>
+						<option>High</option>
+						<option>Normal</option>
+						<option>Low</option>
+				</select>
+				</label> <label>Sort By <select id="complaintSort">
+						<option value="newest">Newest First</option>
+						<option value="oldest">Oldest First</option>
+						<option value="priority">Highest Priority</option>
+				</select>
+				</label>
 
-            </article>
+				<button type="submit">SEARCH COMPLAINTS</button>
+				<button type="reset" class="secondary">CLEAR FILTERS</button>
 
-            <article class="alert unresolved">
+			</form>
 
-                <h3>Unresolved Complaints</h3>
+			<div class="table-wrapper">
+				<table>
+					<thead>
+						<tr>
+							<th>Complaint Reference</th>
+							<th>Customer</th>
+							<th>Order Reference</th>
+							<th>Issue</th>
+							<th>Priority</th>
+							<th>Resolved Date</th>
+							<th>Status</th>
+							<th>Actions</th>
+						</tr>
+					</thead>
+					<tbody id="complaintTable"></tbody>
+				</table>
+			</div>
 
-                <p id="unresolvedAlert">
-                    Customer complaints requiring investigation or follow-up.
-                </p>
+			<label>Select Complaint <select id="selectedComplaint">
+					<option value="">Select Complaint</option>
+			</select>
+			</label>
 
-                <button type="button" onclick="showUnresolved()">
-                    VIEW OPEN COMPLAINTS
-                </button>
+			<div class="actions">
 
-            </article>
+				<button type="button" onclick="manageComplaint()">VIEW
+					COMPLAINT</button>
 
-        </div>
+				<a href="/owner/faqs" class="button secondary"> CUSTOMER
+					INQUIRIES </a>
 
-        <div class="notice">
-            Customer complaints should be handled professionally.
-            Private customer information must not be included in
-            public business responses. Negative feedback should not
-            be removed simply because it is negative.
-        </div>
+				<button type="button" onclick="manageComplaint()">UPDATE
+					CORRECTIVE ACTION</button>
 
-    </section>
+				<button type="button" onclick="manageComplaint('Resolved')">
+					MARK RESOLVED</button>
 
-</main>
+				<button type="button" onclick="reopenComplaint()">REOPEN
+					COMPLAINT</button>
 
-<dialog id="responseDialog">
+			</div>
 
-    <h2 id="responseTitle">Write Business Response</h2>
+		</section>
 
-    <form id="responseForm">
+		<section class="panel">
 
-        <div class="grid">
+			<h2>Review and Complaint Alerts</h2>
 
-            <label>Review ID
-                <input id="responseReviewId" readonly>
-            </label>
+			<div class="alert-grid">
 
-            <label>Response Author
-                <input value="CookieGram Business Team" readonly>
-            </label>
+				<article class="alert unanswered">
 
-            <label class="full">Public Business Response
-                <textarea id="responseText"
-                          maxlength="2000" required
-                          placeholder="Write a professional response"></textarea>
-            </label>
+					<h3>Unanswered Reviews</h3>
 
-        </div>
+					<p id="unansweredAlert">Customer reviews awaiting a business
+						response.</p>
 
-        <div class="actions">
+					<button type="button" onclick="showUnanswered()">VIEW
+						UNANSWERED REVIEWS</button>
 
-            <button type="submit">PREVIEW RESPONSE</button>
+				</article>
 
-            <button type="button" class="secondary"
-                    onclick="el('responseDialog').close()">
-                CANCEL
-            </button>
+				<article class="alert unresolved">
 
-        </div>
+					<h3>Unresolved Complaints</h3>
 
-    </form>
+					<p id="unresolvedAlert">Customer complaints requiring
+						investigation or follow-up.</p>
 
-    <section class="preview" id="responsePreview" hidden>
+					<button type="button" onclick="showUnresolved()">VIEW OPEN
+						COMPLAINTS</button>
 
-        <h3>CookieGram Business Response</h3>
+				</article>
 
-        <p id="responsePreviewText"
-           style="white-space:pre-wrap;overflow-wrap:anywhere"></p>
+			</div>
 
-        <p>This response will appear with the customer review when the review is published.</p>
+			<div class="notice">Customer complaints should be handled
+				professionally. Private customer information must not be included in
+				public business responses. Negative feedback should not be removed
+				simply because it is negative.</div>
 
-        <div class="actions">
+		</section>
 
-            <button type="button" id="publishResponseButton"
-                    onclick="publishResponse()">
-                PUBLISH RESPONSE
-            </button>
+	</main>
 
-            <button type="button" class="secondary"
-                    onclick="editResponsePreview()">
-                BACK TO EDIT
-            </button>
+	<dialog id="responseDialog">
 
-        </div>
+	<h2 id="responseTitle">Write Business Response</h2>
 
-    </section>
+	<form id="responseForm">
 
-    <p id="responseError" class="error" role="alert"></p>
+		<div class="grid">
 
-</dialog>
+			<label>Review ID <input id="responseReviewId" readonly>
+			</label> <label>Response Author <input
+				value="CookieGram Business Team" readonly>
+			</label> <label class="full">Public Business Response <textarea
+					id="responseText" maxlength="2000" required
+					placeholder="Write a professional response"></textarea>
+			</label>
 
-<dialog id="complaintDialog">
+		</div>
 
-    <h2>Investigate Customer Complaint</h2>
+		<div class="actions">
 
-    <form id="complaintForm">
+			<button type="submit">PREVIEW RESPONSE</button>
 
-        <div class="grid">
+			<button type="button" class="secondary"
+				onclick="el('responseDialog').close()">CANCEL</button>
 
-            <label>Review ID
-                <input id="complaintReviewId" readonly>
-            </label>
+		</div>
 
-            <label>Order Reference
-                <input id="complaintOrder" readonly>
-            </label>
+	</form>
 
-            <label>Customer Name
-                <input id="complaintCustomer" readonly>
-            </label>
+	<section class="preview" id="responsePreview" hidden>
 
-            <label>Complaint Category
-                <input id="complaintCategory"
-                       list="complaintCategories"
-                       maxlength="100" required>
+		<h3>CookieGram Business Response</h3>
 
-                <datalist id="complaintCategories">
-                    <option value="Product Quality">
-                    <option value="Incorrect Order">
-                    <option value="Late Pickup or Delivery">
-                    <option value="Payment Issue">
-                    <option value="Customer Service">
-                    <option value="Other">
-                </datalist>
-            </label>
+		<p id="responsePreviewText"
+			style="white-space: pre-wrap; overflow-wrap: anywhere"></p>
 
-            <label>Priority
-                <select id="complaintPriority">
-                    <option>Low</option>
-                    <option selected>Normal</option>
-                    <option>High</option>
-                    <option>Urgent</option>
-                </select>
-            </label>
+		<p>This response will appear with the customer review when the
+			review is published.</p>
 
-            <label>Complaint Status
-                <select id="complaintStatus">
-                    <option>Open</option>
-                    <option>Under Review</option>
-                    <option>Awaiting Customer Response</option>
-                    <option>In Progress</option>
-                    <option>Resolved</option>
-                </select>
-            </label>
+		<div class="actions">
 
-            <label class="full">Customer Feedback
-                <textarea id="complaintFeedback" readonly></textarea>
-            </label>
+			<button type="button" id="publishResponseButton"
+				onclick="publishResponse()">PUBLISH RESPONSE</button>
 
-            <label class="full">Private Investigation Notes
-                <textarea id="investigationNotes"
-                          maxlength="4000"
-                          placeholder="Record investigation details and internal notes"></textarea>
-            </label>
+			<button type="button" class="secondary"
+				onclick="editResponsePreview()">BACK TO EDIT</button>
 
-            <label class="full">Corrective Action and Resolution
-                <textarea id="resolutionNotes"
-                          maxlength="2000"
-                          placeholder="Describe the solution and final resolution"></textarea>
-            </label>
+		</div>
 
-        </div>
+	</section>
 
-        <div class="notice">
-            Investigation notes and resolution details are internal business records.
-            Public responses must be published separately.
-        </div>
+	<p id="responseError" class="error" role="alert"></p>
 
-        <div class="actions">
+	</dialog>
 
-            <button type="submit">REVIEW COMPLAINT</button>
+	<dialog id="complaintDialog">
 
-            <button type="button" class="secondary"
-                    onclick="el('complaintDialog').close()">
-                CANCEL
-            </button>
+	<h2>Investigate Customer Complaint</h2>
 
-        </div>
+	<form id="complaintForm">
 
-    </form>
+		<div class="grid">
 
-    <div class="preview" id="complaintPreview" hidden>
+			<label>Review ID <input id="complaintReviewId" readonly>
+			</label> <label>Order Reference <input id="complaintOrder" readonly>
+			</label> <label>Customer Name <input id="complaintCustomer" readonly>
+			</label> <label>Complaint Category <input id="complaintCategory"
+				list="complaintCategories" maxlength="100" required> <datalist
+					id="complaintCategories">
+					<option value="Product Quality">
+					<option value="Incorrect Order">
+					<option value="Late Pickup or Delivery">
+					<option value="Payment Issue">
+					<option value="Customer Service">
+					<option value="Other">
+				</datalist>
+			</label> <label>Priority <select id="complaintPriority">
+					<option>Low</option>
+					<option selected>Normal</option>
+					<option>High</option>
+					<option>Urgent</option>
+			</select>
+			</label> <label>Complaint Status <select id="complaintStatus">
+					<option>Open</option>
+					<option>Under Review</option>
+					<option>Awaiting Customer Response</option>
+					<option>In Progress</option>
+					<option>Resolved</option>
+			</select>
+			</label> <label class="full">Customer Feedback <textarea
+					id="complaintFeedback" readonly></textarea>
+			</label> <label class="full">Private Investigation Notes <textarea
+					id="investigationNotes" maxlength="4000"
+					placeholder="Record investigation details and internal notes"></textarea>
+			</label> <label class="full">Corrective Action and Resolution <textarea
+					id="resolutionNotes" maxlength="2000"
+					placeholder="Describe the solution and final resolution"></textarea>
+			</label>
 
-        <h3>Complaint Review</h3>
+		</div>
 
-        <p id="complaintPreviewText"
-           style="white-space:pre-wrap;overflow-wrap:anywhere"></p>
+		<div class="notice">Investigation notes and resolution details
+			are internal business records. Public responses must be published
+			separately.</div>
 
-        <div class="actions">
+		<div class="actions">
 
-            <button type="button" id="saveComplaintButton"
-                    onclick="saveComplaint()">
-                SAVE COMPLAINT
-            </button>
+			<button type="submit">REVIEW COMPLAINT</button>
 
-            <button type="button" class="secondary"
-                    onclick="editComplaintPreview()">
-                BACK TO EDIT
-            </button>
+			<button type="button" class="secondary"
+				onclick="el('complaintDialog').close()">CANCEL</button>
 
-        </div>
+		</div>
 
-    </div>
+	</form>
 
-    <p id="complaintError" class="error" role="alert"></p>
+	<div class="preview" id="complaintPreview" hidden>
 
-</dialog>
+		<h3>Complaint Review</h3>
 
-<dialog id="moderationDialog">
+		<p id="complaintPreviewText"
+			style="white-space: pre-wrap; overflow-wrap: anywhere"></p>
 
-    <h2>Moderate Customer Review</h2>
+		<div class="actions">
 
-    <form id="moderationForm">
+			<button type="button" id="saveComplaintButton"
+				onclick="saveComplaint()">SAVE COMPLAINT</button>
 
-        <div class="grid">
+			<button type="button" class="secondary"
+				onclick="editComplaintPreview()">BACK TO EDIT</button>
 
-            <label>Review ID
-                <input id="moderationReviewId" readonly>
-            </label>
+		</div>
 
-            <label>Moderation Action
-                <select id="moderationAction">
-                    <option value="hide">Hide Inappropriate Review</option>
-                    <option value="restore">Restore Review</option>
-                </select>
-            </label>
+	</div>
 
-            <label class="full">Moderation Reason
-                <select id="moderationReasonInput" required>
-                    <option value="">Select Reason</option>
-                    <option>Spam</option>
-                    <option>Abusive language</option>
-                    <option>Inappropriate content</option>
-                    <option>Private information</option>
-                    <option>Other policy violation</option>
-                </select>
-            </label>
+	<p id="complaintError" class="error" role="alert"></p>
 
-        </div>
+	</dialog>
 
-        <div class="notice">
-            Legitimate negative reviews must not be hidden solely
-            because of their rating or criticism.
-        </div>
+	<dialog id="moderationDialog">
 
-        <div class="actions">
+	<h2>Moderate Customer Review</h2>
 
-            <button type="submit" id="saveModerationButton">
-                CONFIRM MODERATION
-            </button>
+	<form id="moderationForm">
 
-            <button type="button" class="secondary"
-                    onclick="el('moderationDialog').close()">
-                CANCEL
-            </button>
+		<div class="grid">
 
-        </div>
+			<label>Review ID <input id="moderationReviewId" readonly>
+			</label> <label>Moderation Action <select id="moderationAction">
+					<option value="hide">Hide Inappropriate Review</option>
+					<option value="restore">Restore Review</option>
+			</select>
+			</label> <label class="full">Moderation Reason <select
+				id="moderationReasonInput" required>
+					<option value="">Select Reason</option>
+					<option>Spam</option>
+					<option>Abusive language</option>
+					<option>Inappropriate content</option>
+					<option>Private information</option>
+					<option>Other policy violation</option>
+			</select>
+			</label>
 
-        <p id="moderationMessage" class="error" role="alert"></p>
+		</div>
 
-    </form>
+		<div class="notice">Legitimate negative reviews must not be
+			hidden solely because of their rating or criticism.</div>
 
-</dialog>
+		<div class="actions">
 
-<footer>CookieGram — Customer Review Management</footer>
+			<button type="submit" id="saveModerationButton">CONFIRM
+				MODERATION</button>
 
-<script>
+			<button type="button" class="secondary"
+				onclick="el('moderationDialog').close()">CANCEL</button>
+
+		</div>
+
+		<p id="moderationMessage" class="error" role="alert"></p>
+
+	</form>
+
+	</dialog>
+
+	<footer>CookieGram — Customer Review Management</footer>
+
+	<script>
 
     const el = id => document.getElementById(id);
 
@@ -1088,6 +989,9 @@
         el("customerFeedback").textContent = "No review selected.";
 
         el("businessResponse").textContent = "No response available.";
+        
+        el("customerReviewPhoto").hidden = true;
+        el("customerReviewPhoto").removeAttribute("src");
 
         [
             "writeResponseButton",
@@ -1107,6 +1011,17 @@
         const item = reviews.find(
             review => String(review.id) === String(id)
         );
+        
+        const photo = el("customerReviewPhoto");
+
+        photo.hidden = !item.photoData ||
+            !item.photoData.startsWith("data:image/png;base64,");
+
+        if (!photo.hidden) {
+            photo.src = item.photoData;
+        } else {
+            photo.removeAttribute("src");
+        }
 
         if (!item) {
 

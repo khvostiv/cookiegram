@@ -70,7 +70,8 @@ public class CustomerSupportService {
             String email,
             Integer rating,
             String comments,
-            String displayName) {
+            String displayName,
+            String photoData) {
     }
 
     public record ReviewView(
@@ -80,7 +81,8 @@ public class CustomerSupportService {
             int rating,
             String comments,
             String businessReply,
-            Instant createdAt) {
+            Instant createdAt,
+            String photoData) {
     }
 
     public record ReviewModeration(
@@ -195,6 +197,7 @@ public class CustomerSupportService {
         review.setProductName(required(order.getProductName(), 255));
         review.setRating(input.rating());
         review.setComments(required(input.comments(), 2000));
+        review.setPhotoData(validateReviewPhoto(input.photoData()));
 
         return view(reviews.save(review));
     }
@@ -565,7 +568,8 @@ public class CustomerSupportService {
                 r.getRating(),
                 r.getComments(),
                 r.getBusinessReply(),
-                r.getCreatedAt());
+                r.getCreatedAt(),
+                r.getPhotoData());
     }
 
     private CustomerReview review(Long id) {
@@ -949,5 +953,75 @@ public class CustomerSupportService {
         }
 
         return inquiries.save(q);
+    }
+    
+    private String validateReviewPhoto(String data) {
+
+        if (data == null || data.isBlank()) {
+            return null;
+        }
+
+        try {
+            if (data.length() > 1_400_000 ||
+                    !(data.startsWith("data:image/png;base64,")
+                    || data.startsWith("data:image/jpeg;base64,"))) {
+                throw new IllegalArgumentException();
+            }
+
+            byte[] bytes = java.util.Base64.getDecoder()
+                    .decode(data.substring(data.indexOf(',') + 1));
+
+            if (bytes.length > 1024 * 1024) {
+                throw new IllegalArgumentException();
+            }
+
+            try (var stream = javax.imageio.ImageIO.createImageInputStream(
+                    new java.io.ByteArrayInputStream(bytes))) {
+
+                var readers = javax.imageio.ImageIO.getImageReaders(stream);
+
+                if (!readers.hasNext()) {
+                    throw new IllegalArgumentException();
+                }
+
+                var reader = readers.next();
+
+                try {
+                    reader.setInput(stream);
+
+                    String format = reader.getFormatName();
+
+                    if (!format.equalsIgnoreCase("PNG")
+                            && !format.equalsIgnoreCase("JPEG")) {
+                        throw new IllegalArgumentException();
+                    }
+
+                    if (reader.getWidth(0) > 2048
+                            || reader.getHeight(0) > 2048) {
+                        throw new IllegalArgumentException();
+                    }
+
+                    var image = reader.read(0);
+                    var output = new java.io.ByteArrayOutputStream();
+
+                    if (!javax.imageio.ImageIO.write(image, "png", output)
+                            || output.size() > 2 * 1024 * 1024) {
+                        throw new IllegalArgumentException();
+                    }
+
+                    return "data:image/png;base64,"
+                            + java.util.Base64.getEncoder()
+                                    .encodeToString(output.toByteArray());
+
+                } finally {
+                    reader.dispose();
+                }
+            }
+
+        } catch (Exception e) {
+            throw new IllegalArgumentException(
+                    "Upload a valid JPG or PNG photo up to 1 MB "
+                    + "and 2048 x 2048 pixels.");
+        }
     }
 }

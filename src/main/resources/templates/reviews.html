@@ -591,6 +591,22 @@
                 date,
                 comments
             );
+            
+            if (review.photoData &&
+                    review.photoData.startsWith("data:image/png;base64,")) {
+
+                const photo = document.createElement("img");
+
+                photo.src = review.photoData;
+                photo.alt = "Customer CookieGram photo";
+                photo.style.maxWidth = "100%";
+                photo.style.maxHeight = "250px";
+                photo.style.borderRadius = "10px";
+                photo.style.marginTop = "12px";
+                photo.loading = "lazy";
+
+                card.appendChild(photo);
+            }
 
             if (review.businessReply) {
 

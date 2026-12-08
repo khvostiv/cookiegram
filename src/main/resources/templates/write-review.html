@@ -2,283 +2,200 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="_csrf" th:content="${_csrf.token}">
-    <meta name="_csrf_header" th:content="${_csrf.headerName}">
-    <title>Write a Review | CookieGram</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="_csrf" th:content="${_csrf.token}">
+<meta name="_csrf_header" th:content="${_csrf.headerName}">
+<title>Write a Review | CookieGram</title>
 
-    <link rel="stylesheet" href="/css/customer.css">
-    <link rel="stylesheet" href="/css/customer-support.css">
+<link rel="stylesheet" href="/css/customer.css">
+<link rel="stylesheet" href="/css/customer-support.css">
 </head>
 
 <body class="customer-page support-page">
 
-<header class="site-header">
-    <div class="header-inner">
-        <a class="cookiegram-logo" href="/">CookieGram</a>
+	<header class="site-header">
+		<div class="header-inner">
+			<a class="cookiegram-logo" href="/">CookieGram</a>
 
-        <nav class="main-navigation">
-            <a href="/">HOME</a>
-            <a href="/products">SHOP</a>
-            <a class="active" href="/reviews">REVIEWS</a>
-            <a href="/faq">FAQ</a>
-        </nav>
-    </div>
-</header>
+			<nav class="main-navigation">
+				<a href="/">HOME</a> <a href="/products">SHOP</a> <a class="active"
+					href="/reviews">REVIEWS</a> <a href="/faq">FAQ</a>
+			</nav>
+		</div>
+	</header>
 
-<section class="support-hero">
+	<section class="support-hero">
 
-    <p class="support-label">WE VALUE YOUR FEEDBACK</p>
+		<p class="support-label">WE VALUE YOUR FEEDBACK</p>
 
-    <h1>Tell us about your <span>sweet moment.</span></h1>
+		<h1>
+			Tell us about your <span>sweet moment.</span>
+		</h1>
 
-    <p>
-        Share your experience and help us make every CookieGram
-        even better.
-    </p>
+		<p>Share your experience and help us make every CookieGram even
+			better.</p>
 
-</section>
+	</section>
 
-<main class="support-container">
+	<main class="support-container">
 
-    <div class="support-form">
+		<div class="support-form">
 
-        <section class="support-panel" id="reviewEditor">
+			<section class="support-panel" id="reviewEditor">
 
-            <h2>Share Your Experience</h2>
+				<h2>Share Your Experience</h2>
 
-            <form id="reviewForm">
+				<form id="reviewForm">
 
-                <div class="support-field">
+					<div class="support-field">
 
-                    <label for="orderNumber">Order Number *</label>
+						<label for="orderNumber">Order Number *</label> <input
+							id="orderNumber" maxlength="100" required
+							placeholder="Enter your order number">
 
-                    <input id="orderNumber"
-                           maxlength="100"
-                           required
-                           placeholder="Enter your order number">
+					</div>
 
-                </div>
+					<div class="support-field">
 
-                <div class="support-field">
+						<label for="email">Order Email Address *</label> <input
+							type="email" id="email" maxlength="254" required
+							autocomplete="email"> <small> Your email will not
+							appear in your public review. </small>
 
-                    <label for="email">Order Email Address *</label>
+					</div>
 
-                    <input type="email"
-                           id="email"
-                           maxlength="254"
-                           required
-                           autocomplete="email">
+					<div class="support-field">
 
-                    <small>
-                        Your email will not appear in your public review.
-                    </small>
+						<label for="displayName"> Public Display Name * </label> <input
+							id="displayName" maxlength="50"
+							placeholder="Name shown with your review" required>
 
-                </div>
+					</div>
 
-                <div class="support-field">
+					<fieldset class="support-rating">
 
-                    <label for="displayName">
-                        Public Display Name *
-                    </label>
+						<legend>How was your CookieGram? *</legend>
 
-                    <input id="displayName"
-                           maxlength="50"
-                           placeholder="Name shown with your review"
-                           required>
+						<label> <input type="radio" name="rating" value="1"
+							required> 1 ★
+						</label> <label> <input type="radio" name="rating" value="2">
+							2 ★
+						</label> <label> <input type="radio" name="rating" value="3">
+							3 ★
+						</label> <label> <input type="radio" name="rating" value="4">
+							4 ★
+						</label> <label> <input type="radio" name="rating" value="5">
+							5 ★
+						</label>
 
-                </div>
+					</fieldset>
 
-                <fieldset class="support-rating">
+					<div class="support-field">
 
-                    <legend>How was your CookieGram? *</legend>
+						<label for="feedback">Your Review *</label>
 
-                    <label>
-                        <input type="radio" name="rating"
-                               value="1" required> 1 ★
-                    </label>
+						<textarea id="feedback" maxlength="2000"
+							placeholder="Tell us what you loved or how we can improve..."
+							required></textarea>
 
-                    <label>
-                        <input type="radio" name="rating"
-                               value="2"> 2 ★
-                    </label>
+						<small id="characterCount"> 0 / 2000 characters </small>
 
-                    <label>
-                        <input type="radio" name="rating"
-                               value="3"> 3 ★
-                    </label>
+					</div>
 
-                    <label>
-                        <input type="radio" name="rating"
-                               value="4"> 4 ★
-                    </label>
+					<div class="support-field" id="photoField">
 
-                    <label>
-                        <input type="radio" name="rating"
-                               value="5"> 5 ★
-                    </label>
+						<label for="photos"> Add Photo (Optional) </label> <input
+							type="file" id="photos" accept="image/jpeg,image/png"> <small>
+							JPG or PNG, maximum 1 MB. Maximum dimensions: 2048 × 2048. </small>
 
-                </fieldset>
+					</div>
 
-                <div class="support-field">
+					<div id="formNotice" class="support-notice" role="alert" hidden></div>
 
-                    <label for="feedback">Your Review *</label>
+					<div class="support-actions">
 
-                    <textarea id="feedback"
-                              maxlength="2000"
-                              placeholder="Tell us what you loved or how we can improve..."
-                              required></textarea>
+						<button type="submit" class="support-button">PREVIEW
+							REVIEW →</button>
 
-                    <small id="characterCount">
-                        0 / 2000 characters
-                    </small>
+						<a class="support-secondary" href="/reviews"> CANCEL </a>
 
-                </div>
+					</div>
 
-                <div class="support-field">
+				</form>
 
-                    <label for="photos">
-                        Add Photos (Optional)
-                    </label>
+			</section>
 
-                    <input type="file"
-                           id="photos"
-                           accept="image/jpeg,image/png,image/webp"
-                           multiple
-                           disabled>
+			<section class="support-panel" id="reviewPreview" hidden>
 
-                    <small>
-                        Photo uploads are currently unavailable.
-                    </small>
+				<h2>Review Preview</h2>
 
-                </div>
+				<p class="support-stars" id="previewRating"></p>
 
-                <div id="formNotice"
-                     class="support-notice"
-                     role="alert"
-                     hidden></div>
+				<h3 id="previewName"></h3>
 
-                <div class="support-actions">
+				<p id="previewFeedback" style="white-space: pre-wrap"></p>
 
-                    <button type="submit"
-                            class="support-button">
-                        PREVIEW REVIEW →
-                    </button>
+				<img id="previewPhoto" alt="Review photo preview"
+					style="max-width: 100%; max-height: 250px; border-radius: 10px; margin: 15px 0;"
+					hidden>
 
-                    <a class="support-secondary"
-                       href="/reviews">
-                        CANCEL
-                    </a>
+				<div class="support-notice">Your order must be verified before
+					your review can be submitted. Only eligible completed purchases can
+					be reviewed.</div>
 
-                </div>
+				<div id="submitNotice" class="support-notice" role="alert" hidden></div>
 
-            </form>
+				<div class="support-actions">
 
-        </section>
+					<button type="button" class="support-secondary" id="editReview">
 
-        <section class="support-panel"
-                 id="reviewPreview"
-                 hidden>
+						← EDIT REVIEW</button>
 
-            <h2>Review Preview</h2>
+					<button type="button" class="support-button" id="submitReview">
 
-            <p class="support-stars"
-               id="previewRating"></p>
+						SUBMIT REVIEW</button>
 
-            <h3 id="previewName"></h3>
+				</div>
 
-            <p id="previewFeedback"
-               style="white-space:pre-wrap"></p>
+			</section>
 
-            <div class="support-notice">
+			<section class="support-panel" id="reviewSuccess" hidden>
 
-                Your order must be verified before your review
-                can be submitted.
+				<h2>Thank You for Your Review!</h2>
 
-                Only eligible completed purchases can be reviewed.
+				<p>Your review has been successfully submitted. We appreciate
+					your feedback.</p>
 
-            </div>
+				<div class="support-actions">
 
-            <div id="submitNotice"
-                 class="support-notice"
-                 role="alert"
-                 hidden></div>
+					<a class="support-button" href="/reviews"> VIEW CUSTOMER
+						REVIEWS → </a> <a class="support-secondary" href="/products">
 
-            <div class="support-actions">
+						CONTINUE SHOPPING </a>
 
-                <button type="button"
-                        class="support-secondary"
-                        id="editReview">
+				</div>
 
-                    ← EDIT REVIEW
+			</section>
 
-                </button>
+		</div>
 
-                <button type="button"
-                        class="support-button"
-                        id="submitReview">
+	</main>
 
-                    SUBMIT REVIEW
+	<footer class="customer-footer">
 
-                </button>
+		<div>
 
-            </div>
+			<strong>CookieGram</strong> <span> Personalized cookies for
+				special moments. </span>
 
-        </section>
+		</div>
 
-        <section class="support-panel"
-                 id="reviewSuccess"
-                 hidden>
+		<p>Your feedback makes us better.</p>
 
-            <h2>Thank You for Your Review!</h2>
+	</footer>
 
-            <p>
-                Your review has been successfully submitted.
-                We appreciate your feedback.
-            </p>
-
-            <div class="support-actions">
-
-                <a class="support-button"
-                   href="/reviews">
-
-                    VIEW CUSTOMER REVIEWS →
-
-                </a>
-
-                <a class="support-secondary"
-                   href="/products">
-
-                    CONTINUE SHOPPING
-
-                </a>
-
-            </div>
-
-        </section>
-
-    </div>
-
-</main>
-
-<footer class="customer-footer">
-
-    <div>
-
-        <strong>CookieGram</strong>
-
-        <span>
-            Personalized cookies for special moments.
-        </span>
-
-    </div>
-
-    <p>Your feedback makes us better.</p>
-
-</footer>
-
-<script>
+	<script>
 
     const el = id => document.getElementById(id);
 
@@ -293,6 +210,10 @@
         .content;
 
     const reviewId = params.get("reviewId");
+    
+    if (reviewId) {
+        el("photoField").hidden = true;
+    }
 
     let reviewData = null;
 
@@ -407,10 +328,10 @@
     );
 
     el("reviewForm").addEventListener(
-        "submit",
-        event => {
+    	    "submit",
+    	    async event => {
 
-            event.preventDefault();
+    	        event.preventDefault();
 
             const rating = document.querySelector(
                 'input[name="rating"]:checked'
@@ -431,6 +352,38 @@
                 return;
 
             }
+            
+            let photoData = null;
+
+            const file = el("photos").files[0];
+
+            if (file && !reviewId) {
+
+                if (!["image/jpeg", "image/png"].includes(file.type)
+                        || file.size > 1024 * 1024) {
+
+                    showNotice(
+                        "formNotice",
+                        "Please select a JPG or PNG photo up to 1 MB."
+                    );
+
+                    return;
+                }
+
+                try {
+                    photoData = await new Promise((resolve, reject) => {
+                        const reader = new FileReader();
+
+                        reader.onload = () => resolve(reader.result);
+                        reader.onerror = reject;
+                        reader.readAsDataURL(file);
+                    });
+
+                } catch (error) {
+                    showNotice("formNotice", "Unable to read the photo.");
+                    return;
+                }
+            }
 
             reviewData = {
 
@@ -446,8 +399,10 @@
                 rating:
                     Number(rating.value),
 
-                comments:
-                    el("feedback").value.trim()
+                    comments:
+                        el("feedback").value.trim(),
+
+                    photoData: photoData
 
             };
 
@@ -460,6 +415,14 @@
 
             el("previewFeedback").textContent =
                 reviewData.comments;
+            
+            if (photoData) {
+                el("previewPhoto").src = photoData;
+                el("previewPhoto").hidden = false;
+            } else {
+                el("previewPhoto").removeAttribute("src");
+                el("previewPhoto").hidden = true;
+            }
 
             showNotice("formNotice", "");
 
